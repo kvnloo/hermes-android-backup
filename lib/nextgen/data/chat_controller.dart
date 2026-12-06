@@ -2237,6 +2237,11 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   }
 
   String? _eventTurnId;
+
+  /// The previous turn's id, captured at send. While a fresh submission is
+  /// awaiting its first frame, a terminal frame carrying this id is a
+  /// straggler from the old turn and stays dropped.
+  String? _preSendTurnId;
   bool _awaitingTurnStart = false;
   NgAssistantItem? _reasoningReceipt;
 
@@ -2329,7 +2334,16 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
           event.turnId != expectedTurn) {
         return;
       }
-      if (_awaitingTurnStart && event.type != 'message.start') return;
+      if (_awaitingTurnStart && event.type != 'message.start') {
+        // A terminal frame must settle this submission even if the gateway
+        // never streamed: agent-init failures, host crashes, and a Stop
+        // before the first token all end the turn before any message.start.
+        // Only the previous turn's stragglers — terminal frames carrying the
+        // id this send replaced — stay dropped.
+        final settlesFreshTurn = _terminalTurnFrames.contains(event.type) &&
+            !(event.turnId != null && event.turnId == _preSendTurnId);
+        if (!settlesFreshTurn) return;
+      }
     }
     _deliver(event);
   }
@@ -2388,6 +2402,9 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     'turn.error',
     'error',
   };
+
+  /// The subset of [_settledTurnFrames] that ends a turn outright.
+  static const _terminalTurnFrames = {'turn.end', 'turn.error', 'error'};
 
   void _deliverCanonical(StreamEvent event, {required bool draining}) {
     if (event.type == 'session.replay_gap') {
@@ -3765,6 +3782,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (item != null) items.add(item);
     error = null;
     _stockSettledTurn = null;
+    _preSendTurnId = _eventTurnId;
     _eventTurnId = null;
     _reasoningReceipt = null;
     _awaitingTurnStart = !gateway.isRestOnly;
