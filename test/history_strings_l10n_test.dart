@@ -1,6 +1,7 @@
 // F17 localisation regression test:
-// - 'Session history' and 'Import Claude or Codex' come from ARB in Classic,
-//   NextGen and SessionHistoryPage (never hard-coded in UI files).
+// - 'Session history' and 'Import Claude or Codex' come from ARB (never
+//   hard-coded in any UI file; the scan covers the whole lib tree so a file
+//   move or rename cannot silently drop a surface from the guard).
 // - Every new history string (including mandatory ng_ keys) is translated in
 //   all 13 non-English ARB catalogues.
 // - Shared rewind dialogs render in a non-English locale in both Classic
@@ -72,25 +73,49 @@ void main() {
     }
   });
 
-  test('chat_screen, chat_view and session_history_page have no hard-coded '
-      'Session history or Import Claude or Codex literals', () {
-    for (final path in [
-      'lib/core/screens/chat_screen.dart',
-      'lib/nextgen/ui/chat_view.dart',
-      'lib/core/widgets/session_history_page.dart',
-    ]) {
-      final source = File(path).readAsStringSync();
-      expect(
-        source.contains("'Session history'"),
-        isFalse,
-        reason: '$path still hard-codes Session history',
-      );
-      expect(
-        source.contains("'Import Claude or Codex'"),
-        isFalse,
-        reason: '$path still hard-codes Import Claude or Codex',
-      );
+  test('no UI file hard-codes Session history or Import Claude or Codex',
+      () {
+    // Scanned instead of listed: the old list named
+    // lib/core/screens/chat_screen.dart, which commit 6736b615 deleted when
+    // the Classic UI came out of production, and the stale path turned the
+    // guard red. A tree scan cannot rot the same way and covers every file
+    // added since.
+    final sep = Platform.pathSeparator;
+    final files = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) {
+          if (!f.path.endsWith('.dart')) return false;
+          // Only the generated catalogue directory (arb-dir: lib/l10n) is
+          // exempt; lib/core/l10n/ is hand-written UI plumbing and stays in
+          // scope.
+          final segments = f.path.split(sep);
+          return !(segments.length > 1 &&
+              segments[0] == 'lib' &&
+              segments[1] == 'l10n');
+        })
+        .toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+    // Fail loudly if the scan silently covers nothing (restructure, wrong
+    // cwd) — the loudness that surfaced the original rot.
+    expect(
+      files.map((f) => f.path),
+      containsAll(<String>[
+        'lib${sep}nextgen${sep}ui${sep}chat_view.dart',
+        'lib${sep}core${sep}widgets${sep}session_history_page.dart',
+      ]),
+    );
+
+    final offenders = <String>[];
+    for (final file in files) {
+      final source = file.readAsStringSync();
+      for (final phrase in ['Session history', 'Import Claude or Codex']) {
+        for (final literal in ["'$phrase'", '"$phrase"']) {
+          if (source.contains(literal)) offenders.add('${file.path} $literal');
+        }
+      }
     }
+    expect(offenders, isEmpty, reason: 'hard-coded history strings in UI');
   });
 
   for (final classic in [true, false]) {
