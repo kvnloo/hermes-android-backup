@@ -2319,6 +2319,7 @@ class _NgChatViewState extends State<NgChatView>
       );
       return;
     }
+    final owner = chat;
     await captureScreenIntoDraft(
       context,
       controller: widget.screenCapture,
@@ -2326,14 +2327,23 @@ class _NgChatViewState extends State<NgChatView>
         if (!mounted) return;
         setState(() => _preparing = true);
         try {
-          final draft = await chat.attachmentService.prepareImage(
+          final draft = await owner.attachmentService.prepareImage(
             sourcePath: png.path,
             displayName: name,
             existingDrafts: _drafts,
             mode: AttachmentDraftMode.remoteGateway,
             maxTotalBytes: maxNextGenAttachmentDraftBytes,
           );
-          if (mounted) setState(() => _drafts.add(draft));
+          if (!mounted) return;
+          if (!identical(owner, chat)) {
+            // The host swapped the chat while the capture was in flight.
+            // The draft belongs to the chat that asked for the capture:
+            // it is dropped, never staged in the other chat — the same
+            // invariant _queueDraft holds for file intake.
+            unawaited(owner.attachmentService.removeAll([draft]));
+            return;
+          }
+          setState(() => _drafts.add(draft));
         } on AttachmentDraftException catch (e) {
           if (mounted) ngToast(context, e.message);
         } finally {
