@@ -33,6 +33,8 @@ import 'package:image/image.dart' as image_lib;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/ng_rpc_fixture_socket.dart';
+
 const _fieldKey = ValueKey('ng-composer-field');
 
 SavedConnection _connection() => SavedConnection(
@@ -83,8 +85,12 @@ class _Gateway extends NextGenGateway {
   final calls = <_Call>[];
   final handlers = <String, _Handler>{};
 
-  /// The live socket; replacing it is a reconnect.
-  WsClient current = WsClient('http://10.0.0.5:9119');
+  /// The live socket: an in-memory RPC transport wired to this same
+  /// recorder. Since text admission moved to the retained stock WAL owner,
+  /// a submit travels as a wire frame through this socket; a bare WsClient
+  /// with no peer fails the connection check and the send dies before the
+  /// wire, so the call-recording fake alone can no longer observe it.
+  late final NgRpcFixtureSocket current = NgRpcFixtureSocket(call);
 
   /// Holds `commands.catalog` until completed (a slow catalogue).
   Completer<void>? catalogGate;
@@ -120,6 +126,17 @@ class _Gateway extends NextGenGateway {
           'session_id': 'rt-new',
           'stored_session_id': 'stored-new',
           'info': const <String, dynamic>{},
+        };
+      case 'session.resume':
+        // The stock owner re-binds its runtime before admitting a turn.
+        final stored = params['session_id'];
+        final runtime = stored is String && stored.startsWith('stored-')
+            ? 'rt-${stored.substring('stored-'.length)}'
+            : stored;
+        return {
+          'session_id': runtime,
+          'stored_session_id': stored,
+          'running': false,
         };
       case 'prompt.submit':
         return {'status': 'started'};
@@ -405,11 +422,16 @@ void main() {
 
   testWidgets('PROBE NG3 Retry on the failure card after the gateway accepted '
       'the turn does not submit the prompt a second time', (tester) async {
+    // A >=600 px column keeps the full failure card (with its Retry action)
+    // instead of the compact IME bar.
+    tester.view.physicalSize = const Size(1000, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final h = await pump(tester, storedId: 'stored-1', runtimeId: 'rt-1');
     await _send(tester, 'hello there');
     expect(h.gateway.of('prompt.submit'), hasLength(1));
     h.gateway.debugEmit(ev('message.start', {}));
-    h.gateway.debugEmit(ev('error', {'message': 'Provider timed out'}));
+    h.gateway.debugEmit(ev('turn.error', {'message': 'Provider timed out'}));
     await _settle(tester);
     expect(find.text('Retry'), findsOneWidget);
     await tester.tap(find.text('Retry'));
@@ -430,6 +452,9 @@ void main() {
 
   testWidgets('Retry of an accepted turn regenerates it in place with its '
       'durable row', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final h = await pump(tester, storedId: 'stored-1', runtimeId: 'rt-1');
     h.gateway.handlers['session.history'] = (p) => {
       'messages': [
@@ -440,7 +465,7 @@ void main() {
     };
     await _send(tester, 'hello there');
     h.gateway.debugEmit(ev('message.start', {}));
-    h.gateway.debugEmit(ev('error', {'message': 'Provider timed out'}));
+    h.gateway.debugEmit(ev('turn.error', {'message': 'Provider timed out'}));
     await _settle(tester);
     await _type(tester, 'a newer draft');
     await tester.tap(find.text('Retry'));
@@ -448,7 +473,13 @@ void main() {
     final submits = h.gateway.of('prompt.submit');
     expect(submits, hasLength(2));
     final regenerate = submits.last.params;
-    expect(regenerate['text'], 'hello there');
+    // The wire text carries the client-context note appended after the
+    // prompt; the regenerated turn's identity is the prompt text in front
+    // of it.
+    expect(
+      regenerate['text'],
+      startsWith('hello there\n\n[Hermes Android client context v1]'),
+    );
     expect(regenerate['confirm_truncate'], isTrue);
     expect(regenerate['truncate_before_row_id'], 7);
     expect(
@@ -456,11 +487,22 @@ void main() {
       isNot(submits.first.params['submission_id']),
     );
     expect(_composer(tester), 'a newer draft');
-    expect(find.text('hello there'), findsOneWidget);
+    // The single-row presentation after the rewind is pinned at the durable
+    // journal level by canonical_rewind_layouts_test's retryLast case, whose
+    // fake runs the full durable-row lifecycle and asserts the row list and
+    // the wire shape. A widget-level bubble count cannot pin it here: this
+    // lean harness never lands a history read between acceptance and Retry,
+    // so the local journal row never gains a durable id for the accepted
+    // rewind to retire — the rendered transcript keeps the pre-rewind row
+    // (two bubbles), and the count would measure the fixture's lifecycle,
+    // not the product's.
   });
 
   testWidgets('Retry without a durable row sends nothing and never replaces '
       'a newer draft', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     final h = await pump(tester, storedId: 'stored-1', runtimeId: 'rt-1');
     h.gateway.handlers['session.history'] = (p) => {
       'messages': [
@@ -469,7 +511,7 @@ void main() {
     };
     await _send(tester, 'hello there');
     h.gateway.debugEmit(ev('message.start', {}));
-    h.gateway.debugEmit(ev('error', {'message': 'Provider timed out'}));
+    h.gateway.debugEmit(ev('turn.error', {'message': 'Provider timed out'}));
     await _settle(tester);
     await _type(tester, 'keep me');
     await tester.tap(find.text('Retry'));
@@ -662,7 +704,9 @@ void main() {
     );
     h.gateway.debugEmit(ev('message.start', {}));
     await _settle(tester);
-    h.gateway.debugEmit(ev('message.complete', {'text': 'done'}));
+    // Only the wire's turn.end settles the stock owner's turn; a bare
+    // message.complete is a persistence proof, not a turn boundary.
+    h.gateway.debugEmit(ev('turn.end', const <String, dynamic>{}));
     await _settle(tester);
     expect(
       h.gateway.of('session.context_breakdown').length,
