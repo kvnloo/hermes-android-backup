@@ -32,10 +32,26 @@ void main() {
       final gateway = D6Gateway(
         _connection,
         onCall: (method, params) async {
+          if (method == 'session.resume') {
+            // The retained stock WAL owner resumes before admitting; without a
+            // runtime session id the submit never reaches prompt.submit.
+            return {
+              'session_id': 'runtime-stored-chat',
+              'stored_session_id': params['session_id'],
+              'running': false,
+            };
+          }
           if (method == 'prompt.submit' && refuse) {
+            // Fixture convention: reason 'rejected' makes NgRpcFixtureSocket
+            // skip onSent, so the owner never marks the prompt emitted and
+            // settles it as failed instead of reconciling a delivery-uncertain
+            // turn. Real pre-wire failures throw before the write (WsClient
+            // uses reason 'connection_closed'); the product path exercised
+            // here is the settle-on-!wireEmitted branch.
             throw JsonRpcError(
               'prompt.submit',
               'Desktop gateway connection closed',
+              reason: 'rejected',
             );
           }
           return {'status': 'accepted', 'execution_generation': 1};
@@ -107,15 +123,22 @@ void main() {
           .map((call) => call.$2)
           .toList();
       expect(submits, hasLength(2));
+      // The wire appends the client-context block after the composed prompt.
       expect(
         submits[0]['text'],
-        '@file:first-ref\n@file:second-ref\n@file:third-ref\n\n'
-        'Retry this prompt',
+        startsWith(
+          '@file:first-ref\n@file:second-ref\n@file:third-ref\n\n'
+          'Retry this prompt',
+        ),
       );
       expect(submits[1]['text'], submits[0]['text']);
+      expect(submits[0]['submission_id'], isNotNull);
       expect(submits[1]['submission_id'], submits[0]['submission_id']);
       expect(fixture.chat.items.whereType<NgUserItem>().single.failure, isNull);
 
+      // Close the accepted turn so the stock owner's recovery backoff does
+      // not outlive the test.
+      await settleAcceptedTurn(tester, gateway);
       await tester.pump(const Duration(seconds: 10));
       expect(
         gateway.calls.where((call) => call.$1 == 'prompt.submit'),
@@ -125,19 +148,31 @@ void main() {
   );
 
   testWidgets(
-    'a refused composer send retains an editable prompt and all prepared drafts',
+    'a refused composer send keeps the prompt and drafts on the failed row '
+    'for one explicit retry',
     (tester) async {
       var refuse = true;
       final gateway = D6Gateway(
         _connection,
         onCall: (method, params) async {
+          if (method == 'session.resume') {
+            return {
+              'session_id': 'runtime-stored-chat',
+              'stored_session_id': params['session_id'],
+              'running': false,
+            };
+          }
           if (method == 'prompt.submit' && refuse) {
-            throw JsonRpcError('prompt.submit', 'Pre-wire submit refused');
+            throw JsonRpcError(
+              'prompt.submit',
+              'Pre-wire submit refused',
+              reason: 'rejected',
+            );
           }
           return {'status': 'accepted', 'execution_generation': 1};
         },
       );
-      await D6ChatFixture.mount(
+      final fixture = await D6ChatFixture.mount(
         tester,
         gateway: gateway,
         attachmentService: _PreparedDrafts(),
@@ -176,12 +211,18 @@ void main() {
         gateway.calls.where((call) => call.$1 == 'prompt.submit'),
         hasLength(1),
       );
-      expect(
-        tester.widget<TextField>(composer).controller!.text,
-        'Editable after refusal',
-      );
-      final chips = tester.widgetList<InputChip>(find.byType(InputChip));
-      expect(chips.map((chip) => (chip.label as Text).data), [
+      // The composer hands the draft to the message before submit. A refused
+      // send keeps the prompt and its files on the failed row, not in the
+      // composer: only paste-backed drafts recover to the composer.
+      expect(tester.widget<TextField>(composer).controller!.text, isEmpty);
+      expect(find.byType(InputChip), findsNothing);
+      expect(find.text('Editable after refusal'), findsOneWidget);
+      expect(find.text('first.txt'), findsOneWidget);
+      expect(find.text('second.txt'), findsOneWidget);
+      expect(find.text('third.txt'), findsOneWidget);
+      final item = fixture.chat.items.whereType<NgUserItem>().single;
+      expect(item.failure, contains('Pre-wire submit refused'));
+      expect(item.attachments.map((draft) => draft.name), [
         'first.txt',
         'second.txt',
         'third.txt',
@@ -192,21 +233,31 @@ void main() {
         hasLength(1),
         reason: 'refusal must not auto-retry',
       );
-      await tester.enterText(composer, 'Edited explicit resend');
-      await tester.pump();
       refuse = false;
-      await tester.tap(find.byTooltip('Send'));
-      await pumpD6(tester);
+      await tester.tap(find.text('Retry').hitTestable());
+      for (var i = 0; i < 20; i++) {
+        await pumpD6(tester);
+        if (gateway.calls.where((call) => call.$1 == 'prompt.submit').length ==
+            2) {
+          break;
+        }
+      }
       final sends = gateway.calls
           .where((call) => call.$1 == 'prompt.submit')
+          .map((call) => call.$2)
           .toList();
       expect(sends, hasLength(2));
       expect(
-        sends.last.$2['text'],
-        '@file:first-ref\n@file:second-ref\n@file:third-ref\n\nEdited explicit resend',
+        sends[1]['text'],
+        startsWith(
+          '@file:first-ref\n@file:second-ref\n@file:third-ref\n\n'
+          'Editable after refusal',
+        ),
       );
+      expect(sends[0]['submission_id'], isNotNull);
+      expect(sends[1]['submission_id'], sends[0]['submission_id']);
       expect(tester.widget<TextField>(composer).controller!.text, isEmpty);
-      expect(find.byType(InputChip), findsNothing);
+      await settleAcceptedTurn(tester, gateway);
     },
   );
 
@@ -215,9 +266,15 @@ void main() {
   ) async {
     final gateway = D6Gateway(
       _connection,
-      onCall: (method, params) async => {
-        'status': 'accepted',
-        'execution_generation': 2,
+      onCall: (method, params) async {
+        if (method == 'session.resume') {
+          return {
+            'session_id': 'runtime-stored-chat',
+            'stored_session_id': params['session_id'],
+            'running': false,
+          };
+        }
+        return {'status': 'accepted', 'execution_generation': 2};
       },
     );
     await D6ChatFixture.mount(tester, gateway: gateway);
@@ -227,13 +284,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byTooltip('Send'));
     await pumpD6(tester);
-    gateway.event(
-      'turn.error',
-      const {'message': 'Desktop gateway connection closed'},
-      sessionId: 'runtime-stored-chat',
-      turnId: 'accepted-turn',
-    );
-    await pumpD6(tester);
+    await settleAcceptedTurn(tester, gateway, failed: true);
 
     expect(tester.widget<TextField>(composer).controller!.text, isEmpty);
     expect(find.text('Accepted once'), findsOneWidget);
@@ -289,9 +340,10 @@ void main() {
           await tester.pump();
         }
         expect(server.calls('prompt.submit'), hasLength(1));
+        // The wire appends the client-context block after the prompt text.
         expect(
           server.calls('prompt.submit').single['text'],
-          'Physically accepted once',
+          startsWith('Physically accepted once'),
         );
         expect(
           fixture.chat.items.whereType<NgUserItem>().single.failure,
@@ -362,6 +414,33 @@ class _PreparedDrafts extends AttachmentDraftService {
     final id = displayName.replaceAll('.txt', '');
     return _attachedDraft(id, '@file:$id-ref');
   }
+}
+
+/// Close the retained stock owner's accepted turn before teardown: a
+/// non-terminal frame adopts the wire turn id, then the matching terminal
+/// frame settles it so the recovery backoff timer does not outlive the test.
+Future<void> settleAcceptedTurn(
+  WidgetTester tester,
+  D6Gateway gateway, {
+  String turnId = 'accepted-turn',
+  bool failed = false,
+}) async {
+  gateway.event(
+    'message.delta',
+    const {'text': 'Settled.'},
+    sessionId: 'runtime-stored-chat',
+    turnId: turnId,
+  );
+  await pumpD6(tester);
+  gateway.event(
+    failed ? 'turn.error' : 'turn.end',
+    failed
+        ? const {'message': 'Desktop gateway connection closed'}
+        : const {'status': 'completed'},
+    sessionId: 'runtime-stored-chat',
+    turnId: turnId,
+  );
+  await pumpD6(tester);
 }
 
 AttachmentDraft _attachedDraft(String id, String refText) => AttachmentDraft(
