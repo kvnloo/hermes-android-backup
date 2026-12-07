@@ -996,6 +996,8 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (replaced && running) {
       _restChat?.abort();
       _sendingLocal = null;
+      lastTurnFailed = true;
+      lastTurnInterrupted = false;
       _finishTurn(failed: true);
     }
   }
@@ -2652,7 +2654,10 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     } else {
       if (!canonical) _legacyDropSettledTurn = true;
       if (wasRunning) {
-        // It ended while the app was away.
+        // It ended while the app was away. The resume snapshot says the turn
+        // is over but carries no outcome field, so a failed or stopped turn
+        // cannot be told from a clean one here; the reset at least keeps the
+        // previous turn's flags from leaking into this turn's notification.
         lastTurnFailed = false;
         lastTurnInterrupted = false;
         _finishTurn();
@@ -2887,6 +2892,8 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         turnFailure = FailureSurface.parse(
           p['surface'] ?? p['error_surface'] ?? p,
         );
+        lastTurnFailed = true;
+        lastTurnInterrupted = false;
         _finishTurn(failed: true);
       case 'message.complete' || 'turn.end':
         final live = running;
@@ -4427,6 +4434,8 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
           }
           retention.complete(admission, before, received);
           _restInFlight = [];
+          lastTurnFailed = false;
+          lastTurnInterrupted = false;
           _finishTurn();
           _changedNow();
         },
@@ -4446,6 +4455,8 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
             // The view restores only its unchanged cleared composer revision.
             item.failure = err;
           }
+          lastTurnFailed = true;
+          lastTurnInterrupted = false;
           _finishTurn(failed: true);
           onFailure?.call();
           _changedNow();
@@ -4469,6 +4480,10 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       // held row stays parked, but must no longer monopolize dispatch.
       _sendingLocal = null;
       if (running && !_disposed) {
+        // The user stopped this turn; the notification must not report it
+        // as a clean completion.
+        lastTurnInterrupted = true;
+        lastTurnFailed = false;
         _finishTurn();
         _changedNow();
       }

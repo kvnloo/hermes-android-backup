@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -214,6 +215,224 @@ void main() {
       expect(chat.items.whereType<NgAssistantItem>().last.text, 'Hello from REST!');
     },
   );
+
+  // The settle paths must tell the completion notification what actually
+  // happened, or the flags carry whatever the previous turn left behind.
+  ({NgChatController chat, NextGenGateway gw, int Function() finished})
+  restTurnHarness(MockClient streamingClient) {
+    final gw = NextGenGateway(_restConn(), restHttpClient: streamingClient);
+    var finished = 0;
+    final chat = NgChatController(
+      gw,
+      sessionId: 'rest-sess-1',
+      onTurnFinished: () => finished++,
+    );
+    addTearDown(() {
+      chat.dispose();
+      gw.dispose();
+    });
+    return (chat: chat, gw: gw, finished: () => finished);
+  }
+
+  Future<void> settleTurn(NgChatController chat) async {
+    for (var i = 0; i < 40 && chat.running; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+    }
+  }
+
+  test('a REST Stop interrupts the turn, for its notification', () async {
+    final openStream = StreamController<List<int>>();
+    addTearDown(openStream.close);
+    final h = restTurnHarness(
+      MockClient.streaming((req, _) async {
+        if (req.url.path == '/v1/chat/completions') {
+          return http.StreamedResponse(
+            openStream.stream,
+            200,
+            headers: {'content-type': 'text/event-stream'},
+          );
+        }
+        return http.StreamedResponse(
+          Stream.value(utf8.encode('{"data":[]}')),
+          200,
+        );
+      }),
+    );
+    await h.chat.open();
+    expect(await h.chat.send('Long task'), isTrue);
+    openStream.add(
+      utf8.encode(
+        'data: ${jsonEncode({'choices': [{'delta': {'content': 'Working'}}]})}\n\n',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(h.chat.running, isTrue);
+    expect(h.finished(), 0);
+
+    await h.chat.stop();
+    await settleTurn(h.chat);
+
+    expect(h.finished(), 1);
+    expect(h.chat.lastTurnInterrupted, isTrue);
+    expect(h.chat.lastTurnFailed, isFalse);
+  });
+
+  test('a failed REST send fails the turn, for its notification', () async {
+    final h = restTurnHarness(
+      MockClient.streaming((req, _) async {
+        if (req.url.path == '/v1/chat/completions') {
+          return http.StreamedResponse(
+            Stream.value(utf8.encode('upstream exploded')),
+            500,
+          );
+        }
+        return http.StreamedResponse(
+          Stream.value(utf8.encode('{"data":[]}')),
+          200,
+        );
+      }),
+    );
+    await h.chat.open();
+    expect(await h.chat.send('Doomed prompt'), isTrue);
+    await settleTurn(h.chat);
+
+    expect(h.finished(), 1);
+    expect(h.chat.lastTurnFailed, isTrue);
+    expect(h.chat.lastTurnInterrupted, isFalse);
+  });
+
+  test('a REST success after a failure is notified clean', () async {
+    var completions = 0;
+    final h = restTurnHarness(
+      MockClient.streaming((req, _) async {
+        if (req.url.path == '/v1/chat/completions') {
+          completions++;
+          if (completions == 1) {
+            return http.StreamedResponse(
+              Stream.value(utf8.encode('boom')),
+              500,
+            );
+          }
+          final sse =
+              'data: '
+              '${jsonEncode({'choices': [{'delta': {'content': 'Recovered'}}]})}\n\n'
+              'data: [DONE]\n\n';
+          return http.StreamedResponse(
+            Stream.value(utf8.encode(sse)),
+            200,
+            headers: {'content-type': 'text/event-stream'},
+          );
+        }
+        return http.StreamedResponse(
+          Stream.value(utf8.encode('{"data":[]}')),
+          200,
+        );
+      }),
+    );
+    await h.chat.open();
+    expect(await h.chat.send('First'), isTrue);
+    await settleTurn(h.chat);
+    expect(h.chat.lastTurnFailed, isTrue);
+
+    expect(await h.chat.send('Second'), isTrue);
+    await settleTurn(h.chat);
+    expect(
+      h.chat.items.whereType<NgAssistantItem>().last.text,
+      contains('Recovered'),
+    );
+    expect(h.chat.lastTurnFailed, isFalse);
+    expect(h.chat.lastTurnInterrupted, isFalse);
+  });
+
+  test('a REST success after a stop is notified clean', () async {
+    final openStream = StreamController<List<int>>();
+    addTearDown(openStream.close);
+    var completions = 0;
+    final h = restTurnHarness(
+      MockClient.streaming((req, _) async {
+        if (req.url.path == '/v1/chat/completions') {
+          completions++;
+          if (completions == 1) {
+            return http.StreamedResponse(
+              openStream.stream,
+              200,
+              headers: {'content-type': 'text/event-stream'},
+            );
+          }
+          final sse =
+              'data: '
+              '${jsonEncode({'choices': [{'delta': {'content': 'Fresh'}}]})}\n\n'
+              'data: [DONE]\n\n';
+          return http.StreamedResponse(
+            Stream.value(utf8.encode(sse)),
+            200,
+            headers: {'content-type': 'text/event-stream'},
+          );
+        }
+        return http.StreamedResponse(
+          Stream.value(utf8.encode('{"data":[]}')),
+          200,
+        );
+      }),
+    );
+    await h.chat.open();
+    expect(await h.chat.send('Long task'), isTrue);
+    openStream.add(
+      utf8.encode(
+        'data: ${jsonEncode({'choices': [{'delta': {'content': 'Working'}}]})}\n\n',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(h.chat.running, isTrue);
+    await h.chat.stop();
+    await settleTurn(h.chat);
+    expect(h.chat.lastTurnInterrupted, isTrue);
+
+    expect(await h.chat.send('Second'), isTrue);
+    await settleTurn(h.chat);
+    expect(
+      h.chat.items.whereType<NgAssistantItem>().last.text,
+      contains('Fresh'),
+    );
+    expect(h.chat.lastTurnInterrupted, isFalse);
+    expect(h.chat.lastTurnFailed, isFalse);
+  });
+
+  test('a REST session swap mid-turn fails the abandoned turn', () async {
+    final openStream = StreamController<List<int>>();
+    addTearDown(openStream.close);
+    final h = restTurnHarness(
+      MockClient.streaming((req, _) async {
+        if (req.url.path == '/v1/chat/completions') {
+          return http.StreamedResponse(
+            openStream.stream,
+            200,
+            headers: {'content-type': 'text/event-stream'},
+          );
+        }
+        return http.StreamedResponse(
+          Stream.value(utf8.encode('{"data":[]}')),
+          200,
+        );
+      }),
+    );
+    await h.chat.open();
+    expect(await h.chat.send('Long task'), isTrue);
+    openStream.add(
+      utf8.encode(
+        'data: ${jsonEncode({'choices': [{'delta': {'content': 'Working'}}]})}\n\n',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(h.chat.running, isTrue);
+
+    h.chat.storedId = 'rest-sess-2';
+    await settleTurn(h.chat);
+
+    expect(h.finished(), 1);
+    expect(h.chat.lastTurnFailed, isTrue);
+    expect(h.chat.lastTurnInterrupted, isFalse);
+  });
 
   testWidgets(
     'NgConnectScreen offers API Server (REST) entry and NgSettingsPage offers legacy edit controls',
