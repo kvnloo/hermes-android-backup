@@ -30,6 +30,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_history_owner.dart';
+import 'support/ng_rpc_fixture_socket.dart';
 import 'support/pump_chat_updates.dart';
 
 const _storedId = 'stored-1';
@@ -62,15 +63,19 @@ List<Map<String, dynamic>> _historyRpcRowsBase() => [
 class _NextGenBranchGateway extends NextGenGateway {
   _NextGenBranchGateway(
     RemoteWorkspaceOwner owner,
-    SavedConnection connection,
-    DashboardClient dashboard,
-  ) : _owner = owner,
-      super(connection, dashboard: dashboard) {
-    _socket = WsClient(connection.desktopGatewayUrl!);
-  }
+    super.connection, {
+    required super.dashboard,
+  }) : _owner = owner;
 
   final RemoteWorkspaceOwner _owner;
-  late final WsClient _socket;
+
+  /// The live socket: an in-memory RPC transport wired to this same
+  /// recorder. Since text admission moved to the retained stock WAL owner,
+  /// the truncating submit travels as a wire frame through this socket; a
+  /// bare WsClient with no peer fails the connection check and the send
+  /// dies before the wire, so the call-recording fake alone can no longer
+  /// observe it.
+  late final WsClient _socket = NgRpcFixtureSocket(call);
 
   final calls = <({String method, Map<String, dynamic> params})>[];
   void Function()? onInterrupt;
@@ -117,6 +122,33 @@ Future<void> _settle(WidgetTester tester, [int rounds = 30]) async {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   }
+}
+
+/// Close the retained stock owner's accepted turn before teardown: a
+/// non-terminal frame adopts the wire turn id, then the matching terminal
+/// frame settles it so the recovery backoff does not outlive the test.
+Future<void> _settleAcceptedTurn(
+  WidgetTester tester,
+  _NextGenBranchGateway gateway,
+) async {
+  gateway.debugEmit(
+    StreamEvent(
+      type: 'message.delta',
+      data: const {'text': 'Settled.'},
+      sessionId: _runtimeId,
+      turnId: 'accepted-turn',
+    ),
+  );
+  await _settle(tester);
+  gateway.debugEmit(
+    StreamEvent(
+      type: 'turn.end',
+      data: const {'status': 'completed'},
+      sessionId: _runtimeId,
+      turnId: 'accepted-turn',
+    ),
+  );
+  await _settle(tester);
 }
 
 Future<void> _typeEditedProbe(WidgetTester tester) async {
@@ -183,7 +215,7 @@ void main() {
         final gateway = _NextGenBranchGateway(
           backend.owner,
           backend.connection,
-          DashboardClient(
+          dashboard: DashboardClient(
             host: '10.0.0.5',
             proxied: true,
             httpClient: MockClient((_) async => http.Response('{}', 200)),
@@ -229,7 +261,9 @@ void main() {
         final submits = gateway.calls.where((c) => c.method == 'prompt.submit');
         if (stops) {
           expect(submits, hasLength(1));
-          expect(submits.single.params['text'], 'Edited probe');
+          // The wire appends the client-context block after the prompt text.
+          expect(submits.single.params['text'], startsWith('Edited probe'));
+          expect(submits.single.params['confirm_truncate'], isTrue);
           expect(submits.single.params['truncate_before_row_id'], 7);
           expect(submits.single.params['confirm_deep_truncate'], isTrue);
           expect(find.text('Another question'), findsNothing);
@@ -243,6 +277,7 @@ void main() {
             findsOneWidget,
           );
         }
+        await _settleAcceptedTurn(tester, gateway);
         await tester.pumpWidget(const SizedBox.shrink());
       },
     );
@@ -258,7 +293,7 @@ void main() {
       final gateway = _NextGenBranchGateway(
         backend.owner,
         backend.connection,
-        DashboardClient(
+        dashboard: DashboardClient(
           host: '10.0.0.5',
           proxied: true,
           httpClient: MockClient((_) async => http.Response('{}', 200)),
@@ -314,7 +349,11 @@ void main() {
     final gateway = _NextGenBranchGateway(
       backend.owner,
       backend.connection,
-      DashboardClient(host: '10.0.0.5', proxied: true, httpClient: httpClient),
+      dashboard: DashboardClient(
+        host: '10.0.0.5',
+        proxied: true,
+        httpClient: httpClient,
+      ),
     );
     final chat = NgChatController(gateway, sessionId: _storedId)
       ..runtimeId = _runtimeId;
@@ -337,7 +376,9 @@ void main() {
         .where((c) => c.method == 'prompt.submit')
         .single
         .params;
-    expect(submit['text'], 'Edited probe');
+    // The wire appends the client-context block after the prompt text.
+    expect(submit['text'], startsWith('Edited probe'));
+    expect(submit['confirm_truncate'], isTrue);
     expect(submit['truncate_before_row_id'], 7);
     expect(submit['confirm_deep_truncate'], isTrue);
     expect(submit.containsKey('truncate_before_user_ordinal'), isFalse);
@@ -345,6 +386,7 @@ void main() {
     final staleA = find.text('Another answer');
     expect(staleQ, findsNothing);
     expect(staleA, findsNothing);
+    await _settleAcceptedTurn(tester, gateway);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
