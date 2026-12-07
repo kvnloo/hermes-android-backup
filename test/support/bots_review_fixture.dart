@@ -848,7 +848,12 @@ class BotsReviewGateway {
     'room_id': id,
     'name': name,
     'members': [
-      {'member_id': 'workbot', 'profile': 'workbot', 'handle': 'workbot'},
+      {
+        'member_id': 'workbot',
+        'profile': 'workbot',
+        'handle': 'workbot',
+        'target': {'kind': 'local', 'profile': 'workbot'},
+      },
       {
         'member_id': 'researchbot',
         'profile': 'researchbot',

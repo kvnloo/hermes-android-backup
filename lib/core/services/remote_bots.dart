@@ -523,7 +523,7 @@ final class RoomMember {
   final String profile;
   final String handle;
   final String displayName;
-  final String? target;
+  final Map<String, Object?>? target;
 
   String get title => displayName.isNotEmpty
       ? displayName
@@ -533,12 +533,13 @@ final class RoomMember {
     final profile = raw['profile'];
     if (profile is! String || profile.isEmpty) _fail(WorkspaceFailure.invalid);
     final memberId = raw['member_id'] ?? profile;
+    final target = raw['target'];
     return RoomMember(
       memberId: memberId is String && memberId.isNotEmpty ? memberId : profile,
       profile: profile,
       handle: raw['handle'] as String? ?? '',
       displayName: raw['display_name'] as String? ?? '',
-      target: raw['target'] as String?,
+      target: target is Map ? Map<String, Object?>.from(target) : null,
     );
   }
 }
