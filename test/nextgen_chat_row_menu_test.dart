@@ -287,6 +287,7 @@ void main() {
             'Pin',
             'Mark as unread',
             'Copy session ID',
+            'Move to project',
             'Rename',
             'Archive',
             'Delete',
@@ -374,6 +375,7 @@ void main() {
             'Pin',
             'Mark as read',
             'Copy session ID',
+            'Move to project',
             'Rename',
             'Archive',
             'Delete',
@@ -386,7 +388,10 @@ void main() {
           );
           final more = tester.getRect(_more('u'));
           expect((pin.left - more.left).abs(), lessThanOrEqualTo(1));
-          expect(pin.top - more.bottom, inInclusiveRange(0, 16));
+          // The 7-item menu no longer fits fully below the ⋯ button at this
+          // viewport height, so showMenu anchors it at the button's top edge
+          // (overlapping the row) instead of below its bottom edge.
+          expect(pin.top - more.top, inInclusiveRange(0, 16));
 
           await tester.tap(_menuItem('Archive'));
           await _settle(tester);
@@ -405,6 +410,7 @@ void main() {
           expect(_menuLabels(tester), [
             'Pin',
             'Copy session ID',
+            'Move to project',
             'Rename',
             'Archive',
             'Delete',
@@ -476,6 +482,7 @@ void main() {
             'Pin',
             'Mark as unread',
             'Copy session ID',
+            'Move to project',
             'Rename',
             'Archive',
             'Delete',
@@ -505,6 +512,7 @@ void main() {
         'Pin',
         'Mark as unread',
         'Copy session ID',
+        'Move to project',
         'Rename',
         'Archive',
         'Delete',
@@ -547,7 +555,10 @@ void main() {
         'spinner': tester.getRect(find.byType(CircularProgressIndicator)),
       };
       final before = rects();
-      // Recorded on 66fb445 (v4.0.15) with the same fixture.
+      // Re-recorded at f72cbef7 (v5.1.0) with the same fixture: 78d66b32
+      // compacted the destination-tile padding and aea74af7 added
+      // Today/Earlier section headers, both intentional layout changes since
+      // the 66fb445 recording.
       expect(before, _kAndroidRects);
       expect(find.byTooltip('Chat actions'), findsNothing);
 
@@ -573,6 +584,7 @@ void main() {
         'Pin',
         'Mark as unread',
         'Copy session ID',
+        'Move to project',
         'Rename',
         'Archive',
         'Delete',
@@ -585,19 +597,20 @@ void main() {
   });
 }
 
-/// Title, time, unread-dot and spinner rects of the phone fixture on
-/// 66fb445, before the menu existed.
+/// Title, time, unread-dot and spinner rects of the phone fixture,
+/// re-recorded at f72cbef7 (v5.1.0) after 78d66b32 compacted the
+/// destination-tile padding and aea74af7 added Today/Earlier section headers.
 const _kAndroidRects = <String, Rect>{
-  'On screen': Rect.fromLTRB(22.0, 407.0, 280.13999938964844, 424.0),
-  'On screen time': Rect.fromLTRB(288.13999938964844, 407.5, 312.0, 423.5),
-  'Alpha': Rect.fromLTRB(22.0, 446.0, 280.13999938964844, 463.0),
-  'Alpha time': Rect.fromLTRB(288.13999938964844, 446.5, 312.0, 462.5),
-  'Beta': Rect.fromLTRB(22.0, 326.0, 280.13999938964844, 343.0),
-  'Beta time': Rect.fromLTRB(288.13999938964844, 326.5, 312.0, 342.5),
-  'Unread one': Rect.fromLTRB(22.0, 485.0, 264.13999938964844, 502.0),
-  'Unread one time': Rect.fromLTRB(272.13999938964844, 485.5, 296.0, 501.5),
-  'Running job': Rect.fromLTRB(42.0, 524.0, 280.13999938964844, 541.0),
-  'Running job time': Rect.fromLTRB(288.13999938964844, 524.5, 312.0, 540.5),
-  'dot': Rect.fromLTRB(304.0, 489.5, 312.0, 497.5),
-  'spinner': Rect.fromLTRB(22.0, 527.5, 32.0, 537.5),
+  'On screen': Rect.fromLTRB(22.0, 433.0, 280.13999938964844, 450.0),
+  'On screen time': Rect.fromLTRB(288.13999938964844, 433.5, 312.0, 449.5),
+  'Alpha': Rect.fromLTRB(22.0, 472.0, 280.13999938964844, 489.0),
+  'Alpha time': Rect.fromLTRB(288.13999938964844, 472.5, 312.0, 488.5),
+  'Beta': Rect.fromLTRB(22.0, 310.0, 280.13999938964844, 327.0),
+  'Beta time': Rect.fromLTRB(288.13999938964844, 310.5, 312.0, 326.5),
+  'Unread one': Rect.fromLTRB(22.0, 511.0, 264.13999938964844, 528.0),
+  'Unread one time': Rect.fromLTRB(272.13999938964844, 511.5, 296.0, 527.5),
+  'Running job': Rect.fromLTRB(42.0, 550.0, 280.13999938964844, 567.0),
+  'Running job time': Rect.fromLTRB(288.13999938964844, 550.5, 312.0, 566.5),
+  'dot': Rect.fromLTRB(304.0, 515.5, 312.0, 523.5),
+  'spinner': Rect.fromLTRB(22.0, 553.5, 32.0, 563.5),
 };
