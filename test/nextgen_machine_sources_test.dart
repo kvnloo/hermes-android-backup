@@ -422,6 +422,17 @@ void main() {
         find.textContaining('does not expose session search'),
         findsOneWidget,
       );
+      // The unsupported-search banner plus the date section headers (added by
+      // aea74af7) push the surviving local row below the fold. Pin survival at
+      // the model level (layout-independent), then scroll the row into view
+      // and pin that it is reachable onstage — not merely present offstage.
+      expect(
+        f.model.sessions.map((s) => s.id),
+        contains('local'),
+        reason: 'the locally matched row must survive an unsupported search',
+      );
+      await tester.ensureVisible(find.text('Row local', skipOffstage: false));
+      await tester.pump();
       expect(find.text('Row local'), findsOneWidget);
       f.searchReply = _json({'profile': 'different', 'results': f.searchRows});
       await query('scoped');
