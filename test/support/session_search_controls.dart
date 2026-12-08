@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/services/session_search_preferences.dart';
 
 // A held gateway request can keep a progress indicator animating: wait only
 // for the menu's transition rather than settling the whole screen.
@@ -9,7 +10,7 @@ Future<void> chooseGatewaySearch(WidgetTester t, {required bool enable}) async {
   await t.tap(find.byTooltip('Search mode: $from'));
   await t.pump();
   await t.pump(const Duration(milliseconds: 350));
-  await t.tap(find.widgetWithText(CheckedPopupMenuItem<bool>, to));
+  await t.tap(find.widgetWithText(CheckedPopupMenuItem<SessionSearchMode>, to));
   await t.pump();
   await t.pump(const Duration(milliseconds: 350));
 }
