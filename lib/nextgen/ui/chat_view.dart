@@ -691,6 +691,11 @@ class _NgChatViewState extends State<NgChatView>
         ngToast(context, ngL.read_aloud_is_unavailable_on_this_device);
       }
     };
+    _readAloud.onDirectVoiceError = (message) {
+      if (mounted) {
+        ngToast(context, message);
+      }
+    };
     _input.addListener(
       () => setState(() {
         _imageDraftRevision++;

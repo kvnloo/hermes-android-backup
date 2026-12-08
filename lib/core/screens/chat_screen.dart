@@ -4490,6 +4490,21 @@ class _ChatScreenState extends State<ChatScreen>
       if (outcome != HandsFreeSpeechOutcome.completed) {
         throw StateError('Playback unavailable');
       }
+    } on ClientDirectVoiceException catch (error) {
+      // Surface the provider's own rejection; a stale intent or a barge-in
+      // interrupt must not clobber a newer snackbar with an old error.
+      if (interrupted || !announce || !mounted || !readCurrent()) return;
+      final message = error.message.trim().isEmpty
+          ? context.l10n.read_aloud_is_unavailable_on_this_device
+          : error.message;
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      messenger?.hideCurrentSnackBar();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: Duration(seconds: 3),
+        ),
+      );
     } catch (_) {
       if (interrupted) return;
       if (!announce || !mounted) return;
