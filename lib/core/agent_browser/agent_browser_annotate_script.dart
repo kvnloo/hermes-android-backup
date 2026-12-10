@@ -97,6 +97,15 @@ abstract final class AgentBrowserAnnotateScript {
   var MAX_SELECTOR = 180;
   var MAX_CSS_VALUE = 80;
   var MAX_QUEUE = 20;
+  var CROP_PAD = 12;
+  var SECRET_NAME = /key|token|secret|password|auth|session|credential/;
+  var SECRET_AC_TOKENS = {
+    'current-password': true,
+    'new-password': true,
+    'one-time-code': true,
+    'cc-number': true,
+    'cc-csc': true
+  };
   var CSS_KEYS = [
     'color',
     'background-color',
@@ -281,6 +290,146 @@ abstract final class AgentBrowserAnnotateScript {
     return out;
   }
 
+  function looksSecret(value) {
+    return SECRET_NAME.test(String(value || '').toLowerCase());
+  }
+
+  function hasSecretAutocomplete(ac) {
+    var raw = String(ac || '').toLowerCase().trim();
+    if (!raw) return false;
+    if (looksSecret(raw)) return true;
+    var parts = raw.split(/\s+/);
+    for (var i = 0; i < parts.length; i++) {
+      var tok = parts[i];
+      if (!tok) continue;
+      if (SECRET_AC_TOKENS[tok] || tok.indexOf('cc-exp') === 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isSecretControl(node) {
+    if (!node || !node.tagName) return false;
+    var tag = String(node.tagName).toLowerCase();
+    var type = String((node.getAttribute && node.getAttribute('type')) || node.type || '').toLowerCase();
+    if (tag === 'input' && (type === 'password' || type === 'hidden')) {
+      return true;
+    }
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+      return (
+        looksSecret((node.getAttribute && node.getAttribute('name')) || '') ||
+        looksSecret(node.id || '') ||
+        hasSecretAutocomplete((node.getAttribute && node.getAttribute('autocomplete')) || '')
+      );
+    }
+    return !!(node.hasAttribute && node.hasAttribute('data-secret'));
+  }
+
+  function isVisibleSecretControl(node) {
+    if (!isSecretControl(node)) return false;
+    var tag = String(node.tagName || '').toLowerCase();
+    var type = String((node.getAttribute && node.getAttribute('type')) || node.type || '').toLowerCase();
+    if (tag === 'input' && type === 'hidden') return false;
+    if (win && win.getComputedStyle) {
+      var st = win.getComputedStyle(node);
+      if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function clearControlValue(node) {
+    var tag = String(node.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'select') {
+      try { node.value = '[redacted]'; } catch (e) {}
+      if (node.setAttribute) node.setAttribute('value', '[redacted]');
+    }
+    if (tag === 'textarea') {
+      try { node.value = '[redacted]'; } catch (e) {}
+      node.textContent = '[redacted]';
+    }
+    if (node.hasAttribute && node.hasAttribute('data-secret') &&
+        tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+      node.textContent = '[redacted]';
+    }
+  }
+
+  function attrNamesOf(node) {
+    if (typeof node.getAttributeNames === 'function') {
+      return node.getAttributeNames();
+    }
+    var out = [];
+    if (node.attributes && typeof node.attributes.length === 'number') {
+      for (var i = 0; i < node.attributes.length; i++) {
+        if (node.attributes[i] && node.attributes[i].name) {
+          out.push(node.attributes[i].name);
+        }
+      }
+    }
+    return out;
+  }
+
+  function redactClone(el) {
+    var clone = null;
+    try {
+      clone = el.cloneNode(true);
+    } catch (e) {
+      return null;
+    }
+    var nodes = [clone];
+    if (clone && typeof clone.querySelectorAll === 'function') {
+      var nested = clone.querySelectorAll('*');
+      for (var i = 0; i < nested.length; i++) {
+        nodes.push(nested[i]);
+      }
+    }
+    for (var n = 0; n < nodes.length; n++) {
+      var node = nodes[n];
+      var names = attrNamesOf(node);
+      for (var a = 0; a < names.length; a++) {
+        if (looksSecret(names[a]) && node.setAttribute) {
+          node.setAttribute(names[a], '[redacted]');
+        }
+      }
+      if (isSecretControl(node)) {
+        clearControlValue(node);
+      }
+    }
+    return clone;
+  }
+
+  function rectsOverlap(a, b) {
+    return (
+      a.x < b.x + b.width &&
+      a.x + a.width > b.x &&
+      a.y < b.y + b.height &&
+      a.y + a.height > b.y
+    );
+  }
+
+  function rectCoversSecret(rect) {
+    if (!rect || typeof doc.querySelectorAll !== 'function') return false;
+    var padded = {
+      x: Math.max(0, rect.x - CROP_PAD),
+      y: Math.max(0, rect.y - CROP_PAD),
+      width: rect.width + CROP_PAD * 2,
+      height: rect.height + CROP_PAD * 2
+    };
+    var candidates = doc.querySelectorAll('input, textarea, select, [data-secret]');
+    for (var i = 0; i < candidates.length; i++) {
+      var node = candidates[i];
+      if (!isVisibleSecretControl(node)) continue;
+      if (typeof node.getBoundingClientRect !== 'function') continue;
+      var r = node.getBoundingClientRect();
+      if (!r || r.width <= 0 || r.height <= 0) continue;
+      var nr = { x: r.left, y: r.top, width: r.width, height: r.height };
+      if (rectsOverlap(padded, nr)) return true;
+    }
+    return false;
+  }
+
   function budgetHtml(html) {
     html = String(html || '');
     if (html.length <= HTML_BUDGET) return html;
@@ -288,8 +437,9 @@ abstract final class AgentBrowserAnnotateScript {
   }
 
   function identityOf(el) {
-    var rawHtml = typeof el.outerHTML === 'string' ? el.outerHTML : '';
-    var rawText = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+    var clone = redactClone(el);
+    var rawHtml = clone && typeof clone.outerHTML === 'string' ? clone.outerHTML : '';
+    var rawText = clone ? String(clone.textContent || '').replace(/\s+/g, ' ').trim() : '';
     return {
       tag: String(el.tagName || 'div').toLowerCase(),
       selector: cssPath(el),
@@ -473,7 +623,11 @@ abstract final class AgentBrowserAnnotateScript {
         width: Math.max(8, width),
         height: Math.max(8, height)
       };
-      emit({ type: 'pick-area', rect: areaRect, coversSecret: false });
+      emit({
+        type: 'pick-area',
+        rect: areaRect,
+        coversSecret: rectCoversSecret(areaRect)
+      });
       return;
     }
 
@@ -484,7 +638,7 @@ abstract final class AgentBrowserAnnotateScript {
       type: 'pick-element',
       rect: elRect,
       identity: identityOf(hit),
-      coversSecret: false
+      coversSecret: isVisibleSecretControl(hit) || rectCoversSecret(elRect)
     });
   }
 

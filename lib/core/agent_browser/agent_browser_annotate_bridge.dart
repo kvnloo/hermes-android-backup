@@ -37,6 +37,75 @@ final class AnnotateEndEvent extends AnnotateBridgeEvent {
 abstract final class AgentBrowserAnnotateBridge {
   static const double _maxCoord = 100000.0;
 
+  // Belt-and-suspenders secret detection on the Dart side in case an untrusted
+  // page tampers with `coversSecret` or omits in-page clone redaction.
+  static final RegExp _secretHtmlTagPattern = RegExp(
+    r'<(?:input|textarea|select)\b[^>]*(?:type\s*=\s*["\x27]?(?:password|hidden)\b|(?:name|id|autocomplete)\s*=\s*["\x27]?[^"\x27>]*(?:key|token|secret|password|auth|session|credential|one-time-code|cc-number|cc-csc|cc-exp))[^>]*>',
+    caseSensitive: false,
+  );
+  static final RegExp _secretTextareaBodyPattern = RegExp(
+    r'(<textarea\b[^>]*(?:name|id|autocomplete)\s*=\s*["\x27]?[^"\x27>]*(?:key|token|secret|password|auth|session|credential|one-time-code|cc-number|cc-csc|cc-exp)[^>]*>)([\s\S]*?)(</textarea>)',
+    caseSensitive: false,
+  );
+  static final RegExp _visibleSecretHtmlPattern = RegExp(
+    r'<(?:input|textarea|select)\b[^>]*(?:type\s*=\s*["\x27]?password\b|(?:name|id|autocomplete)\s*=\s*["\x27]?[^"\x27>]*(?:key|token|secret|password|auth|session|credential|one-time-code|cc-number|cc-csc|cc-exp))|\bdata-secret\b',
+    caseSensitive: false,
+  );
+  static final RegExp _secretAttrValuePattern = RegExp(
+    r'([a-zA-Z0-9_-]*(?:key|token|secret|password|auth|session|credential)[a-zA-Z0-9_-]*)\s*=\s*("([^"]*)"|\x27([^\x27]*)\x27|([^\s>]+))',
+    caseSensitive: false,
+  );
+  static final RegExp _inputValueAttrPattern = RegExp(
+    r'\bvalue\s*=\s*("([^"]*)"|\x27([^\x27]*)\x27|([^\s>]+))',
+    caseSensitive: false,
+  );
+  static final RegExp _secretSelectorPattern = RegExp(
+    r'key|token|secret|password|auth|session|credential',
+    caseSensitive: false,
+  );
+
+  /// True when a parsed element identity indicates a visible password or
+  /// secret-looking control (even if the guest page sent `coversSecret: false`).
+  static bool identityCoversSecret(AnnotateIdentity identity) {
+    if (_visibleSecretHtmlPattern.hasMatch(identity.html)) return true;
+    final tag = identity.tag;
+    if ((tag == 'input' || tag == 'textarea' || tag == 'select') &&
+        _secretSelectorPattern.hasMatch(identity.selector)) {
+      return true;
+    }
+    return false;
+  }
+
+  /// Defensively scrubs secret attribute values and secret `<input>` `value`
+  /// attributes in raw HTML received from an untrusted guest page.
+  static String redactUntrustedHtml(String html) {
+    if (html.isEmpty) return html;
+    var scrubbed = html.replaceAllMapped(_secretAttrValuePattern, (m) {
+      final attr = m.group(1)!;
+      // Preserve structural attribute names like `type="password"` or `name="csrf_token"`.
+      final lower = attr.toLowerCase();
+      if (lower == 'type' ||
+          lower == 'name' ||
+          lower == 'id' ||
+          lower == 'autocomplete') {
+        return m.group(0)!;
+      }
+      return '$attr="[redacted]"';
+    });
+    scrubbed = scrubbed.replaceAllMapped(_secretHtmlTagPattern, (m) {
+      final tagFragment = m.group(0)!;
+      return tagFragment.replaceAll(
+        _inputValueAttrPattern,
+        'value="[redacted]"',
+      );
+    });
+    scrubbed = scrubbed.replaceAllMapped(
+      _secretTextareaBodyPattern,
+      (m) => '${m.group(1)}[redacted]${m.group(3)}',
+    );
+    return scrubbed;
+  }
+
   /// Parses raw platform JS result from `drain()` into bounded bridge events.
   ///
   /// - Returns empty immediately when [annotateActive] is false.
@@ -82,12 +151,14 @@ abstract final class AgentBrowserAnnotateBridge {
         final rawIdentity = entry['identity'];
         if (rawIdentity is! Map) continue;
         final identity = _parseIdentity(rawIdentity);
+        final effectiveCoversSecret =
+            coversSecret || identityCoversSecret(identity);
         picksAccepted++;
         out.add(
           AnnotatePickElementEvent(
             rect: rect,
             identity: identity,
-            coversSecret: coversSecret,
+            coversSecret: effectiveCoversSecret,
           ),
         );
       }
@@ -120,7 +191,8 @@ abstract final class AgentBrowserAnnotateBridge {
     final tag = raw['tag'] is String ? raw['tag'] as String : 'div';
     final selector = raw['selector'] is String ? raw['selector'] as String : '';
     final text = raw['text'] is String ? raw['text'] as String : '';
-    final html = raw['html'] is String ? raw['html'] as String : '';
+    final rawHtml = raw['html'] is String ? raw['html'] as String : '';
+    final html = redactUntrustedHtml(rawHtml);
     final css = <String, String>{};
     final rawCss = raw['css'];
     if (rawCss is Map) {
