@@ -723,6 +723,13 @@ class CanonicalWire {
         return same({...params, 'submission_id': _newId()});
       case 'bot_relay.deliver':
         return same(_botDelivery(params));
+      case 'client.hello' || 'runtime.describe' || 'gateway.capabilities':
+        // Connection-scoped closed contracts that forbid `profile`.
+        if (!params.containsKey('profile')) return same();
+        return same({
+          for (final entry in params.entries)
+            if (entry.key != 'profile') entry.key: entry.value,
+        });
     }
     final owner = params['owner'];
     if (canonicalUnservedMethods.contains(method) ||

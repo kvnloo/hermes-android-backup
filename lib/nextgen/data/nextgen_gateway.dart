@@ -20,6 +20,7 @@ import '../../core/services/remote_files_client.dart';
 import '../../core/services/remote_workspace.dart';
 import '../../core/services/chat_presentation_state.dart';
 import '../../core/services/connection_mutation_barrier.dart';
+import '../../core/services/gateway_handshake.dart';
 import '../../core/services/gateway_wake_word.dart';
 import '../../core/services/gpt_live_conversation.dart';
 import '../../core/services/live_change_refresher.dart';
@@ -72,6 +73,12 @@ abstract interface class NgTrackedChat {
   bool get running;
   bool get hasOpenRequest;
   void dispose();
+}
+
+/// Optional replay cursor hook implemented by live chats so [NextGenGateway]
+/// can fold their watermarks into one `client.hello` round trip on reconnect.
+abstract interface class NgReplayCursorProvider {
+  HelloReplayCursor? get helloReplayCursor;
 }
 
 /// A server→client request (approval, clarify, sudo, secret…) routed to the
@@ -210,6 +217,84 @@ class NextGenGateway extends ChangeNotifier {
   Map<String, dynamic>? readyFrame;
   bool get sessionAuthority =>
       WsClient.readyFrameHasSessionAuthority(readyFrame);
+  bool get resumedHandshake =>
+      WsClient.readyFrameHasResumedHandshake(readyFrame);
+  bool get changeEventsAvailable =>
+      WsClient.readyFrameHasChangeEvents(readyFrame);
+  String? get skinEtag =>
+      _ws?.skinEtag ?? WsClient.readyFrameSkinEtag(readyFrame);
+  ClientCapabilities? get clientCapabilities => _ws?.clientCapabilities;
+  RuntimeDescription? get runtimeDescription => _ws?.runtimeDescription;
+  GatewayCapabilities? get gatewayCapabilities => _ws?.gatewayCapabilities;
+  Set<String> get canonicalCapabilities =>
+      _ws?.canonicalCapabilities ?? const <String>{};
+  bool hasCanonicalCapability(String capability) =>
+      _ws?.hasCanonicalCapability(capability) ?? false;
+  bool get supportsPluginRpc => _ws?.supportsPluginRpc ?? false;
+  bool get supportsSessionListCursor => _ws?.supportsSessionListCursor ?? false;
+  bool get supportsClientActivity => _ws?.supportsClientActivity ?? false;
+  bool get perSessionExclusiveSubmit => _ws?.perSessionExclusiveSubmit ?? false;
+  bool get supportsClarifyBatch => _ws?.supportsClarifyBatch ?? false;
+  bool get supportsProjectSessionsPaging =>
+      _ws?.supportsProjectSessionsPaging ?? false;
+
+  /// Reads canonical authority capabilities via `runtime.describe`, notifying
+  /// listeners once resolved. Returns `null` cleanly on older gateways.
+  Future<RuntimeDescription?> describeRuntime() async {
+    final ws = _ws;
+    if (ws == null || !ws.isConnected) return null;
+    final previous = ws.runtimeDescription;
+    final description = await ws.describeRuntime();
+    if (!_disposed && description != null && description != previous) {
+      notifyListeners();
+    }
+    return description;
+  }
+
+  /// Reads build-level gateway capabilities via `gateway.capabilities`,
+  /// notifying listeners once resolved. Returns `null` cleanly on older
+  /// gateways.
+  Future<GatewayCapabilities?> fetchGatewayCapabilities() async {
+    final ws = _ws;
+    if (ws == null || !ws.isConnected) return null;
+    final previous = ws.gatewayCapabilities;
+    final caps = await ws.fetchGatewayCapabilities();
+    if (!_disposed && caps != null && caps != previous) {
+      notifyListeners();
+    }
+    return caps;
+  }
+
+  /// Per-session replay windows delivered by the latest folded `client.hello`
+  /// handshake, consumed once per session by `_catchUp`.
+  final Map<String, SessionReplaySnapshot> _foldedReplays = {};
+
+  /// Consumes and returns the folded `client.hello` replay window for
+  /// [sessionId], or null when none was folded (older gateway, fallback, or
+  /// already consumed).
+  SessionReplaySnapshot? takeFoldedReplay(String sessionId) =>
+      _foldedReplays.remove(sessionId);
+
+  ClientHelloRequest _buildHelloRequest() {
+    final cursors = <HelloReplayCursor>[];
+    final seen = <String>{};
+    for (final chat in _trackedChats.whereType<NgReplayCursorProvider>()) {
+      final cursor = chat.helloReplayCursor;
+      if (cursor == null || !seen.add(cursor.sessionId)) continue;
+      cursors.add(cursor);
+    }
+    String? procEpoch;
+    final params = readyFrame?['params'];
+    final payload = params is Map ? params['payload'] : null;
+    if (payload is Map && payload['replay_epoch'] is String) {
+      procEpoch = payload['replay_epoch'] as String;
+    }
+    return ClientHelloRequest(
+      serverRequests: true,
+      replayEpoch: procEpoch,
+      cursors: cursors,
+    );
+  }
 
   final _events = StreamController<StreamEvent>.broadcast();
   final _requests = StreamController<NgServerRequest>.broadcast();
@@ -378,6 +463,7 @@ class NextGenGateway extends ChangeNotifier {
   /// The socket is gone: its requests can no longer be answered on it.
   void _forgetSocket() {
     _ws = null;
+    _foldedReplays.clear();
     _rememberDropped();
     openRequests.clear();
     _openPreviewRequests.clear();
@@ -972,6 +1058,17 @@ class NextGenGateway extends ChangeNotifier {
         client.onStreamEvent = _onSocketEvent;
         client.onServerRequest = acceptServerRequest;
         client.onAgentBrowserRequest = acceptPreviewRequest;
+        client.buildHelloRequest = _buildHelloRequest;
+        client.onHelloResult = (handshake) {
+          _foldedReplays.clear();
+          for (final snap in handshake.perSessionReplay) {
+            _foldedReplays[snap.sessionId] = snap;
+          }
+          if (!_disposed) notifyListeners();
+        };
+        client.onHelloUnsupported = () {
+          _foldedReplays.clear();
+        };
         client.onConnectionClosed = () {
           if (!closed.isCompleted) closed.complete();
         };
@@ -983,6 +1080,18 @@ class NextGenGateway extends ChangeNotifier {
         }
         readyFrame = ready;
         _ws = client;
+        if (client.resumedHandshake) {
+          await client.handshakeCompleted.timeout(
+            const Duration(seconds: 5),
+            onTimeout: () {},
+          );
+          if (!_running || _disposed || !identical(_ws, client)) {
+            client.close();
+            return;
+          }
+          unawaited(describeRuntime());
+          unawaited(fetchGatewayCapabilities());
+        }
         _connectedAt = DateTime.now();
         _ticketRejections = 0;
         _set(const NgConnectionState(NgConnectionPhase.connected));

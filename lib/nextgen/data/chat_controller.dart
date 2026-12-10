@@ -23,6 +23,7 @@ import '../../core/render/setup_beat.dart';
 import '../../core/services/attachment_draft_service.dart';
 import '../../core/services/chat_kanban_dock.dart';
 import '../../core/services/completion_cue_player.dart';
+import '../../core/services/gateway_handshake.dart';
 import '../../core/services/live_change_refresher.dart';
 import '../../core/services/remote_workspace.dart';
 import '../../core/services/system_sleep_gate.dart';
@@ -740,7 +741,8 @@ class NgUsage {
   }
 }
 
-class NgChatController extends ChangeNotifier implements NgTrackedChat {
+class NgChatController extends ChangeNotifier
+    implements NgTrackedChat, NgReplayCursorProvider {
   NgChatController(
     this.gateway, {
     String? sessionId,
@@ -1846,6 +1848,31 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     return epoch is String && epoch.isNotEmpty ? epoch : null;
   }
 
+  @override
+  HelloReplayCursor? get helloReplayCursor {
+    final rt = runtimeId;
+    if (_disposed || rt == null || rt.isEmpty) return null;
+    final cursor = _cursor;
+    if (cursor != null) {
+      return HelloReplayCursor(
+        sessionId: rt,
+        lastSeen: cursor.sequence,
+        epoch: cursor.epoch,
+        profile: gateway.profile,
+      );
+    }
+    final lastSeq = _lastSeq;
+    if (lastSeq != null) {
+      return HelloReplayCursor(
+        sessionId: rt,
+        lastSeen: lastSeq,
+        epoch: _seqEpoch,
+        profile: gateway.profile,
+      );
+    }
+    return null;
+  }
+
   /// Takes a canonical snapshot's watermark as the cursor: frames it covers
   /// are not applied again, and an earlier stream's frames are dropped.
   void _acceptSnapshot(Map<String, dynamic> snapshot) {
@@ -2022,26 +2049,47 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (rt != null && gateway.sessionAuthority) {
       final cursor = _cursor;
       if (cursor != null) {
-        try {
-          final known = gateway.openRequestIdsFor([rt, storedId]);
-          final reply = await gateway.call('session.events.since', {
-            'session_id': rt,
-            'replay_epoch': cursor.epoch,
-            'last_sequence': cursor.sequence,
-          });
-          missed = ngParseCanonicalReplay(
-            reply,
-            rt,
-            cursor.epoch,
-            cursor.sequence,
-          );
-          gateway.reconcileOpenRequests(
-            reply['open_requests'],
-            known: known,
-            listsPrompts: false,
-          );
-        } catch (_) {
-          missed = null; // replay unavailable, or the link went again
+        final folded = gateway.takeFoldedReplay(rt);
+        if (folded != null) {
+          if (folded.error == 'not_found') {
+            // Mirror Desktop's json-rpc-gateway.ts:964: drop gone cursor so
+            // future reconnects stop asking for it.
+            _dropCursor(true);
+            missed = null;
+          } else if (folded.error != null ||
+              folded.truncated ||
+              folded.snapshotRequired) {
+            missed = null;
+          } else {
+            missed = ngParseCanonicalReplay(
+              folded.raw,
+              rt,
+              cursor.epoch,
+              cursor.sequence,
+            );
+          }
+        } else {
+          try {
+            final known = gateway.openRequestIdsFor([rt, storedId]);
+            final reply = await gateway.call('session.events.since', {
+              'session_id': rt,
+              'replay_epoch': cursor.epoch,
+              'last_sequence': cursor.sequence,
+            });
+            missed = ngParseCanonicalReplay(
+              reply,
+              rt,
+              cursor.epoch,
+              cursor.sequence,
+            );
+            gateway.reconcileOpenRequests(
+              reply['open_requests'],
+              known: known,
+              listsPrompts: false,
+            );
+          } catch (_) {
+            missed = null; // replay unavailable, or the link went again
+          }
         }
       }
     } else if (rt != null) {
