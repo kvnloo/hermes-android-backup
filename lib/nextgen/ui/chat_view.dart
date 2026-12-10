@@ -4491,7 +4491,7 @@ class _NgChatViewState extends State<NgChatView>
                       key: ObjectKey(chat),
                       layout: _status,
                       usage: _usageReading,
-                      meterDetail: PromptCacheStatus(
+                      cacheStatus: PromptCacheStatus(
                         until: chat.promptCacheWarmUntil,
                         turnStartedAt:
                             chat.running && !_status.visible('running-timer')

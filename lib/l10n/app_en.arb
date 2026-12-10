@@ -14831,5 +14831,16 @@
   "@ng_h1mg_room_migration_outgoing_banner": {"placeholders": {"replacement": {"type": "String"}, "removed": {"type": "String"}}},
   "ng_h1mg_room_migration_open_replacement_action": "Open replacement",
   "ng_h1mg_room_migration_storage_failed": "Could not save room migration state on this device. Retry when device storage is available.",
-  "ng_h1mg_room_migration_identity_unavailable": "Could not verify this connection's client certificate or credential identity for room migration."
+  "ng_h1mg_room_migration_identity_unavailable": "Could not verify this connection's client certificate or credential identity for room migration.",
+  "ng_cacheui_warm": "Cache warm · {time}",
+  "@ng_cacheui_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_cacheui_cold": "Cache cold",
+  "ng_cacheui_warm_semantics": "Prompt cache warm, {time} remaining",
+  "@ng_cacheui_warm_semantics": {"placeholders": {"time": {"type": "String"}}},
+  "ng_cacheui_cold_semantics": "Prompt cache cold",
+  "ng_cacheui_setting_status_title": "Prompt cache status",
+  "ng_cacheui_setting_status_subtitle": "Show whether the prompt cache is warm or cold above the context meter",
+  "ng_cacheui_setting_animate_title": "Animate cache icon",
+  "ng_cacheui_setting_animate_subtitle": "Play subtle flame and snowflake motion on the cache icon",
+  "ng_cacheui_setting_animate_disabled_hint": "Turn on Prompt cache status to animate the icon"
 }

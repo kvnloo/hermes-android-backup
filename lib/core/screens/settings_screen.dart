@@ -12,6 +12,7 @@ import '../utils/platform_capabilities.dart';
 import '../widgets/completion_sound_settings.dart';
 import '../widgets/recent_notifications_sheet.dart';
 import '../services/locale_preference.dart';
+import '../services/prompt_cache_ui_preference.dart';
 import 'provider_oauth_screen.dart';
 import '../services/config_backup_io.dart';
 import '../services/config_backup_service.dart';
@@ -204,6 +205,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
           terms: (l) =>
               '${l.appearance_chat_font} ${l.appearance_terminal_font} ${l.appearance_tour_direction_title} ${l.appearance_inline_embeds} ${l.appearance_pet_companion} ${l.appearance_radio} ${l.appearance_replay_tour}',
           builder: (_) => PresentationSettingsPanel(preferences: prefs),
+        ),
+        SettingsItem(
+          id: 'chat.prompt_cache_status',
+          category: SettingsCategory.chat,
+          title: (l) => l.ng_cacheui_setting_status_title,
+          summary: (l) => l.ng_cacheui_setting_status_title,
+          terms: (l) =>
+              '${l.ng_cacheui_setting_status_title} '
+              '${l.ng_cacheui_setting_status_subtitle} '
+              '${l.ng_cacheui_setting_animate_title} '
+              '${l.ng_cacheui_setting_animate_subtitle}',
+          targets: [
+            SettingsTarget(
+              'chat.prompt_cache_status.show',
+              (l) => l.ng_cacheui_setting_status_title,
+              const ValueKey('settings-prompt-cache-status-switch'),
+            ),
+            SettingsTarget(
+              'chat.prompt_cache_status.animate',
+              (l) => l.ng_cacheui_setting_animate_title,
+              const ValueKey('settings-prompt-cache-animation-switch'),
+            ),
+          ],
+          builder: (_) => _PromptCacheSettingsCard(preferences: prefs),
         ),
         if (!isParkedAutomotive) ...[
           SettingsItem(
@@ -577,6 +602,86 @@ class _BargeInToggle extends StatelessWidget {
           onChanged: (on) => unawaited(BargeInPreferenceStore.setEnabled(on)),
         ),
       ),
+    );
+  }
+}
+
+class _PromptCacheSettingsCard extends StatefulWidget {
+  const _PromptCacheSettingsCard({required this.preferences});
+
+  final SharedPreferences preferences;
+
+  @override
+  State<_PromptCacheSettingsCard> createState() =>
+      _PromptCacheSettingsCardState();
+}
+
+class _PromptCacheSettingsCardState extends State<_PromptCacheSettingsCard> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.preferences.containsKey(
+          PromptCacheUiPreferenceStore.statusStorageKey,
+        ) ||
+        widget.preferences.containsKey(
+          PromptCacheUiPreferenceStore.animationStorageKey,
+        )) {
+      PromptCacheUiPreferenceStore.loadFromPrefs(widget.preferences);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        promptCacheStatusEnabled,
+        promptCacheAnimationEnabled,
+      ]),
+      builder: (context, _) {
+        final statusEnabled = promptCacheStatusEnabled.value;
+        final animateEnabled = promptCacheAnimationEnabled.value;
+        return Card(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SwitchListTile(
+                key: const ValueKey('settings-prompt-cache-status-switch'),
+                secondary: const Icon(Icons.local_fire_department_outlined),
+                title: Text(l.ng_cacheui_setting_status_title),
+                subtitle: Text(l.ng_cacheui_setting_status_subtitle),
+                value: statusEnabled,
+                onChanged: (on) => unawaited(
+                  PromptCacheUiPreferenceStore.setStatusEnabled(
+                    on,
+                    widget.preferences,
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              SwitchListTile(
+                key: const ValueKey('settings-prompt-cache-animation-switch'),
+                secondary: const Icon(Icons.motion_photos_on_outlined),
+                title: Text(l.ng_cacheui_setting_animate_title),
+                subtitle: Text(
+                  statusEnabled
+                      ? l.ng_cacheui_setting_animate_subtitle
+                      : l.ng_cacheui_setting_animate_disabled_hint,
+                ),
+                value: animateEnabled,
+                onChanged: statusEnabled
+                    ? (on) => unawaited(
+                        PromptCacheUiPreferenceStore.setAnimationEnabled(
+                          on,
+                          widget.preferences,
+                        ),
+                      )
+                    : null,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

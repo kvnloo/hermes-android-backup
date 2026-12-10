@@ -20233,4 +20233,38 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_identity_unavailable =>
       'Не удалось проверить клиентский сертификат или учетные данные этого подключения для переноса комнаты.';
+
+  @override
+  String ng_cacheui_warm(String time) {
+    return 'Кэш тёплый · $time';
+  }
+
+  @override
+  String get ng_cacheui_cold => 'Кэш холодный';
+
+  @override
+  String ng_cacheui_warm_semantics(String time) {
+    return 'Кэш промпта тёплый, осталось $time';
+  }
+
+  @override
+  String get ng_cacheui_cold_semantics => 'Кэш промпта холодный';
+
+  @override
+  String get ng_cacheui_setting_status_title => 'Состояние кэша промпта';
+
+  @override
+  String get ng_cacheui_setting_status_subtitle =>
+      'Показывать над шкалой контекста, тёплый кэш промпта или холодный';
+
+  @override
+  String get ng_cacheui_setting_animate_title => 'Анимация значка кэша';
+
+  @override
+  String get ng_cacheui_setting_animate_subtitle =>
+      'Плавная анимация пламени и снежинки на значке кэша';
+
+  @override
+  String get ng_cacheui_setting_animate_disabled_hint =>
+      'Включите состояние кэша промпта, чтобы анимировать значок';
 }

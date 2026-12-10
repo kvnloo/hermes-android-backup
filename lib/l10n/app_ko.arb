@@ -8659,5 +8659,14 @@
   "ng_h1mg_room_migration_outgoing_banner": "이 방의 대체 방({replacement})이 시작되었습니다({removed} 제외).",
   "ng_h1mg_room_migration_open_replacement_action": "대체 방 열기",
   "ng_h1mg_room_migration_storage_failed": "이 기기에 룸 마이그레이션 상태를 저장하지 못했습니다. 기기 저장소를 사용할 수 있을 때 다시 시도하세요.",
-  "ng_h1mg_room_migration_identity_unavailable": "룸 마이그레이션을 위해 이 연결의 클라이언트 인증서 또는 자격 증명 ID를 확인할 수 없습니다."
+  "ng_h1mg_room_migration_identity_unavailable": "룸 마이그레이션을 위해 이 연결의 클라이언트 인증서 또는 자격 증명 ID를 확인할 수 없습니다.",
+  "ng_cacheui_warm": "캐시 활성 · {time}",
+  "ng_cacheui_cold": "캐시 만료",
+  "ng_cacheui_warm_semantics": "프롬프트 캐시 활성, {time} 남음",
+  "ng_cacheui_cold_semantics": "프롬프트 캐시 만료",
+  "ng_cacheui_setting_status_title": "프롬프트 캐시 상태",
+  "ng_cacheui_setting_status_subtitle": "컨텍스트 미터 위에 프롬프트 캐시 활성 또는 만료 상태를 표시합니다",
+  "ng_cacheui_setting_animate_title": "캐시 아이콘 애니메이션",
+  "ng_cacheui_setting_animate_subtitle": "캐시 아이콘에 은은한 불꽃과 눈꽃 움직임을 표시합니다",
+  "ng_cacheui_setting_animate_disabled_hint": "아이콘을 애니메이션하려면 프롬프트 캐시 상태를 켜세요"
 }

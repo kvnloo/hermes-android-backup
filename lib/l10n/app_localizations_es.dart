@@ -20287,4 +20287,38 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_identity_unavailable =>
       'No se pudo verificar el certificado de cliente o la identidad de credenciales de esta conexión para la migración de la sala.';
+
+  @override
+  String ng_cacheui_warm(String time) {
+    return 'Caché activa · $time';
+  }
+
+  @override
+  String get ng_cacheui_cold => 'Caché fría';
+
+  @override
+  String ng_cacheui_warm_semantics(String time) {
+    return 'Caché del prompt activa, quedan $time';
+  }
+
+  @override
+  String get ng_cacheui_cold_semantics => 'Caché del prompt fría';
+
+  @override
+  String get ng_cacheui_setting_status_title => 'Estado de la caché del prompt';
+
+  @override
+  String get ng_cacheui_setting_status_subtitle =>
+      'Muestra sobre el medidor de contexto si la caché del prompt está activa o fría';
+
+  @override
+  String get ng_cacheui_setting_animate_title => 'Animar icono de caché';
+
+  @override
+  String get ng_cacheui_setting_animate_subtitle =>
+      'Reproducir un movimiento sutil de llama y copo de nieve en el icono de caché';
+
+  @override
+  String get ng_cacheui_setting_animate_disabled_hint =>
+      'Activa el estado de la caché del prompt para animar el icono';
 }

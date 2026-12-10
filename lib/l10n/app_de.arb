@@ -8659,5 +8659,14 @@
   "ng_h1mg_room_migration_outgoing_banner": "Für diesen Raum wurde ein Ersatzraum ({replacement}) gestartet (ohne {removed}).",
   "ng_h1mg_room_migration_open_replacement_action": "Ersatzraum öffnen",
   "ng_h1mg_room_migration_storage_failed": "Der Raummigrationsstatus konnte auf diesem Gerät nicht gespeichert werden. Versuche es erneut, sobald der Gerätespeicher verfügbar ist.",
-  "ng_h1mg_room_migration_identity_unavailable": "Das Client-Zertifikat oder die Anmeldeidentität dieser Verbindung konnte für die Raummigration nicht überprüft werden."
+  "ng_h1mg_room_migration_identity_unavailable": "Das Client-Zertifikat oder die Anmeldeidentität dieser Verbindung konnte für die Raummigration nicht überprüft werden.",
+  "ng_cacheui_warm": "Cache warm · {time}",
+  "ng_cacheui_cold": "Cache kalt",
+  "ng_cacheui_warm_semantics": "Prompt-Cache warm, noch {time}",
+  "ng_cacheui_cold_semantics": "Prompt-Cache kalt",
+  "ng_cacheui_setting_status_title": "Prompt-Cache-Status",
+  "ng_cacheui_setting_status_subtitle": "Über der Kontextanzeige einblenden, ob der Prompt-Cache warm oder kalt ist",
+  "ng_cacheui_setting_animate_title": "Cache-Symbol animieren",
+  "ng_cacheui_setting_animate_subtitle": "Dezente Flammen- und Schneeflockenbewegung am Cache-Symbol abspielen",
+  "ng_cacheui_setting_animate_disabled_hint": "Prompt-Cache-Status aktivieren, um das Symbol zu animieren"
 }

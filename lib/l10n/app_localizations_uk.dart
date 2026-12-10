@@ -20224,4 +20224,38 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_identity_unavailable =>
       'Не вдалося перевірити клієнтський сертифікат або облікові дані цього підключення для перенесення кімнати.';
+
+  @override
+  String ng_cacheui_warm(String time) {
+    return 'Кеш теплий · $time';
+  }
+
+  @override
+  String get ng_cacheui_cold => 'Кеш холодний';
+
+  @override
+  String ng_cacheui_warm_semantics(String time) {
+    return 'Кеш запиту теплий, залишилося $time';
+  }
+
+  @override
+  String get ng_cacheui_cold_semantics => 'Кеш запиту холодний';
+
+  @override
+  String get ng_cacheui_setting_status_title => 'Стан кешу запиту';
+
+  @override
+  String get ng_cacheui_setting_status_subtitle =>
+      'Показувати над шкалою контексту, теплий кеш запиту чи холодний';
+
+  @override
+  String get ng_cacheui_setting_animate_title => 'Анімація значка кешу';
+
+  @override
+  String get ng_cacheui_setting_animate_subtitle =>
+      'Легка анімація полум’я та сніжинки на значку кешу';
+
+  @override
+  String get ng_cacheui_setting_animate_disabled_hint =>
+      'Увімкніть стан кешу запиту, щоб анімувати значок';
 }

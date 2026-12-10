@@ -20287,6 +20287,40 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_identity_unavailable =>
       'Não foi possível verificar o certificado de cliente ou a identidade das credenciais desta ligação para a migração da sala.';
+
+  @override
+  String ng_cacheui_warm(String time) {
+    return 'Cache ativa · $time';
+  }
+
+  @override
+  String get ng_cacheui_cold => 'Cache fria';
+
+  @override
+  String ng_cacheui_warm_semantics(String time) {
+    return 'Cache do prompt ativa, $time restantes';
+  }
+
+  @override
+  String get ng_cacheui_cold_semantics => 'Cache do prompt fria';
+
+  @override
+  String get ng_cacheui_setting_status_title => 'Estado da cache do prompt';
+
+  @override
+  String get ng_cacheui_setting_status_subtitle =>
+      'Mostrar acima do medidor de contexto se a cache do prompt está ativa ou fria';
+
+  @override
+  String get ng_cacheui_setting_animate_title => 'Animar ícone da cache';
+
+  @override
+  String get ng_cacheui_setting_animate_subtitle =>
+      'Reproduzir movimento subtil de chama e floco de neve no ícone da cache';
+
+  @override
+  String get ng_cacheui_setting_animate_disabled_hint =>
+      'Ative o estado da cache do prompt para animar o ícone';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -40543,4 +40577,38 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_h1mg_room_migration_identity_unavailable =>
       'Não foi possível verificar o certificado de cliente ou a identidade das credenciais desta conexão para a migração da sala.';
+
+  @override
+  String ng_cacheui_warm(String time) {
+    return 'Cache ativo · $time';
+  }
+
+  @override
+  String get ng_cacheui_cold => 'Cache frio';
+
+  @override
+  String ng_cacheui_warm_semantics(String time) {
+    return 'Cache do prompt ativo, $time restantes';
+  }
+
+  @override
+  String get ng_cacheui_cold_semantics => 'Cache do prompt frio';
+
+  @override
+  String get ng_cacheui_setting_status_title => 'Status do cache do prompt';
+
+  @override
+  String get ng_cacheui_setting_status_subtitle =>
+      'Mostrar acima do medidor de contexto se o cache do prompt está ativo ou frio';
+
+  @override
+  String get ng_cacheui_setting_animate_title => 'Animar ícone do cache';
+
+  @override
+  String get ng_cacheui_setting_animate_subtitle =>
+      'Exibir movimento sutil de chama e floco de neve no ícone do cache';
+
+  @override
+  String get ng_cacheui_setting_animate_disabled_hint =>
+      'Ative o status do cache do prompt para animar o ícone';
 }
