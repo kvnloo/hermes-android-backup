@@ -4628,6 +4628,16 @@ class _BotRoomScreenState extends State<BotRoomScreen>
           ),
         ),
       );
+    } on RoomMigrationStorageException {
+      if (mounted) {
+        setState(() => _actionError = l.ng_h1mg_room_migration_storage_failed);
+      }
+    } on RoomMigrationCredentialIdentityException {
+      if (mounted) {
+        setState(
+          () => _actionError = l.ng_h1mg_room_migration_identity_unavailable,
+        );
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _actionError = l.ng_h1mg_room_action_failed('$e'));
@@ -4736,6 +4746,11 @@ class _BotRoomScreenState extends State<BotRoomScreen>
           setState(() {
             _migrationActionError = l.ng_h1mg_room_migration_owner_switched;
           });
+        case MigrationCompletionStatus.abortedPersistenceFailed:
+          setState(() {
+            _migrationActionError = l.ng_h1mg_room_migration_storage_failed;
+          });
+          await _load();
         case MigrationCompletionStatus.refused:
           final reason = res.error is RoomRefusal
               ? (res.error as RoomRefusal).message
@@ -4749,11 +4764,26 @@ class _BotRoomScreenState extends State<BotRoomScreen>
           await _load();
         case MigrationCompletionStatus.uncertain:
           setState(() {
-            _migrationActionError = l.ng_h1mg_room_migration_uncertain_disband(
-              record.originalRoomName,
-            );
+            _migrationActionError =
+                res.error is RoomMigrationStorageException
+                ? l.ng_h1mg_room_migration_storage_failed
+                : l.ng_h1mg_room_migration_uncertain_disband(
+                    record.originalRoomName,
+                  );
           });
           await _load();
+      }
+    } on RoomMigrationStorageException {
+      if (mounted) {
+        setState(() {
+          _migrationActionError = l.ng_h1mg_room_migration_storage_failed;
+        });
+      }
+    } on RoomMigrationCredentialIdentityException {
+      if (mounted) {
+        setState(() {
+          _migrationActionError = l.ng_h1mg_room_migration_identity_unavailable;
+        });
       }
     } catch (_) {
       if (mounted) {
@@ -4850,6 +4880,20 @@ class _BotRoomScreenState extends State<BotRoomScreen>
       );
       if (!mounted || !_owns(target)) return;
       await _load();
+    } on RoomMigrationStorageException {
+      if (mounted) {
+        setState(
+          () => _migrationActionError =
+              context.sharedL10n.ng_h1mg_room_migration_storage_failed,
+        );
+      }
+    } on RoomMigrationCredentialIdentityException {
+      if (mounted) {
+        setState(
+          () => _migrationActionError =
+              context.sharedL10n.ng_h1mg_room_migration_identity_unavailable,
+        );
+      }
     } catch (e) {
       if (mounted) {
         setState(
@@ -5045,10 +5089,24 @@ class _BotRoomScreenState extends State<BotRoomScreen>
         homeConnection: widget.connection,
         openPeerSession: widget.openPeerSession,
       );
-      var migrationRecord = await coordinator.loadMigrationForReplacementRoom(
-        homeTarget: target,
-        replacementRoomId: state.room.roomId,
-      );
+      RoomMigrationRecord? migrationRecord;
+      String? migrationLoadError;
+      try {
+        migrationRecord = await coordinator.loadMigrationForReplacementRoom(
+          homeTarget: target,
+          replacementRoomId: state.room.roomId,
+        );
+      } on RoomMigrationStorageException {
+        if (mounted) {
+          migrationLoadError =
+              context.sharedL10n.ng_h1mg_room_migration_storage_failed;
+        }
+      } on RoomMigrationCredentialIdentityException {
+        if (mounted) {
+          migrationLoadError =
+              context.sharedL10n.ng_h1mg_room_migration_identity_unavailable;
+        }
+      }
       if (!_owns(target)) return;
       MigrationReplacementReadiness? migrationReadiness;
       MigrationOriginalCheck? migrationOriginalCheck;
@@ -5078,7 +5136,20 @@ class _BotRoomScreenState extends State<BotRoomScreen>
             migrationReadiness = null;
             migrationOriginalCheck = null;
           } else {
+            migrationRecord = reconciled.record ?? loadedMigration;
             migrationOriginalCheck = reconciled.originalCheck;
+          }
+        } on RoomMigrationStorageException {
+          if (!_owns(target)) return;
+          if (mounted) {
+            migrationOriginalError =
+                context.sharedL10n.ng_h1mg_room_migration_storage_failed;
+          }
+        } on RoomMigrationCredentialIdentityException {
+          if (!_owns(target)) return;
+          if (mounted) {
+            migrationOriginalError =
+                context.sharedL10n.ng_h1mg_room_migration_identity_unavailable;
           }
         } on WorkspaceException catch (e) {
           if (!_owns(target)) return;
@@ -5101,11 +5172,23 @@ class _BotRoomScreenState extends State<BotRoomScreen>
         }
       }
       RoomMigrationRecord? outgoingMigration;
-      if (migrationRecord == null) {
-        outgoingMigration = await coordinator.loadMigrationForOriginalRoom(
-          homeTarget: target,
-          originalRoomId: state.room.roomId,
-        );
+      if (migrationRecord == null && migrationLoadError == null) {
+        try {
+          outgoingMigration = await coordinator.loadMigrationForOriginalRoom(
+            homeTarget: target,
+            originalRoomId: state.room.roomId,
+          );
+        } on RoomMigrationStorageException {
+          if (mounted) {
+            migrationLoadError =
+                context.sharedL10n.ng_h1mg_room_migration_storage_failed;
+          }
+        } on RoomMigrationCredentialIdentityException {
+          if (mounted) {
+            migrationLoadError =
+                context.sharedL10n.ng_h1mg_room_migration_identity_unavailable;
+          }
+        }
         if (!_owns(target)) return;
       }
       if (!_owns(target)) return;
@@ -5121,6 +5204,9 @@ class _BotRoomScreenState extends State<BotRoomScreen>
         _migrationOriginalCheck = migrationOriginalCheck;
         _migrationOriginalCheckError = migrationOriginalError;
         _outgoingMigrationRecord = outgoingMigration;
+        if (migrationLoadError != null) {
+          _actionError = migrationLoadError;
+        }
         if (completedMigrationBanner != null) {
           _banner = completedMigrationBanner;
           _migrationActionError = null;

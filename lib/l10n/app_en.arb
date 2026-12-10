@@ -14829,5 +14829,7 @@
   "@ng_h1mg_room_migration_original_probe_failed": {"placeholders": {"original": {"type": "String"}, "reason": {"type": "String"}}},
   "ng_h1mg_room_migration_outgoing_banner": "A replacement room ({replacement}) was started for this room (removing {removed}).",
   "@ng_h1mg_room_migration_outgoing_banner": {"placeholders": {"replacement": {"type": "String"}, "removed": {"type": "String"}}},
-  "ng_h1mg_room_migration_open_replacement_action": "Open replacement"
+  "ng_h1mg_room_migration_open_replacement_action": "Open replacement",
+  "ng_h1mg_room_migration_storage_failed": "Could not save room migration state on this device. Retry when device storage is available.",
+  "ng_h1mg_room_migration_identity_unavailable": "Could not verify this connection's client certificate or credential identity for room migration."
 }

@@ -19009,6 +19009,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1mg_room_migration_open_replacement_action => '打开替代房间';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      '无法在此设备上保存群聊迁移状态。请在设备存储可用时重试。';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      '无法验证此连接的客户端证书或凭据身份以进行群聊迁移。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38016,6 +38024,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1mg_room_migration_open_replacement_action => '打开替代房间';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      '无法在此设备上保存群聊迁移状态。请在设备存储可用时重试。';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      '无法验证此连接的客户端证书或凭据身份以进行群聊迁移。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -57033,4 +57049,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1mg_room_migration_open_replacement_action => '開啟替代房間';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      '無法在此裝置上儲存群聊遷移狀態。請在裝置儲存空間可用時重試。';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      '無法驗證此連線的用戶端憑證或憑證身分以進行群聊遷移。';
 }

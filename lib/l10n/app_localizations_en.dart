@@ -19984,4 +19984,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_open_replacement_action =>
       'Open replacement';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'Could not save room migration state on this device. Retry when device storage is available.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'Could not verify this connection\'s client certificate or credential identity for room migration.';
 }

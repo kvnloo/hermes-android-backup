@@ -20279,4 +20279,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_open_replacement_action =>
       'Abrir reemplazo';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'No se pudo guardar el estado de migración de la sala en este dispositivo. Vuelve a intentarlo cuando el almacenamiento del dispositivo esté disponible.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'No se pudo verificar el certificado de cliente o la identidad de credenciales de esta conexión para la migración de la sala.';
 }

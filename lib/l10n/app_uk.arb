@@ -8773,5 +8773,7 @@
   "ng_h1mg_room_migration_replacement_disbanded": "Цю замінну кімнату розпущено, тому завершити міграцію звідси неможливо.",
   "ng_h1mg_room_migration_original_probe_failed": "Не вдалося перевірити початкову кімнату {original}: {reason}. Повторіть перевірку.",
   "ng_h1mg_room_migration_outgoing_banner": "Для цієї кімнати розпочато замінну кімнату ({replacement}, без {removed}).",
-  "ng_h1mg_room_migration_open_replacement_action": "Відкрити заміну"
+  "ng_h1mg_room_migration_open_replacement_action": "Відкрити заміну",
+  "ng_h1mg_room_migration_storage_failed": "Не вдалося зберегти стан перенесення кімнати на цьому пристрої. Повторіть спробу, коли сховище пристрою стане доступним.",
+  "ng_h1mg_room_migration_identity_unavailable": "Не вдалося перевірити клієнтський сертифікат або облікові дані цього підключення для перенесення кімнати."
 }

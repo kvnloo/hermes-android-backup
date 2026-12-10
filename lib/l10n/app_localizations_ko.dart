@@ -19410,4 +19410,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1mg_room_migration_open_replacement_action => '대체 방 열기';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      '이 기기에 룸 마이그레이션 상태를 저장하지 못했습니다. 기기 저장소를 사용할 수 있을 때 다시 시도하세요.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      '룸 마이그레이션을 위해 이 연결의 클라이언트 인증서 또는 자격 증명 ID를 확인할 수 없습니다.';
 }

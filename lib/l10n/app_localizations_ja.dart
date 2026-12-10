@@ -19406,4 +19406,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1mg_room_migration_open_replacement_action => '代替ルームを開く';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'このデバイスにルーム移行状態を保存できませんでした。デバイスストレージが利用可能になったら再試行してください。';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'ルーム移行のために、この接続のクライアント証明書または認証情報IDを確認できませんでした。';
 }

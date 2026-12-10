@@ -19959,4 +19959,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1mg_room_migration_open_replacement_action => 'فتح البديلة';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'تعذر حفظ حالة ترحيل الغرفة على هذا الجهاز. أعد المحاولة عندما تتوفر مساحة تخزين الجهاز.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'تعذر التحقق من شهادة العميل أو هوية بيانات الاعتماد لهذا الاتصال من أجل ترحيل الغرفة.';
 }

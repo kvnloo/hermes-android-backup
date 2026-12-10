@@ -20279,6 +20279,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_open_replacement_action =>
       'Abrir substituição';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'Não foi possível guardar o estado da migração da sala neste dispositivo. Tente novamente quando o armazenamento do dispositivo estiver disponível.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'Não foi possível verificar o certificado de cliente ou a identidade das credenciais desta ligação para a migração da sala.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -40527,4 +40535,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_h1mg_room_migration_open_replacement_action =>
       'Abrir substituta';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'Não foi possível salvar o estado da migração da sala neste dispositivo. Tente novamente quando o armazenamento do dispositivo estiver disponível.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'Não foi possível verificar o certificado de cliente ou a identidade das credenciais desta conexão para a migração da sala.';
 }

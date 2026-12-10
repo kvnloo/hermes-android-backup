@@ -8657,5 +8657,7 @@
   "ng_h1mg_room_migration_replacement_disbanded": "この代替ルームは解散されたため、ここから移行を完了できません。",
   "ng_h1mg_room_migration_original_probe_failed": "元のルーム {original} を確認できませんでした: {reason}。再試行して状態を確認してください。",
   "ng_h1mg_room_migration_outgoing_banner": "このルームの代替ルーム ({replacement}) が開始されています ({removed} を除外)。",
-  "ng_h1mg_room_migration_open_replacement_action": "代替ルームを開く"
+  "ng_h1mg_room_migration_open_replacement_action": "代替ルームを開く",
+  "ng_h1mg_room_migration_storage_failed": "このデバイスにルーム移行状態を保存できませんでした。デバイスストレージが利用可能になったら再試行してください。",
+  "ng_h1mg_room_migration_identity_unavailable": "ルーム移行のために、この接続のクライアント証明書または認証情報IDを確認できませんでした。"
 }

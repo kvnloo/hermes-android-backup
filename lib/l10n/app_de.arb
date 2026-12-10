@@ -8657,5 +8657,7 @@
   "ng_h1mg_room_migration_replacement_disbanded": "Dieser Ersatzraum wurde aufgelöst, daher kann die Migration von hier aus nicht abgeschlossen werden.",
   "ng_h1mg_room_migration_original_probe_failed": "Ursprünglicher Raum {original} konnte nicht überprüft werden: {reason}. Erneut prüfen.",
   "ng_h1mg_room_migration_outgoing_banner": "Für diesen Raum wurde ein Ersatzraum ({replacement}) gestartet (ohne {removed}).",
-  "ng_h1mg_room_migration_open_replacement_action": "Ersatzraum öffnen"
+  "ng_h1mg_room_migration_open_replacement_action": "Ersatzraum öffnen",
+  "ng_h1mg_room_migration_storage_failed": "Der Raummigrationsstatus konnte auf diesem Gerät nicht gespeichert werden. Versuche es erneut, sobald der Gerätespeicher verfügbar ist.",
+  "ng_h1mg_room_migration_identity_unavailable": "Das Client-Zertifikat oder die Anmeldeidentität dieser Verbindung konnte für die Raummigration nicht überprüft werden."
 }

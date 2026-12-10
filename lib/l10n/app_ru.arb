@@ -8657,5 +8657,7 @@
   "ng_h1mg_room_migration_replacement_disbanded": "Эта замещающая комната распущена, поэтому миграцию нельзя завершить отсюда.",
   "ng_h1mg_room_migration_original_probe_failed": "Не удалось проверить исходную комнату {original}: {reason}. Повторите проверку.",
   "ng_h1mg_room_migration_outgoing_banner": "Для этой комнаты создана замещающая комната ({replacement}, без {removed}).",
-  "ng_h1mg_room_migration_open_replacement_action": "Открыть замену"
+  "ng_h1mg_room_migration_open_replacement_action": "Открыть замену",
+  "ng_h1mg_room_migration_storage_failed": "Не удалось сохранить состояние переноса комнаты на этом устройстве. Повторите попытку, когда хранилище устройства станет доступно.",
+  "ng_h1mg_room_migration_identity_unavailable": "Не удалось проверить клиентский сертификат или учетные данные этого подключения для переноса комнаты."
 }

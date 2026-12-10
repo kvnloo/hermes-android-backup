@@ -20225,4 +20225,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ng_h1mg_room_migration_open_replacement_action => 'Открыть замену';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'Не удалось сохранить состояние переноса комнаты на этом устройстве. Повторите попытку, когда хранилище устройства станет доступно.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'Не удалось проверить клиентский сертификат или учетные данные этого подключения для переноса комнаты.';
 }

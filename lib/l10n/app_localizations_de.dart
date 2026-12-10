@@ -20256,4 +20256,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_open_replacement_action =>
       'Ersatzraum öffnen';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'Der Raummigrationsstatus konnte auf diesem Gerät nicht gespeichert werden. Versuche es erneut, sobald der Gerätespeicher verfügbar ist.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'Das Client-Zertifikat oder die Anmeldeidentität dieser Verbindung konnte für die Raummigration nicht überprüft werden.';
 }

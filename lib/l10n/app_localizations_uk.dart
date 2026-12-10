@@ -20216,4 +20216,12 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_open_replacement_action =>
       'Відкрити заміну';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'Не вдалося зберегти стан перенесення кімнати на цьому пристрої. Повторіть спробу, коли сховище пристрою стане доступним.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'Не вдалося перевірити клієнтський сертифікат або облікові дані цього підключення для перенесення кімнати.';
 }

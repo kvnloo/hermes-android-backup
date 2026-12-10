@@ -8657,5 +8657,7 @@
   "ng_h1mg_room_migration_replacement_disbanded": "Ce salon de remplacement a été dissous ; la migration ne peut donc pas être terminée d’ici.",
   "ng_h1mg_room_migration_original_probe_failed": "Impossible de vérifier le salon d’origine {original} : {reason}. Réessayez pour vérifier.",
   "ng_h1mg_room_migration_outgoing_banner": "Un salon de remplacement ({replacement}) a été créé pour ce salon (sans {removed}).",
-  "ng_h1mg_room_migration_open_replacement_action": "Ouvrir le remplacement"
+  "ng_h1mg_room_migration_open_replacement_action": "Ouvrir le remplacement",
+  "ng_h1mg_room_migration_storage_failed": "Impossible d'enregistrer l'état de migration du salon sur cet appareil. Réessayez lorsque le stockage de l'appareil est disponible.",
+  "ng_h1mg_room_migration_identity_unavailable": "Impossible de vérifier le certificat client ou l'identité d'authentification de cette connexion pour la migration du salon."
 }

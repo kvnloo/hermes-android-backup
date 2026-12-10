@@ -20343,4 +20343,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_open_replacement_action =>
       'Ouvrir le remplacement';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'Impossible d\'enregistrer l\'état de migration du salon sur cet appareil. Réessayez lorsque le stockage de l\'appareil est disponible.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'Impossible de vérifier le certificat client ou l\'identité d\'authentification de cette connexion pour la migration du salon.';
 }

@@ -12,7 +12,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes_android/core/models/client_certificate.dart';
 import 'package:hermes_android/core/screens/bots_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
 import 'package:hermes_android/core/services/connection_mutation_barrier.dart';
@@ -24,6 +26,7 @@ import 'package:hermes_android/nextgen/data/nextgen_gateway.dart';
 import 'package:hermes_android/nextgen/nextgen_preferences.dart';
 import 'package:hermes_android/nextgen/theme/nextgen_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'support/bots_review_fixture.dart';
 import 'support/strict_authority_gateway.dart';
@@ -2250,4 +2253,1275 @@ void main() {
       },
     );
   });
+
+  group('Review regression fixes (Findings 1-4)', () {
+    HttpOverrides? oldHttp;
+
+    setUp(() {
+      oldHttp = HttpOverrides.current;
+      HttpOverrides.global = null;
+    });
+
+    tearDown(() {
+      HttpOverrides.global = oldHttp;
+    });
+
+    test(
+      'Finding 1 (HIGH): committed lost create followed by source local member and revision drift preserves first snapshot and blocks disband on retry',
+      () async {
+        final createCalls = <Map<String, dynamic>>[];
+        final disbandCalls = <Map<String, dynamic>>[];
+        final rooms = <String, Map<String, dynamic>>{
+          'room-orig-f1': _roomPayload(
+            roomId: 'room-orig-f1',
+            name: 'F1 Source Room',
+            authorityGatewayId: 'install:home-f1',
+            authorityEpoch: 1,
+            revision: 3,
+            members: _multiPeerOriginalMembers(),
+          ),
+          'room-orig-f1-local': _roomPayload(
+            roomId: 'room-orig-f1-local',
+            name: 'F1 Local-Only Source',
+            authorityGatewayId: 'install:home-f1',
+            authorityEpoch: 1,
+            revision: 3,
+            members: [
+              _multiPeerOriginalMembers()[0],
+              {
+                'member_id': 'local-b',
+                'profile': 'localb',
+                'handle': 'localb',
+                'target': {'kind': 'local', 'profile': 'localb'},
+              },
+              _multiPeerOriginalMembers()[3], // delta-d to remove
+            ],
+          ),
+        };
+        final routes = <String, List<Map<String, dynamic>>>{};
+        var dropNextCreate = true;
+
+        final gateway = await _StrictLoopbackGateway.start(
+          token: 'f1-tok',
+          expectedCustomHeader: 'f1-hdr',
+          handler: (method, params) {
+            switch (method) {
+              case 'groups.create':
+                createCalls.add(Map<String, dynamic>.from(params));
+                final id = params['room_id'] as String;
+                final r = rooms.putIfAbsent(
+                  id,
+                  () => _roomPayload(
+                    roomId: id,
+                    name: params['name'] as String,
+                    authorityGatewayId: 'install:home-f1',
+                    authorityEpoch: 1,
+                    revision: 1,
+                    members: (params['members'] as List)
+                        .cast<Map<String, dynamic>>(),
+                  ),
+                );
+                routes[id] = [
+                  {'room_id': id, 'member_id': 'beta-b', 'status': 'ready'},
+                  {'room_id': id, 'member_id': 'gamma-c', 'status': 'ready'},
+                ];
+                if (dropNextCreate) {
+                  dropNextCreate = false;
+                  return {'__drop_connection__': true};
+                }
+                return {'room': r};
+              case 'groups.state':
+                final id = params['room_id'] as String;
+                final r = rooms[id]!;
+                return {
+                  'room': r,
+                  'driver_status': {
+                    'running': true,
+                    'working': false,
+                    'blocked': false,
+                    'counts': {},
+                    'pending_actions': const [],
+                    'peer_routes': routes[id] ?? const [],
+                  },
+                };
+              case 'groups.disband':
+                disbandCalls.add(Map<String, dynamic>.from(params));
+                final id = params['room_id'] as String;
+                rooms[id]!['disbanded_at'] = 1750000900.0;
+                return {
+                  'tombstone': {
+                    'room_id': id,
+                    'disbanded_at': 1750000900.0,
+                    'idempotent': false,
+                  },
+                };
+              default:
+                return {};
+            }
+          },
+        );
+        addTearDown(gateway.close);
+
+        final homeConn = gateway.savedConnection(
+          id: 'conn-f1',
+          label: 'Home F1',
+          profile: 'workbot',
+        );
+        final gw1 = NextGenGateway(homeConn);
+        addTearDown(gw1.dispose);
+        final pane1 = gw1.workspace.pane();
+        addTearDown(pane1.close);
+        final target1 = await pane1.bind(gw1.workspace.route());
+        final coord1 = CrossMachineRoomCoordinator(homeConnection: homeConn);
+        final origRev3 = RoomSummary.fromJson(rooms['room-orig-f1']!);
+
+        // Attempt 1: server commits replacement for rev 3, drops reply.
+        await expectLater(
+          coord1.startAgainWithoutPeer(
+            homeTarget: target1,
+            room: origRev3,
+            removedMemberId: 'delta-d',
+            peerConnectionsByInstallation: const {},
+          ),
+          throwsA(isA<WorkspaceException>()),
+        );
+        expect(rooms.containsKey(createCalls.single['room_id']), isTrue);
+
+        // Source gains a local member and bumps to revision 4 before retry.
+        rooms['room-orig-f1']!['revision'] = 4;
+        (rooms['room-orig-f1']!['members'] as List).add({
+          'member_id': 'epsilon-e',
+          'profile': 'epsilon',
+          'handle': 'epsilon',
+          'target': {'kind': 'local', 'profile': 'epsilon'},
+        });
+
+        // Restart and pass freshly loaded rev-4 source into retry.
+        CrossMachineRoomCoordinator.clearStartWithoutPeerIntents();
+        final gw2 = NextGenGateway(homeConn);
+        addTearDown(gw2.dispose);
+        final pane2 = gw2.workspace.pane();
+        addTearDown(pane2.close);
+        final target2 = await pane2.bind(gw2.workspace.route());
+        final coord2 = CrossMachineRoomCoordinator(homeConnection: homeConn);
+        final freshOrigRev4 = RoomSummary.fromJson(rooms['room-orig-f1']!);
+
+        final retryRes = await coord2.startAgainWithoutPeer(
+          homeTarget: target2,
+          room: freshOrigRev4,
+          removedMemberId: 'delta-d',
+          peerConnectionsByInstallation: const {},
+        );
+        expect(createCalls, hasLength(2));
+        expect(createCalls[1]['room_id'], createCalls[0]['room_id']);
+        expect(
+          jsonEncode(createCalls[1]['members']),
+          jsonEncode(createCalls[0]['members']),
+        );
+        expect(retryRes.originalDisbanded, isFalse);
+
+        // Preserved migration record must reflect rev 3 (never rebased to rev 4).
+        final record = (await coord2.loadMigrationForReplacementRoom(
+          homeTarget: target2,
+          replacementRoomId: retryRes.replacementRoom.roomId,
+        ))!;
+        expect(record.originalRevision, 3);
+        expect(
+          record.originalMemberSignatures,
+          canonicalRoomMemberSignatures(origRev3.members),
+        );
+
+        // Explicit completion must detect drift from rev 3 and block disband.
+        final completion = await coord2.completeRoomMigration(
+          homeTarget: target2,
+          record: record,
+        );
+        expect(completion.status, MigrationCompletionStatus.abortedOriginalDrifted);
+        expect(
+          completion.originalCheck?.driftReasons,
+          containsAll([
+            MigrationDriftReason.revisionChanged,
+            MigrationDriftReason.membershipChanged,
+          ]),
+        );
+        expect(disbandCalls, isEmpty);
+        expect(rooms['room-orig-f1']!['disbanded_at'], isNull);
+
+        // Also verify unjoined.isEmpty retry branch: when local-only source gains
+        // a member/revision after lost create, retry must NOT disband source.
+        dropNextCreate = true;
+        final localOrigRev3 = RoomSummary.fromJson(
+          rooms['room-orig-f1-local']!,
+        );
+        await expectLater(
+          coord2.startAgainWithoutPeer(
+            homeTarget: target2,
+            room: localOrigRev3,
+            removedMemberId: 'delta-d',
+            peerConnectionsByInstallation: const {},
+          ),
+          throwsA(isA<WorkspaceException>()),
+        );
+        rooms['room-orig-f1-local']!['revision'] = 4;
+        (rooms['room-orig-f1-local']!['members'] as List).add({
+          'member_id': 'epsilon-e',
+          'profile': 'epsilon',
+          'handle': 'epsilon',
+          'target': {'kind': 'local', 'profile': 'epsilon'},
+        });
+        CrossMachineRoomCoordinator.clearStartWithoutPeerIntents();
+        final gw3 = NextGenGateway(homeConn);
+        addTearDown(gw3.dispose);
+        final pane3 = gw3.workspace.pane();
+        addTearDown(pane3.close);
+        final target3 = await pane3.bind(gw3.workspace.route());
+        final coord3 = CrossMachineRoomCoordinator(homeConnection: homeConn);
+        final freshLocalRev4 = RoomSummary.fromJson(
+          rooms['room-orig-f1-local']!,
+        );
+        final localRetryRes = await coord3.startAgainWithoutPeer(
+          homeTarget: target3,
+          room: freshLocalRev4,
+          removedMemberId: 'delta-d',
+          peerConnectionsByInstallation: const {},
+        );
+        expect(localRetryRes.originalDisbanded, isFalse);
+        expect(disbandCalls, isEmpty);
+        expect(rooms['room-orig-f1-local']!['disbanded_at'], isNull);
+        expect(localRetryRes.migrationRecord?.originalRevision, 3);
+      },
+    );
+
+    test(
+      'Finding 2 (MEDIUM): direct replacement reopen after dropped create and failure at successful create handoff recover exact replacement ID once',
+      () async {
+        // Case A: Dropped create reply followed by restart and direct reopen of
+        // replacement room (never retrying startAgainWithoutPeer first).
+        final createCalls = <Map<String, dynamic>>[];
+        final disbandCalls = <Map<String, dynamic>>[];
+        final rooms = <String, Map<String, dynamic>>{
+          'room-orig-f2': _roomPayload(
+            roomId: 'room-orig-f2',
+            name: 'F2 Source Room',
+            authorityGatewayId: 'install:home-f2',
+            authorityEpoch: 1,
+            revision: 3,
+            members: _multiPeerOriginalMembers(),
+          ),
+        };
+        final routes = <String, List<Map<String, dynamic>>>{};
+        var dropNextCreate = true;
+
+        final gateway = await _StrictLoopbackGateway.start(
+          token: 'f2-tok',
+          expectedCustomHeader: 'f2-hdr',
+          handler: (method, params) {
+            switch (method) {
+              case 'groups.create':
+                createCalls.add(Map<String, dynamic>.from(params));
+                final id = params['room_id'] as String;
+                final r = rooms.putIfAbsent(
+                  id,
+                  () => _roomPayload(
+                    roomId: id,
+                    name: params['name'] as String,
+                    authorityGatewayId: 'install:home-f2',
+                    authorityEpoch: 1,
+                    revision: 1,
+                    members: (params['members'] as List)
+                        .cast<Map<String, dynamic>>(),
+                  ),
+                );
+                routes[id] = [
+                  {'room_id': id, 'member_id': 'beta-b', 'status': 'ready'},
+                  {'room_id': id, 'member_id': 'gamma-c', 'status': 'ready'},
+                ];
+                if (dropNextCreate) {
+                  dropNextCreate = false;
+                  return {'__drop_connection__': true};
+                }
+                return {'room': r};
+              case 'groups.state':
+                final id = params['room_id'] as String;
+                return {
+                  'room': rooms[id]!,
+                  'driver_status': {
+                    'running': true,
+                    'working': false,
+                    'blocked': false,
+                    'counts': {},
+                    'pending_actions': const [],
+                    'peer_routes': routes[id] ?? const [],
+                  },
+                };
+              case 'groups.log':
+                return {'events': const []};
+              case 'groups.capabilities':
+                return {
+                  'features': ['groups', 'groups.create', 'groups.disband'],
+                };
+              case 'bots.roster':
+                return {'profiles': const []};
+              case 'groups.disband':
+                disbandCalls.add(Map<String, dynamic>.from(params));
+                final id = params['room_id'] as String;
+                rooms[id]!['disbanded_at'] = 1750000950.0;
+                return {
+                  'tombstone': {
+                    'room_id': id,
+                    'disbanded_at': 1750000950.0,
+                    'idempotent': false,
+                  },
+                };
+              default:
+                return {};
+            }
+          },
+        );
+        addTearDown(gateway.close);
+
+        final homeConn = gateway.savedConnection(
+          id: 'conn-f2',
+          label: 'Home F2',
+          profile: 'workbot',
+        );
+        final gw1 = NextGenGateway(homeConn);
+        addTearDown(gw1.dispose);
+        final pane1 = gw1.workspace.pane();
+        addTearDown(pane1.close);
+        final target1 = await pane1.bind(gw1.workspace.route());
+        final coord1 = CrossMachineRoomCoordinator(homeConnection: homeConn);
+        final origRoom = RoomSummary.fromJson(rooms['room-orig-f2']!);
+
+        await expectLater(
+          coord1.startAgainWithoutPeer(
+            homeTarget: target1,
+            room: origRoom,
+            removedMemberId: 'delta-d',
+            peerConnectionsByInstallation: const {},
+          ),
+          throwsA(isA<WorkspaceException>()),
+        );
+        expect(createCalls, hasLength(1));
+        final droppedReplId = createCalls.single['room_id'] as String;
+
+        // Restart and directly open the replacement room without retrying create.
+        CrossMachineRoomCoordinator.clearStartWithoutPeerIntents();
+        final gw2 = NextGenGateway(homeConn);
+        addTearDown(gw2.dispose);
+        final pane2 = gw2.workspace.pane();
+        addTearDown(pane2.close);
+        final target2 = await pane2.bind(gw2.workspace.route());
+        final coord2 = CrossMachineRoomCoordinator(homeConnection: homeConn);
+
+        final discovered = await coord2.loadMigrationForReplacementRoom(
+          homeTarget: target2,
+          replacementRoomId: droppedReplId,
+        );
+        expect(discovered, isNotNull);
+        expect(discovered!.status.name, 'createUncertain');
+        expect(discovered.originalRoomId, 'room-orig-f2');
+        expect(discovered.originalRevision, 3);
+        expect(discovered.replacementRoomId, droppedReplId);
+
+        // Reconcile & complete directly from replacement room without ever
+        // calling groups.create again.
+        final replState2 = await target2.roomState(droppedReplId);
+        final onLoad2 = await coord2.reconcileMigrationOnLoad(
+          homeTarget: target2,
+          replacementState: replState2,
+          record: discovered,
+        );
+        expect(onLoad2.reconciledCompleted, isFalse);
+        expect(onLoad2.readiness.ready, isTrue);
+        final finished = await coord2.completeRoomMigration(
+          homeTarget: target2,
+          record: discovered,
+        );
+        expect(finished.status, MigrationCompletionStatus.completed);
+        expect(createCalls, hasLength(1)); // Exact replacement ID once!
+        expect(disbandCalls, hasLength(1));
+
+        // Case B: Successful groups.create reply followed immediately by target
+        // invalidation (connection mutation barrier before handoff completes).
+        createCalls.clear();
+        disbandCalls.clear();
+        rooms['room-orig-f2b'] = _roomPayload(
+          roomId: 'room-orig-f2b',
+          name: 'F2B Source',
+          authorityGatewayId: 'install:home-f2',
+          authorityEpoch: 1,
+          revision: 2,
+          members: _multiPeerOriginalMembers(),
+        );
+        var invalidateAfterCreate = true;
+        final connB = gateway.savedConnection(
+          id: 'conn-f2b',
+          label: 'Home F2B',
+          profile: 'workbot',
+        );
+        final gwB1 = NextGenGateway(connB);
+        addTearDown(gwB1.dispose);
+        final paneB1 = gwB1.workspace.pane();
+        addTearDown(paneB1.close);
+        final targetB1 = await paneB1.bind(gwB1.workspace.route());
+        final prevHandler = gateway.handler;
+        gateway.handler = (method, params) {
+          final res = prevHandler(method, params);
+          if (method == 'groups.create' && invalidateAfterCreate) {
+            invalidateAfterCreate = false;
+            final lease = ConnectionMutationBarrier.begin([connB.id]);
+            lease.release();
+          }
+          return res;
+        };
+
+        final coordB1 = CrossMachineRoomCoordinator(homeConnection: connB);
+        await expectLater(
+          coordB1.startAgainWithoutPeer(
+            homeTarget: targetB1,
+            room: RoomSummary.fromJson(rooms['room-orig-f2b']!),
+            removedMemberId: 'delta-d',
+            peerConnectionsByInstallation: const {},
+          ),
+          throwsA(isA<WorkspaceException>()),
+        );
+        expect(createCalls, hasLength(1));
+        final handoffReplId = createCalls.single['room_id'] as String;
+
+        // Restart after target invalidation: replacement-indexed record MUST
+        // survive, and retrying startAgainWithoutPeer MUST reuse exact ID once.
+        CrossMachineRoomCoordinator.clearStartWithoutPeerIntents();
+        final connB2 = gateway.savedConnection(
+          id: 'conn-f2b',
+          label: 'Home F2B',
+          profile: 'workbot',
+        );
+        final gwB2 = NextGenGateway(connB2);
+        addTearDown(gwB2.dispose);
+        final paneB2 = gwB2.workspace.pane();
+        addTearDown(paneB2.close);
+        final targetB2 = await paneB2.bind(gwB2.workspace.route());
+        final coordB2 = CrossMachineRoomCoordinator(homeConnection: connB2);
+
+        final recoveredOnHandoffDrop = await coordB2
+            .loadMigrationForReplacementRoom(
+              homeTarget: targetB2,
+              replacementRoomId: handoffReplId,
+            );
+        expect(recoveredOnHandoffDrop, isNotNull);
+        expect(recoveredOnHandoffDrop!.replacementRoomId, handoffReplId);
+        expect(recoveredOnHandoffDrop.originalRoomId, 'room-orig-f2b');
+
+        final retriedB = await coordB2.startAgainWithoutPeer(
+          homeTarget: targetB2,
+          room: RoomSummary.fromJson(rooms['room-orig-f2b']!),
+          removedMemberId: 'delta-d',
+          peerConnectionsByInstallation: const {},
+        );
+        expect(retriedB.replacementRoom.roomId, handoffReplId);
+        expect(createCalls, hasLength(2));
+        expect(createCalls[1]['room_id'], handoffReplId);
+        expect(
+          rooms.keys.where((k) => k != 'room-orig-f2' && k != 'room-orig-f2b' && k != droppedReplId),
+          [handoffReplId],
+        );
+      },
+    );
+
+    test(
+      'Finding 3 (MEDIUM): owner namespace binds canonical effective custom headers, vault access headers, and mTLS authenticated cert identity and fails closed when unresolvable',
+      () async {
+        // 1. Same-ID connections differing ONLY in custom header credentials.
+        final baseConn = SavedConnection(
+          id: 'conn-iso-f3',
+          label: 'GW',
+          host: 'gw.example.com',
+          port: 8443,
+          dashboardPortOverride: 8443,
+          useHttps: true,
+          apiKey: 'shared-api-key',
+          desktopGatewayUrl: 'https://gw.example.com:8443',
+          singleLogin: true,
+          signInMethod: 'token',
+          deploymentToken: 'shared-tok',
+          gatewayProfile: 'work',
+          customHeaders: const {'X-Proxy-Auth': 'proxy-secret-a'},
+        );
+        final otherHeaderConn = baseConn.copyWith(
+          customHeaders: const {'X-Proxy-Auth': 'proxy-secret-b'},
+        );
+        final keyA = RoomMigrationStore.ownerKeyFor(baseConn, profile: 'work');
+        final keyB = RoomMigrationStore.ownerKeyFor(
+          otherHeaderConn,
+          profile: 'work',
+        );
+        expect(keyA, isNot(keyB));
+
+        // Canonical header order / case normalization yields the same owner key.
+        final multiHeader1 = baseConn.copyWith(
+          customHeaders: const {
+            'X-Proxy-Auth': 'proxy-secret-a',
+            'X-Tenant-Id': 'tenant-1',
+          },
+        );
+        final multiHeader2 = baseConn.copyWith(
+          customHeaders: const {
+            'x-tenant-id': 'tenant-1',
+            'x-proxy-auth': 'proxy-secret-a',
+          },
+        );
+        expect(
+          RoomMigrationStore.ownerKeyFor(multiHeader1, profile: 'work'),
+          RoomMigrationStore.ownerKeyFor(multiHeader2, profile: 'work'),
+        );
+
+        // Saving record and creation intent under header A is isolated from header B.
+        final recA = RoomMigrationRecord(
+          ownerKey: keyA,
+          connectionId: baseConn.id,
+          profile: 'work',
+          homeOrigin: RoomMigrationStore.normalizedHomeOrigin(baseConn),
+          originalRoomId: 'orig-h',
+          originalRoomName: 'Orig H',
+          originalAuthorityGatewayId: 'install:home',
+          originalAuthorityEpoch: 1,
+          originalRevision: 1,
+          originalMemberSignatures: const ['sig1'],
+          replacementRoomId: 'repl-h',
+          replacementRoomName: 'Repl H',
+          removedMemberId: 'delta-d',
+          removedMemberLabel: 'Delta',
+          requiredPeers: const [],
+          cancelId: 'cancel-h',
+          status: RoomMigrationStatus.active,
+          createdAtMs: 1000,
+          updatedAtMs: 1000,
+        );
+        await RoomMigrationStore.save(recA);
+        await RoomMigrationStore.saveCreationIntent(
+          ownerKey: keyA,
+          attemptKey: 'attempt-h',
+          payload: CrossMachineRoomCreationPayload(
+            roomId: 'repl-h',
+            name: 'Repl H',
+            members: [
+              RoomMember(
+                memberId: 'a',
+                profile: 'a',
+                handle: 'a',
+              ),
+              RoomMember(
+                memberId: 'b',
+                profile: 'b',
+                handle: 'b',
+              ),
+            ],
+          ),
+        );
+        expect(
+          await RoomMigrationStore.readForReplacementRoom(
+            homeConnection: otherHeaderConn,
+            profile: 'work',
+            replacementRoomId: 'repl-h',
+          ),
+          isNull,
+        );
+        expect(
+          await RoomMigrationStore.readCreationIntent(
+            ownerKey: keyB,
+            attemptKey: 'attempt-h',
+          ),
+          isNull,
+        );
+
+        // 2. Vault Cloudflare Access headers bind host-scoped HTTPS namespace
+        // without cross-host leakage.
+        await HermesSignInVault.instance.setAccessToken(
+          'other-host.example.com',
+          const AccessToken('cf-other', 'sec-other'),
+        );
+        expect(
+          RoomMigrationStore.ownerKeyFor(baseConn, profile: 'work'),
+          keyA,
+        );
+        await HermesSignInVault.instance.setAccessToken(
+          'gw.example.com',
+          const AccessToken('cf-1', 'sec-1'),
+        );
+        final keyCf1 = RoomMigrationStore.ownerKeyFor(baseConn, profile: 'work');
+        expect(keyCf1, isNot(keyA));
+        await HermesSignInVault.instance.setAccessToken(
+          'gw.example.com',
+          const AccessToken('cf-1', 'sec-2'),
+        );
+        final keyCf2 = RoomMigrationStore.ownerKeyFor(baseConn, profile: 'work');
+        expect(keyCf2, isNot(keyCf1));
+        await HermesSignInVault.instance.setAccessToken('gw.example.com', null);
+        await HermesSignInVault.instance.setAccessToken(
+          'other-host.example.com',
+          null,
+        );
+
+        // 3. Same-ID connections differing ONLY in unencrypted client cert
+        // (both with null privateKeyPassword) must have distinct namespaces.
+        final connCert1 = baseConn.copyWith(
+          clientCertificate: const ClientCertificateConfig(
+            label: 'cert-1',
+            certificatePemPath: 'test/fixtures/client-cert.pem',
+            privateKeyPemPath: 'test/fixtures/client-key.pem',
+          ),
+        );
+        final connCert2 = baseConn.copyWith(
+          clientCertificate: const ClientCertificateConfig(
+            label: 'cert-2',
+            certificatePemPath: 'test/fixtures/mtls-client-cert.pem',
+            privateKeyPemPath: 'test/fixtures/mtls-client-key.pem',
+          ),
+        );
+        final certKey1 = RoomMigrationStore.ownerKeyFor(
+          connCert1,
+          profile: 'work',
+        );
+        final certKey2 = RoomMigrationStore.ownerKeyFor(
+          connCert2,
+          profile: 'work',
+        );
+        expect(certKey1, isNot(certKey2));
+        expect(certKey1, isNot(keyA));
+
+        await RoomMigrationStore.save(
+          RoomMigrationRecord(
+            ownerKey: certKey1,
+            connectionId: connCert1.id,
+            profile: 'work',
+            homeOrigin: RoomMigrationStore.normalizedHomeOrigin(connCert1),
+            originalRoomId: 'orig-cert',
+            originalRoomName: 'Orig Cert',
+            originalAuthorityGatewayId: 'install:home',
+            originalAuthorityEpoch: 1,
+            originalRevision: 1,
+            originalMemberSignatures: const ['sig1'],
+            replacementRoomId: 'repl-cert',
+            replacementRoomName: 'Repl Cert',
+            removedMemberId: 'delta-d',
+            removedMemberLabel: 'Delta',
+            requiredPeers: const [],
+            cancelId: 'cancel-cert',
+            status: RoomMigrationStatus.active,
+            createdAtMs: 1000,
+            updatedAtMs: 1000,
+          ),
+        );
+        expect(
+          await RoomMigrationStore.readForReplacementRoom(
+            homeConnection: connCert2,
+            profile: 'work',
+            replacementRoomId: 'repl-cert',
+          ),
+          isNull,
+        );
+
+        // 4. Same-path certificate content mutation changes owner namespace.
+        final tempDir = Directory.systemTemp.createTempSync('ares-cert-ns-');
+        addTearDown(() => tempDir.deleteSync(recursive: true));
+        final tempCert = File('${tempDir.path}/client.pem');
+        final tempKey = File('${tempDir.path}/key.pem');
+        tempCert.writeAsBytesSync(
+          File('test/fixtures/client-cert.pem').readAsBytesSync(),
+        );
+        tempKey.writeAsBytesSync(
+          File('test/fixtures/client-key.pem').readAsBytesSync(),
+        );
+        final samePathConn = baseConn.copyWith(
+          clientCertificate: ClientCertificateConfig(
+            label: 'mutable-path',
+            certificatePemPath: tempCert.path,
+            privateKeyPemPath: tempKey.path,
+          ),
+        );
+        final beforeMutateKey = RoomMigrationStore.ownerKeyFor(
+          samePathConn,
+          profile: 'work',
+        );
+        tempCert.writeAsBytesSync(
+          File('test/fixtures/mtls-client-cert.pem').readAsBytesSync(),
+        );
+        tempKey.writeAsBytesSync(
+          File('test/fixtures/mtls-client-key.pem').readAsBytesSync(),
+        );
+        final afterMutateKey = RoomMigrationStore.ownerKeyFor(
+          samePathConn,
+          profile: 'work',
+        );
+        expect(afterMutateKey, isNot(beforeMutateKey));
+
+        // 5. Unresolvable certificate identity fails closed safely instead of
+        // sharing a fallback namespace.
+        final missingCertConn = baseConn.copyWith(
+          clientCertificate: const ClientCertificateConfig(
+            label: 'missing',
+            certificatePemPath: 'test/fixtures/does-not-exist-cert.pem',
+            privateKeyPemPath: 'test/fixtures/does-not-exist-key.pem',
+          ),
+        );
+        expect(
+          () => RoomMigrationStore.ownerKeyFor(missingCertConn, profile: 'work'),
+          throwsA(isA<Exception>()),
+        );
+        final wrongPassCertConn = baseConn.copyWith(
+          clientCertificate: const ClientCertificateConfig(
+            label: 'wrong-pass',
+            certificatePemPath: 'test/fixtures/client-cert.pem',
+            privateKeyPemPath: 'test/fixtures/client-key-encrypted.pem',
+            privateKeyPassword: 'wrong-password',
+          ),
+        );
+        expect(
+          () => RoomMigrationStore.ownerKeyFor(
+            wrongPassCertConn,
+            profile: 'work',
+          ),
+          throwsA(isA<Exception>()),
+        );
+
+        _assertNoSecretsInPrefs(
+          await SharedPreferences.getInstance(),
+          const ['proxy-secret-a', 'proxy-secret-b', 'sec-1', 'sec-2', 'wrong-password'],
+        );
+      },
+    );
+
+    test(
+      'Finding 4 (MEDIUM): write-ahead and read failures fail closed on thrown and false SharedPreferences calls, preserve state, and recover on retry',
+      () async {
+        final originalStore = SharedPreferencesStorePlatform.instance;
+        final rejectingPrefs = _RejectingMigrationPrefs();
+        SharedPreferencesStorePlatform.instance = rejectingPrefs;
+        addTearDown(() => SharedPreferencesStorePlatform.instance = originalStore);
+
+        final createCalls = <Map<String, dynamic>>[];
+        final disbandCalls = <Map<String, dynamic>>[];
+        final rooms = <String, Map<String, dynamic>>{
+          'room-orig-f4': _roomPayload(
+            roomId: 'room-orig-f4',
+            name: 'F4 Room',
+            authorityGatewayId: 'install:home-f4',
+            authorityEpoch: 1,
+            revision: 2,
+            members: _multiPeerOriginalMembers(),
+          ),
+        };
+        final routes = <String, List<Map<String, dynamic>>>{};
+
+        final gateway = await _StrictLoopbackGateway.start(
+          token: 'f4-tok',
+          expectedCustomHeader: 'f4-hdr',
+          handler: (method, params) {
+            switch (method) {
+              case 'groups.create':
+                createCalls.add(Map<String, dynamic>.from(params));
+                final id = params['room_id'] as String;
+                final r = rooms.putIfAbsent(
+                  id,
+                  () => _roomPayload(
+                    roomId: id,
+                    name: params['name'] as String,
+                    authorityGatewayId: 'install:home-f4',
+                    authorityEpoch: 1,
+                    revision: 1,
+                    members: (params['members'] as List)
+                        .cast<Map<String, dynamic>>(),
+                  ),
+                );
+                routes[id] = [
+                  {'room_id': id, 'member_id': 'beta-b', 'status': 'ready'},
+                  {'room_id': id, 'member_id': 'gamma-c', 'status': 'ready'},
+                ];
+                return {'room': r};
+              case 'groups.state':
+                final id = params['room_id'] as String;
+                return {
+                  'room': rooms[id]!,
+                  'driver_status': {
+                    'running': true,
+                    'working': false,
+                    'blocked': false,
+                    'counts': {},
+                    'pending_actions': const [],
+                    'peer_routes': routes[id] ?? const [],
+                  },
+                };
+              case 'groups.log':
+                return {'events': const []};
+              case 'groups.capabilities':
+                return {
+                  'features': ['groups', 'groups.create', 'groups.disband'],
+                };
+              case 'bots.roster':
+                return {'profiles': const []};
+              case 'groups.disband':
+                disbandCalls.add(Map<String, dynamic>.from(params));
+                final id = params['room_id'] as String;
+                rooms[id]!['disbanded_at'] = 1750000990.0;
+                return {
+                  'tombstone': {
+                    'room_id': id,
+                    'disbanded_at': 1750000990.0,
+                    'idempotent': false,
+                  },
+                };
+              default:
+                return {};
+            }
+          },
+        );
+        addTearDown(gateway.close);
+
+        final homeConn = gateway.savedConnection(
+          id: 'conn-f4',
+          label: 'Home F4',
+          profile: 'workbot',
+        );
+        final gw = NextGenGateway(homeConn);
+        addTearDown(gw.dispose);
+        final pane = gw.workspace.pane();
+        addTearDown(pane.close);
+        final target = await pane.bind(gw.workspace.route());
+        final coord = CrossMachineRoomCoordinator(homeConnection: homeConn);
+        final origRoom = RoomSummary.fromJson(rooms['room-orig-f4']!);
+
+        // 1. Pre-create intent write failure (false ack, thrown write, and read
+        // failure) MUST block groups.create even when explicit intent is passed.
+        final explicitIntent = CrossMachineRoomCreationIntent();
+        for (final mode in ['false', 'throw']) {
+          rejectingPrefs
+            ..failReads = false
+            ..rejectWrites = true
+            ..throwWrites = mode == 'throw';
+          await expectLater(
+            coord.startAgainWithoutPeer(
+              homeTarget: target,
+              room: origRoom,
+              removedMemberId: 'delta-d',
+              peerConnectionsByInstallation: const {},
+              intent: explicitIntent,
+            ),
+            throwsA(isA<Exception>()),
+          );
+          expect(createCalls, isEmpty);
+          expect(rooms, hasLength(1));
+        }
+
+        // Read failure (getString exception and null preferences) MUST fail
+        // closed and never treat read failure as absent intent.
+        final readFailCoord = CrossMachineRoomCoordinator(
+          homeConnection: homeConn,
+          preferences: () async => _ThrowingReadPrefs(
+            await SharedPreferences.getInstance(),
+          ),
+        );
+        await expectLater(
+          readFailCoord.startAgainWithoutPeer(
+            homeTarget: target,
+            room: origRoom,
+            removedMemberId: 'delta-d',
+            peerConnectionsByInstallation: const {},
+            intent: explicitIntent,
+          ),
+          throwsA(isA<Exception>()),
+        );
+        final nullPrefsCoord = CrossMachineRoomCoordinator(
+          homeConnection: homeConn,
+          preferences: () async => null,
+        );
+        await expectLater(
+          nullPrefsCoord.startAgainWithoutPeer(
+            homeTarget: target,
+            room: origRoom,
+            removedMemberId: 'delta-d',
+            peerConnectionsByInstallation: const {},
+            intent: explicitIntent,
+          ),
+          throwsA(isA<Exception>()),
+        );
+        expect(createCalls, isEmpty);
+        expect(rooms, hasLength(1));
+
+        // Recover storage -> retry succeeds cleanly.
+        rejectingPrefs
+          ..failReads = false
+          ..rejectWrites = false
+          ..throwWrites = false;
+        final createdRes = await coord.startAgainWithoutPeer(
+          homeTarget: target,
+          room: origRoom,
+          removedMemberId: 'delta-d',
+          peerConnectionsByInstallation: const {},
+          intent: explicitIntent,
+        );
+        expect(createCalls, hasLength(1));
+        final replId = createdRes.replacementRoom.roomId;
+
+        final activeBeforeDisband = (await coord.loadMigrationForReplacementRoom(
+          homeTarget: target,
+          replacementRoomId: replId,
+        ))!;
+        expect(activeBeforeDisband.status, RoomMigrationStatus.active);
+
+        // 2. Pre-disband write-ahead failure (both false ack and thrown write)
+        // MUST block groups.disband and leave record unchanged (active).
+        for (final throwWrite in [false, true]) {
+          rejectingPrefs
+            ..rejectWrites = true
+            ..throwWrites = throwWrite;
+          final failedCompletion = await coord.completeRoomMigration(
+            homeTarget: target,
+            record: activeBeforeDisband,
+          );
+          expect(failedCompletion.isCompleted, isFalse);
+          expect(failedCompletion.status.name, 'abortedPersistenceFailed');
+          expect(disbandCalls, isEmpty);
+          expect(rooms['room-orig-f4']!['disbanded_at'], isNull);
+
+          // Verify durable record remained `active` (not mutated to disbandUncertain).
+          rejectingPrefs
+            ..rejectWrites = false
+            ..throwWrites = false;
+          final reloaded = (await coord.loadMigrationForReplacementRoom(
+            homeTarget: target,
+            replacementRoomId: replId,
+          ))!;
+          expect(reloaded.status, RoomMigrationStatus.active);
+        }
+
+        // Complete room-orig-f4 now that storage is healthy so only cleanup
+        // record remains in the owner's map.
+        final recoveredCompletion = await coord.completeRoomMigration(
+          homeTarget: target,
+          record: activeBeforeDisband,
+        );
+        expect(recoveredCompletion.status, MigrationCompletionStatus.completed);
+        expect(disbandCalls, hasLength(1));
+
+        // 3. Cleanup (remove) failure after abandonRoomMigration or disband
+        // must NOT swallow false/thrown removal and must preserve recovery.
+        final origCleanupRoom = _roomPayload(
+          roomId: 'room-orig-cleanup',
+          name: 'Cleanup Room',
+          authorityGatewayId: 'install:home-f4',
+          authorityEpoch: 1,
+          revision: 1,
+          members: _multiPeerOriginalMembers(),
+        );
+        rooms['room-orig-cleanup'] = origCleanupRoom;
+        final cleanupRes = await coord.startAgainWithoutPeer(
+          homeTarget: target,
+          room: RoomSummary.fromJson(origCleanupRoom),
+          removedMemberId: 'delta-d',
+          peerConnectionsByInstallation: const {},
+        );
+        final cleanupRec = (await coord.loadMigrationForReplacementRoom(
+          homeTarget: target,
+          replacementRoomId: cleanupRes.replacementRoom.roomId,
+        ))!;
+
+        rejectingPrefs
+          ..rejectWrites = true
+          ..throwWrites = false;
+        await expectLater(
+          coord.abandonRoomMigration(
+            homeTarget: target,
+            record: cleanupRec,
+          ),
+          throwsA(isA<Exception>()),
+        );
+        rejectingPrefs.rejectWrites = false;
+        expect(
+          await coord.loadMigrationForReplacementRoom(
+            homeTarget: target,
+            replacementRoomId: cleanupRes.replacementRoom.roomId,
+          ),
+          isNotNull,
+        );
+
+        // Now complete migration with false remove after disband: record must
+        // stay preserved as disbandUncertain and error surfaced, then reconcile
+        // cleanly when storage recovers.
+        rejectingPrefs
+          ..rejectWrites = false
+          ..throwWrites = false;
+        // Let pre-disband save succeed, then fail the post-disband remove.
+        rejectingPrefs.failOnRemoveOnly = true;
+        final cleanupFailCompletion = await coord.completeRoomMigration(
+          homeTarget: target,
+          record: cleanupRec,
+        );
+        expect(cleanupFailCompletion.isCompleted, isFalse);
+        expect(cleanupFailCompletion.error, isA<Exception>());
+        rejectingPrefs.failOnRemoveOnly = false;
+        final preservedUncertain = (await coord.loadMigrationForReplacementRoom(
+          homeTarget: target,
+          replacementRoomId: cleanupRes.replacementRoom.roomId,
+        ))!;
+        expect(preservedUncertain.status, RoomMigrationStatus.disbandUncertain);
+
+        final replStateAfter = await target.roomState(
+          cleanupRes.replacementRoom.roomId,
+        );
+        final reconciled = await coord.reconcileMigrationOnLoad(
+          homeTarget: target,
+          replacementState: replStateAfter,
+          record: preservedUncertain,
+        );
+        expect(reconciled.reconciledCompleted, isTrue);
+        expect(
+          await coord.loadMigrationForReplacementRoom(
+            homeTarget: target,
+            replacementRoomId: cleanupRes.replacementRoom.roomId,
+          ),
+          isNull,
+        );
+      },
+    );
+
+    testWidgets(
+      'Finding 4 (MEDIUM) UI: BotRoomScreen blocks disband and displays retryable error on false SharedPreferences write, then completes on retry',
+      (tester) async {
+        final originalStore = SharedPreferencesStorePlatform.instance;
+        final rejectingPrefs = _RejectingMigrationPrefs();
+        SharedPreferencesStorePlatform.instance = rejectingPrefs;
+        addTearDown(() => SharedPreferencesStorePlatform.instance = originalStore);
+
+        final homeGateway = BotsReviewGateway();
+        homeGateway.roomMethods = [
+          ...homeGateway.roomMethods,
+          'groups.peer.register',
+        ];
+        final origRoom = _roomPayload(
+          roomId: 'room-ui-f4-orig',
+          name: 'UI F4 Orig',
+          authorityGatewayId: 'install:home-1',
+          authorityEpoch: 1,
+          revision: 1,
+          members: _multiPeerOriginalMembers(),
+        );
+        final replRoom = _roomPayload(
+          roomId: 'room-ui-f4-repl',
+          name: 'UI F4 Repl',
+          authorityGatewayId: 'install:home-1',
+          authorityEpoch: 1,
+          revision: 1,
+          members: _multiPeerOriginalMembers()
+              .where((m) => m['member_id'] != 'delta-d')
+              .toList(),
+        );
+        var disbandCalls = 0;
+
+        homeGateway.roomOverride = (method, params) {
+          if (method == 'groups.state') {
+            final id = params['room_id'] as String;
+            if (id == origRoom['room_id']) {
+              return {
+                'result': {
+                  'room': origRoom,
+                  'driver_status': {
+                    'running': true,
+                    'working': false,
+                    'blocked': false,
+                    'counts': {},
+                    'pending_actions': const [],
+                    'peer_routes': const [],
+                  },
+                },
+              };
+            }
+            return {
+              'result': {
+                'room': replRoom,
+                'driver_status': {
+                  'running': true,
+                  'working': false,
+                  'blocked': false,
+                  'counts': {},
+                  'pending_actions': const [],
+                  'peer_routes': [
+                    {
+                      'room_id': replRoom['room_id'],
+                      'member_id': 'beta-b',
+                      'status': 'ready',
+                    },
+                    {
+                      'room_id': replRoom['room_id'],
+                      'member_id': 'gamma-c',
+                      'status': 'ready',
+                    },
+                  ],
+                },
+              },
+            };
+          }
+          if (method == 'groups.disband') {
+            disbandCalls += 1;
+            origRoom['disbanded_at'] = 1750000999.0;
+            return {
+              'result': {
+                'tombstone': {
+                  'room_id': origRoom['room_id'],
+                  'disbanded_at': 1750000999.0,
+                  'idempotent': false,
+                },
+              },
+            };
+          }
+          return null;
+        };
+
+        final origSummary = RoomSummary.fromJson(origRoom);
+        final ownerKey = RoomMigrationStore.ownerKeyFor(
+          botsReviewConnection,
+          profile: RoomMigrationStore.normalizedProfile(botsReviewConnection),
+        );
+        final record = RoomMigrationRecord(
+          ownerKey: ownerKey,
+          connectionId: botsReviewConnection.id,
+          profile: RoomMigrationStore.normalizedProfile(botsReviewConnection),
+          homeOrigin: RoomMigrationStore.normalizedHomeOrigin(
+            botsReviewConnection,
+          ),
+          originalRoomId: origSummary.roomId,
+          originalRoomName: origSummary.name,
+          originalAuthorityGatewayId: 'install:home-1',
+          originalAuthorityEpoch: 1,
+          originalRevision: 1,
+          originalMemberSignatures: canonicalRoomMemberSignatures(
+            origSummary.members,
+          ),
+          replacementRoomId: replRoom['room_id'] as String,
+          replacementRoomName: replRoom['name'] as String,
+          removedMemberId: 'delta-d',
+          removedMemberLabel: 'Delta · Node D',
+          requiredPeers: [
+            for (final m in origSummary.members)
+              if (m.isPeer && m.memberId != 'delta-d')
+                MigrationPeerIdentity.fromRoomMember(m),
+          ],
+          cancelId: 'cancel-ui-f4',
+          status: RoomMigrationStatus.active,
+          createdAtMs: 1000,
+          updatedAtMs: 1000,
+        );
+        await RoomMigrationStore.save(record);
+
+        final owner = botsReviewOwner(homeGateway);
+        addTearDown(owner.close);
+        await tester.pumpWidget(
+          _sizedApp(
+            BotRoomScreen(
+              owner: owner,
+              route: owner.route(),
+              connection: botsReviewConnection,
+              room: RoomSummary.fromJson(replRoom),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final finishBtn = find.byKey(const Key('room-migration-finish-button'));
+        await tester.scrollUntilVisible(
+          finishBtn,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+
+        rejectingPrefs
+          ..rejectWrites = true
+          ..throwWrites = false;
+        await tester.tap(finishBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('room-migration-finish-confirm')));
+        await tester.pumpAndSettle();
+        expect(disbandCalls, 0);
+        expect(find.byKey(const Key('room-migration-card')), findsOneWidget);
+        expect(find.byKey(const Key('room-migration-error')), findsOneWidget);
+
+        // Recover storage -> retry Finish migration from UI succeeds cleanly.
+        rejectingPrefs
+          ..rejectWrites = false
+          ..throwWrites = false;
+        await tester.tap(finishBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('room-migration-finish-confirm')));
+        await tester.pumpAndSettle();
+        expect(disbandCalls, 1);
+        expect(origRoom['disbanded_at'], isNotNull);
+        expect(find.byKey(const Key('room-migration-card')), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
+}
+
+class _RejectingMigrationPrefs extends InMemorySharedPreferencesStore {
+  _RejectingMigrationPrefs() : super.withData({});
+
+  bool failReads = false;
+  bool rejectWrites = false;
+  bool throwWrites = false;
+  bool failOnRemoveOnly = false;
+
+  @override
+  Future<Map<String, Object>> getAll() async {
+    if (failReads) {
+      throw PlatformException(code: 'prefs-read-failed');
+    }
+    return super.getAll();
+  }
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    if (key.contains('ares.room_migration') && rejectWrites) {
+      if (throwWrites) {
+        throw PlatformException(code: 'prefs-write-failed');
+      }
+      return false;
+    }
+    return super.setValue(valueType, key, value);
+  }
+
+  @override
+  Future<bool> remove(String key) async {
+    if (key.contains('ares.room_migration') &&
+        (rejectWrites || failOnRemoveOnly)) {
+      if (throwWrites) {
+        throw PlatformException(code: 'prefs-remove-failed');
+      }
+      return false;
+    }
+    return super.remove(key);
+  }
+}
+
+class _ThrowingReadPrefs implements SharedPreferences {
+  _ThrowingReadPrefs(this._inner);
+  final SharedPreferences _inner;
+
+  @override
+  String? getString(String key) {
+    if (key.contains('ares.room_migration')) {
+      throw PlatformException(code: 'prefs-getstring-failed');
+    }
+    return _inner.getString(key);
+  }
+
+  @override
+  Future<bool> setString(String key, String value) =>
+      _inner.setString(key, value);
+
+  @override
+  Future<bool> remove(String key) => _inner.remove(key);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

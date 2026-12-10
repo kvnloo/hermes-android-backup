@@ -9615,5 +9615,7 @@
   "ng_h1mg_room_migration_replacement_disbanded": "此替代房間已解散，無法從此處完成遷移。",
   "ng_h1mg_room_migration_original_probe_failed": "無法驗證原房間 {original}：{reason}。請重試檢查狀態。",
   "ng_h1mg_room_migration_outgoing_banner": "已為此房間建立替代房間（{replacement}，已移除 {removed}）。",
-  "ng_h1mg_room_migration_open_replacement_action": "開啟替代房間"
+  "ng_h1mg_room_migration_open_replacement_action": "開啟替代房間",
+  "ng_h1mg_room_migration_storage_failed": "無法在此裝置上儲存群聊遷移狀態。請在裝置儲存空間可用時重試。",
+  "ng_h1mg_room_migration_identity_unavailable": "無法驗證此連線的用戶端憑證或憑證身分以進行群聊遷移。"
 }

@@ -8657,5 +8657,7 @@
   "ng_h1mg_room_migration_replacement_disbanded": "Esta sala de reemplazo fue disuelta, por lo que no se puede finalizar la migración desde aquí.",
   "ng_h1mg_room_migration_original_probe_failed": "No se pudo verificar la sala original {original}: {reason}. Reintenta para comprobar el estado.",
   "ng_h1mg_room_migration_outgoing_banner": "Se inició una sala de reemplazo ({replacement}) para esta sala (eliminando a {removed}).",
-  "ng_h1mg_room_migration_open_replacement_action": "Abrir reemplazo"
+  "ng_h1mg_room_migration_open_replacement_action": "Abrir reemplazo",
+  "ng_h1mg_room_migration_storage_failed": "No se pudo guardar el estado de migración de la sala en este dispositivo. Vuelve a intentarlo cuando el almacenamiento del dispositivo esté disponible.",
+  "ng_h1mg_room_migration_identity_unavailable": "No se pudo verificar el certificado de cliente o la identidad de credenciales de esta conexión para la migración de la sala."
 }

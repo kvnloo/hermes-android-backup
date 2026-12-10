@@ -8657,5 +8657,7 @@
   "ng_h1mg_room_migration_replacement_disbanded": "Esta sala substituta foi encerrada, portanto a migração não pode ser concluída por aqui.",
   "ng_h1mg_room_migration_original_probe_failed": "Não foi possível verificar a sala original {original}: {reason}. Tente verificar novamente.",
   "ng_h1mg_room_migration_outgoing_banner": "Uma sala substituta ({replacement}) foi iniciada para esta sala (removendo {removed}).",
-  "ng_h1mg_room_migration_open_replacement_action": "Abrir substituta"
+  "ng_h1mg_room_migration_open_replacement_action": "Abrir substituta",
+  "ng_h1mg_room_migration_storage_failed": "Não foi possível salvar o estado da migração da sala neste dispositivo. Tente novamente quando o armazenamento do dispositivo estiver disponível.",
+  "ng_h1mg_room_migration_identity_unavailable": "Não foi possível verificar o certificado de cliente ou a identidade das credenciais desta conexão para a migração da sala."
 }

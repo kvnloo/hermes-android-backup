@@ -8657,5 +8657,7 @@
   "ng_h1mg_room_migration_replacement_disbanded": "此替代房间已解散，无法从此处完成迁移。",
   "ng_h1mg_room_migration_original_probe_failed": "无法验证原房间 {original}：{reason}。请重试检查状态。",
   "ng_h1mg_room_migration_outgoing_banner": "已为此房间创建替代房间（{replacement}，已移除 {removed}）。",
-  "ng_h1mg_room_migration_open_replacement_action": "打开替代房间"
+  "ng_h1mg_room_migration_open_replacement_action": "打开替代房间",
+  "ng_h1mg_room_migration_storage_failed": "无法在此设备上保存群聊迁移状态。请在设备存储可用时重试。",
+  "ng_h1mg_room_migration_identity_unavailable": "无法验证此连接的客户端证书或凭据身份以进行群聊迁移。"
 }
