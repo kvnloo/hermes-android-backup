@@ -18980,4 +18980,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ng_h1cr_untitled_chat => 'Chat sin título';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'Añadir al chat';
 }

@@ -9212,5 +9212,6 @@
   "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
   "ng_h1cr_mention_session_meta": "連結先前的對話",
   "ng_h1cr_no_matching_sessions": "沒有符合的對話",
-  "ng_h1cr_untitled_chat": "未命名對話"
+  "ng_h1cr_untitled_chat": "未命名對話",
+  "ng_h1cr_add_to_chat": "新增至對話"
 }

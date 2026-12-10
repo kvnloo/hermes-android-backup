@@ -18164,4 +18164,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1cr_untitled_chat => '無題のチャット';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'チャットに追加';
 }

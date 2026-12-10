@@ -30603,6 +30603,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Untitled chat'**
   String get ng_h1cr_untitled_chat;
+
+  /// No description provided for @ng_h1cr_add_to_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to chat'**
+  String get ng_h1cr_add_to_chat;
 }
 
 class _AppLocalizationsDelegate

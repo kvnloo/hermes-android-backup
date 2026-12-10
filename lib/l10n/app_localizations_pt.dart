@@ -18977,6 +18977,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ng_h1cr_untitled_chat => 'Chat sem título';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'Adicionar ao chat';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -37925,4 +37928,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_h1cr_untitled_chat => 'Chat sem título';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'Adicionar ao chat';
 }

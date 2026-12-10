@@ -8254,5 +8254,6 @@
   "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
   "ng_h1cr_mention_session_meta": "Vincular um chat anterior",
   "ng_h1cr_no_matching_sessions": "Nenhum chat correspondente",
-  "ng_h1cr_untitled_chat": "Chat sem título"
+  "ng_h1cr_untitled_chat": "Chat sem título",
+  "ng_h1cr_add_to_chat": "Adicionar ao chat"
 }

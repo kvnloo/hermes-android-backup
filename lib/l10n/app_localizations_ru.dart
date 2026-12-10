@@ -18930,4 +18930,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ng_h1cr_untitled_chat => 'Чат без названия';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'Добавить в чат';
 }

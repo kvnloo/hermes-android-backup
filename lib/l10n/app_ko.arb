@@ -8254,5 +8254,6 @@
   "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
   "ng_h1cr_mention_session_meta": "이전 채팅 연결",
   "ng_h1cr_no_matching_sessions": "일치하는 채팅이 없습니다",
-  "ng_h1cr_untitled_chat": "제목 없는 채팅"
+  "ng_h1cr_untitled_chat": "제목 없는 채팅",
+  "ng_h1cr_add_to_chat": "채팅에 추가"
 }

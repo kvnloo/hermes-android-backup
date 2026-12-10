@@ -18165,4 +18165,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1cr_untitled_chat => '제목 없는 채팅';
+
+  @override
+  String get ng_h1cr_add_to_chat => '채팅에 추가';
 }

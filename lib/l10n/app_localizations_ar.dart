@@ -18687,4 +18687,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1cr_untitled_chat => 'محادثة بدون عنوان';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'إضافة للمحادثة';
 }

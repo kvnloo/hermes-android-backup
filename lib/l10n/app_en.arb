@@ -14413,5 +14413,6 @@
   "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
   "ng_h1cr_mention_session_meta": "Link a past chat",
   "ng_h1cr_no_matching_sessions": "No matching chats",
-  "ng_h1cr_untitled_chat": "Untitled chat"
+  "ng_h1cr_untitled_chat": "Untitled chat",
+  "ng_h1cr_add_to_chat": "Add to chat"
 }

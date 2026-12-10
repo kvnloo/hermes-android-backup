@@ -18919,4 +18919,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ng_h1cr_untitled_chat => 'Чат без назви';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'Додати до чату';
 }

@@ -8254,5 +8254,6 @@
   "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
   "ng_h1cr_mention_session_meta": "過去のチャットをリンク",
   "ng_h1cr_no_matching_sessions": "一致するチャットはありません",
-  "ng_h1cr_untitled_chat": "無題のチャット"
+  "ng_h1cr_untitled_chat": "無題のチャット",
+  "ng_h1cr_add_to_chat": "チャットに追加"
 }
