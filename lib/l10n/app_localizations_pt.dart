@@ -18212,6 +18212,45 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Este servidor Hermes não suporta alterar as definições da sala a partir do Ares.';
+
+  @override
+  String get ng_h1tt_show_all => 'Mostrar tudo';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return 'Mostrar tudo ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => 'A carregar mensagem completa…';
+
+  @override
+  String get ng_h1tt_full_message_failed =>
+      'Não foi possível carregar a mensagem completa';
+
+  @override
+  String get ng_h1tt_retry => 'Tentar novamente';
+
+  @override
+  String get ng_h1tt_load_more_prompts => 'Carregar mais pedidos';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => 'A ver histórico anterior';
+
+  @override
+  String get ng_h1tt_jump_to_latest => 'Ir para o mais recente';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '$loaded de $total pedidos';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => 'A saltar para o pedido…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed =>
+      'Não foi possível carregar essa parte da transcrição';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36397,4 +36436,43 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_room_no_server_settings =>
       'Este servidor Hermes não oferece suporte para alterar configurações da sala pelo Ares.';
+
+  @override
+  String get ng_h1tt_show_all => 'Mostrar tudo';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return 'Mostrar tudo ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => 'Carregando mensagem completa…';
+
+  @override
+  String get ng_h1tt_full_message_failed =>
+      'Não foi possível carregar a mensagem completa';
+
+  @override
+  String get ng_h1tt_retry => 'Tentar novamente';
+
+  @override
+  String get ng_h1tt_load_more_prompts => 'Carregar mais prompts';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => 'Vendo histórico anterior';
+
+  @override
+  String get ng_h1tt_jump_to_latest => 'Ir para o mais recente';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '$loaded de $total prompts';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => 'Pulando para o prompt…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed =>
+      'Não foi possível carregar essa parte da transcrição';
 }

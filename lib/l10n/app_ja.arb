@@ -8001,5 +8001,18 @@
   "ng_room_disband_confirm_body": "この操作は取り消せません。このルームで実行中の処理はすべて停止されます。",
   "ng_room_disbanded": "ルームを解散しました。",
   "ng_room_options": "{name} のオプション",
-  "ng_room_no_server_settings": "この Hermes サーバーは Ares からのルーム設定の変更に対応していません。"
+  "ng_room_no_server_settings": "この Hermes サーバーは Ares からのルーム設定の変更に対応していません。",
+  "ng_h1tt_show_all": "すべて表示",
+  "ng_h1tt_show_all_with_size": "すべて表示 ({size})",
+  "@ng_h1tt_show_all_with_size": {"placeholders": {"size": {"type": "String"}}},
+  "ng_h1tt_loading_full_message": "メッセージ全文を読み込み中…",
+  "ng_h1tt_full_message_failed": "メッセージ全文を読み込めませんでした",
+  "ng_h1tt_retry": "再試行",
+  "ng_h1tt_load_more_prompts": "さらにプロンプトを読み込む",
+  "ng_h1tt_viewing_earlier_history": "過去の履歴を表示中",
+  "ng_h1tt_jump_to_latest": "最新へ移動",
+  "ng_h1tt_timeline_count": "{total} 件中 {loaded} 件のプロンプト",
+  "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1tt_timeline_loading_page": "プロンプトへ移動中…",
+  "ng_h1tt_timeline_jump_failed": "履歴のその部分を読み込めませんでした"
 }

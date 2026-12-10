@@ -8001,5 +8001,18 @@
   "ng_room_disband_confirm_body": "Esto es permanente y no se puede deshacer. Se detendrá cualquier trabajo en curso en esta sala.",
   "ng_room_disbanded": "Sala disuelta.",
   "ng_room_options": "Opciones para {name}",
-  "ng_room_no_server_settings": "Este servidor Hermes no admite cambiar los ajustes de la sala desde Ares."
+  "ng_room_no_server_settings": "Este servidor Hermes no admite cambiar los ajustes de la sala desde Ares.",
+  "ng_h1tt_show_all": "Mostrar todo",
+  "ng_h1tt_show_all_with_size": "Mostrar todo ({size})",
+  "@ng_h1tt_show_all_with_size": {"placeholders": {"size": {"type": "String"}}},
+  "ng_h1tt_loading_full_message": "Cargando mensaje completo…",
+  "ng_h1tt_full_message_failed": "No se pudo cargar el mensaje completo",
+  "ng_h1tt_retry": "Reintentar",
+  "ng_h1tt_load_more_prompts": "Cargar más mensajes",
+  "ng_h1tt_viewing_earlier_history": "Viendo historial anterior",
+  "ng_h1tt_jump_to_latest": "Ir al más reciente",
+  "ng_h1tt_timeline_count": "{loaded} de {total} mensajes",
+  "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1tt_timeline_loading_page": "Saltando al mensaje…",
+  "ng_h1tt_timeline_jump_failed": "No se pudo cargar esa parte de la transcripción"
 }

@@ -17,6 +17,7 @@ import '../../core/agent_browser/agent_browser_url.dart';
 import '../../core/models/attachment_draft.dart';
 import '../../core/models/background_report.dart';
 import '../../core/models/legacy_lcm_summary.dart';
+import '../../core/models/session_timeline.dart';
 import '../../core/models/slash_command.dart';
 import '../../core/render/catalog_install.dart';
 import '../../core/render/setup_beat.dart';
@@ -94,6 +95,20 @@ class NgTool {
   DateTime? startedAt;
   DateTime? finishedAt;
 
+  /// Durable `messages.id` of the stored `role == 'tool'` row behind [output].
+  int? rowId;
+
+  /// True when the stored output arrived as a preview or was slimmed locally
+  /// and can be fetched in full via `GET /api/sessions/{id}/messages/{rowId}`.
+  bool truncated;
+  int? contentBytes;
+  int? contentChars;
+
+  /// True once the full, untruncated output was fetched on demand.
+  bool fullLoaded;
+  bool loadingFull;
+  String? fullLoadError;
+
   NgTool({
     required this.id,
     required this.name,
@@ -106,6 +121,13 @@ class NgTool {
     this.failed = false,
     this.startedAt,
     this.finishedAt,
+    this.rowId,
+    this.truncated = false,
+    this.contentBytes,
+    this.contentChars,
+    this.fullLoaded = false,
+    this.loadingFull = false,
+    this.fullLoadError,
   });
 }
 
@@ -234,6 +256,14 @@ class NgUserItem extends NgItem {
   /// visit, until history covers it.
   final int? rowId;
 
+  /// True when the stored prompt was truncated and can be fetched in full.
+  bool truncated;
+  int? contentBytes;
+  int? contentChars;
+  bool fullLoaded;
+  bool loadingFull;
+  String? fullLoadError;
+
   NgUserItem(
     super.key,
     this.text, {
@@ -248,6 +278,12 @@ class NgUserItem extends NgItem {
     this.composerImageText,
     this.sentText,
     this.promptParams = const {},
+    this.truncated = false,
+    this.contentBytes,
+    this.contentChars,
+    this.fullLoaded = false,
+    this.loadingFull = false,
+    this.fullLoadError,
   });
 }
 
@@ -305,9 +341,38 @@ class NgAssistantItem extends NgItem {
   int? inputTokens;
   int? outputTokens;
 
+  /// Durable `messages.id` when an aggregated assistant row arrived truncated.
+  int? truncatedRowId;
+  String? _truncatedSegment;
+  bool truncated = false;
+  int? contentBytes;
+  int? contentChars;
+  bool fullLoaded = false;
+  bool loadingFull = false;
+  String? fullLoadError;
+
   NgAssistantItem(super.key, {this.open = true, this.time});
 
   bool get isEmpty => text.isEmpty && reasoning.isEmpty && tools.isEmpty;
+}
+
+/// One human prompt entry in the unified conversation timeline (server-backed
+/// when `/api/sessions/{id}/timeline` is available, otherwise derived from
+/// currently loaded [NgUserItem]s).
+class NgTimelinePrompt {
+  final String? itemKey;
+  final int? rowId;
+  final String preview;
+  final double? timestamp;
+
+  const NgTimelinePrompt({
+    this.itemKey,
+    this.rowId,
+    required this.preview,
+    this.timestamp,
+  });
+
+  bool get isLoaded => itemKey != null;
 }
 
 class NgNoticeItem extends NgItem {
@@ -1034,6 +1099,375 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   /// all-known page cannot occur from growth alone. Reset with the window.
   int _olderShift = 0;
 
+  /// Server-backed prompt index from `GET /api/sessions/{id}/timeline`.
+  /// Empty on older gateways lacking the route, where [timelinePrompts] falls
+  /// back to loaded [NgUserItem]s unchanged.
+  final List<SessionTimelineEntry> _serverTimeline = [];
+  bool? _serverTimelineSupported;
+  bool loadingTimeline = false;
+  bool hasMoreTimeline = false;
+  int? _timelineNextCursor;
+  int? timelineTotal;
+
+  /// True when [items] currently holds a bounded historical window loaded via
+  /// `GET /api/sessions/{id}/messages/around` that stops before the live tail.
+  bool viewingHistoryWindow = false;
+  bool hasNewerHistory = false;
+  int _historyWindowOffset = 0;
+  int? jumpingToRowId;
+
+  /// Whether this gateway supports `GET /api/sessions/{id}/timeline`.
+  /// Null until probed, false once a missing-route status is observed.
+  bool? get serverTimelineSupported =>
+      gateway.api.timelineSupported ? _serverTimelineSupported : false;
+
+  /// Whether "Show all" full-message fetches are available on this gateway.
+  bool get fullMessageSupported =>
+      storedId != null && gateway.api.fullMessageSupported;
+
+  static String _timelinePreviewText(String text) {
+    final collapsed = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (collapsed.length <= 120) return collapsed;
+    return '${collapsed.substring(0, 119).trimRight()}…';
+  }
+
+  /// Unified chronological prompt index combining server timeline metadata
+  /// (including compacted or unloaded prompts) with currently loaded prompts.
+  /// On gateways without `/timeline`, returns only loaded prompts unchanged.
+  List<NgTimelinePrompt> get timelinePrompts {
+    final loadedUsers = [
+      for (final item in items)
+        if (item is NgUserItem &&
+            (item.text.trim().isNotEmpty || item.files.isNotEmpty))
+          item,
+    ];
+    if (_serverTimeline.isEmpty) {
+      return [
+        for (final u in loadedUsers)
+          NgTimelinePrompt(
+            itemKey: u.key,
+            rowId: u.rowId,
+            preview: _timelinePreviewText(
+              u.text.trim().isNotEmpty ? u.text : u.files.join(', '),
+            ),
+            timestamp: u.time == null
+                ? null
+                : u.time!.millisecondsSinceEpoch / 1000,
+          ),
+      ];
+    }
+    final loadedByRowId = <int, NgUserItem>{
+      for (final u in loadedUsers)
+        if (u.rowId != null) u.rowId!: u,
+    };
+    final seenRowIds = <int>{};
+    final merged = <NgTimelinePrompt>[];
+    for (final entry in _serverTimeline) {
+      seenRowIds.add(entry.rowId);
+      final loaded = loadedByRowId[entry.rowId];
+      merged.add(
+        NgTimelinePrompt(
+          itemKey: loaded?.key,
+          rowId: entry.rowId,
+          preview: entry.preview,
+          timestamp: entry.timestamp,
+        ),
+      );
+    }
+    // Preserve live prompts sent during this visit before the next refresh.
+    if (!viewingHistoryWindow) {
+      for (final u in loadedUsers) {
+        if (u.rowId != null && seenRowIds.contains(u.rowId)) continue;
+        merged.add(
+          NgTimelinePrompt(
+            itemKey: u.key,
+            rowId: u.rowId,
+            preview: _timelinePreviewText(
+              u.text.trim().isNotEmpty ? u.text : u.files.join(', '),
+            ),
+            timestamp: u.time == null
+                ? null
+                : u.time!.millisecondsSinceEpoch / 1000,
+          ),
+        );
+      }
+    }
+    return merged;
+  }
+
+  /// Fetches (or pages forward) the server-backed prompt timeline via
+  /// `GET /api/sessions/{id}/timeline`. Silently falls back to the in-memory
+  /// timeline on older gateways lacking the route.
+  Future<void> loadTimeline({bool more = false}) async {
+    final id = storedId;
+    if (id == null || _disposed || loadingTimeline) return;
+    if (!gateway.api.timelineSupported) {
+      _serverTimelineSupported = false;
+      return;
+    }
+    final afterRowId = more ? _timelineNextCursor : 0;
+    if (more && (!hasMoreTimeline || afterRowId == null)) return;
+    loadingTimeline = true;
+    _changed();
+    try {
+      final page = await gateway.api.getSessionTimeline(
+        id,
+        limit: ngTimelinePageLimit,
+        afterRowId: afterRowId ?? 0,
+      );
+      if (_disposed || storedId != id) return;
+      if (page == null) {
+        if (!gateway.api.timelineSupported) {
+          _serverTimelineSupported = false;
+        }
+        return;
+      }
+      _serverTimelineSupported = true;
+      if (!more) {
+        _serverTimeline
+          ..clear()
+          ..addAll(page.entries);
+      } else {
+        final byId = <int, SessionTimelineEntry>{
+          for (final e in _serverTimeline) e.rowId: e,
+        };
+        for (final e in page.entries) {
+          byId[e.rowId] = e;
+        }
+        _serverTimeline
+          ..clear()
+          ..addAll(byId.values);
+      }
+      hasMoreTimeline = page.hasMore;
+      _timelineNextCursor = page.nextCursor;
+      timelineTotal = page.total;
+    } catch (_) {
+      // Timeline is supplementary; never disrupt chat on transient failures.
+    } finally {
+      loadingTimeline = false;
+      if (!_disposed) _changed();
+    }
+  }
+
+  /// Jumps to a prompt from [timelinePrompts]. Returns the loaded [NgItem.key]
+  /// when ready to scroll to it, loading a bounded page around [prompt.rowId]
+  /// via `GET /api/sessions/{id}/messages/around` if it is not in memory.
+  Future<String?> jumpToTimelinePrompt(NgTimelinePrompt prompt) async {
+    if (prompt.itemKey != null &&
+        items.any((item) => item.key == prompt.itemKey)) {
+      return prompt.itemKey;
+    }
+    final rowId = prompt.rowId;
+    if (rowId != null) {
+      for (final item in items) {
+        if (item is NgUserItem && item.rowId == rowId) {
+          return item.key;
+        }
+      }
+    }
+    final id = storedId;
+    if (id == null ||
+        rowId == null ||
+        rowId < 1 ||
+        _disposed ||
+        !gateway.api.messagesAroundSupported) {
+      return null;
+    }
+    jumpingToRowId = rowId;
+    _changed();
+    try {
+      final body = await gateway.api.getMessagesAroundBytes(
+        id,
+        rowId: rowId,
+        limit: ngMessagesAroundLimit,
+        toolPreviewChars: ngToolOutputPreviewChars,
+      );
+      if (body == null || _disposed || storedId != id) return null;
+      final page = await ngDecodeMessagesAround(body);
+      if (_disposed || storedId != id || page.messages.isEmpty) return null;
+      kanban.observeHistoryRows(page.messages);
+      final built = _itemsFrom(page.messages);
+      if (built.isEmpty) return null;
+      hasOlder = page.hasOlder;
+      hasNewerHistory = page.hasNewer;
+      viewingHistoryWindow = page.hasNewer;
+      _historyWindowOffset = page.offset;
+      _olderShift = 0;
+      _rowIds
+        ..clear()
+        ..addAll(page.messages.map((r) => r['id']?.toString()));
+      items
+        ..clear()
+        ..addAll(built);
+      _changedNow();
+      for (final item in items) {
+        if (item is NgUserItem && item.rowId == rowId) return item.key;
+      }
+      final firstPrompt = items.whereType<NgUserItem>().firstOrNull;
+      return firstPrompt?.key ?? items.first.key;
+    } catch (_) {
+      return null;
+    } finally {
+      if (jumpingToRowId == rowId) jumpingToRowId = null;
+      if (!_disposed) _changed();
+    }
+  }
+
+  /// Leaves a jumped historical window and reloads the live transcript tail.
+  Future<void> returnToLatest() async {
+    final wasHistorical = viewingHistoryWindow || hasNewerHistory;
+    viewingHistoryWindow = false;
+    hasNewerHistory = false;
+    _historyWindowOffset = 0;
+    if (!wasHistorical) return;
+    await reloadTranscript();
+  }
+
+  /// Fetches the full, untruncated tool output for [tool] via
+  /// `GET /api/sessions/{id}/messages/{message_id}` ("Show all").
+  Future<bool> fetchFullToolOutput(NgTool tool) async {
+    final id = storedId;
+    final rowId = tool.rowId;
+    if (id == null ||
+        rowId == null ||
+        rowId < 1 ||
+        tool.loadingFull ||
+        _disposed ||
+        !gateway.api.fullMessageSupported) {
+      return false;
+    }
+    tool.loadingFull = true;
+    tool.fullLoadError = null;
+    _changed();
+    try {
+      final res = await gateway.api.getSessionMessage(id, rowId);
+      if (_disposed || storedId != id) return false;
+      if (res == null) {
+        tool.loadingFull = false;
+        if (!gateway.api.fullMessageSupported) {
+          tool.fullLoadError = null;
+        } else {
+          tool.fullLoadError = ngL.ng_h1tt_full_message_failed;
+        }
+        _changed();
+        return false;
+      }
+      final fullText = _plain(
+        res.message['display_content'] ?? res.message['content'],
+      );
+      tool.output = fullText;
+      tool.summary = _firstLine(fullText);
+      tool.truncated = false;
+      tool.fullLoaded = true;
+      tool.loadingFull = false;
+      tool.fullLoadError = null;
+      _changed();
+      return true;
+    } catch (_) {
+      tool.loadingFull = false;
+      tool.fullLoadError = ngL.ng_h1tt_full_message_failed;
+      if (!_disposed) _changed();
+      return false;
+    }
+  }
+
+  /// Fetches the full, untruncated text for a truncated user prompt.
+  Future<bool> fetchFullUserMessage(NgUserItem item) async {
+    final id = storedId;
+    final rowId = item.rowId;
+    if (id == null ||
+        rowId == null ||
+        rowId < 1 ||
+        item.loadingFull ||
+        _disposed ||
+        !gateway.api.fullMessageSupported) {
+      return false;
+    }
+    item.loadingFull = true;
+    item.fullLoadError = null;
+    _changed();
+    try {
+      final res = await gateway.api.getSessionMessage(id, rowId);
+      if (_disposed || storedId != id) return false;
+      if (res == null) {
+        item.loadingFull = false;
+        item.fullLoadError = gateway.api.fullMessageSupported
+            ? ngL.ng_h1tt_full_message_failed
+            : null;
+        _changed();
+        return false;
+      }
+      final rawText = _plain(
+        res.message['display_content'] ?? res.message['content'],
+      );
+      final (body, _) = splitFileRefs(rawText);
+      item.text = body;
+      item.truncated = false;
+      item.fullLoaded = true;
+      item.loadingFull = false;
+      item.fullLoadError = null;
+      _changed();
+      return true;
+    } catch (_) {
+      item.loadingFull = false;
+      item.fullLoadError = ngL.ng_h1tt_full_message_failed;
+      if (!_disposed) _changed();
+      return false;
+    }
+  }
+
+  /// Fetches the full, untruncated text for a truncated assistant reply.
+  Future<bool> fetchFullAssistantMessage(NgAssistantItem item) async {
+    final id = storedId;
+    final rowId = item.truncatedRowId;
+    if (id == null ||
+        rowId == null ||
+        rowId < 1 ||
+        item.loadingFull ||
+        _disposed ||
+        !gateway.api.fullMessageSupported) {
+      return false;
+    }
+    item.loadingFull = true;
+    item.fullLoadError = null;
+    _changed();
+    try {
+      final res = await gateway.api.getSessionMessage(id, rowId);
+      if (_disposed || storedId != id) return false;
+      if (res == null) {
+        item.loadingFull = false;
+        item.fullLoadError = gateway.api.fullMessageSupported
+            ? ngL.ng_h1tt_full_message_failed
+            : null;
+        _changed();
+        return false;
+      }
+      final fullText = _plain(
+        res.message['display_content'] ?? res.message['content'],
+      );
+      final segment = item._truncatedSegment;
+      if (segment != null &&
+          segment.isNotEmpty &&
+          item.text.contains(segment)) {
+        item.text = item.text.replaceFirst(segment, fullText);
+      } else {
+        item.text = fullText;
+      }
+      item._truncatedSegment = null;
+      item.truncated = false;
+      item.fullLoaded = true;
+      item.loadingFull = false;
+      item.fullLoadError = null;
+      _changed();
+      return true;
+    } catch (_) {
+      item.loadingFull = false;
+      item.fullLoadError = ngL.ng_h1tt_full_message_failed;
+      if (!_disposed) _changed();
+      return false;
+    }
+  }
+
   Future<List<Map<String, dynamic>>> _fetchRows(
     String id, {
     required int limit,
@@ -1215,6 +1649,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       loadingHistory = false;
       _changed();
     }
+    unawaited(loadTimeline());
     await _attach();
   }
 
@@ -1459,6 +1894,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (_disposed) return;
     _setRows(messages, ngHistoryPage);
     _changedNow();
+    unawaited(loadTimeline());
   }
 
   @visibleForTesting
@@ -1474,6 +1910,9 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     final full = page.length >= limit;
     final rows = full ? ngFromFirstTurn(page) : page;
     hasOlder = full;
+    viewingHistoryWindow = false;
+    hasNewerHistory = false;
+    _historyWindowOffset = 0;
     _olderShift = 0;
     _rowIds
       ..clear()
@@ -1481,6 +1920,72 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     items
       ..clear()
       ..addAll(_itemsFrom(rows));
+  }
+
+  int? _previousTimelineRowId(int anchorRowId) {
+    final idx = _serverTimeline.indexWhere((e) => e.rowId == anchorRowId);
+    if (idx > 0) return _serverTimeline[idx - 1].rowId;
+    if (idx == 0) return null;
+    int? best;
+    for (final entry in _serverTimeline) {
+      if (entry.rowId < anchorRowId) best = entry.rowId;
+    }
+    return best;
+  }
+
+  Future<void> _loadOlderFromHistoryWindow(String id) async {
+    final anchor = items
+        .whereType<NgUserItem>()
+        .map((u) => u.rowId)
+        .whereType<int>()
+        .firstOrNull;
+    if (anchor == null) {
+      hasOlder = false;
+      return;
+    }
+    final prevRowId = _previousTimelineRowId(anchor);
+    if (prevRowId == null) {
+      if (!hasMoreTimeline) hasOlder = false;
+      return;
+    }
+    final body = await gateway.api.getMessagesAroundBytes(
+      id,
+      rowId: prevRowId,
+      limit: ngMessagesAroundLimit,
+      toolPreviewChars: ngToolOutputPreviewChars,
+    );
+    if (body == null || _disposed || storedId != id || !viewingHistoryWindow) {
+      return;
+    }
+    final prevPage = await ngDecodeMessagesAround(body);
+    if (_disposed || storedId != id || !viewingHistoryWindow) return;
+    kanban.observeHistoryRows(prevPage.messages);
+    final prevEnd =
+        prevPage.offset + max(prevPage.messages.length, prevPage.returned);
+    if (prevEnd >= _historyWindowOffset) {
+      final known = _rowIds.whereType<String>().toSet();
+      final unknown = prevPage.messages
+          .where((r) => r['id'] == null || !known.contains('${r['id']}'))
+          .toList();
+      _historyWindowOffset = prevPage.offset;
+      hasOlder = prevPage.hasOlder;
+      if (unknown.isNotEmpty) {
+        _rowIds.insertAll(0, unknown.map((r) => r['id']?.toString()));
+        items.insertAll(0, _itemsFrom(unknown));
+      }
+    } else {
+      // A turn longer than the page limit sits between the two pages; show
+      // the older bounded page cleanly instead of splicing across a gap.
+      _historyWindowOffset = prevPage.offset;
+      hasOlder = prevPage.hasOlder;
+      hasNewerHistory = true;
+      _rowIds
+        ..clear()
+        ..addAll(prevPage.messages.map((r) => r['id']?.toString()));
+      items
+        ..clear()
+        ..addAll(_itemsFrom(prevPage.messages));
+    }
   }
 
   /// Loads the page of rows before the oldest one shown, as Kyllene does
@@ -1491,6 +1996,10 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     loadingOlder = true;
     _changed();
     try {
+      if (viewingHistoryWindow) {
+        await _loadOlderFromHistoryWindow(id);
+        return;
+      }
       final offset = _rowIds.length + _olderShift;
       final guardLength = _rowIds.length;
       final guardShift = _olderShift;
@@ -1658,16 +2167,27 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         reply?.open = false;
         reply = null;
         final (body, files) = splitFileRefs(text);
-        final rawId = m['id'];
+        final rawId = m['id'] ?? m['row_id'];
+        final rowId = rawId is int && rawId > 0 ? rawId : null;
+        final isTruncated =
+            rowId != null &&
+            (m['content_truncated'] == true ||
+                m['truncated'] == true ||
+                m['ng_content_truncated'] == true);
+        final rawBytes = m['content_bytes'];
+        final rawChars = m['content_chars'];
         items.add(
           NgUserItem(
             _key('u'),
             body,
-            rowId: rawId is int && rawId > 0 ? rawId : null,
+            rowId: rowId,
             time: _time(m['timestamp']),
             steered: displayKind == 'steer',
             files: files,
             fileReferenceText: text,
+            truncated: isTruncated,
+            contentBytes: rawBytes is num ? rawBytes.toInt() : null,
+            contentChars: rawChars is num ? rawChars.toInt() : null,
           ),
         );
       } else if (role == 'assistant') {
@@ -1685,6 +2205,20 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         }
         if (text.trim().isNotEmpty) {
           reply.text = reply.text.isEmpty ? text : '${reply.text}\n\n$text';
+          final rawId = m['id'] ?? m['row_id'];
+          final rowId = rawId is int && rawId > 0 ? rawId : null;
+          if (rowId != null &&
+              (m['content_truncated'] == true ||
+                  m['truncated'] == true ||
+                  m['ng_content_truncated'] == true)) {
+            final rawBytes = m['content_bytes'];
+            final rawChars = m['content_chars'];
+            reply.truncatedRowId = rowId;
+            reply._truncatedSegment = text;
+            reply.truncated = true;
+            reply.contentBytes = rawBytes is num ? rawBytes.toInt() : null;
+            reply.contentChars = rawChars is num ? rawChars.toInt() : null;
+          }
         }
         reply.time = _time(m['timestamp']) ?? reply.time;
         final calls = m['tool_calls'];
@@ -1719,9 +2253,23 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         final id = m['tool_call_id']?.toString();
         final tool = id == null ? null : toolsById[id];
         if (tool != null) {
+          final rawId = m['id'] ?? m['row_id'];
+          final rowId = rawId is int && rawId > 0 ? rawId : null;
+          final isTruncated =
+              rowId != null &&
+              (m['content_truncated'] == true ||
+                  m['truncated'] == true ||
+                  m['ng_content_truncated'] == true ||
+                  text.length > ngStoredToolChars);
+          final rawBytes = m['content_bytes'];
+          final rawChars = m['content_chars'];
+          tool.rowId = rowId;
           tool.output = ngCapStored(text);
           tool.summary = _firstLine(text);
           tool.finishedAt = _time(m['timestamp']);
+          tool.truncated = isTruncated;
+          tool.contentBytes = rawBytes is num ? rawBytes.toInt() : null;
+          tool.contentChars = rawChars is num ? rawChars.toInt() : null;
         }
       }
     }
@@ -2190,19 +2738,21 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
           turnStartedAt ??= DateTime.now();
           _captureGitTurnBaseline();
         }
-        for (final item in items.whereType<NgUserItem>()) {
-          item.pending = false;
+        if (!viewingHistoryWindow) {
+          for (final item in items.whereType<NgUserItem>()) {
+            item.pending = false;
+          }
+          _openReply();
         }
-        _openReply();
       case 'message.delta':
         final chunk = s('text');
         if (chunk != null && chunk.isNotEmpty) {
-          _openReply().text += chunk;
+          if (!viewingHistoryWindow) _openReply().text += chunk;
           running = true;
           thinkingFrame = null;
         }
       case 'message.interim':
-        if (p['already_streamed'] != true) {
+        if (p['already_streamed'] != true && !viewingHistoryWindow) {
           final chunk = s('text');
           if (chunk != null && chunk.isNotEmpty) {
             _openReply().text += '$chunk\n\n';
@@ -2210,29 +2760,33 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         }
       case 'reasoning.delta' || 'reasoning.available':
         final chunk = s('text');
-        if (chunk != null) _openReply().reasoning += chunk;
+        if (chunk != null && !viewingHistoryWindow) {
+          _openReply().reasoning += chunk;
+        }
       case 'thinking.delta':
         final frame = s('text')?.trim();
         if (frame != null && frame.isNotEmpty) thinkingFrame = frame;
       case 'tool.start':
         final id = s('tool_id');
         if (id == null) return;
-        final reply = _openReply();
-        reply.tools.removeWhere((t) => t.id == id);
-        reply.tools.add(
-          NgTool(
-            id: id,
-            name: s('name') ?? 'tool',
-            detail: s('context') ?? s('preview') ?? ngArgsPreview(p['args']),
-            running: true,
-            input: ngCapStored(ngBoundedToolJson(s('args_text'), p['args'])),
-            startedAt: DateTime.now(),
-          ),
-        );
-        _noteHostBrowserUse(
-          reply.tools.last.name,
-          reply.tools.last.detail ?? '',
-        );
+        final toolName = s('name') ?? 'tool';
+        final toolDetail =
+            s('context') ?? s('preview') ?? ngArgsPreview(p['args']);
+        if (!viewingHistoryWindow) {
+          final reply = _openReply();
+          reply.tools.removeWhere((t) => t.id == id);
+          reply.tools.add(
+            NgTool(
+              id: id,
+              name: toolName,
+              detail: toolDetail,
+              running: true,
+              input: ngCapStored(ngBoundedToolJson(s('args_text'), p['args'])),
+              startedAt: DateTime.now(),
+            ),
+          );
+        }
+        _noteHostBrowserUse(toolName, toolDetail ?? '');
         running = true;
         thinkingFrame = null;
       case 'tool.generating':
@@ -2241,6 +2795,15 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       case 'tool.complete':
         final id = s('tool_id');
         if (id == null) return;
+        final result = p['result'];
+        if (viewingHistoryWindow) {
+          kanban.observeToolCall(
+            name: s('name') ?? 'tool',
+            args: p['args'],
+            result: result ?? s('result_text'),
+          );
+          break;
+        }
         NgTool? tool;
         for (final item in items.reversed) {
           if (item is NgAssistantItem) {
@@ -2260,7 +2823,6 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         tool.summary = s('summary') ?? tool.summary;
         final d = p['duration_s'];
         tool.durationSeconds = d is num ? d.toDouble() : tool.durationSeconds;
-        final result = p['result'];
         tool.output = ngCapStored(
           ngBoundedToolJson(
                 s('result_text'),
@@ -2359,18 +2921,20 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         _finishTurn(failed: true);
       case 'message.complete' || 'turn.end':
         final live = running;
-        final reply = _openReply();
-        final text = s('text');
-        if (text != null &&
-            (reply.text.isEmpty || _replyGap && text.trim().isNotEmpty)) {
-          reply.text = text;
+        if (!viewingHistoryWindow) {
+          final reply = _openReply();
+          final text = s('text');
+          if (text != null &&
+              (reply.text.isEmpty || _replyGap && text.trim().isNotEmpty)) {
+            reply.text = text;
+          }
+          final u = NgUsage.parse(p['usage']);
+          if (u != null) {
+            reply.inputTokens = u.input;
+            reply.outputTokens = u.output;
+          }
+          reply.time = DateTime.now();
         }
-        final u = NgUsage.parse(p['usage']);
-        if (u != null) {
-          reply.inputTokens = u.input;
-          reply.outputTokens = u.output;
-        }
-        reply.time = DateTime.now();
         final outcome = s('status');
         lastTurnFailed = outcome == 'error';
         lastTurnInterrupted = outcome == 'interrupted';
@@ -2382,7 +2946,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
             '${gateway.connection.id}|${storedId ?? runtimeId}',
           );
         }
-        unawaited(_adoptPersistedIds());
+        if (!viewingHistoryWindow) unawaited(_adoptPersistedIds());
       case 'turn.error':
         error = s('message') ?? ngL.ng_the_turn_failed;
         lastTurnFailed = true;
@@ -3111,6 +3675,10 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (composerImageText != null &&
         (composerImageText.trim() != trimmed || shown.isNotEmpty)) {
       return false;
+    }
+    if (viewingHistoryWindow) {
+      await returnToLatest();
+      if (_disposed) return false;
     }
     final effectiveSubmissionId = submissionId ?? const Uuid().v4();
     final NgUserItem? item = hidden

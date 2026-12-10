@@ -115,6 +115,7 @@ import 'slash_command_info.dart';
 import 'brand.dart';
 import 'slash_suggestions.dart';
 import 'agent_browser_pane.dart';
+import 'transcript_history_banner.dart';
 import 'widgets.dart';
 import '../nextgen_l10n.dart';
 import 'generation_speed_scope.dart';
@@ -3755,6 +3756,30 @@ class _NgChatViewState extends State<NgChatView>
       owner: chat,
       scroll: _scroll,
       reverse: true,
+      onLatest: chat.viewingHistoryWindow
+          ? () => unawaited(chat.returnToLatest())
+          : null,
+      timelineEntries: () => [
+        for (final entry in chat.timelinePrompts)
+          (loadedId: entry.itemKey, rowId: entry.rowId, preview: entry.preview),
+      ],
+      timelineTotal: () => chat.timelineTotal,
+      hasMoreTimeline: () => chat.hasMoreTimeline,
+      onOpenTimeline: chat.storedId == null ? null : () => chat.loadTimeline(),
+      onLoadMoreTimeline: () => chat.loadTimeline(more: true),
+      onSelectTimelineEntry: (entry) async {
+        final key = await chat.jumpToTimelinePrompt(
+          NgTimelinePrompt(
+            itemKey: entry.loadedId?.toString(),
+            rowId: entry.rowId,
+            preview: entry.preview,
+          ),
+        );
+        if (key == null && mounted) {
+          ngToast(context, context.sharedL10n.ng_h1tt_timeline_jump_failed);
+        }
+        return key;
+      },
       storageKey: chat.storedId == null
           ? null
           : readingPositionKey(
@@ -3780,35 +3805,46 @@ class _NgChatViewState extends State<NgChatView>
               prompt: item is NgUserItem,
             ),
       ],
-      child: ListView.builder(
-        key: const ValueKey('ng-transcript'),
-        controller: _scroll,
-        reverse: true,
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        itemCount: items.length + lead + older,
-        findChildIndexCallback: (key) => indexOf[key],
-        itemBuilder: (context, index) {
-          if (chat.running && index == 0) return _statusLine(c);
-          if (older == 1 && index == items.length + lead) {
-            return const Padding(
-              key: ValueKey('ng-loading-older'),
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Center(
-                child: SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-            );
-          }
-          final i = items.length - 1 - (index - lead);
-          final item = items[i];
-          return KeyedSubtree(
-            key: ValueKey(item.key),
-            child: _row(c, item, i, lastUserIndex),
-          );
-        },
+      child: Column(
+        children: [
+          if (chat.viewingHistoryWindow)
+            NgHistoryWindowBanner(
+              loading: chat.loadingHistory,
+              onJumpToLatest: () => unawaited(chat.returnToLatest()),
+            ),
+          Expanded(
+            child: ListView.builder(
+              key: const ValueKey('ng-transcript'),
+              controller: _scroll,
+              reverse: true,
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              itemCount: items.length + lead + older,
+              findChildIndexCallback: (key) => indexOf[key],
+              itemBuilder: (context, index) {
+                if (chat.running && index == 0) return _statusLine(c);
+                if (older == 1 && index == items.length + lead) {
+                  return const Padding(
+                    key: ValueKey('ng-loading-older'),
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Center(
+                      child: SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  );
+                }
+                final i = items.length - 1 - (index - lead);
+                final item = items[i];
+                return KeyedSubtree(
+                  key: ValueKey(item.key),
+                  child: _row(c, item, i, lastUserIndex),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -3837,6 +3873,10 @@ class _NgChatViewState extends State<NgChatView>
         onRestore: !item.pending && item.failure == null
             ? () => unawaited(_restoreTurn(item))
             : null,
+        onShowAll:
+            item.truncated && item.rowId != null && chat.fullMessageSupported
+            ? () => unawaited(chat.fetchFullUserMessage(item))
+            : null,
       ),
       NgAssistantItem() => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3848,6 +3888,15 @@ class _NgChatViewState extends State<NgChatView>
             last: i == items.length - 1,
             onRetry: i == items.length - 1 && !chat.running
                 ? () => unawaited(_retry())
+                : null,
+            onShowAllAssistant:
+                item.truncated &&
+                    item.truncatedRowId != null &&
+                    chat.fullMessageSupported
+                ? () => unawaited(chat.fetchFullAssistantMessage(item))
+                : null,
+            onShowAllTool: chat.fullMessageSupported
+                ? (tool) => unawaited(chat.fetchFullToolOutput(tool))
                 : null,
             readAloud: _readAloud,
             readHtml: _readWidgetHtml,
@@ -4615,6 +4664,7 @@ class _UserBubble extends StatelessWidget {
     this.onRetry,
     this.onEdit,
     this.onRestore,
+    this.onShowAll,
   });
   final NgUserItem item;
   final RemoteFilesDataSource Function() files;
@@ -4622,6 +4672,7 @@ class _UserBubble extends StatelessWidget {
   final VoidCallback? onRetry;
   final VoidCallback? onEdit;
   final VoidCallback? onRestore;
+  final VoidCallback? onShowAll;
 
   @override
   Widget build(BuildContext context) {
@@ -4656,18 +4707,32 @@ class _UserBubble extends StatelessWidget {
                     color: userBubbleFill(context, c.userBubble),
                     borderRadius: BorderRadius.circular(NgRadii.lg),
                   ),
-                  child: transcriptBody(
-                    SelectableText(
-                      ngCapShown(item.text),
-                      style: chatTypeface(
-                        context,
-                        NgType.body.copyWith(
-                          color: c.onUserBubble.withValues(
-                            alpha: item.pending ? 0.6 : 1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      transcriptBody(
+                        SelectableText(
+                          item.fullLoaded ? item.text : ngCapShown(item.text),
+                          style: chatTypeface(
+                            context,
+                            NgType.body.copyWith(
+                              color: c.onUserBubble.withValues(
+                                alpha: item.pending ? 0.6 : 1,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      if (onShowAll != null)
+                        NgShowAllButton(
+                          onShowAll: onShowAll!,
+                          contentBytes: item.contentBytes,
+                          loading: item.loadingFull,
+                          error: item.fullLoadError,
+                          onBubble: true,
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -4917,6 +4982,8 @@ class _AssistantBlock extends StatefulWidget {
     this.readBoardMarkdown,
     this.onIntent,
     this.onRetry,
+    this.onShowAllAssistant,
+    this.onShowAllTool,
   });
   final WidgetHtmlReader? readHtml;
   final GenuiBoardReader? readBoard;
@@ -4929,6 +4996,8 @@ class _AssistantBlock extends StatefulWidget {
   final Object filesIdentity;
   final bool last;
   final VoidCallback? onRetry;
+  final VoidCallback? onShowAllAssistant;
+  final void Function(NgTool tool)? onShowAllTool;
 
   /// Shared transcript playback: this reply's row shows Stop while it reads.
   final NgReadAloud readAloud;
@@ -5203,7 +5272,18 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                 open: _showTools,
                 onTap: () => setState(() => _showTools = !_showTools),
                 child: Column(
-                  children: [for (final t in tools) _ToolRow(tool: t)],
+                  children: [
+                    for (final t in tools)
+                      _ToolRow(
+                        tool: t,
+                        onShowAll:
+                            t.truncated &&
+                                t.rowId != null &&
+                                widget.onShowAllTool != null
+                            ? () => widget.onShowAllTool!(t)
+                            : null,
+                      ),
+                  ],
                 ),
               ),
             if (item.text.isNotEmpty)
@@ -5216,6 +5296,13 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                   mainAxisSize: MainAxisSize.min,
                   children: _content(c, item),
                 ),
+              ),
+            if (widget.onShowAllAssistant != null)
+              NgShowAllButton(
+                onShowAll: widget.onShowAllAssistant!,
+                contentBytes: item.contentBytes,
+                loading: item.loadingFull,
+                error: item.fullLoadError,
               ),
             if (!item.open && item.text.isNotEmpty)
               Padding(
@@ -5393,8 +5480,9 @@ class _Disclosure extends StatelessWidget {
 }
 
 class _ToolRow extends StatefulWidget {
-  const _ToolRow({required this.tool});
+  const _ToolRow({required this.tool, this.onShowAll});
   final NgTool tool;
+  final VoidCallback? onShowAll;
 
   @override
   State<_ToolRow> createState() => _ToolRowState();
@@ -5490,7 +5578,15 @@ class _ToolRowState extends State<_ToolRow> {
         ),
         if (_open) ...[
           if (t.input?.isNotEmpty ?? false) _codeBlock(c, t.input!),
-          if (t.output?.isNotEmpty ?? false) _codeBlock(c, t.output!),
+          if (t.output?.isNotEmpty ?? false)
+            _codeBlock(c, t.output!, full: t.fullLoaded),
+          if (widget.onShowAll != null)
+            NgShowAllButton(
+              onShowAll: widget.onShowAll!,
+              contentBytes: t.contentBytes,
+              loading: t.loadingFull,
+              error: t.fullLoadError,
+            ),
           if (t.name == 'vision_analyze' || t.name == 'image_generate')
             InspectedImageTile(source: t.input ?? '', output: t.output),
         ],
@@ -5498,7 +5594,7 @@ class _ToolRowState extends State<_ToolRow> {
     );
   }
 
-  Widget _codeBlock(NgColors c, String text) => Container(
+  Widget _codeBlock(NgColors c, String text, {bool full = false}) => Container(
     width: double.infinity,
     margin: const EdgeInsets.only(bottom: 6),
     padding: const EdgeInsets.all(10),
@@ -5507,7 +5603,7 @@ class _ToolRowState extends State<_ToolRow> {
       borderRadius: BorderRadius.circular(NgRadii.sm),
     ),
     child: SelectableText(
-      text.length > 4000 ? '${text.substring(0, 4000)}…' : text,
+      !full && text.length > 4000 ? '${text.substring(0, 4000)}…' : text,
       style: NgType.code.copyWith(color: c.text2, fontSize: 11.5),
     ),
   );

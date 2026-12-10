@@ -17443,4 +17443,41 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       '이 Hermes 서버는 Ares에서 룸 설정 변경을 지원하지 않습니다.';
+
+  @override
+  String get ng_h1tt_show_all => '모두 보기';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return '모두 보기 ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => '전체 메시지를 불러오는 중…';
+
+  @override
+  String get ng_h1tt_full_message_failed => '전체 메시지를 불러올 수 없습니다';
+
+  @override
+  String get ng_h1tt_retry => '다시 시도';
+
+  @override
+  String get ng_h1tt_load_more_prompts => '프롬프트 더 불러오기';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => '이전 기록 보는 중';
+
+  @override
+  String get ng_h1tt_jump_to_latest => '최신으로 이동';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '프롬프트 $loaded/$total개';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => '프롬프트로 이동하는 중…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed => '대화 기록의 해당 부분을 불러올 수 없습니다';
 }

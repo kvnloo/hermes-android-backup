@@ -8001,5 +8001,18 @@
   "ng_room_disband_confirm_body": "Cette action est définitive et irréversible. Tout travail en cours dans ce salon sera arrêté.",
   "ng_room_disbanded": "Salon dissous.",
   "ng_room_options": "Options pour {name}",
-  "ng_room_no_server_settings": "Ce serveur Hermes ne prend pas en charge la modification des paramètres du salon depuis Ares."
+  "ng_room_no_server_settings": "Ce serveur Hermes ne prend pas en charge la modification des paramètres du salon depuis Ares.",
+  "ng_h1tt_show_all": "Tout afficher",
+  "ng_h1tt_show_all_with_size": "Tout afficher ({size})",
+  "@ng_h1tt_show_all_with_size": {"placeholders": {"size": {"type": "String"}}},
+  "ng_h1tt_loading_full_message": "Chargement du message complet…",
+  "ng_h1tt_full_message_failed": "Impossible de charger le message complet",
+  "ng_h1tt_retry": "Réessayer",
+  "ng_h1tt_load_more_prompts": "Charger plus de requêtes",
+  "ng_h1tt_viewing_earlier_history": "Affichage de l'historique antérieur",
+  "ng_h1tt_jump_to_latest": "Aller au plus récent",
+  "ng_h1tt_timeline_count": "{loaded} sur {total} requêtes",
+  "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1tt_timeline_loading_page": "Accès à la requête…",
+  "ng_h1tt_timeline_jump_failed": "Impossible de charger cette partie de la transcription"
 }

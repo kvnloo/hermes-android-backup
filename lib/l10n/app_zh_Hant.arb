@@ -8959,5 +8959,18 @@
   "ng_room_disband_confirm_body": "此操作為永久性且無法復原，群組中所有進行中的工作都會停止。",
   "ng_room_disbanded": "群組已解散。",
   "ng_room_options": "{name} 的選項",
-  "ng_room_no_server_settings": "此 Hermes 伺服器不支援從 Ares 變更群組設定。"
+  "ng_room_no_server_settings": "此 Hermes 伺服器不支援從 Ares 變更群組設定。",
+  "ng_h1tt_show_all": "顯示全部",
+  "ng_h1tt_show_all_with_size": "顯示全部 ({size})",
+  "@ng_h1tt_show_all_with_size": {"placeholders": {"size": {"type": "String"}}},
+  "ng_h1tt_loading_full_message": "正在載入完整訊息…",
+  "ng_h1tt_full_message_failed": "無法載入完整訊息",
+  "ng_h1tt_retry": "重試",
+  "ng_h1tt_load_more_prompts": "載入更多提問",
+  "ng_h1tt_viewing_earlier_history": "正在檢視較早紀錄",
+  "ng_h1tt_jump_to_latest": "跳至最新",
+  "ng_h1tt_timeline_count": "已載入 {loaded}/{total} 則提問",
+  "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1tt_timeline_loading_page": "正在跳轉至提問…",
+  "ng_h1tt_timeline_jump_failed": "無法載入該段對話紀錄"
 }

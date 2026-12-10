@@ -8947,5 +8947,18 @@
   "ng_room_disband_confirm_body": "هذا الإجراء نهائي ولا يمكن التراجع عنه. سيتم إيقاف أي عمل جارٍ في هذه الغرفة.",
   "ng_room_disbanded": "تم حلّ الغرفة.",
   "ng_room_options": "خيارات {name}",
-  "ng_room_no_server_settings": "لا يدعم خادم Hermes هذا تغيير إعدادات الغرفة من Ares."
+  "ng_room_no_server_settings": "لا يدعم خادم Hermes هذا تغيير إعدادات الغرفة من Ares.",
+  "ng_h1tt_show_all": "عرض الكل",
+  "ng_h1tt_show_all_with_size": "عرض الكل ({size})",
+  "@ng_h1tt_show_all_with_size": {"placeholders": {"size": {"type": "String"}}},
+  "ng_h1tt_loading_full_message": "جارٍ تحميل الرسالة الكاملة…",
+  "ng_h1tt_full_message_failed": "تعذّر تحميل الرسالة الكاملة",
+  "ng_h1tt_retry": "إعادة المحاولة",
+  "ng_h1tt_load_more_prompts": "تحميل المزيد من المطالبات",
+  "ng_h1tt_viewing_earlier_history": "عرض السجل السابق",
+  "ng_h1tt_jump_to_latest": "الانتقال إلى الأحدث",
+  "ng_h1tt_timeline_count": "{loaded} من {total} مطالبة",
+  "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1tt_timeline_loading_page": "جارٍ الانتقال إلى المطالبة…",
+  "ng_h1tt_timeline_jump_failed": "تعذّر تحميل هذا الجزء من النص"
 }

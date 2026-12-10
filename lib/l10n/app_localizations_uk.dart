@@ -18165,4 +18165,44 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Цей сервер Hermes не підтримує зміну налаштувань кімнати з Ares.';
+
+  @override
+  String get ng_h1tt_show_all => 'Показати все';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return 'Показати все ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message =>
+      'Завантаження повного повідомлення…';
+
+  @override
+  String get ng_h1tt_full_message_failed =>
+      'Не вдалося завантажити повне повідомлення';
+
+  @override
+  String get ng_h1tt_retry => 'Повторити';
+
+  @override
+  String get ng_h1tt_load_more_prompts => 'Завантажити ще запити';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => 'Перегляд давнішої історії';
+
+  @override
+  String get ng_h1tt_jump_to_latest => 'Перейти до останнього';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '$loaded із $total запитів';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => 'Перехід до запиту…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed =>
+      'Не вдалося завантажити цю частину розмови';
 }

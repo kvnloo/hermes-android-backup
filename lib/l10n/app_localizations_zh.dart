@@ -17081,6 +17081,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 服务器不支持从 Ares 修改群聊设置。';
+
+  @override
+  String get ng_h1tt_show_all => '显示全部';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return '显示全部 ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => '正在加载完整消息…';
+
+  @override
+  String get ng_h1tt_full_message_failed => '无法加载完整消息';
+
+  @override
+  String get ng_h1tt_retry => '重试';
+
+  @override
+  String get ng_h1tt_load_more_prompts => '加载更多提问';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => '正在查看较早记录';
+
+  @override
+  String get ng_h1tt_jump_to_latest => '跳至最新';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '已加载 $loaded/$total 条提问';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => '正在跳转至提问…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed => '无法加载该段对话记录';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34160,6 +34197,43 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 服务器不支持从 Ares 修改群聊设置。';
+
+  @override
+  String get ng_h1tt_show_all => '显示全部';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return '显示全部 ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => '正在加载完整消息…';
+
+  @override
+  String get ng_h1tt_full_message_failed => '无法加载完整消息';
+
+  @override
+  String get ng_h1tt_retry => '重试';
+
+  @override
+  String get ng_h1tt_load_more_prompts => '加载更多提问';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => '正在查看较早记录';
+
+  @override
+  String get ng_h1tt_jump_to_latest => '跳至最新';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '已加载 $loaded/$total 条提问';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => '正在跳转至提问…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed => '无法加载该段对话记录';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51248,4 +51322,41 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 伺服器不支援從 Ares 變更群組設定。';
+
+  @override
+  String get ng_h1tt_show_all => '顯示全部';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return '顯示全部 ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => '正在載入完整訊息…';
+
+  @override
+  String get ng_h1tt_full_message_failed => '無法載入完整訊息';
+
+  @override
+  String get ng_h1tt_retry => '重試';
+
+  @override
+  String get ng_h1tt_load_more_prompts => '載入更多提問';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => '正在檢視較早紀錄';
+
+  @override
+  String get ng_h1tt_jump_to_latest => '跳至最新';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '已載入 $loaded/$total 則提問';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => '正在跳轉至提問…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed => '無法載入該段對話紀錄';
 }

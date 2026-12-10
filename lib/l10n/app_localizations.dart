@@ -29379,6 +29379,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This Hermes server does not support changing room settings from Ares.'**
   String get ng_room_no_server_settings;
+
+  /// No description provided for @ng_h1tt_show_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get ng_h1tt_show_all;
+
+  /// No description provided for @ng_h1tt_show_all_with_size.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({size})'**
+  String ng_h1tt_show_all_with_size(String size);
+
+  /// No description provided for @ng_h1tt_loading_full_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading full message…'**
+  String get ng_h1tt_loading_full_message;
+
+  /// No description provided for @ng_h1tt_full_message_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load full message'**
+  String get ng_h1tt_full_message_failed;
+
+  /// No description provided for @ng_h1tt_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get ng_h1tt_retry;
+
+  /// No description provided for @ng_h1tt_load_more_prompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more prompts'**
+  String get ng_h1tt_load_more_prompts;
+
+  /// No description provided for @ng_h1tt_viewing_earlier_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing earlier history'**
+  String get ng_h1tt_viewing_earlier_history;
+
+  /// No description provided for @ng_h1tt_jump_to_latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to latest'**
+  String get ng_h1tt_jump_to_latest;
+
+  /// No description provided for @ng_h1tt_timeline_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{loaded} of {total} prompts'**
+  String ng_h1tt_timeline_count(int loaded, int total);
+
+  /// No description provided for @ng_h1tt_timeline_loading_page.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumping to prompt…'**
+  String get ng_h1tt_timeline_loading_page;
+
+  /// No description provided for @ng_h1tt_timeline_jump_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load that part of the transcript'**
+  String get ng_h1tt_timeline_jump_failed;
 }
 
 class _AppLocalizationsDelegate

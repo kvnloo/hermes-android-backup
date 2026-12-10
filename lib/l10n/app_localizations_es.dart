@@ -18215,4 +18215,43 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Este servidor Hermes no admite cambiar los ajustes de la sala desde Ares.';
+
+  @override
+  String get ng_h1tt_show_all => 'Mostrar todo';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return 'Mostrar todo ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => 'Cargando mensaje completo…';
+
+  @override
+  String get ng_h1tt_full_message_failed =>
+      'No se pudo cargar el mensaje completo';
+
+  @override
+  String get ng_h1tt_retry => 'Reintentar';
+
+  @override
+  String get ng_h1tt_load_more_prompts => 'Cargar más mensajes';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => 'Viendo historial anterior';
+
+  @override
+  String get ng_h1tt_jump_to_latest => 'Ir al más reciente';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '$loaded de $total mensajes';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => 'Saltando al mensaje…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed =>
+      'No se pudo cargar esa parte de la transcripción';
 }

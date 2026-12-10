@@ -8117,5 +8117,18 @@
   "ng_room_disband_confirm_body": "Цю дію неможливо скасувати. Усю поточну роботу в цій кімнаті буде зупинено.",
   "ng_room_disbanded": "Кімнату розпущено.",
   "ng_room_options": "Параметри для «{name}»",
-  "ng_room_no_server_settings": "Цей сервер Hermes не підтримує зміну налаштувань кімнати з Ares."
+  "ng_room_no_server_settings": "Цей сервер Hermes не підтримує зміну налаштувань кімнати з Ares.",
+  "ng_h1tt_show_all": "Показати все",
+  "ng_h1tt_show_all_with_size": "Показати все ({size})",
+  "@ng_h1tt_show_all_with_size": {"placeholders": {"size": {"type": "String"}}},
+  "ng_h1tt_loading_full_message": "Завантаження повного повідомлення…",
+  "ng_h1tt_full_message_failed": "Не вдалося завантажити повне повідомлення",
+  "ng_h1tt_retry": "Повторити",
+  "ng_h1tt_load_more_prompts": "Завантажити ще запити",
+  "ng_h1tt_viewing_earlier_history": "Перегляд давнішої історії",
+  "ng_h1tt_jump_to_latest": "Перейти до останнього",
+  "ng_h1tt_timeline_count": "{loaded} із {total} запитів",
+  "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1tt_timeline_loading_page": "Перехід до запиту…",
+  "ng_h1tt_timeline_jump_failed": "Не вдалося завантажити цю частину розмови"
 }

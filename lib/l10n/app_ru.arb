@@ -8001,5 +8001,18 @@
   "ng_room_disband_confirm_body": "Это действие необратимо. Вся текущая работа в этой комнате будет остановлена.",
   "ng_room_disbanded": "Комната распущена.",
   "ng_room_options": "Параметры для «{name}»",
-  "ng_room_no_server_settings": "Этот сервер Hermes не поддерживает изменение настроек комнаты из Ares."
+  "ng_room_no_server_settings": "Этот сервер Hermes не поддерживает изменение настроек комнаты из Ares.",
+  "ng_h1tt_show_all": "Показать всё",
+  "ng_h1tt_show_all_with_size": "Показать всё ({size})",
+  "@ng_h1tt_show_all_with_size": {"placeholders": {"size": {"type": "String"}}},
+  "ng_h1tt_loading_full_message": "Загрузка полного сообщения…",
+  "ng_h1tt_full_message_failed": "Не удалось загрузить полное сообщение",
+  "ng_h1tt_retry": "Повторить",
+  "ng_h1tt_load_more_prompts": "Загрузить ещё запросы",
+  "ng_h1tt_viewing_earlier_history": "Просмотр более ранней истории",
+  "ng_h1tt_jump_to_latest": "Перейти к последнему",
+  "ng_h1tt_timeline_count": "{loaded} из {total} запросов",
+  "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1tt_timeline_loading_page": "Переход к запросу…",
+  "ng_h1tt_timeline_jump_failed": "Не удалось загрузить эту часть переписки"
 }

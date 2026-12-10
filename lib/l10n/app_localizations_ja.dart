@@ -17442,4 +17442,41 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'この Hermes サーバーは Ares からのルーム設定の変更に対応していません。';
+
+  @override
+  String get ng_h1tt_show_all => 'すべて表示';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return 'すべて表示 ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => 'メッセージ全文を読み込み中…';
+
+  @override
+  String get ng_h1tt_full_message_failed => 'メッセージ全文を読み込めませんでした';
+
+  @override
+  String get ng_h1tt_retry => '再試行';
+
+  @override
+  String get ng_h1tt_load_more_prompts => 'さらにプロンプトを読み込む';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => '過去の履歴を表示中';
+
+  @override
+  String get ng_h1tt_jump_to_latest => '最新へ移動';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '$total 件中 $loaded 件のプロンプト';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => 'プロンプトへ移動中…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed => '履歴のその部分を読み込めませんでした';
 }

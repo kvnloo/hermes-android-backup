@@ -8001,5 +8001,18 @@
   "ng_room_disband_confirm_body": "Dies ist dauerhaft und kann nicht rückgängig gemacht werden. Alle laufenden Aufgaben in diesem Raum werden gestoppt.",
   "ng_room_disbanded": "Raum aufgelöst.",
   "ng_room_options": "Optionen für {name}",
-  "ng_room_no_server_settings": "Dieser Hermes-Server unterstützt das Ändern von Raumeinstellungen aus Ares nicht."
+  "ng_room_no_server_settings": "Dieser Hermes-Server unterstützt das Ändern von Raumeinstellungen aus Ares nicht.",
+  "ng_h1tt_show_all": "Alles anzeigen",
+  "ng_h1tt_show_all_with_size": "Alles anzeigen ({size})",
+  "@ng_h1tt_show_all_with_size": {"placeholders": {"size": {"type": "String"}}},
+  "ng_h1tt_loading_full_message": "Vollständige Nachricht wird geladen…",
+  "ng_h1tt_full_message_failed": "Vollständige Nachricht konnte nicht geladen werden",
+  "ng_h1tt_retry": "Erneut versuchen",
+  "ng_h1tt_load_more_prompts": "Weitere Eingaben laden",
+  "ng_h1tt_viewing_earlier_history": "Älterer Verlauf wird angezeigt",
+  "ng_h1tt_jump_to_latest": "Zum Neuesten springen",
+  "ng_h1tt_timeline_count": "{loaded} von {total} Eingaben",
+  "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1tt_timeline_loading_page": "Springe zur Eingabe…",
+  "ng_h1tt_timeline_jump_failed": "Dieser Teil des Verlaufs konnte nicht geladen werden"
 }
