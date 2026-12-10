@@ -19138,4 +19138,123 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ng_h1mg_wa_close => 'Fermer';
+
+  @override
+  String get ng_h1mg_room_members_range_note =>
+      'Les salons comptent de 2 à 6 membres.';
+
+  @override
+  String get ng_h1mg_room_members_max_reached =>
+      'Maximum de 6 membres sélectionnés.';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title =>
+      'Actions en attente dans le salon';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name demande une approbation';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => 'Action';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => 'Commande';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      'Les détails de l’approbation sont incomplets. Actualisez avant d’autoriser.';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => 'Autoriser une fois';
+
+  @override
+  String get ng_h1mg_room_approval_deny => 'Refuser';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      'Traitez l’approbation en attente avant d’envoyer un nouveau message.';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name demande une confirmation pour réessayer';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => 'Réessayer';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name a un tour incertain';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => 'Ignorer';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title =>
+      'Ignorer le tour incertain ?';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return 'Le tour de $name a peut-être déjà commencé. L’ignorer le retire de ce salon.';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return 'En pause après $count messages';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => 'Continuer';
+
+  @override
+  String get ng_h1mg_room_continued_notice => 'Discussion poursuivie';
+
+  @override
+  String get ng_h1mg_room_attach_file => 'Joindre un fichier';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => 'Envoi de la pièce jointe…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large =>
+      'La pièce jointe dépasse la limite de 15 Mo.';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      'Jusqu’à 8 pièces jointes par message.';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed =>
+      'Impossible d’envoyer la pièce jointe.';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return 'Télécharger $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '$name enregistré.';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed =>
+      'Impossible de télécharger la pièce jointe.';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return 'Retirer $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return 'Échec de l’action du salon : $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice =>
+      'Ce salon a été dissous et est en lecture seule.';
 }

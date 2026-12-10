@@ -18259,4 +18259,115 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1mg_wa_close => '닫기';
+
+  @override
+  String get ng_h1mg_room_members_range_note => '대화방에는 2~6명의 멤버를 둘 수 있습니다.';
+
+  @override
+  String get ng_h1mg_room_members_max_reached => '최대 6명의 멤버가 선택되었습니다.';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => '대기 중인 대화방 작업';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name의 승인이 필요합니다';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => '작업';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => '명령어';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      '승인 세부 정보가 불완전합니다. 허용하기 전에 새로고침하세요.';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => '한 번 허용';
+
+  @override
+  String get ng_h1mg_room_approval_deny => '거부';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      '새 메시지를 보내기 전에 대기 중인 승인을 처리하세요.';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name의 재시도 확인이 필요합니다';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => '다시 시도';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name에 상태가 불확실한 턴이 있습니다';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => '버리기';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => '불확실한 턴을 버릴까요?';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return '$name의 턴이 이미 시작되었을 수 있습니다. 버리면 이 대화방에서 제거됩니다.';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return '메시지 $count개 후 일시 중지됨';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => '계속';
+
+  @override
+  String get ng_h1mg_room_continued_notice => '토론을 계속합니다';
+
+  @override
+  String get ng_h1mg_room_attach_file => '파일 첨부';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => '첨부 파일 업로드 중…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large => '첨부 파일이 15MB 제한을 초과합니다.';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      '메시지당 최대 8개의 첨부 파일까지 가능합니다.';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => '첨부 파일을 업로드할 수 없습니다.';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '$name 다운로드';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '$name을(를) 저장했습니다.';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed => '첨부 파일을 다운로드할 수 없습니다.';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '$name 제거';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return '대화방 작업 실패: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice => '이 대화방은 해산되어 읽기 전용입니다.';
 }

@@ -19031,4 +19031,122 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ng_h1mg_wa_close => 'Закрыть';
+
+  @override
+  String get ng_h1mg_room_members_range_note =>
+      'В комнате может быть от 2 до 6 участников.';
+
+  @override
+  String get ng_h1mg_room_members_max_reached =>
+      'Выбрано максимум 6 участников.';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => 'Ожидающие действия комнаты';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name запрашивает подтверждение';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => 'Действие';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => 'Команда';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      'Сведения о подтверждении неполные. Обновите перед разрешением.';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => 'Разрешить один раз';
+
+  @override
+  String get ng_h1mg_room_approval_deny => 'Отклонить';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      'Обработайте ожидающее подтверждение перед отправкой нового сообщения.';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name требует подтверждения для повтора';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => 'Повторить';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return 'У $name незавершённый ход с неизвестным результатом';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => 'Отбросить';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title =>
+      'Отбросить ход с неизвестным результатом?';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return 'Ход для $name, возможно, уже начался. Отбрасывание уберёт его из этой комнаты.';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return 'Пауза после $count сообщений';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => 'Продолжить';
+
+  @override
+  String get ng_h1mg_room_continued_notice => 'Обсуждение продолжено';
+
+  @override
+  String get ng_h1mg_room_attach_file => 'Прикрепить файл';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => 'Загрузка вложения…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large =>
+      'Вложение превышает ограничение в 15 МБ.';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      'До 8 вложений в одном сообщении.';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed =>
+      'Не удалось загрузить вложение.';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return 'Скачать $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return 'Файл $name сохранён.';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed =>
+      'Не удалось скачать вложение.';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return 'Удалить $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return 'Ошибка действия комнаты: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice =>
+      'Эта комната расформирована и доступна только для чтения.';
 }

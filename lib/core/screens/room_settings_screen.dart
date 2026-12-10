@@ -15,6 +15,7 @@ import '../bots/room_medallion.dart';
 import '../l10n/l10n.dart';
 import '../services/connection_manager.dart';
 import '../services/connection_mutation_barrier.dart';
+import '../services/live_change_refresher.dart';
 import '../services/remote_workspace.dart';
 import 'bot_profile_forms.dart';
 
@@ -155,7 +156,8 @@ List<RoomMemberOption> buildRoomMemberOptions({
 }
 
 /// Shared seatable-member chip picker used by both [CreateRoomSheet] and
-/// [RoomSettingsScreen].
+/// [RoomSettingsScreen]. Honours the server's [maxMembers] cap (6) and locks
+/// peer seats that cannot be changed locally.
 class RoomMemberPicker extends StatelessWidget {
   const RoomMemberPicker({
     super.key,
@@ -163,27 +165,35 @@ class RoomMemberPicker extends StatelessWidget {
     required this.selectedProfiles,
     required this.enabled,
     required this.onToggle,
+    this.maxMembers = roomMaxMembers,
   });
 
   final List<RoomMemberOption> options;
   final Set<String> selectedProfiles;
   final bool enabled;
   final void Function(String profile, bool selected) onToggle;
+  final int maxMembers;
 
   @override
   Widget build(BuildContext context) {
+    final atMax = selectedProfiles.length >= maxMembers;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: [
         for (final option in options)
-          FilterChip(
-            key: Key('room-member-chip-${option.profile}'),
-            label: Text(option.title),
-            selected: selectedProfiles.contains(option.profile),
-            onSelected: enabled && !option.locked
-                ? (v) => onToggle(option.profile, v)
-                : null,
+          Builder(
+            builder: (_) {
+              final isSelected = selectedProfiles.contains(option.profile);
+              final canTap =
+                  enabled && !option.locked && (isSelected || !atMax);
+              return FilterChip(
+                key: Key('room-member-chip-${option.profile}'),
+                label: Text(option.title),
+                selected: isSelected,
+                onSelected: canTap ? (v) => onToggle(option.profile, v) : null,
+              );
+            },
           ),
       ],
     );
@@ -849,10 +859,15 @@ class RoomSettingsScreen extends StatefulWidget {
   State<RoomSettingsScreen> createState() => _RoomSettingsScreenState();
 }
 
-class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
+class _RoomSettingsScreenState extends State<RoomSettingsScreen>
+    with WidgetsBindingObserver {
   WorkspacePane? _pane;
   WorkspaceTarget? _target;
   Object? _account;
+  void Function()? _unwatchGroups;
+  final _groupsBroadcasts = BroadcastIdDeduper();
+  LiveChangeRefresher? _roomRefresher;
+  bool _appActive = true;
 
   late RoomSummary _room;
   RoomCapabilities? _caps;
@@ -895,8 +910,26 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
     _account = ConnectionMutationBarrier.capture(widget.route.connectionId);
     ConnectionMutationBarrier.addListener(_onAccountChanged);
     RoomImageStore.revision.addListener(_onRoomImagesChanged);
+    WidgetsBinding.instance.addObserver(this);
+    _roomRefresher = LiveChangeRefresher(
+      refresh: _refreshFromLiveChange,
+      isVisible: () =>
+          !_mutating &&
+          !_loading &&
+          isWidgetRouteVisible(
+            context,
+            mounted: mounted,
+            appActive: _appActive,
+          ),
+    );
     unawaited(_loadDeviceState());
     unawaited(_load());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    if (!_appActive) _roomRefresher?.cancelPending();
   }
 
   void _onInputChanged() {
@@ -905,6 +938,10 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _unwatchGroups?.call();
+    _unwatchGroups = null;
+    _roomRefresher?.dispose();
     RoomImageStore.revision.removeListener(_onRoomImagesChanged);
     ConnectionMutationBarrier.removeListener(_onAccountChanged);
     _nameInput
@@ -951,11 +988,53 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
   Future<WorkspaceTarget> _bound() async {
     final existing = _target;
     if (existing != null && existing.isCurrent) return existing;
+    _unwatchGroups?.call();
+    _unwatchGroups = null;
     _pane?.close();
     final pane = _pane = widget.owner.pane();
     final bound = await pane.bind(widget.route);
+    if (!mounted || !identical(pane, _pane)) return bound;
     _target = bound;
+    _unwatchGroups = bound.liveEventWatcher?.call(const {'groups.changed'}, (
+      event,
+    ) {
+      if (!_groupsBroadcasts.accept(event.data['broadcast_id'])) return;
+      if (!matchesGroupsChanged(event.data, roomId: _room.roomId)) return;
+      _roomRefresher?.notify();
+    });
     return bound;
+  }
+
+  Future<void> _refreshFromLiveChange() async {
+    final target = _target;
+    if (target == null || !_owns(target) || _mutating) return;
+    try {
+      final fresh = await target.roomState(_room.roomId);
+      if (!_owns(target) || _mutating) return;
+      final nameDirty = _nameInput.text.trim() != _room.name;
+      final contextDirty =
+          _purposeInput.text.trim() != _savedContext.purpose.trim() ||
+          _notesInput.text.trim() != _savedContext.notes.trim() ||
+          _routing != _savedContext.routing ||
+          (_routing == 'lead' && _leadMemberId != _savedContext.leadMemberId);
+      final membersDirty = _membersChanged;
+      setState(() {
+        _room = fresh.room;
+        _savedContext = fresh.context ?? const RoomContext();
+        if (!nameDirty) _nameInput.text = _room.name;
+        if (!contextDirty) {
+          _purposeInput.text = _savedContext.purpose;
+          _notesInput.text = _savedContext.notes;
+          _routing = _savedContext.routing;
+          _leadMemberId = _savedContext.leadMemberId;
+        }
+        if (!membersDirty) {
+          _selectedProfiles = {for (final m in _room.members) m.profile};
+        }
+      });
+    } catch (_) {
+      // Quiet live refresh: user-initiated reloads surface errors.
+    }
   }
 
   Future<void> _loadDeviceState() async {
@@ -1646,6 +1725,20 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
+                            l10n.ng_h1mg_room_members_range_note,
+                            key: const Key('room-settings-members-range'),
+                            style: NgType.caption.copyWith(color: c.text2),
+                          ),
+                          if (_selectedProfiles.length >= roomMaxMembers) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.ng_h1mg_room_members_max_reached,
+                              key: const Key('room-settings-members-max'),
+                              style: NgType.caption.copyWith(color: c.warning),
+                            ),
+                          ],
+                          const SizedBox(height: 4),
+                          Text(
                             l10n.ng_room_members_idle_note,
                             style: NgType.caption.copyWith(color: c.text2),
                           ),
@@ -1679,6 +1772,8 @@ class _RoomSettingsScreenState extends State<RoomSettingsScreen> {
                               onPressed:
                                   !_mutating &&
                                       _selectedProfiles.isNotEmpty &&
+                                      _selectedProfiles.length <=
+                                          roomMaxMembers &&
                                       _membersChanged
                                   ? () => unawaited(_saveMembers())
                                   : null,

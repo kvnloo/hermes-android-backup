@@ -30777,6 +30777,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get ng_h1mg_wa_close;
+
+  /// No description provided for @ng_h1mg_room_members_range_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms hold 2 to 6 members.'**
+  String get ng_h1mg_room_members_range_note;
+
+  /// No description provided for @ng_h1mg_room_members_max_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum of 6 members selected.'**
+  String get ng_h1mg_room_members_max_reached;
+
+  /// No description provided for @ng_h1mg_room_pending_actions_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending room actions'**
+  String get ng_h1mg_room_pending_actions_title;
+
+  /// No description provided for @ng_h1mg_room_approval_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs approval'**
+  String ng_h1mg_room_approval_prompt(String name);
+
+  /// No description provided for @ng_h1mg_room_approval_action_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get ng_h1mg_room_approval_action_label;
+
+  /// No description provided for @ng_h1mg_room_approval_command_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Command'**
+  String get ng_h1mg_room_approval_command_label;
+
+  /// No description provided for @ng_h1mg_room_approval_details_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval details are incomplete. Refresh before allowing.'**
+  String get ng_h1mg_room_approval_details_missing;
+
+  /// No description provided for @ng_h1mg_room_approval_allow_once.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow once'**
+  String get ng_h1mg_room_approval_allow_once;
+
+  /// No description provided for @ng_h1mg_room_approval_deny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get ng_h1mg_room_approval_deny;
+
+  /// No description provided for @ng_h1mg_room_approval_blocks_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve pending approval before sending a new message.'**
+  String get ng_h1mg_room_approval_blocks_send;
+
+  /// No description provided for @ng_h1mg_room_retry_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs confirmation to retry'**
+  String ng_h1mg_room_retry_prompt(String name);
+
+  /// No description provided for @ng_h1mg_room_retry_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get ng_h1mg_room_retry_action;
+
+  /// No description provided for @ng_h1mg_room_discard_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has an uncertain turn'**
+  String ng_h1mg_room_discard_prompt(String name);
+
+  /// No description provided for @ng_h1mg_room_discard_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get ng_h1mg_room_discard_action;
+
+  /// No description provided for @ng_h1mg_room_discard_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard uncertain turn?'**
+  String get ng_h1mg_room_discard_confirm_title;
+
+  /// No description provided for @ng_h1mg_room_discard_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The turn for {name} may already have started. Discarding clears it from this room.'**
+  String ng_h1mg_room_discard_confirm_body(String name);
+
+  /// No description provided for @ng_h1mg_room_continue_paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused after {count} messages'**
+  String ng_h1mg_room_continue_paused(int count);
+
+  /// No description provided for @ng_h1mg_room_continue_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get ng_h1mg_room_continue_action;
+
+  /// No description provided for @ng_h1mg_room_continued_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Discussion continued'**
+  String get ng_h1mg_room_continued_notice;
+
+  /// No description provided for @ng_h1mg_room_attach_file.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get ng_h1mg_room_attach_file;
+
+  /// No description provided for @ng_h1mg_room_uploading_attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading attachment…'**
+  String get ng_h1mg_room_uploading_attachment;
+
+  /// No description provided for @ng_h1mg_room_attachment_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment exceeds the 15 MB limit.'**
+  String get ng_h1mg_room_attachment_too_large;
+
+  /// No description provided for @ng_h1mg_room_attachment_limit_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 8 attachments per message.'**
+  String get ng_h1mg_room_attachment_limit_reached;
+
+  /// No description provided for @ng_h1mg_room_attachment_upload_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t upload attachment.'**
+  String get ng_h1mg_room_attachment_upload_failed;
+
+  /// No description provided for @ng_h1mg_room_attachment_download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {name}'**
+  String ng_h1mg_room_attachment_download(String name);
+
+  /// No description provided for @ng_h1mg_room_attachment_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}.'**
+  String ng_h1mg_room_attachment_saved(String name);
+
+  /// No description provided for @ng_h1mg_room_attachment_download_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t download attachment.'**
+  String get ng_h1mg_room_attachment_download_failed;
+
+  /// No description provided for @ng_h1mg_room_remove_attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String ng_h1mg_room_remove_attachment(String name);
+
+  /// No description provided for @ng_h1mg_room_action_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Room action failed: {detail}'**
+  String ng_h1mg_room_action_failed(String detail);
+
+  /// No description provided for @ng_h1mg_room_disbanded_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'This room has been disbanded and is read-only.'**
+  String get ng_h1mg_room_disbanded_notice;
 }
 
 class _AppLocalizationsDelegate

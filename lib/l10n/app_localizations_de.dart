@@ -19058,4 +19058,121 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ng_h1mg_wa_close => 'Schließen';
+
+  @override
+  String get ng_h1mg_room_members_range_note =>
+      'Räume fassen 2 bis 6 Mitglieder.';
+
+  @override
+  String get ng_h1mg_room_members_max_reached =>
+      'Maximal 6 Mitglieder ausgewählt.';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => 'Ausstehende Raumaktionen';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name benötigt eine Freigabe';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => 'Aktion';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => 'Befehl';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      'Freigabedetails sind unvollständig. Vor dem Erlauben aktualisieren.';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => 'Einmal erlauben';
+
+  @override
+  String get ng_h1mg_room_approval_deny => 'Ablehnen';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      'Kläre die ausstehende Freigabe, bevor du eine neue Nachricht sendest.';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name benötigt eine Bestätigung für den erneuten Versuch';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => 'Erneut versuchen';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name hat einen unklaren Zug';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => 'Verwerfen';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => 'Unklaren Zug verwerfen?';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return 'Der Zug für $name hat möglicherweise bereits begonnen. Durch Verwerfen wird er aus diesem Raum entfernt.';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return 'Pausiert nach $count Nachrichten';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => 'Fortsetzen';
+
+  @override
+  String get ng_h1mg_room_continued_notice => 'Diskussion fortgesetzt';
+
+  @override
+  String get ng_h1mg_room_attach_file => 'Datei anhängen';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => 'Anhang wird hochgeladen…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large =>
+      'Der Anhang überschreitet das Limit von 15 MB.';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      'Höchstens 8 Anhänge pro Nachricht.';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed =>
+      'Anhang konnte nicht hochgeladen werden.';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '$name herunterladen';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '$name gespeichert.';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed =>
+      'Anhang konnte nicht heruntergeladen werden.';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '$name entfernen';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return 'Raumaktion fehlgeschlagen: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice =>
+      'Dieser Raum wurde aufgelöst und ist schreibgeschützt.';
 }

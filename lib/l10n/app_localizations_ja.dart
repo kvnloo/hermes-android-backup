@@ -18258,4 +18258,116 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1mg_wa_close => '閉じる';
+
+  @override
+  String get ng_h1mg_room_members_range_note => 'ルームのメンバーは2〜6人です。';
+
+  @override
+  String get ng_h1mg_room_members_max_reached => '最大6人のメンバーが選択されています。';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => '保留中のルーム操作';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name が承認を求めています';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => '操作';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => 'コマンド';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      '承認の詳細が不完全です。許可する前に更新してください。';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => '1回許可';
+
+  @override
+  String get ng_h1mg_room_approval_deny => '拒否';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      '新しいメッセージを送る前に保留中の承認を処理してください。';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name の再試行には確認が必要です';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => '再試行';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name に状態不明のターンがあります';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => '破棄';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => '状態不明のターンを破棄しますか？';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return '$name のターンは既に開始している可能性があります。破棄するとこのルームから取り除かれます。';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return '$count件のメッセージ後に一時停止しました';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => '続行';
+
+  @override
+  String get ng_h1mg_room_continued_notice => 'ディスカッションを続行しました';
+
+  @override
+  String get ng_h1mg_room_attach_file => 'ファイルを添付';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => '添付ファイルをアップロード中…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large => '添付ファイルが15 MBの上限を超えています。';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      '1件のメッセージにつき最大8個まで添付できます。';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => '添付ファイルをアップロードできませんでした。';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '$name をダウンロード';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '$name を保存しました。';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed =>
+      '添付ファイルをダウンロードできませんでした。';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '$name を削除';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return 'ルーム操作に失敗しました: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice => 'このルームは解散されており、読み取り専用です。';
 }

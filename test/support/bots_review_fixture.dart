@@ -685,6 +685,10 @@ class BotsReviewGateway {
   Map<String, dynamic> _respond(String method, Map<String, dynamic> p) {
     final profile = p['profile'] is String ? p['profile'] as String : 'workbot';
     if (method.startsWith('profiles.')) return _profiles(method, p);
+    if (method.startsWith('groups.') && roomOverride != null) {
+      final overridden = roomOverride!(method, p);
+      if (overridden != null) return overridden;
+    }
     switch (method) {
       case 'session.list':
         return _ok({
@@ -744,10 +748,6 @@ class BotsReviewGateway {
           'context': Map<String, dynamic>.from(stateCtx),
         });
       case 'groups.create':
-        if (roomOverride != null) {
-          final overridden = roomOverride!(method, p);
-          if (overridden != null) return overridden;
-        }
         if (p['room_id'] is! String || p['name'] is! String) {
           return _error(-32602, 'invalid params');
         }
@@ -770,10 +770,6 @@ class BotsReviewGateway {
         );
         return _ok({'room': jsonDecode(jsonEncode(createdRoom))});
       case 'groups.rename':
-        if (roomOverride != null) {
-          final overridden = roomOverride!(method, p);
-          if (overridden != null) return overridden;
-        }
         final renameRefused = _typed(p, {
           'room_id': (v) => v is String && v.isNotEmpty,
           'event_id': (v) => v is String && v.isNotEmpty,
@@ -787,10 +783,6 @@ class BotsReviewGateway {
         renameRoom['revision'] = ((renameRoom['revision'] as int?) ?? 0) + 1;
         return _ok({'room': jsonDecode(jsonEncode(renameRoom))});
       case 'groups.context':
-        if (roomOverride != null) {
-          final overridden = roomOverride!(method, p);
-          if (overridden != null) return overridden;
-        }
         final failMsg = failNextRoomContext;
         if (failMsg != null) {
           failNextRoomContext = null;
@@ -842,10 +834,6 @@ class BotsReviewGateway {
           },
         });
       case 'groups.members.update':
-        if (roomOverride != null) {
-          final overridden = roomOverride!(method, p);
-          if (overridden != null) return overridden;
-        }
         final memRefused = _typed(p, {
           'room_id': (v) => v is String && v.isNotEmpty,
           'event_id': (v) => v is String && v.isNotEmpty,
@@ -889,10 +877,6 @@ class BotsReviewGateway {
         memRoom['revision'] = ((memRoom['revision'] as int?) ?? 0) + 1;
         return _ok({'room': jsonDecode(jsonEncode(memRoom))});
       case 'groups.disband':
-        if (roomOverride != null) {
-          final overridden = roomOverride!(method, p);
-          if (overridden != null) return overridden;
-        }
         final disbandRefused = _typed(p, {
           'room_id': (v) => v is String && v.isNotEmpty,
           'cancel_id': _str,

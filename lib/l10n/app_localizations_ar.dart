@@ -18786,4 +18786,118 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1mg_wa_close => 'إغلاق';
+
+  @override
+  String get ng_h1mg_room_members_range_note => 'تتسع الغرف من 2 إلى 6 أعضاء.';
+
+  @override
+  String get ng_h1mg_room_members_max_reached =>
+      'تم اختيار الحد الأقصى وهو 6 أعضاء.';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => 'إجراءات الغرفة المعلّقة';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name يحتاج إلى موافقة';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => 'الإجراء';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => 'الأمر';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      'تفاصيل الموافقة غير مكتملة. حدّث قبل السماح.';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => 'السماح مرة واحدة';
+
+  @override
+  String get ng_h1mg_room_approval_deny => 'رفض';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      'حسم الموافقة المعلّقة مطلوب قبل إرسال رسالة جديدة.';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name يحتاج إلى تأكيد لإعادة المحاولة';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => 'إعادة المحاولة';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return 'لدى $name دور غير مؤكد';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => 'تجاهل';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => 'تجاهل الدور غير المؤكد؟';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return 'قد يكون الدور الخاص بـ $name قد بدأ بالفعل. يؤدي التجاهل إلى إزالته من هذه الغرفة.';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return 'توقفت مؤقتاً بعد $count رسالة';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => 'متابعة';
+
+  @override
+  String get ng_h1mg_room_continued_notice => 'استؤنفت المناقشة';
+
+  @override
+  String get ng_h1mg_room_attach_file => 'إرفاق ملف';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => 'جارٍ رفع المرفق…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large =>
+      'يتجاوز المرفق حد 15 ميغابايت.';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      'بحد أقصى 8 مرفقات لكل رسالة.';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => 'تعذر رفع المرفق.';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return 'تنزيل $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return 'تم حفظ $name.';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed => 'تعذر تنزيل المرفق.';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return 'فشل إجراء الغرفة: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice =>
+      'تم حل هذه الغرفة وهي للقراءة فقط.';
 }

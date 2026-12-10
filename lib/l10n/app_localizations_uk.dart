@@ -19019,4 +19019,122 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ng_h1mg_wa_close => 'Закрити';
+
+  @override
+  String get ng_h1mg_room_members_range_note =>
+      'У кімнаті може бути від 2 до 6 учасників.';
+
+  @override
+  String get ng_h1mg_room_members_max_reached =>
+      'Вибрано максимум 6 учасників.';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => 'Очікувані дії кімнати';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name потребує підтвердження';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => 'Дія';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => 'Команда';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      'Дані підтвердження неповні. Оновіть перед дозволом.';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => 'Дозволити один раз';
+
+  @override
+  String get ng_h1mg_room_approval_deny => 'Відхилити';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      'Опрацюйте очікуване підтвердження перед надсиланням нового повідомлення.';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name потребує підтвердження для повтору';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => 'Повторити';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return 'У $name є хід із невизначеним результатом';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => 'Відкинути';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title =>
+      'Відкинути невизначений хід?';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return 'Хід для $name, можливо, уже розпочався. Відкидання прибере його з цієї кімнати.';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return 'Пауза після $count повідомлень';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => 'Продовжити';
+
+  @override
+  String get ng_h1mg_room_continued_notice => 'Обговорення продовжено';
+
+  @override
+  String get ng_h1mg_room_attach_file => 'Додати файл';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => 'Завантаження вкладення…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large =>
+      'Вкладення перевищує ліміт 15 МБ.';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      'До 8 вкладень в одному повідомленні.';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed =>
+      'Не вдалося завантажити вкладення.';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return 'Завантажити $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return 'Збережено $name.';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed =>
+      'Не вдалося завантажити вкладення.';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return 'Видалити $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return 'Помилка дії кімнати: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice =>
+      'Цю кімнату розформовано, вона доступна лише для читання.';
 }

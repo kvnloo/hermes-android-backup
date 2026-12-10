@@ -17887,6 +17887,114 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1mg_wa_close => '关闭';
+
+  @override
+  String get ng_h1mg_room_members_range_note => '群聊房间可容纳 2 至 6 名成员。';
+
+  @override
+  String get ng_h1mg_room_members_max_reached => '已选择最多 6 名成员。';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => '待处理的房间操作';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name 需要审批';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => '操作';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => '命令';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing => '审批详情不完整。请在允许前刷新。';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => '允许一次';
+
+  @override
+  String get ng_h1mg_room_approval_deny => '拒绝';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send => '发送新消息前请先处理待处理的审批。';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name 需要确认以重试';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => '重试';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name 有状态不确定的轮次';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => '丢弃';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => '丢弃不确定的轮次？';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return '$name 的轮次可能已经开始。丢弃将把它从此房间清除。';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return '发送 $count 条消息后已暂停';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => '继续';
+
+  @override
+  String get ng_h1mg_room_continued_notice => '讨论已继续';
+
+  @override
+  String get ng_h1mg_room_attach_file => '附加文件';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => '正在上传附件…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large => '附件超出 15 MB 限制。';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached => '每条消息最多可添加 8 个附件。';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => '无法上传附件。';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '下载 $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '已保存 $name。';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed => '无法下载附件。';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return '房间操作失败：$detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice => '此房间已解散，现为只读状态。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35772,6 +35880,114 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1mg_wa_close => '关闭';
+
+  @override
+  String get ng_h1mg_room_members_range_note => '群聊房间可容纳 2 至 6 名成员。';
+
+  @override
+  String get ng_h1mg_room_members_max_reached => '已选择最多 6 名成员。';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => '待处理的房间操作';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name 需要审批';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => '操作';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => '命令';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing => '审批详情不完整。请在允许前刷新。';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => '允许一次';
+
+  @override
+  String get ng_h1mg_room_approval_deny => '拒绝';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send => '发送新消息前请先处理待处理的审批。';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name 需要确认以重试';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => '重试';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name 有状态不确定的轮次';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => '丢弃';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => '丢弃不确定的轮次？';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return '$name 的轮次可能已经开始。丢弃将把它从此房间清除。';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return '发送 $count 条消息后已暂停';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => '继续';
+
+  @override
+  String get ng_h1mg_room_continued_notice => '讨论已继续';
+
+  @override
+  String get ng_h1mg_room_attach_file => '附加文件';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => '正在上传附件…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large => '附件超出 15 MB 限制。';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached => '每条消息最多可添加 8 个附件。';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => '无法上传附件。';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '下载 $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '已保存 $name。';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed => '无法下载附件。';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return '房间操作失败：$detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice => '此房间已解散，现为只读状态。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53666,4 +53882,112 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1mg_wa_close => '關閉';
+
+  @override
+  String get ng_h1mg_room_members_range_note => '群組聊天室可容納 2 至 6 名成員。';
+
+  @override
+  String get ng_h1mg_room_members_max_reached => '已選取最多 6 名成員。';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => '待處理的聊天室操作';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name 需要核准';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => '操作';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => '指令';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing => '核准詳細資訊不完整。請先重新整理再允許。';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => '允許一次';
+
+  @override
+  String get ng_h1mg_room_approval_deny => '拒絕';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send => '傳送新訊息前，請先處理待處理的核准。';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name 需要確認以重試';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => '重試';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name 有狀態不確定的回合';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => '捨棄';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => '捨棄不確定的回合？';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return '$name 的回合可能已經開始。捨棄會將其從此聊天室移除。';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return '傳送 $count 則訊息後已暫停';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => '繼續';
+
+  @override
+  String get ng_h1mg_room_continued_notice => '討論已繼續';
+
+  @override
+  String get ng_h1mg_room_attach_file => '附加檔案';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => '正在上傳附件…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large => '附件超過 15 MB 上限。';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached => '每則訊息最多可附加 8 個檔案。';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => '無法上傳附件。';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '下載 $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '已儲存 $name。';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed => '無法下載附件。';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return '聊天室操作失敗：$detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice => '此聊天室已解散，目前為唯讀狀態。';
 }

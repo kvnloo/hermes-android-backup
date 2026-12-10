@@ -18803,4 +18803,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ng_h1mg_wa_close => 'Close';
+
+  @override
+  String get ng_h1mg_room_members_range_note => 'Rooms hold 2 to 6 members.';
+
+  @override
+  String get ng_h1mg_room_members_max_reached =>
+      'Maximum of 6 members selected.';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => 'Pending room actions';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name needs approval';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => 'Action';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => 'Command';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      'Approval details are incomplete. Refresh before allowing.';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => 'Allow once';
+
+  @override
+  String get ng_h1mg_room_approval_deny => 'Deny';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      'Resolve pending approval before sending a new message.';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name needs confirmation to retry';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => 'Retry';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name has an uncertain turn';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => 'Discard';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => 'Discard uncertain turn?';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return 'The turn for $name may already have started. Discarding clears it from this room.';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return 'Paused after $count messages';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => 'Continue';
+
+  @override
+  String get ng_h1mg_room_continued_notice => 'Discussion continued';
+
+  @override
+  String get ng_h1mg_room_attach_file => 'Attach file';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => 'Uploading attachment…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large =>
+      'Attachment exceeds the 15 MB limit.';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      'Up to 8 attachments per message.';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed =>
+      'Couldn’t upload attachment.';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return 'Download $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return 'Saved $name.';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed =>
+      'Couldn’t download attachment.';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return 'Room action failed: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice =>
+      'This room has been disbanded and is read-only.';
 }

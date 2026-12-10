@@ -22,6 +22,7 @@ import '../services/connection_mutation_barrier.dart';
 import '../services/bot_desktop_session.dart';
 import '../services/bot_sections.dart';
 import '../services/live_change_refresher.dart';
+import '../services/profile_file_save.dart';
 import '../services/remote_workspace.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/bot_desktop_viewer.dart';
@@ -34,6 +35,7 @@ import '../../nextgen/ui/model_sheet.dart' show showNgModelWheelPicker;
 import '../../nextgen/ui/nextgen_scope.dart';
 import '../../nextgen/ui/widgets.dart' show ngAgo;
 import 'bot_profile_forms.dart';
+import 'bot_room_widgets.dart';
 import 'bots_roster_widgets.dart';
 import 'room_settings_screen.dart';
 
@@ -4254,6 +4256,8 @@ class BotRoomScreen extends StatefulWidget {
     this.avatars = const {},
     this.localPantheon = const {},
     this.pickAvatarImage,
+    this.pickRoomAttachment,
+    this.saveRoomAttachment,
     this.initialBanner,
   });
 
@@ -4265,6 +4269,14 @@ class BotRoomScreen extends StatefulWidget {
   final Map<String, String> avatars;
   final Map<String, PantheonLook> localPantheon;
   final Future<String?> Function()? pickAvatarImage;
+  @visibleForTesting
+  final Future<PickedRoomAttachment?> Function()? pickRoomAttachment;
+  @visibleForTesting
+  final Future<String?> Function({
+    required String filename,
+    required Uint8List bytes,
+  })?
+  saveRoomAttachment;
   final String? initialBanner;
 
   @override
@@ -4296,6 +4308,11 @@ class _BotRoomScreenState extends State<BotRoomScreen>
 
   final _messageInput = TextEditingController();
   bool _sending = false;
+  bool _acting = false;
+  bool _uploading = false;
+  bool _downloading = false;
+  List<RoomAttachment> _stagedAttachments = const [];
+  String? _actionError;
 
   @override
   void initState() {
@@ -4313,6 +4330,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
       refresh: _load,
       isVisible: () =>
           !_sending &&
+          !_acting &&
           isWidgetRouteVisible(
             context,
             mounted: mounted,
@@ -4510,28 +4528,280 @@ class _BotRoomScreenState extends State<BotRoomScreen>
     unawaited(_load());
   }
 
-  Future<void> _send() async {
-    final text = _messageInput.text.trim();
-    if (text.isEmpty) return;
+  bool get _hasPendingApproval => _driver?.hasPendingApproval == true;
+
+  bool get _canUploadAttachment =>
+      !_room.disbanded && _caps?.supports('groups.attachment.upload') == true;
+
+  bool get _canDownloadAttachment =>
+      _caps?.supports('groups.attachment.download') == true;
+
+  bool get _canApprove => _caps?.supports('groups.approve') == true;
+
+  bool get _canDenyApproval => _caps?.supports('groups.approve') == true;
+
+  bool get _canRetry => _caps?.supports('groups.retry') == true;
+
+  bool get _canDiscard => _caps?.supports('groups.discard') == true;
+
+  bool get _canContinue =>
+      !_room.disbanded &&
+      _driver?.maxContinues != null &&
+      _caps?.supports('groups.continue') == true;
+
+  String _memberDisplayName(String memberId) {
+    for (final m in _room.members) {
+      if (m.memberId == memberId) {
+        return m.title;
+      }
+    }
+    return memberId;
+  }
+
+  void _showSnack(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _attachFile() async {
+    if (_uploading || _sending || _acting || !_canUploadAttachment) return;
     final target = _target;
-    if (target == null) return;
-    setState(() => _sending = true);
+    if (target == null || !_owns(target)) return;
+    final l = context.sharedL10n;
+    if (_stagedAttachments.length >= roomMaxAttachmentsPerMessage) {
+      _showSnack(l.ng_h1mg_room_attachment_limit_reached);
+      return;
+    }
+    setState(() {
+      _uploading = true;
+      _actionError = null;
+    });
+    try {
+      final picker = widget.pickRoomAttachment ?? pickRoomAttachmentFile;
+      final picked = await picker();
+      if (!mounted || !_owns(target)) return;
+      if (picked == null) {
+        setState(() => _uploading = false);
+        return;
+      }
+      if (picked.bytes.length > roomMaxAttachmentBytes) {
+        setState(() {
+          _uploading = false;
+          _actionError = l.ng_h1mg_room_attachment_too_large;
+        });
+        return;
+      }
+      final uploaded = await target.roomAttachmentUpload(
+        _room.roomId,
+        uploadId: const Uuid().v4(),
+        kind: roomAttachmentKindForMime(picked.mime),
+        name: picked.name,
+        mime: picked.mime,
+        bytes: picked.bytes,
+      );
+      if (!mounted || !_owns(target)) return;
+      setState(() {
+        _stagedAttachments = [..._stagedAttachments, uploaded];
+        _uploading = false;
+      });
+    } on RoomAttachmentTooLargeException {
+      if (!mounted) return;
+      setState(() {
+        _uploading = false;
+        _actionError = l.ng_h1mg_room_attachment_too_large;
+      });
+    } on RoomRefusal catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _uploading = false;
+        _actionError = e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _uploading = false;
+        _actionError = l.ng_h1mg_room_attachment_upload_failed;
+      });
+    }
+  }
+
+  Future<void> _downloadAttachment(RoomAttachment item) async {
+    final eventId = item.eventId;
+    if (_downloading || !_canDownloadAttachment || eventId == null) return;
+    final target = _target;
+    if (target == null || !_owns(target)) return;
+    final l = context.sharedL10n;
+    setState(() {
+      _downloading = true;
+      _actionError = null;
+    });
+    try {
+      final downloaded = await target.roomAttachmentDownload(
+        _room.roomId,
+        eventId: eventId,
+        attachmentId: item.attachmentId,
+      );
+      if (!mounted || !_owns(target)) return;
+      final savedPath = widget.saveRoomAttachment != null
+          ? await widget.saveRoomAttachment!(
+              filename: downloaded.attachment.name,
+              bytes: downloaded.bytes,
+            )
+          : await saveProfileFile(
+              title: l.ng_h1mg_room_attachment_download(
+                downloaded.attachment.name,
+              ),
+              filename: downloaded.attachment.name,
+              bytes: downloaded.bytes,
+              check: () {
+                if (!_owns(target)) {
+                  throw const WorkspaceException(WorkspaceFailure.stale);
+                }
+              },
+            );
+      if (!mounted) return;
+      setState(() => _downloading = false);
+      if (savedPath != null) {
+        _showSnack(l.ng_h1mg_room_attachment_saved(downloaded.attachment.name));
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _downloading = false;
+        _actionError = l.ng_h1mg_room_attachment_download_failed;
+      });
+    }
+  }
+
+  Future<void> _runRoomAction(
+    Future<void> Function(WorkspaceTarget) work,
+  ) async {
+    if (_acting || _sending) return;
+    final target = _target;
+    if (target == null || !_owns(target)) return;
+    final l = context.sharedL10n;
+    setState(() {
+      _acting = true;
+      _actionError = null;
+    });
+    try {
+      await work(target);
+      if (!mounted || !_owns(target)) return;
+      await _load();
+    } on RoomRefusal catch (e) {
+      if (mounted) setState(() => _actionError = e.message);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _actionError = l.ng_h1mg_room_action_failed('$e'));
+      }
+    } finally {
+      if (mounted) setState(() => _acting = false);
+    }
+  }
+
+  Future<void> _resolveApproval(RoomPendingAction action, String choice) async {
+    final reqId = action.requestId;
+    if (reqId == null || reqId.isEmpty) return;
+    if (choice == 'once' && !action.approvalPreview.reviewable) return;
+    await _runRoomAction(
+      (target) => target.roomApprove(
+        _room.roomId,
+        memberId: action.memberId,
+        taskId: action.taskId,
+        executionGeneration: action.executionGeneration,
+        choice: choice,
+        requestId: reqId,
+      ),
+    );
+  }
+
+  Future<void> _retryAction(RoomPendingAction action) => _runRoomAction(
+    (target) => target.roomRetry(
+      _room.roomId,
+      taskId: action.taskId,
+      memberId: action.memberId,
+      executionGeneration: action.executionGeneration,
+    ),
+  );
+
+  Future<void> _confirmAndDiscard(RoomPendingAction action) async {
+    if (_acting || _sending) return;
+    final l = context.sharedL10n;
+    final c = NgColors.of(context);
+    final label = _memberDisplayName(action.memberId);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const Key('room-discard-dialog'),
+        title: Text(l.ng_h1mg_room_discard_confirm_title),
+        content: Text(l.ng_h1mg_room_discard_confirm_body(label)),
+        actions: [
+          TextButton(
+            key: const Key('room-discard-cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            key: const Key('room-discard-confirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: c.danger,
+              foregroundColor: c.onAccent,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l.ng_h1mg_room_discard_action),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _runRoomAction(
+      (target) => target.roomDiscard(
+        _room.roomId,
+        memberId: action.memberId,
+        taskId: action.taskId,
+        executionGeneration: action.executionGeneration,
+      ),
+    );
+  }
+
+  Future<void> _continueDiscussion(String discussionEventId) => _runRoomAction(
+    (target) =>
+        target.roomContinue(_room.roomId, discussionEventId: discussionEventId),
+  );
+
+  Future<void> _send() async {
+    if (_sending ||
+        _acting ||
+        _uploading ||
+        _room.disbanded ||
+        _hasPendingApproval) {
+      return;
+    }
+    final text = _messageInput.text.trim();
+    if (text.isEmpty && _stagedAttachments.isEmpty) return;
+    final target = _target;
+    if (target == null || !_owns(target)) return;
+    setState(() {
+      _sending = true;
+      _actionError = null;
+    });
     try {
       await target.roomSend(widget.room.roomId, {
         'text': text,
+        if (_stagedAttachments.isNotEmpty)
+          'attachments': [
+            for (final a in _stagedAttachments) a.toSendManifest(),
+          ],
       }, eventId: const Uuid().v4());
       if (!mounted) return;
       _messageInput.clear();
+      setState(() => _stagedAttachments = const []);
       await _load();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(context.sharedL10n.ng_bots_send_failed('$e')),
-            ),
-          );
+        _showSnack(context.sharedL10n.ng_bots_send_failed('$e'));
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -4539,22 +4809,23 @@ class _BotRoomScreenState extends State<BotRoomScreen>
   }
 
   Future<void> _stop() async {
+    if (_acting || _room.disbanded) return;
     final target = _target;
-    if (target == null) return;
+    if (target == null || !_owns(target)) return;
+    setState(() {
+      _acting = true;
+      _actionError = null;
+    });
     try {
-      await target.roomStop(widget.room.roomId);
+      await target.roomStop(widget.room.roomId, cancelId: const Uuid().v4());
       if (!mounted) return;
       await _load();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(context.sharedL10n.ng_bots_stop_failed('$e')),
-            ),
-          );
+        _showSnack(context.sharedL10n.ng_bots_stop_failed('$e'));
       }
+    } finally {
+      if (mounted) setState(() => _acting = false);
     }
   }
 
@@ -4563,25 +4834,37 @@ class _BotRoomScreenState extends State<BotRoomScreen>
     final room = _room;
     final driver = _driver;
     final c = NgColors.of(context);
+    final l = context.sharedL10n;
+    final pendingActions =
+        driver?.pendingActions ?? const <RoomPendingAction>[];
+    final pauses = driver?.maxContinues != null
+        ? pausedRoomDiscussions(_log, driver!.maxContinues!)
+        : const <int, PausedRoomDiscussion>{};
+    final sendBlocked =
+        _sending ||
+        _acting ||
+        _uploading ||
+        room.disbanded ||
+        _hasPendingApproval;
     return Scaffold(
       appBar: AppBar(
         title: Text(room.name.isNotEmpty ? room.name : room.roomId),
         actions: [
           IconButton(
             key: const Key('room-settings-button'),
-            tooltip: context.sharedL10n.ng_room_settings,
+            tooltip: l.ng_room_settings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => unawaited(_openSettings()),
           ),
           IconButton(
-            tooltip: context.sharedL10n.refresh,
+            tooltip: l.refresh,
             icon: const Icon(Icons.refresh),
             onPressed: () => unawaited(_load()),
           ),
           IconButton(
-            tooltip: context.sharedL10n.ng_bots_stop_room,
+            tooltip: l.ng_bots_stop_room,
             icon: const Icon(Icons.stop_circle_outlined),
-            onPressed: _stop,
+            onPressed: room.disbanded || _acting ? null : _stop,
           ),
         ],
       ),
@@ -4619,7 +4902,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                           ),
                         ),
                         IconButton(
-                          tooltip: context.sharedL10n.close,
+                          tooltip: l.close,
                           icon: Icon(Icons.close, size: 18, color: c.danger),
                           onPressed: () => setState(() => _banner = null),
                           visualDensity: VisualDensity.compact,
@@ -4628,58 +4911,194 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                     ),
                   ),
                 ],
+                if (room.disbanded) ...[
+                  Container(
+                    key: const Key('room-disbanded-banner'),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: c.surface2,
+                      borderRadius: BorderRadius.circular(NgRadii.sm),
+                      border: Border.all(color: c.stroke),
+                    ),
+                    child: Text(
+                      l.ng_h1mg_room_disbanded_notice,
+                      style: NgType.bodySmall.copyWith(color: c.text2),
+                    ),
+                  ),
+                ],
+                if (_actionError != null) ...[
+                  Container(
+                    key: const Key('room-action-error'),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: c.dangerSoft,
+                      borderRadius: BorderRadius.circular(NgRadii.sm),
+                    ),
+                    child: Text(
+                      _actionError!,
+                      style: NgType.bodySmall.copyWith(color: c.danger),
+                    ),
+                  ),
+                ],
                 _roomHeaderCard(room, driver),
                 const SizedBox(height: 12),
                 _membersCard(room),
                 const SizedBox(height: 12),
                 _contextCard(),
+                if (pendingActions.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    l.ng_h1mg_room_pending_actions_title,
+                    key: const Key('room-pending-actions-header'),
+                    style: NgType.label.copyWith(color: c.text2),
+                  ),
+                  const SizedBox(height: 8),
+                  for (final action in pendingActions)
+                    RoomPendingActionCard(
+                      action: action,
+                      memberLabel: _memberDisplayName(action.memberId),
+                      busy: _acting || _sending,
+                      canApprove: _canApprove,
+                      canDeny: _canDenyApproval,
+                      canRetry: _canRetry,
+                      canDiscard: _canDiscard,
+                      onApprove: () =>
+                          unawaited(_resolveApproval(action, 'once')),
+                      onDeny: () => unawaited(_resolveApproval(action, 'deny')),
+                      onRetry: () => unawaited(_retryAction(action)),
+                      onDiscard: () => unawaited(_confirmAndDiscard(action)),
+                      onRefresh: () => unawaited(_load()),
+                    ),
+                ],
                 const SizedBox(height: 16),
                 Text(
-                  context.sharedL10n.ng_bots_send_message,
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  l.ng_bots_send_message,
+                  style: NgType.label.copyWith(color: c.text),
                 ),
+                if (_hasPendingApproval) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    l.ng_h1mg_room_approval_blocks_send,
+                    key: const Key('room-approval-blocks-send'),
+                    style: NgType.caption.copyWith(color: c.warning),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 TextField(
+                  key: const Key('room-message-input'),
                   controller: _messageInput,
+                  enabled: !room.disbanded && !_hasPendingApproval,
                   maxLines: 4,
                   maxLength: 65536,
                   decoration: InputDecoration(
-                    hintText: context.sharedL10n.ng_bots_room_hint,
-                    border: OutlineInputBorder(),
+                    hintText: l.ng_bots_room_hint,
+                    border: const OutlineInputBorder(),
                     alignLabelWithHint: true,
                     counterText: '',
                   ),
                 ),
+                if (_uploading) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    l.ng_h1mg_room_uploading_attachment,
+                    style: NgType.caption.copyWith(color: c.text2),
+                  ),
+                ],
+                if (_stagedAttachments.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  RoomAttachmentStrip(
+                    attachments: _stagedAttachments,
+                    busy: _sending || _uploading,
+                    onRemove: (item) => setState(() {
+                      _stagedAttachments = [
+                        for (final a in _stagedAttachments)
+                          if (a.attachmentId != item.attachmentId) a,
+                      ];
+                    }),
+                  ),
+                ],
                 const SizedBox(height: 12),
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: _sending ? null : _send,
-                        icon: const Icon(Icons.send),
-                        label: Text(context.sharedL10n.send),
+                    if (_canUploadAttachment)
+                      OutlinedButton.icon(
+                        key: const Key('room-attach-button'),
+                        onPressed: sendBlocked
+                            ? null
+                            : () => unawaited(_attachFile()),
+                        icon: const Icon(Icons.attach_file, size: 18),
+                        label: Text(l.ng_h1mg_room_attach_file),
                       ),
+                    ElevatedButton.icon(
+                      key: const Key('room-send-button'),
+                      onPressed: sendBlocked ? null : _send,
+                      icon: const Icon(Icons.send),
+                      label: Text(l.send),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  context.sharedL10n.ng_bots_history,
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  l.ng_bots_history,
+                  style: NgType.label.copyWith(color: c.text),
                 ),
                 const SizedBox(height: 8),
-                for (final ev in _log)
-                  ListTile(
-                    dense: true,
-                    leading: Icon(
-                      ev.kind.startsWith('message')
-                          ? Icons.chat_bubble_outline
-                          : Icons.circle_outlined,
-                      size: 18,
+                for (final ev in _log) ...[
+                  if (ev.isBoundedActivity && pauses.containsKey(ev.seq))
+                    RoomPausedDiscussionCard(
+                      seq: ev.seq,
+                      paused: pauses[ev.seq]!,
+                      canContinue: _canContinue,
+                      busy: _acting || _sending,
+                      onContinue: () =>
+                          unawaited(_continueDiscussion(ev.discussionEventId)),
+                      onStop: () => unawaited(_stop()),
+                    )
+                  else if (ev.isContinued)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        l.ng_h1mg_room_continued_notice,
+                        key: Key('room-continued-${ev.seq}'),
+                        style: NgType.caption.copyWith(color: c.text2),
+                      ),
+                    )
+                  else ...[
+                    ListTile(
+                      dense: true,
+                      leading: Icon(
+                        ev.kind.startsWith('message')
+                            ? Icons.chat_bubble_outline
+                            : Icons.circle_outlined,
+                        size: 18,
+                      ),
+                      title: Text(ev.text.isNotEmpty ? ev.text : ev.kind),
+                      subtitle: Text(
+                        '#${ev.seq} · ${ev.actorDisplayName.isNotEmpty ? ev.actorDisplayName : ev.actor}',
+                      ),
                     ),
-                    title: Text(ev.kind),
-                    subtitle: Text('#${ev.seq} · ${ev.actor}'),
-                  ),
+                    if (ev.attachments.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: 16,
+                          right: 16,
+                          bottom: 8,
+                        ),
+                        child: RoomAttachmentStrip(
+                          attachments: ev.attachments,
+                          busy: _downloading,
+                          canDownload: _canDownloadAttachment,
+                          onDownload: (item) =>
+                              unawaited(_downloadAttachment(item)),
+                        ),
+                      ),
+                  ],
+                ],
               ],
             ),
     );
