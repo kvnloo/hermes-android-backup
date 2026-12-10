@@ -18395,4 +18395,45 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1se_hk_load_failed =>
       'Daten für die Sitzungsverwaltung konnten nicht geladen werden';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Letzten Zug rückgängig machen';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Letzter Zug rückgängig gemacht ($count Nachrichten entfernt).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'Nichts zum Rückgängigmachen.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Verwendung: /undo [N] (positive ganze Zahl an Zügen).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Stoppe zuerst die laufende Antwort und mache es dann rückgängig.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'Ein /compress läuft; versuche es danach erneut.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'Warteschlange nach Stopp angehalten';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'Warteschlange nach Stopp angehalten ($count wartend)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Warteschlange fortsetzen';
+
+  @override
+  String get ng_h1se_queue_resumed => 'Warteschlange fortgesetzt.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'Wartende Nachrichten bleiben pausiert, bis du fortsetzt oder eine neue Nachricht sendest.';
 }

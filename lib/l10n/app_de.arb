@@ -8070,5 +8070,18 @@
   "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
   "ng_h1se_hk_unavailable": "Sitzungsverwaltung nicht verfügbar",
   "ng_h1se_hk_unavailable_body": "Dieser Hermes-Server unterstützt keine Endpunkte für die Sitzungsverwaltung.",
-  "ng_h1se_hk_load_failed": "Daten für die Sitzungsverwaltung konnten nicht geladen werden"
+  "ng_h1se_hk_load_failed": "Daten für die Sitzungsverwaltung konnten nicht geladen werden",
+  "ng_h1se_undo_last_turn": "Letzten Zug rückgängig machen",
+  "ng_h1se_undo_done": "Letzter Zug rückgängig gemacht ({count} Nachrichten entfernt).",
+  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_undo_nothing": "Nichts zum Rückgängigmachen.",
+  "ng_h1se_undo_usage": "Verwendung: /undo [N] (positive ganze Zahl an Zügen).",
+  "ng_h1se_undo_busy_running": "Stoppe zuerst die laufende Antwort und mache es dann rückgängig.",
+  "ng_h1se_undo_busy_compressing": "Ein /compress läuft; versuche es danach erneut.",
+  "ng_h1se_queue_held_banner": "Warteschlange nach Stopp angehalten",
+  "ng_h1se_queue_held_count": "Warteschlange nach Stopp angehalten ({count} wartend)",
+  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_queue_resume": "Warteschlange fortsetzen",
+  "ng_h1se_queue_resumed": "Warteschlange fortgesetzt.",
+  "ng_h1se_queue_held_subtitle": "Wartende Nachrichten bleiben pausiert, bis du fortsetzt oder eine neue Nachricht sendest."
 }

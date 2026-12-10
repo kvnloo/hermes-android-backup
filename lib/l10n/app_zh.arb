@@ -8070,5 +8070,18 @@
   "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
   "ng_h1se_hk_unavailable": "会话整理不可用",
   "ng_h1se_hk_unavailable_body": "此 Hermes 服务器不支持会话整理接口。",
-  "ng_h1se_hk_load_failed": "无法加载会话整理数据"
+  "ng_h1se_hk_load_failed": "无法加载会话整理数据",
+  "ng_h1se_undo_last_turn": "撤销上一轮",
+  "ng_h1se_undo_done": "已撤销上一轮（移除 {count} 条消息）。",
+  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_undo_nothing": "没有可撤销的内容。",
+  "ng_h1se_undo_usage": "用法：/undo [N]（正整数轮数）。",
+  "ng_h1se_undo_busy_running": "请先停止当前回复，再执行撤销。",
+  "ng_h1se_undo_busy_compressing": "正在执行 /compress，请在完成后再撤销。",
+  "ng_h1se_queue_held_banner": "停止后队列已暂停",
+  "ng_h1se_queue_held_count": "停止后队列已暂停（{count} 条等待中）",
+  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_queue_resume": "恢复队列",
+  "ng_h1se_queue_resumed": "队列已恢复。",
+  "ng_h1se_queue_held_subtitle": "排队消息将保持暂停，直到你恢复队列或发送新消息。"
 }

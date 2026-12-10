@@ -8070,5 +8070,18 @@
   "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
   "ng_h1se_hk_unavailable": "Обслуживание сессий недоступно",
   "ng_h1se_hk_unavailable_body": "Этот сервер Hermes не поддерживает маршруты обслуживания сессий.",
-  "ng_h1se_hk_load_failed": "Не удалось загрузить данные обслуживания сессий"
+  "ng_h1se_hk_load_failed": "Не удалось загрузить данные обслуживания сессий",
+  "ng_h1se_undo_last_turn": "Отменить последний шаг",
+  "ng_h1se_undo_done": "Последний шаг отменён (удалено сообщений: {count}).",
+  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_undo_nothing": "Нечего отменять.",
+  "ng_h1se_undo_usage": "Использование: /undo [N] (положительное целое число шагов).",
+  "ng_h1se_undo_busy_running": "Сначала остановите текущий ответ, затем отмените.",
+  "ng_h1se_undo_busy_compressing": "Выполняется /compress; попробуйте отменить после завершения.",
+  "ng_h1se_queue_held_banner": "Очередь приостановлена после остановки",
+  "ng_h1se_queue_held_count": "Очередь приостановлена после остановки (ожидает: {count})",
+  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_queue_resume": "Возобновить очередь",
+  "ng_h1se_queue_resumed": "Очередь возобновлена.",
+  "ng_h1se_queue_held_subtitle": "Сообщения в очереди останутся на паузе, пока вы не возобновите её или не отправите новое сообщение."
 }

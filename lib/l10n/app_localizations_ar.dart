@@ -18144,4 +18144,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1se_hk_load_failed => 'تعذّر تحميل بيانات صيانة الجلسات';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'التراجع عن آخر دور';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'تم التراجع عن آخر دور (أُزيلت $count رسائل).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'لا يوجد ما يمكن التراجع عنه.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'الاستخدام: /undo [N] (عدد صحيح موجب من الأدوار).';
+
+  @override
+  String get ng_h1se_undo_busy_running => 'أوقف الرد الحالي أولاً، ثم تراجع.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'عملية /compress قيد التشغيل؛ جرّب التراجع بعد انتهائها.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'قائمة الانتظار معلّقة بعد الإيقاف';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'قائمة الانتظار معلّقة بعد الإيقاف ($count بالانتظار)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'استئناف القائمة';
+
+  @override
+  String get ng_h1se_queue_resumed => 'تم استئناف قائمة الانتظار.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'تبقى الرسائل المنتظرة متوقفة مؤقتاً حتى تستأنف أو ترسل رسالة جديدة.';
 }

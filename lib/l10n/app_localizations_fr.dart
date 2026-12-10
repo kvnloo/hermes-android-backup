@@ -18470,4 +18470,45 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_h1se_hk_load_failed =>
       'Impossible de charger les données d’entretien';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Annuler le dernier tour';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Dernier tour annulé ($count messages supprimés).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'Rien à annuler.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Utilisation : /undo [N] (nombre entier positif de tours).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Arrêtez d’abord la réponse en cours, puis annulez.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'Une commande /compress est en cours ; réessayez une fois terminée.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'File mise en pause après l’arrêt';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'File mise en pause après l’arrêt ($count en attente)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Reprendre la file';
+
+  @override
+  String get ng_h1se_queue_resumed => 'File reprise.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'Les messages en file restent en pause jusqu’à la reprise ou l’envoi d’un nouveau message.';
 }

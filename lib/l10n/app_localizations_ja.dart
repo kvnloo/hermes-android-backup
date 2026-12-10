@@ -17636,4 +17636,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1se_hk_load_failed => 'セッション整理データを読み込めませんでした';
+
+  @override
+  String get ng_h1se_undo_last_turn => '直前のターンを取り消す';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return '直前のターンを取り消しました（$count 件のメッセージを削除）。';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => '取り消す内容がありません。';
+
+  @override
+  String get ng_h1se_undo_usage => '使い方: /undo [N]（正の整数でターン数を指定）。';
+
+  @override
+  String get ng_h1se_undo_busy_running => 'まず現在の応答を停止してから取り消してください。';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      '/compress を実行中です。完了してから取り消してください。';
+
+  @override
+  String get ng_h1se_queue_held_banner => '停止によりキューを一時停止中';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return '停止によりキューを一時停止中（待機 $count 件）';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'キューを再開';
+
+  @override
+  String get ng_h1se_queue_resumed => 'キューを再開しました。';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      '再開するか新しいメッセージを送信するまで、待機中のメッセージは一時停止したままになります。';
 }

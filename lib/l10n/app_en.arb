@@ -14229,5 +14229,18 @@
   "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
   "ng_h1se_hk_unavailable": "Session housekeeping unavailable",
   "ng_h1se_hk_unavailable_body": "This Hermes server does not support session housekeeping endpoints.",
-  "ng_h1se_hk_load_failed": "Could not load session housekeeping data"
+  "ng_h1se_hk_load_failed": "Could not load session housekeeping data",
+  "ng_h1se_undo_last_turn": "Undo last turn",
+  "ng_h1se_undo_done": "Undid last turn ({count} messages removed).",
+  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_undo_nothing": "Nothing to undo.",
+  "ng_h1se_undo_usage": "Usage: /undo [N] (positive whole number of turns).",
+  "ng_h1se_undo_busy_running": "Stop the current reply first, then undo.",
+  "ng_h1se_undo_busy_compressing": "A /compress is running; try undo when it finishes.",
+  "ng_h1se_queue_held_banner": "Queue held after Stop",
+  "ng_h1se_queue_held_count": "Queue held after Stop ({count} waiting)",
+  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_queue_resume": "Resume queue",
+  "ng_h1se_queue_resumed": "Queue resumed.",
+  "ng_h1se_queue_held_subtitle": "Queued messages stay paused until you resume or send a new message."
 }

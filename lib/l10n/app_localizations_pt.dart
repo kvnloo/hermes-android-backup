@@ -18414,6 +18414,47 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_h1se_hk_load_failed =>
       'Não foi possível carregar os dados de limpeza';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Anular último turno';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Último turno anulado ($count mensagens removidas).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'Nada para anular.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Utilização: /undo [N] (número inteiro positivo de turnos).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Pare primeiro a resposta atual e depois anule.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'Um /compress está em curso; tente anular quando terminar.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'Fila retida após paragem';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'Fila retida após paragem ($count em espera)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Retomar fila';
+
+  @override
+  String get ng_h1se_queue_resumed => 'Fila retomada.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'As mensagens em fila permanecem em pausa até retomar ou enviar uma nova mensagem.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36801,4 +36842,45 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_h1se_hk_load_failed =>
       'Não foi possível carregar os dados de limpeza';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Desfazer último turno';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Último turno desfeito ($count mensagens removidas).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'Nada para desfazer.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Uso: /undo [N] (número inteiro positivo de turnos).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Pare a resposta atual primeiro e depois desfaça.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'Um /compress está em andamento; tente desfazer quando terminar.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'Fila pausada após parar';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'Fila pausada após parar ($count aguardando)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Retomar fila';
+
+  @override
+  String get ng_h1se_queue_resumed => 'Fila retomada.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'As mensagens na fila ficam pausadas até você retomar ou enviar uma nova mensagem.';
 }

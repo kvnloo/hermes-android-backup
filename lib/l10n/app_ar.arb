@@ -9016,5 +9016,18 @@
   "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
   "ng_h1se_hk_unavailable": "صيانة الجلسات غير متوفرة",
   "ng_h1se_hk_unavailable_body": "لا يدعم خادم Hermes هذا مسارات صيانة الجلسات.",
-  "ng_h1se_hk_load_failed": "تعذّر تحميل بيانات صيانة الجلسات"
+  "ng_h1se_hk_load_failed": "تعذّر تحميل بيانات صيانة الجلسات",
+  "ng_h1se_undo_last_turn": "التراجع عن آخر دور",
+  "ng_h1se_undo_done": "تم التراجع عن آخر دور (أُزيلت {count} رسائل).",
+  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_undo_nothing": "لا يوجد ما يمكن التراجع عنه.",
+  "ng_h1se_undo_usage": "الاستخدام: /undo [N] (عدد صحيح موجب من الأدوار).",
+  "ng_h1se_undo_busy_running": "أوقف الرد الحالي أولاً، ثم تراجع.",
+  "ng_h1se_undo_busy_compressing": "عملية /compress قيد التشغيل؛ جرّب التراجع بعد انتهائها.",
+  "ng_h1se_queue_held_banner": "قائمة الانتظار معلّقة بعد الإيقاف",
+  "ng_h1se_queue_held_count": "قائمة الانتظار معلّقة بعد الإيقاف ({count} بالانتظار)",
+  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_queue_resume": "استئناف القائمة",
+  "ng_h1se_queue_resumed": "تم استئناف قائمة الانتظار.",
+  "ng_h1se_queue_held_subtitle": "تبقى الرسائل المنتظرة متوقفة مؤقتاً حتى تستأنف أو ترسل رسالة جديدة."
 }

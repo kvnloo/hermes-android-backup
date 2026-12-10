@@ -18367,4 +18367,45 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1se_hk_load_failed =>
       'Не вдалося завантажити дані обслуговування сесій';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Скасувати останній крок';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Останній крок скасовано (видалено повідомлень: $count).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'Немає що скасовувати.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Використання: /undo [N] (додатне ціле число кроків).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Спочатку зупиніть поточну відповідь, а потім скасуйте.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'Триває /compress; спробуйте скасувати після завершення.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'Чергу призупинено після зупинки';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'Чергу призупинено після зупинки (очікує: $count)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Відновити чергу';
+
+  @override
+  String get ng_h1se_queue_resumed => 'Чергу відновлено.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'Повідомлення в черзі залишаються на паузі, доки ви не відновите її або не надішлете нове повідомлення.';
 }

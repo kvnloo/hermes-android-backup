@@ -8070,5 +8070,18 @@
   "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
   "ng_h1se_hk_unavailable": "Limpeza de sessões indisponível",
   "ng_h1se_hk_unavailable_body": "Este servidor Hermes não suporta os endpoints de limpeza de sessões.",
-  "ng_h1se_hk_load_failed": "Não foi possível carregar os dados de limpeza"
+  "ng_h1se_hk_load_failed": "Não foi possível carregar os dados de limpeza",
+  "ng_h1se_undo_last_turn": "Anular último turno",
+  "ng_h1se_undo_done": "Último turno anulado ({count} mensagens removidas).",
+  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_undo_nothing": "Nada para anular.",
+  "ng_h1se_undo_usage": "Utilização: /undo [N] (número inteiro positivo de turnos).",
+  "ng_h1se_undo_busy_running": "Pare primeiro a resposta atual e depois anule.",
+  "ng_h1se_undo_busy_compressing": "Um /compress está em curso; tente anular quando terminar.",
+  "ng_h1se_queue_held_banner": "Fila retida após paragem",
+  "ng_h1se_queue_held_count": "Fila retida após paragem ({count} em espera)",
+  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_queue_resume": "Retomar fila",
+  "ng_h1se_queue_resumed": "Fila retomada.",
+  "ng_h1se_queue_held_subtitle": "As mensagens em fila permanecem em pausa até retomar ou enviar uma nova mensagem."
 }

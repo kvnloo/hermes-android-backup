@@ -29703,6 +29703,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load session housekeeping data'**
   String get ng_h1se_hk_load_failed;
+
+  /// No description provided for @ng_h1se_undo_last_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last turn'**
+  String get ng_h1se_undo_last_turn;
+
+  /// No description provided for @ng_h1se_undo_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Undid last turn ({count} messages removed).'**
+  String ng_h1se_undo_done(int count);
+
+  /// No description provided for @ng_h1se_undo_nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to undo.'**
+  String get ng_h1se_undo_nothing;
+
+  /// No description provided for @ng_h1se_undo_usage.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage: /undo [N] (positive whole number of turns).'**
+  String get ng_h1se_undo_usage;
+
+  /// No description provided for @ng_h1se_undo_busy_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the current reply first, then undo.'**
+  String get ng_h1se_undo_busy_running;
+
+  /// No description provided for @ng_h1se_undo_busy_compressing.
+  ///
+  /// In en, this message translates to:
+  /// **'A /compress is running; try undo when it finishes.'**
+  String get ng_h1se_undo_busy_compressing;
+
+  /// No description provided for @ng_h1se_queue_held_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue held after Stop'**
+  String get ng_h1se_queue_held_banner;
+
+  /// No description provided for @ng_h1se_queue_held_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue held after Stop ({count} waiting)'**
+  String ng_h1se_queue_held_count(int count);
+
+  /// No description provided for @ng_h1se_queue_resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume queue'**
+  String get ng_h1se_queue_resume;
+
+  /// No description provided for @ng_h1se_queue_resumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue resumed.'**
+  String get ng_h1se_queue_resumed;
+
+  /// No description provided for @ng_h1se_queue_held_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued messages stay paused until you resume or send a new message.'**
+  String get ng_h1se_queue_held_subtitle;
 }
 
 class _AppLocalizationsDelegate

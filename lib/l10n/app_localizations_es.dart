@@ -18418,4 +18418,45 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_h1se_hk_load_failed =>
       'No se pudieron cargar los datos de mantenimiento';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Deshacer último turno';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Último turno deshecho ($count mensajes eliminados).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'No hay nada que deshacer.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Uso: /undo [N] (número entero positivo de turnos).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Detén primero la respuesta actual y luego deshaz.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'Hay un /compress en curso; intenta deshacer cuando termine.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'Cola retenida tras detener';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'Cola retenida tras detener ($count en espera)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Reanudar cola';
+
+  @override
+  String get ng_h1se_queue_resumed => 'Cola reanudada.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'Los mensajes en cola siguen en pausa hasta que la reanudes o envíes un mensaje nuevo.';
 }

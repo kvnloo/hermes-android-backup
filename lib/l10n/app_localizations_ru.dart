@@ -18377,4 +18377,46 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1se_hk_load_failed =>
       'Не удалось загрузить данные обслуживания сессий';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Отменить последний шаг';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Последний шаг отменён (удалено сообщений: $count).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'Нечего отменять.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Использование: /undo [N] (положительное целое число шагов).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Сначала остановите текущий ответ, затем отмените.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'Выполняется /compress; попробуйте отменить после завершения.';
+
+  @override
+  String get ng_h1se_queue_held_banner =>
+      'Очередь приостановлена после остановки';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'Очередь приостановлена после остановки (ожидает: $count)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Возобновить очередь';
+
+  @override
+  String get ng_h1se_queue_resumed => 'Очередь возобновлена.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'Сообщения в очереди останутся на паузе, пока вы не возобновите её или не отправите новое сообщение.';
 }

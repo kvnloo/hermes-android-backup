@@ -8070,5 +8070,18 @@
   "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
   "ng_h1se_hk_unavailable": "Mantenimiento de sesiones no disponible",
   "ng_h1se_hk_unavailable_body": "Este servidor Hermes no admite los endpoints de mantenimiento de sesiones.",
-  "ng_h1se_hk_load_failed": "No se pudieron cargar los datos de mantenimiento"
+  "ng_h1se_hk_load_failed": "No se pudieron cargar los datos de mantenimiento",
+  "ng_h1se_undo_last_turn": "Deshacer último turno",
+  "ng_h1se_undo_done": "Último turno deshecho ({count} mensajes eliminados).",
+  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_undo_nothing": "No hay nada que deshacer.",
+  "ng_h1se_undo_usage": "Uso: /undo [N] (número entero positivo de turnos).",
+  "ng_h1se_undo_busy_running": "Detén primero la respuesta actual y luego deshaz.",
+  "ng_h1se_undo_busy_compressing": "Hay un /compress en curso; intenta deshacer cuando termine.",
+  "ng_h1se_queue_held_banner": "Cola retenida tras detener",
+  "ng_h1se_queue_held_count": "Cola retenida tras detener ({count} en espera)",
+  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_queue_resume": "Reanudar cola",
+  "ng_h1se_queue_resumed": "Cola reanudada.",
+  "ng_h1se_queue_held_subtitle": "Los mensajes en cola siguen en pausa hasta que la reanudes o envíes un mensaje nuevo."
 }

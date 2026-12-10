@@ -447,6 +447,25 @@ class NgCommandOutcome {
       result == NgCommandResult.unsupported;
 }
 
+/// Outcome of [NgChatController.undoLastTurn].
+enum NgUndoStatus { undone, nothing, busy, unsupported, failed }
+
+class NgUndoOutcome {
+  const NgUndoOutcome(
+    this.status, {
+    this.removed = 0,
+    this.prefillText,
+    this.rollbackHint,
+    this.message,
+  });
+
+  final NgUndoStatus status;
+  final int removed;
+  final String? prefillText;
+  final String? rollbackHint;
+  final String? message;
+}
+
 enum NgRequestKind { approval, clarify, secret, saveLogin, setupBeat }
 
 class NgClarifyQuestion {
@@ -1154,6 +1173,40 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
 
   bool _controlUnsupported = false;
 
+  /// True once the session owner has reported `queue_held` in a snapshot or
+  /// `session.info` fanout (`canonical_sessions.py:170-172`). Pre-1.0 owners
+  /// omit it and must never be sent `hold_queue` on `session.interrupt`.
+  bool ownerSupportsQueueHold = false;
+
+  /// True while the session owner is holding its server-side FIFO queue after
+  /// a person's Stop (`session.interrupt hold_queue`).
+  bool serverQueueHeld = false;
+
+  /// Count of server-queued rows reported by the latest snapshot/fanout.
+  int serverQueuedCount = 0;
+
+  bool resumingHeldQueue = false;
+
+  /// True once a gateway answered `session.undo` (or canonical rewind) with
+  /// `-32601`; hides the Undo control cleanly with no error noise.
+  bool undoUnsupported = false;
+
+  bool undoing = false;
+
+  /// Whether an explicit Undo last turn control should be offered right now.
+  bool get canUndo =>
+      !gateway.isDisposed &&
+      !running &&
+      !undoing &&
+      !undoUnsupported &&
+      (storedId != null || runtimeId != null) &&
+      items.any((item) => item is NgUserItem);
+
+  /// Retained canonical rewind mutation for `/undo` so a retry after a lost
+  /// reply re-presents the original `request_id` and `target_message_id`
+  /// rather than deriving a second turn to undo (`canonical-protocol.ts:328`).
+  Map<String, dynamic>? _retainedUndoMutation;
+
   void Function(String storedId)? onCreated;
   void Function()? onTurnFinished;
 
@@ -1307,6 +1360,38 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   void _withAuthority(Map<String, dynamic> raw) {
     _adoptRevision(raw['revision']);
     _adoptExecutionGeneration(raw['execution_generation']);
+    _adoptQueueState(raw);
+  }
+
+  /// Mirrors `queue_held` and server-queued row count from canonical
+  /// `session.resume`/`session.create` snapshots and `session.info` fanouts
+  /// (`gateway/session_authority.py:577`, `gateway/session_controls.py:830`).
+  void _adoptQueueState(Object? raw) {
+    if (raw is! Map) return;
+    final info = raw['info'];
+    final heldRaw = raw.containsKey('queue_held')
+        ? raw['queue_held']
+        : info is Map && info.containsKey('queue_held')
+        ? info['queue_held']
+        : null;
+    if (heldRaw is bool) {
+      ownerSupportsQueueHold = true;
+      serverQueueHeld = heldRaw;
+    }
+    final pending =
+        raw['pending'] ??
+        raw['pending_submissions'] ??
+        (info is Map ? info['pending_submissions'] : null);
+    if (pending is List) {
+      var queuedRows = 0;
+      for (final row in pending) {
+        if (row is Map && row['status'] == 'queued') queuedRows++;
+      }
+      serverQueuedCount = queuedRows;
+      if (queuedRows == 0 && heldRaw == null) {
+        serverQueueHeld = false;
+      }
+    }
   }
 
   void _adoptRevision(Object? value, {bool authoritative = false}) {
@@ -1324,6 +1409,11 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       if (sentToken != null && sentToken == _modelConfirmationToken) {
         _clearModelConfirmation();
       }
+    }
+    final retainedUndo = _retainedUndoMutation;
+    final undoExpected = _authorityInt(retainedUndo?['expected_revision']);
+    if (retainedUndo != null && undoExpected != null && undoExpected < next) {
+      _retainedUndoMutation = null;
     }
   }
 
@@ -1385,6 +1475,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (stored is String && stored.trim().isNotEmpty) {
       kanban.setChat(primaryId: storedId, aliases: [stored]);
     }
+    _adoptQueueState(raw);
   }
 
   // ── History ─────────────────────────────────────────────────────────
@@ -3216,6 +3307,7 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       final wireSubmissionId = item?.submissionId ?? effectiveSubmissionId;
       final explicitImages = adopted?.entry.wireImages ?? wireImages;
       _clearRetainedModelMutation();
+      _retainedUndoMutation = null;
       mayHaveSubmitted = true;
       final result = fleetTarget != null
           ? await fleetTarget.submitFleetText(prompt, wireSubmissionId)
@@ -3376,13 +3468,340 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
       return;
     }
     try {
+      final holdQueue = canonical && parkLocalQueue && ownerSupportsQueueHold;
       await gateway.call('session.interrupt', {
         'session_id': id,
         if (canonical) 'execution_generation': generation,
+        if (holdQueue) 'hold_queue': true,
       });
     } catch (e) {
       error = ngL.ng_couldn_t_stop(_controlFailure(e));
       _changed();
+    }
+  }
+
+  /// Releases queued input held on the session owner after a Stop
+  /// (`prompt.resume_queue`, `canonical_sessions.py:399-401`).
+  ///
+  /// On a refusal the held state stays true so the Resume button remains
+  /// available to retry (`discard-lost-prompt.ts:33-34`). On `-32601` (older
+  /// gateway) hides the control quietly with no error noise.
+  Future<bool> resumeHeldQueue() async {
+    final id = runtimeId ?? storedId;
+    if (_disposed || resumingHeldQueue || id == null) return false;
+    resumingHeldQueue = true;
+    error = null;
+    _changedNow();
+    try {
+      final handle = await gateway.call('prompt.resume_queue', {
+        'session_id': id,
+      });
+      if (_disposed) return false;
+      _withAuthority(handle);
+      serverQueueHeld = false;
+      return true;
+    } on JsonRpcError catch (e) {
+      if (_disposed) return false;
+      if (ngIsMethodNotFound(e)) {
+        ownerSupportsQueueHold = false;
+        serverQueueHeld = false;
+        return false;
+      }
+      error = _controlFailure(e);
+      return false;
+    } catch (e) {
+      if (_disposed) return false;
+      error = _clean(e);
+      return false;
+    } finally {
+      if (!_disposed) {
+        resumingHeldQueue = false;
+        _changedNow();
+      }
+    }
+  }
+
+  static const _compactionMarkers = [
+    '[CONTEXT COMPACTION',
+    '[CONTEXT SUMMARY]:',
+    '[END OF PRIOR CONTEXT',
+  ];
+
+  static bool _isHumanUserTurn(Map<dynamic, dynamic> row) {
+    if (row['role'] != 'user') return false;
+    final displayKind = row['display_kind']?.toString() ?? '';
+    if (displayKind.isNotEmpty && displayKind != 'steer') return false;
+    final rowId = _authorityInt(row['row_id'] ?? row['id']);
+    if (rowId == null || rowId <= 0) return false;
+    if (row['archived'] == true) return false;
+    final content = row['content'];
+    if (content is String &&
+        _compactionMarkers.any((marker) => content.contains(marker))) {
+      return false;
+    }
+    return true;
+  }
+
+  static String _extractUndoText(Object? content) {
+    if (content is String) return content;
+    if (content is List) {
+      final buf = StringBuffer();
+      for (final part in content) {
+        if (part is String) {
+          buf.write(part);
+        } else if (part is Map) {
+          final type = part['type']?.toString();
+          final text = part['text'];
+          if ((type == 'text' ||
+                  type == 'input_text' ||
+                  type == 'output_text') &&
+              text is String) {
+            buf.write(text);
+          }
+        }
+      }
+      return buf.toString();
+    }
+    return '';
+  }
+
+  /// Drops the last [turnsBack] user turn(s) and everything after them.
+  ///
+  /// - On a canonical session authority (`gateway.sessionAuthority == true`),
+  ///   mirrors Desktop's `/undo` (`slash-session-commands.ts`): reads the
+  ///   authoritative snapshot (`session.resume`), derives the target durable
+  ///   `row_id`, and sends a revision- and generation-fenced `session.mutate`
+  ///   (`operation: 'rewind'`), retaining the derived request across lost
+  ///   replies.
+  /// - On a legacy gateway, sends `session.undo` (`contracts/sessions.py:450`)
+  ///   and hides cleanly on `-32601`.
+  Future<NgUndoOutcome> undoLastTurn({int turnsBack = 1}) async {
+    if (turnsBack < 1) {
+      return NgUndoOutcome(
+        NgUndoStatus.failed,
+        message: ngL.ng_h1se_undo_usage,
+      );
+    }
+    if (_disposed || undoing) {
+      return const NgUndoOutcome(NgUndoStatus.nothing);
+    }
+    if (running) {
+      return NgUndoOutcome(
+        NgUndoStatus.busy,
+        message: ngL.ng_h1se_undo_busy_running,
+      );
+    }
+    undoing = true;
+    error = null;
+    _changedNow();
+    try {
+      if (gateway.sessionAuthority) {
+        return await _undoCanonical(turnsBack: turnsBack);
+      }
+      return await _undoLegacy();
+    } finally {
+      if (!_disposed) {
+        undoing = false;
+        _changedNow();
+      }
+    }
+  }
+
+  Future<NgUndoOutcome> _undoCanonical({required int turnsBack}) async {
+    final id = storedId ?? runtimeId;
+    if (id == null) return const NgUndoOutcome(NgUndoStatus.nothing);
+
+    Map<String, dynamic> params;
+    String fallbackText = '';
+    final retained = _retainedUndoMutation;
+    if (retained != null && retained['session_id'] == id) {
+      // Replay the retained derived rewind verbatim after a lost reply so we
+      // never derive and undo a second turn.
+      params = retained;
+    } else {
+      final snapshot = await gateway.call('session.resume', {'session_id': id});
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      _withAuthority(snapshot);
+      runtimeId = snapshot['session_id']?.toString() ?? runtimeId;
+      final rawMessages = snapshot['messages'];
+      final turns = <Map<dynamic, dynamic>>[
+        if (rawMessages is List)
+          for (final row in rawMessages)
+            if (row is Map && _isHumanUserTurn(row)) row,
+      ];
+      if (turns.length < turnsBack) {
+        return const NgUndoOutcome(NgUndoStatus.nothing);
+      }
+      final target = turns[turns.length - turnsBack];
+      final targetRowId = _authorityInt(target['row_id'] ?? target['id']);
+      if (targetRowId == null || targetRowId <= 0) {
+        return const NgUndoOutcome(NgUndoStatus.nothing);
+      }
+      fallbackText = _extractUndoText(target['content']).trim();
+      final rev = _revision;
+      final gen = _executionGeneration;
+      if (rev == null || gen == null) {
+        return NgUndoOutcome(
+          NgUndoStatus.failed,
+          message: rev == null
+              ? ngL.ng_wire_revision_unavailable
+              : ngL.ng_wire_generation_unavailable,
+        );
+      }
+      params = <String, dynamic>{
+        'session_id': id,
+        'request_id': const Uuid().v4(),
+        'expected_revision': rev,
+        'expected_generation': gen,
+        'operation': 'rewind',
+        'payload': <String, dynamic>{'target_message_id': targetRowId},
+      };
+      _retainedUndoMutation = params;
+    }
+
+    try {
+      final receipt = await gateway.call('session.mutate', params);
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      _retainedUndoMutation = null;
+      _withAuthority(receipt);
+      final removed =
+          _authorityInt(receipt['rewound_count'] ?? receipt['removed']) ?? 0;
+      if (receipt['status'] == 'nothing' || removed <= 0) {
+        return const NgUndoOutcome(NgUndoStatus.nothing);
+      }
+      final targetMsg = receipt['target_message'];
+      final receiptText = targetMsg is Map
+          ? _extractUndoText(targetMsg['content']).trim()
+          : '';
+      final prefill = receiptText.isNotEmpty ? receiptText : fallbackText;
+
+      _dropLocalTrailingUserTurns(turnsBack);
+      await _reloadShownHistory();
+
+      String? rollbackHint;
+      final timestamp = targetMsg is Map ? targetMsg['timestamp'] : null;
+      final targetId = targetMsg is Map ? targetMsg['id'] : null;
+      if (timestamp is num && !_disposed) {
+        try {
+          final listed = await gateway.call('rollback.list', {
+            'session_id': id,
+            'undo_since': timestamp,
+            if (targetId is int) 'undo_message_id': targetId,
+          });
+          final hint = listed['undo_hint'];
+          if (hint is Map && hint['text'] is String) {
+            final text = (hint['text'] as String).trim();
+            if (text.isNotEmpty) rollbackHint = text;
+          }
+        } catch (_) {
+          // Advisory only: older owners refuse `undo_since`.
+        }
+      }
+      return NgUndoOutcome(
+        NgUndoStatus.undone,
+        removed: removed,
+        prefillText: prefill.isEmpty ? null : prefill,
+        rollbackHint: rollbackHint,
+      );
+    } on JsonRpcError catch (e) {
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      if (ngIsMethodNotFound(e)) {
+        _retainedUndoMutation = null;
+        undoUnsupported = true;
+        return const NgUndoOutcome(NgUndoStatus.unsupported);
+      }
+      final reason = e.reason ?? e.data['reason']?.toString();
+      if (reason != null && reason.isNotEmpty) {
+        // Any typed refusal wrote nothing: forget the retained rewind and adopt
+        // any fresh fences the owner named.
+        _retainedUndoMutation = null;
+        _withAuthority(e.data);
+      }
+      if (reason == 'session_busy') {
+        final compressing = e.data['field'] == 'compression';
+        return NgUndoOutcome(
+          NgUndoStatus.busy,
+          message: compressing
+              ? ngL.ng_h1se_undo_busy_compressing
+              : ngL.ng_h1se_undo_busy_running,
+        );
+      }
+      return NgUndoOutcome(NgUndoStatus.failed, message: _clean(e));
+    } catch (e) {
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      // Ambiguous transport failure: keep `_retainedUndoMutation` so a retry
+      // replays the same `request_id`.
+      return NgUndoOutcome(NgUndoStatus.failed, message: _clean(e));
+    }
+  }
+
+  Future<NgUndoOutcome> _undoLegacy() async {
+    final String runtime;
+    try {
+      runtime = await _ensureCommandSession();
+    } catch (e) {
+      return NgUndoOutcome(NgUndoStatus.failed, message: _clean(e));
+    }
+    if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+    final lastUser = items.whereType<NgUserItem>().lastOrNull;
+    final lastText = (lastUser?.sentText ?? lastUser?.text ?? '').trim();
+    try {
+      // `SessionUndoParams` / `SessionUndoResult` (`contracts/sessions.py:450-462`).
+      final result = await gateway.call('session.undo', {
+        'session_id': runtime,
+        'intent': 'undo',
+      });
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      final removed = _authorityInt(result['removed']) ?? 0;
+      if (removed <= 0) {
+        return const NgUndoOutcome(NgUndoStatus.nothing);
+      }
+      String? rollbackHint;
+      final hint = result['undo_hint'];
+      if (hint is Map && hint['text'] is String) {
+        final text = (hint['text'] as String).trim();
+        if (text.isNotEmpty) rollbackHint = text;
+      }
+      _dropLocalTrailingUserTurns(1);
+      await _reloadShownHistory();
+      return NgUndoOutcome(
+        NgUndoStatus.undone,
+        removed: removed,
+        prefillText: lastText.isEmpty ? null : lastText,
+        rollbackHint: rollbackHint,
+      );
+    } on JsonRpcError catch (e) {
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      if (ngIsMethodNotFound(e)) {
+        undoUnsupported = true;
+        return const NgUndoOutcome(NgUndoStatus.unsupported);
+      }
+      if (e.code == 4009) {
+        return NgUndoOutcome(
+          NgUndoStatus.busy,
+          message: e.message.trim().isNotEmpty
+              ? e.message.trim()
+              : ngL.ng_h1se_undo_busy_running,
+        );
+      }
+      return NgUndoOutcome(NgUndoStatus.failed, message: _clean(e));
+    } catch (e) {
+      if (_disposed) return const NgUndoOutcome(NgUndoStatus.nothing);
+      return NgUndoOutcome(NgUndoStatus.failed, message: _clean(e));
+    }
+  }
+
+  void _dropLocalTrailingUserTurns(int turnsBack) {
+    var remaining = turnsBack;
+    for (var i = items.length - 1; i >= 0; i--) {
+      if (items[i] is NgUserItem) {
+        remaining--;
+        if (remaining == 0) {
+          items.removeRange(i, items.length);
+          _changedNow();
+          return;
+        }
+      }
     }
   }
 

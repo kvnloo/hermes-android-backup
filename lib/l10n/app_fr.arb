@@ -8070,5 +8070,18 @@
   "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
   "ng_h1se_hk_unavailable": "Entretien des sessions indisponible",
   "ng_h1se_hk_unavailable_body": "Ce serveur Hermes ne prend pas en charge les routes d’entretien des sessions.",
-  "ng_h1se_hk_load_failed": "Impossible de charger les données d’entretien"
+  "ng_h1se_hk_load_failed": "Impossible de charger les données d’entretien",
+  "ng_h1se_undo_last_turn": "Annuler le dernier tour",
+  "ng_h1se_undo_done": "Dernier tour annulé ({count} messages supprimés).",
+  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_undo_nothing": "Rien à annuler.",
+  "ng_h1se_undo_usage": "Utilisation : /undo [N] (nombre entier positif de tours).",
+  "ng_h1se_undo_busy_running": "Arrêtez d’abord la réponse en cours, puis annulez.",
+  "ng_h1se_undo_busy_compressing": "Une commande /compress est en cours ; réessayez une fois terminée.",
+  "ng_h1se_queue_held_banner": "File mise en pause après l’arrêt",
+  "ng_h1se_queue_held_count": "File mise en pause après l’arrêt ({count} en attente)",
+  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_queue_resume": "Reprendre la file",
+  "ng_h1se_queue_resumed": "File reprise.",
+  "ng_h1se_queue_held_subtitle": "Les messages en file restent en pause jusqu’à la reprise ou l’envoi d’un nouveau message."
 }

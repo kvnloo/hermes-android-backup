@@ -17273,6 +17273,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1se_hk_load_failed => '无法加载会话整理数据';
+
+  @override
+  String get ng_h1se_undo_last_turn => '撤销上一轮';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return '已撤销上一轮（移除 $count 条消息）。';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => '没有可撤销的内容。';
+
+  @override
+  String get ng_h1se_undo_usage => '用法：/undo [N]（正整数轮数）。';
+
+  @override
+  String get ng_h1se_undo_busy_running => '请先停止当前回复，再执行撤销。';
+
+  @override
+  String get ng_h1se_undo_busy_compressing => '正在执行 /compress，请在完成后再撤销。';
+
+  @override
+  String get ng_h1se_queue_held_banner => '停止后队列已暂停';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return '停止后队列已暂停（$count 条等待中）';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => '恢复队列';
+
+  @override
+  String get ng_h1se_queue_resumed => '队列已恢复。';
+
+  @override
+  String get ng_h1se_queue_held_subtitle => '排队消息将保持暂停，直到你恢复队列或发送新消息。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34544,6 +34581,43 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1se_hk_load_failed => '无法加载会话整理数据';
+
+  @override
+  String get ng_h1se_undo_last_turn => '撤销上一轮';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return '已撤销上一轮（移除 $count 条消息）。';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => '没有可撤销的内容。';
+
+  @override
+  String get ng_h1se_undo_usage => '用法：/undo [N]（正整数轮数）。';
+
+  @override
+  String get ng_h1se_undo_busy_running => '请先停止当前回复，再执行撤销。';
+
+  @override
+  String get ng_h1se_undo_busy_compressing => '正在执行 /compress，请在完成后再撤销。';
+
+  @override
+  String get ng_h1se_queue_held_banner => '停止后队列已暂停';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return '停止后队列已暂停（$count 条等待中）';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => '恢复队列';
+
+  @override
+  String get ng_h1se_queue_resumed => '队列已恢复。';
+
+  @override
+  String get ng_h1se_queue_held_subtitle => '排队消息将保持暂停，直到你恢复队列或发送新消息。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51824,4 +51898,41 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1se_hk_load_failed => '無法載入工作階段整理資料';
+
+  @override
+  String get ng_h1se_undo_last_turn => '復原上一輪';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return '已復原上一輪（移除 $count 則訊息）。';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => '沒有可復原的內容。';
+
+  @override
+  String get ng_h1se_undo_usage => '用法：/undo [N]（正整數輪數）。';
+
+  @override
+  String get ng_h1se_undo_busy_running => '請先停止目前回覆，再執行復原。';
+
+  @override
+  String get ng_h1se_undo_busy_compressing => '正在執行 /compress，請在完成後再復原。';
+
+  @override
+  String get ng_h1se_queue_held_banner => '停止後佇列已暫停';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return '停止後佇列已暫停（$count 則等待中）';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => '恢復佇列';
+
+  @override
+  String get ng_h1se_queue_resumed => '佇列已恢復。';
+
+  @override
+  String get ng_h1se_queue_held_subtitle => '排隊中的訊息將維持暫停，直到您恢復佇列或傳送新訊息。';
 }

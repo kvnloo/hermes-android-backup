@@ -18153,4 +18153,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1se_hk_load_failed =>
       'Could not load session housekeeping data';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Undo last turn';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Undid last turn ($count messages removed).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'Nothing to undo.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Usage: /undo [N] (positive whole number of turns).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Stop the current reply first, then undo.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'A /compress is running; try undo when it finishes.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'Queue held after Stop';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'Queue held after Stop ($count waiting)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Resume queue';
+
+  @override
+  String get ng_h1se_queue_resumed => 'Queue resumed.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'Queued messages stay paused until you resume or send a new message.';
 }

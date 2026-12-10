@@ -8186,5 +8186,18 @@
   "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
   "ng_h1se_hk_unavailable": "Обслуговування сесій недоступне",
   "ng_h1se_hk_unavailable_body": "Цей сервер Hermes не підтримує маршрути обслуговування сесій.",
-  "ng_h1se_hk_load_failed": "Не вдалося завантажити дані обслуговування сесій"
+  "ng_h1se_hk_load_failed": "Не вдалося завантажити дані обслуговування сесій",
+  "ng_h1se_undo_last_turn": "Скасувати останній крок",
+  "ng_h1se_undo_done": "Останній крок скасовано (видалено повідомлень: {count}).",
+  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_undo_nothing": "Немає що скасовувати.",
+  "ng_h1se_undo_usage": "Використання: /undo [N] (додатне ціле число кроків).",
+  "ng_h1se_undo_busy_running": "Спочатку зупиніть поточну відповідь, а потім скасуйте.",
+  "ng_h1se_undo_busy_compressing": "Триває /compress; спробуйте скасувати після завершення.",
+  "ng_h1se_queue_held_banner": "Чергу призупинено після зупинки",
+  "ng_h1se_queue_held_count": "Чергу призупинено після зупинки (очікує: {count})",
+  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_queue_resume": "Відновити чергу",
+  "ng_h1se_queue_resumed": "Чергу відновлено.",
+  "ng_h1se_queue_held_subtitle": "Повідомлення в черзі залишаються на паузі, доки ви не відновите її або не надішлете нове повідомлення."
 }

@@ -2415,6 +2415,16 @@ class _NgChatViewState extends State<NgChatView>
           ngToast(context, ngL.ng_slash_command_nothing_running);
         }
         return true;
+      case 'undo' when chat.gateway.sessionAuthority:
+        final arg = command.arg.trim();
+        final turnsBack = arg.isEmpty ? 1 : int.tryParse(arg);
+        _input.clear();
+        if (turnsBack == null || turnsBack < 1) {
+          ngToast(context, ngL.ng_h1se_undo_usage);
+          return true;
+        }
+        await _undoLastTurn(turnsBack: turnsBack);
+        return true;
       case 'model' when command.arg.isEmpty:
         _input.clear();
         await showNgModelSheet(context, chat);
@@ -2995,6 +3005,13 @@ class _NgChatViewState extends State<NgChatView>
                         icon: const Icon(Icons.hub_outlined),
                         onPressed: () => workers.open(context),
                       ),
+                    if (chat.canUndo)
+                      IconButton(
+                        key: const ValueKey('ng-chat-undo-btn'),
+                        tooltip: ngL.ng_h1se_undo_last_turn,
+                        icon: const Icon(Icons.undo),
+                        onPressed: () => unawaited(_undoLastTurn()),
+                      ),
                     IconButton(
                       key: const ValueKey('session-history'),
                       tooltip: chat.storedId == null
@@ -3060,6 +3077,7 @@ class _NgChatViewState extends State<NgChatView>
                             _openGatewayQueue(chat, parentId!);
                           }
                           if (tool == 'workers') workers?.open(context);
+                          if (tool == 'undo') unawaited(_undoLastTurn());
                           if (tool == 'history') _openHistory(id);
                         },
                         itemBuilder: (_) => [
@@ -3114,6 +3132,15 @@ class _NgChatViewState extends State<NgChatView>
                               child: ListTile(
                                 leading: const Icon(Icons.hub_outlined),
                                 title: Text(ngL.workspace_workers),
+                              ),
+                            ),
+                          if (chat.canUndo)
+                            PopupMenuItem(
+                              key: const ValueKey('ng-chat-undo-menu-item'),
+                              value: 'undo',
+                              child: ListTile(
+                                leading: const Icon(Icons.undo),
+                                title: Text(ngL.ng_h1se_undo_last_turn),
                               ),
                             ),
                           PopupMenuItem(
@@ -3277,6 +3304,7 @@ class _NgChatViewState extends State<NgChatView>
                 !_listening,
           ),
         if (chat.error != null) _errorBar(c),
+        if (chat.serverQueueHeld) _serverHeldQueueBar(c),
         if (chat.queued.isNotEmpty) _queue(c),
         GatewayWakeListeningBanner(
           controller: _wake,
@@ -3634,6 +3662,86 @@ class _NgChatViewState extends State<NgChatView>
     return null;
   }
 
+  Future<void> _undoLastTurn({int turnsBack = 1}) async {
+    final owner = chat;
+    final outcome = await owner.undoLastTurn(turnsBack: turnsBack);
+    if (!mounted || !identical(owner, widget.chat)) return;
+    switch (outcome.status) {
+      case NgUndoStatus.undone:
+        final prefill = outcome.prefillText?.trim() ?? '';
+        if (prefill.isNotEmpty && _input.text.trim().isEmpty) {
+          _setComposer(prefill);
+        }
+        final base = ngL.ng_h1se_undo_done(outcome.removed);
+        final hint = outcome.rollbackHint?.trim() ?? '';
+        ngToast(context, hint.isEmpty ? base : '$base\n$hint');
+      case NgUndoStatus.nothing:
+        ngToast(context, ngL.ng_h1se_undo_nothing);
+      case NgUndoStatus.busy:
+      case NgUndoStatus.failed:
+        final msg = outcome.message?.trim() ?? '';
+        if (msg.isNotEmpty) ngToast(context, msg);
+      case NgUndoStatus.unsupported:
+        // Older gateway without session.undo: hide quietly with no error noise.
+        break;
+    }
+  }
+
+  Widget _serverHeldQueueBar(NgColors c) {
+    final count = chat.serverQueuedCount;
+    final label = count > 0
+        ? ngL.ng_h1se_queue_held_count(count)
+        : ngL.ng_h1se_queue_held_banner;
+    return Padding(
+      key: const ValueKey('ng-server-queue-held-bar'),
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: c.warningSoft,
+          borderRadius: BorderRadius.circular(NgRadii.md),
+          border: Border.all(color: c.stroke),
+        ),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.pause_circle_outline, size: 18, color: c.warning),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: NgType.label.copyWith(color: c.text),
+                  ),
+                ),
+              ],
+            ),
+            TextButton(
+              key: const ValueKey('ng-server-queue-resume-btn'),
+              onPressed: chat.resumingHeldQueue
+                  ? null
+                  : () async {
+                      final ok = await chat.resumeHeldQueue();
+                      if (ok && mounted) {
+                        ngToast(context, ngL.ng_h1se_queue_resumed);
+                      }
+                    },
+              child: Text(
+                ngL.ng_h1se_queue_resume,
+                style: NgType.label.copyWith(color: c.accentText),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _queue(NgColors _) => ClientHeldQueueBar(
     count: chat.queued.length,
     parked: chat.localQueuePaused,
@@ -3645,7 +3753,12 @@ class _NgChatViewState extends State<NgChatView>
           canEdit: row.display == null,
         ),
     ],
-    onResume: () => chat.setLocalQueuePaused(false),
+    onResume: () {
+      if (chat.serverQueueHeld) {
+        unawaited(chat.resumeHeldQueue());
+      }
+      chat.setLocalQueuePaused(false);
+    },
     onSend: (id) {
       final row = _queuedByKey(id);
       if (row != null) unawaited(chat.sendQueuedNow(row));

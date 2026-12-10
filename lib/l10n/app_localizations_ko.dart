@@ -17636,4 +17636,43 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1se_hk_load_failed => '세션 정리 데이터를 불러오지 못했습니다';
+
+  @override
+  String get ng_h1se_undo_last_turn => '마지막 턴 실행 취소';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return '마지막 턴을 취소했습니다(메시지 $count개 제거).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => '실행 취소할 내용이 없습니다.';
+
+  @override
+  String get ng_h1se_undo_usage => '사용법: /undo [N] (양의 정수 턴 수).';
+
+  @override
+  String get ng_h1se_undo_busy_running => '먼저 현재 응답을 중지한 다음 실행 취소하세요.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      '/compress 실행 중입니다. 완료된 후 다시 시도하세요.';
+
+  @override
+  String get ng_h1se_queue_held_banner => '중지 후 대기열이 보류됨';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return '중지 후 대기열이 보류됨 ($count개 대기)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => '대기열 재개';
+
+  @override
+  String get ng_h1se_queue_resumed => '대기열을 재개했습니다.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      '재개하거나 새 메시지를 보낼 때까지 대기 중인 메시지가 일시 중지됩니다.';
 }
