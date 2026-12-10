@@ -5989,14 +5989,17 @@ class _ToolRowState extends State<_ToolRow> {
   Widget build(BuildContext context) {
     final c = NgColors.of(context);
     final t = widget.tool;
-    final detail = t.summary ?? t.detail;
+    final detail = t.summary ?? (t.running || _open ? t.detail : null);
     final hasBody =
         (t.input?.isNotEmpty ?? false) || (t.output?.isNotEmpty ?? false);
+    final canToggle =
+        hasBody ||
+        (!t.running && t.summary == null && (t.detail?.isNotEmpty ?? false));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-          onTap: hasBody ? () => setState(() => _open = !_open) : null,
+          onTap: canToggle ? () => setState(() => _open = !_open) : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
