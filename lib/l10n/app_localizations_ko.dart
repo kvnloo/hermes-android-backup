@@ -17599,4 +17599,94 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => '모델이 저장되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => '업데이트 확인';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => '업데이트를 확인하는 중...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '스킬 업데이트 $count개 사용 가능';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => '모든 허브 스킬이 최신 상태입니다.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => '업데이트 가능';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => '공식 카탈로그';
+
+  @override
+  String get ng_h1ad_hub_tab_search => '허브 검색';
+
+  @override
+  String get ng_h1ad_hub_source_label => '소스';
+
+  @override
+  String get ng_h1ad_hub_source_all => '모든 소스';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (요청 한도 초과)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => '스킬 검색';
+
+  @override
+  String get ng_h1ad_hub_search_button => '검색';
+
+  @override
+  String get ng_h1ad_hub_featured => '추천';
+
+  @override
+  String get ng_h1ad_hub_no_results => '일치하는 스킬을 찾을 수 없습니다.';
+
+  @override
+  String get ng_h1ad_hub_empty_official => '공식 선택 스킬을 찾을 수 없습니다.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return '일부 소스에서 시간이 초과되었습니다: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => '미리보기';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => '스킬 미리보기를 불러오는 중...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return '파일 ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md => '이 스킬에는 SKILL.md 내용이 없습니다.';
+
+  @override
+  String get ng_h1ad_hub_installed => '설치됨';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '$name을(를) 제거할까요?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return '이 프로필에서 허브 스킬 $name을(를) 제거합니다.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => '제거';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing => '스킬 미리보기가 반환되지 않았습니다.';
 }

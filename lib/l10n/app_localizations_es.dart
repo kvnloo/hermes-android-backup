@@ -18384,4 +18384,100 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => 'No se guardó el modelo.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'Buscar actualizaciones';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'Buscando actualizaciones...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '$count actualizaciones de habilidades disponibles';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates =>
+      'Todas las habilidades del hub están actualizadas.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'Actualización disponible';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'Catálogo oficial';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'Buscar en el hub';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'Origen';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'Todos los orígenes';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (límite de frecuencia)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'Buscar habilidades';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'Buscar';
+
+  @override
+  String get ng_h1ad_hub_featured => 'Destacadas';
+
+  @override
+  String get ng_h1ad_hub_no_results =>
+      'No se encontraron habilidades coincidentes.';
+
+  @override
+  String get ng_h1ad_hub_empty_official =>
+      'No se encontraron habilidades oficiales opcionales.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'Algunos orígenes agotaron el tiempo de espera: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'Vista previa';
+
+  @override
+  String get ng_h1ad_hub_preview_loading =>
+      'Cargando vista previa de la habilidad...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'Archivos ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'Esta habilidad no tiene contenido de SKILL.md.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'Instalada';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '¿Desinstalar $name?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'Esto elimina la habilidad del hub $name de este perfil.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'Desinstalar';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'No se devolvió la vista previa de la habilidad.';
 }

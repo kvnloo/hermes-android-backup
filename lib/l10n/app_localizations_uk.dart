@@ -18329,4 +18329,98 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => 'Модель не було збережено.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'Перевірити оновлення';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'Перевірка оновлень...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return 'Доступно оновлень навичок: $count';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => 'Усі навички з хабу оновлено.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'Доступне оновлення';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'Офіційний каталог';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'Пошук у хабі';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'Джерело';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'Усі джерела';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (обмеження запитів)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'Пошук навичок';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'Пошук';
+
+  @override
+  String get ng_h1ad_hub_featured => 'Рекомендовані';
+
+  @override
+  String get ng_h1ad_hub_no_results => 'Відповідних навичок не знайдено.';
+
+  @override
+  String get ng_h1ad_hub_empty_official =>
+      'Офіційних додаткових навичок не знайдено.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'Вичерпано час очікування для джерел: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'Попередній перегляд';
+
+  @override
+  String get ng_h1ad_hub_preview_loading =>
+      'Завантаження попереднього перегляду навички...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'Файли ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'Ця навичка не має вмісту SKILL.md.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'Встановлено';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return 'Видалити $name?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'Це видалить навичку з хабу $name із цього профілю.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'Видалити';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'Попередній перегляд навички не повернуто.';
 }

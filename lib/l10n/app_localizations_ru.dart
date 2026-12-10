@@ -18340,4 +18340,97 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => 'Модель не была сохранена.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'Проверить обновления';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'Проверка обновлений...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return 'Доступно обновлений навыков: $count';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => 'Все навыки из хаба актуальны.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'Доступно обновление';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'Официальный каталог';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'Поиск в хабе';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'Источник';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'Все источники';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (ограничение запросов)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'Поиск навыков';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'Найти';
+
+  @override
+  String get ng_h1ad_hub_featured => 'Рекомендуемые';
+
+  @override
+  String get ng_h1ad_hub_no_results => 'Подходящие навыки не найдены.';
+
+  @override
+  String get ng_h1ad_hub_empty_official =>
+      'Официальные дополнительные навыки не найдены.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'Превышено время ожидания источников: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'Предпросмотр';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => 'Загрузка предпросмотра навыка...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'Файлы ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'У этого навыка нет содержимого SKILL.md.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'Установлен';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return 'Удалить $name?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'Это удалит навык из хаба $name из этого профиля.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'Удалить';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'Предпросмотр навыка не был возвращён.';
 }

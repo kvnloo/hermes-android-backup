@@ -18106,4 +18106,97 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => 'لم يتم حفظ النموذج.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'التحقق من التحديثات';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'جارٍ التحقق من التحديثات...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return 'تتوفر $count تحديثات للمهارات';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => 'جميع مهارات المركز محدّثة.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'يتوفر تحديث';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'مركز المهارات';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'الدليل الرسمي';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'البحث في المركز';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'المصدر';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'كل المصادر';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (مقيد بمعدل الطلبات)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'ابحث عن المهارات';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'بحث';
+
+  @override
+  String get ng_h1ad_hub_featured => 'مميز';
+
+  @override
+  String get ng_h1ad_hub_no_results => 'لم يتم العثور على مهارات مطابقة.';
+
+  @override
+  String get ng_h1ad_hub_empty_official =>
+      'لم يتم العثور على مهارات رسمية اختيارية.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'انتهت مهلة بعض المصادر: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'معاينة';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => 'جارٍ تحميل معاينة المهارة...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'الملفات ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'لا تحتوي هذه المهارة على محتوى SKILL.md.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'مثبّت';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return 'إلغاء تثبيت $name؟';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'سيؤدي هذا إلى إزالة مهارة المركز $name من هذا الملف الشخصي.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'إلغاء التثبيت';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'لم يتم إرجاع معاينة المهارة.';
 }

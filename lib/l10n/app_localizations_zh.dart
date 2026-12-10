@@ -17236,6 +17236,96 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => '未能保存模型。';
+
+  @override
+  String get ng_h1ad_hub_check_updates => '检查更新';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => '正在检查更新...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '有 $count 个技能更新可用';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => '所有技能中心技能均为最新版本。';
+
+  @override
+  String get ng_h1ad_hub_update_badge => '有可用更新';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => '官方目录';
+
+  @override
+  String get ng_h1ad_hub_tab_search => '搜索技能中心';
+
+  @override
+  String get ng_h1ad_hub_source_label => '来源';
+
+  @override
+  String get ng_h1ad_hub_source_all => '全部来源';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label（受速率限制）';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => '搜索技能';
+
+  @override
+  String get ng_h1ad_hub_search_button => '搜索';
+
+  @override
+  String get ng_h1ad_hub_featured => '精选';
+
+  @override
+  String get ng_h1ad_hub_no_results => '未找到匹配的技能。';
+
+  @override
+  String get ng_h1ad_hub_empty_official => '未找到官方可选技能。';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return '部分来源超时：$sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => '预览';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => '正在加载技能预览...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return '文件（$count）';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md => '此技能没有 SKILL.md 内容。';
+
+  @override
+  String get ng_h1ad_hub_installed => '已安装';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '卸载 $name？';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return '这将从此配置文件中移除技能中心技能 $name。';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => '卸载';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing => '未返回技能预览。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34470,6 +34560,96 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => '未能保存模型。';
+
+  @override
+  String get ng_h1ad_hub_check_updates => '检查更新';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => '正在检查更新...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '有 $count 个技能更新可用';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => '所有技能中心技能均为最新版本。';
+
+  @override
+  String get ng_h1ad_hub_update_badge => '有可用更新';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => '官方目录';
+
+  @override
+  String get ng_h1ad_hub_tab_search => '搜索技能中心';
+
+  @override
+  String get ng_h1ad_hub_source_label => '来源';
+
+  @override
+  String get ng_h1ad_hub_source_all => '全部来源';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label（受速率限制）';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => '搜索技能';
+
+  @override
+  String get ng_h1ad_hub_search_button => '搜索';
+
+  @override
+  String get ng_h1ad_hub_featured => '精选';
+
+  @override
+  String get ng_h1ad_hub_no_results => '未找到匹配的技能。';
+
+  @override
+  String get ng_h1ad_hub_empty_official => '未找到官方可选技能。';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return '部分来源超时：$sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => '预览';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => '正在加载技能预览...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return '文件（$count）';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md => '此技能没有 SKILL.md 内容。';
+
+  @override
+  String get ng_h1ad_hub_installed => '已安装';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '卸载 $name？';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return '这将从此配置文件中移除技能中心技能 $name。';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => '卸载';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing => '未返回技能预览。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51713,4 +51893,94 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => '未能儲存模型。';
+
+  @override
+  String get ng_h1ad_hub_check_updates => '檢查更新';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => '正在檢查更新...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '有 $count 個技能更新可用';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => '所有技能中心技能均為最新版本。';
+
+  @override
+  String get ng_h1ad_hub_update_badge => '有可用更新';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => '官方目錄';
+
+  @override
+  String get ng_h1ad_hub_tab_search => '搜尋技能中心';
+
+  @override
+  String get ng_h1ad_hub_source_label => '來源';
+
+  @override
+  String get ng_h1ad_hub_source_all => '所有來源';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label（受速率限制）';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => '搜尋技能';
+
+  @override
+  String get ng_h1ad_hub_search_button => '搜尋';
+
+  @override
+  String get ng_h1ad_hub_featured => '精選';
+
+  @override
+  String get ng_h1ad_hub_no_results => '找不到相符的技能。';
+
+  @override
+  String get ng_h1ad_hub_empty_official => '找不到官方可選技能。';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return '部分來源逾時：$sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => '預覽';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => '正在載入技能預覽...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return '檔案（$count）';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md => '此技能沒有 SKILL.md 內容。';
+
+  @override
+  String get ng_h1ad_hub_installed => '已安裝';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '解除安裝 $name？';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return '這將從此設定檔中移除技能中心技能 $name。';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => '解除安裝';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing => '未傳回技能預覽。';
 }

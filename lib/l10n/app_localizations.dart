@@ -29649,6 +29649,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The model was not saved.'**
   String get ng_h1ad_ts_error_model_not_saved;
+
+  /// No description provided for @ng_h1ad_hub_check_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get ng_h1ad_hub_check_updates;
+
+  /// No description provided for @ng_h1ad_hub_checking_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates...'**
+  String get ng_h1ad_hub_checking_updates;
+
+  /// No description provided for @ng_h1ad_hub_updates_available.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skill updates available'**
+  String ng_h1ad_hub_updates_available(int count);
+
+  /// No description provided for @ng_h1ad_hub_no_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'All hub skills are up to date.'**
+  String get ng_h1ad_hub_no_updates;
+
+  /// No description provided for @ng_h1ad_hub_update_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get ng_h1ad_hub_update_badge;
+
+  /// No description provided for @ng_h1ad_hub_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills Hub'**
+  String get ng_h1ad_hub_section_title;
+
+  /// No description provided for @ng_h1ad_hub_tab_official.
+  ///
+  /// In en, this message translates to:
+  /// **'Official catalogue'**
+  String get ng_h1ad_hub_tab_official;
+
+  /// No description provided for @ng_h1ad_hub_tab_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search hub'**
+  String get ng_h1ad_hub_tab_search;
+
+  /// No description provided for @ng_h1ad_hub_source_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get ng_h1ad_hub_source_label;
+
+  /// No description provided for @ng_h1ad_hub_source_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All sources'**
+  String get ng_h1ad_hub_source_all;
+
+  /// No description provided for @ng_h1ad_hub_source_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (rate limited)'**
+  String ng_h1ad_hub_source_rate_limited(String label);
+
+  /// No description provided for @ng_h1ad_hub_search_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Search skills'**
+  String get ng_h1ad_hub_search_label;
+
+  /// No description provided for @ng_h1ad_hub_search_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get ng_h1ad_hub_search_button;
+
+  /// No description provided for @ng_h1ad_hub_featured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get ng_h1ad_hub_featured;
+
+  /// No description provided for @ng_h1ad_hub_no_results.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching skills found.'**
+  String get ng_h1ad_hub_no_results;
+
+  /// No description provided for @ng_h1ad_hub_empty_official.
+  ///
+  /// In en, this message translates to:
+  /// **'No official optional skills found.'**
+  String get ng_h1ad_hub_empty_official;
+
+  /// No description provided for @ng_h1ad_hub_timed_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Some sources timed out: {sources}'**
+  String ng_h1ad_hub_timed_out(String sources);
+
+  /// No description provided for @ng_h1ad_hub_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get ng_h1ad_hub_preview;
+
+  /// No description provided for @ng_h1ad_hub_preview_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading skill preview...'**
+  String get ng_h1ad_hub_preview_loading;
+
+  /// No description provided for @ng_h1ad_hub_preview_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files ({count})'**
+  String ng_h1ad_hub_preview_files(int count);
+
+  /// No description provided for @ng_h1ad_hub_preview_empty_md.
+  ///
+  /// In en, this message translates to:
+  /// **'This skill has no SKILL.md content.'**
+  String get ng_h1ad_hub_preview_empty_md;
+
+  /// No description provided for @ng_h1ad_hub_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get ng_h1ad_hub_installed;
+
+  /// No description provided for @ng_h1ad_hub_uninstall_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall {name}?'**
+  String ng_h1ad_hub_uninstall_title(String name);
+
+  /// No description provided for @ng_h1ad_hub_uninstall_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the hub skill {name} from this profile.'**
+  String ng_h1ad_hub_uninstall_body(String name);
+
+  /// No description provided for @ng_h1ad_hub_uninstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall'**
+  String get ng_h1ad_hub_uninstall;
+
+  /// No description provided for @ng_h1ad_hub_error_preview_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'The skill preview was not returned.'**
+  String get ng_h1ad_hub_error_preview_missing;
 }
 
 class _AppLocalizationsDelegate

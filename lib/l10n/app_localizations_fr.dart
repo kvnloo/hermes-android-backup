@@ -18435,4 +18435,100 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_h1ad_ts_error_model_not_saved =>
       'Le modèle n\'a pas été enregistré.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'Vérifier les mises à jour';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'Recherche de mises à jour...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '$count mises à jour de compétences disponibles';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates =>
+      'Toutes les compétences du hub sont à jour.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'Mise à jour disponible';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'Catalogue officiel';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'Rechercher dans le hub';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'Source';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'Toutes les sources';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (limite de requêtes atteinte)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'Rechercher des compétences';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'Rechercher';
+
+  @override
+  String get ng_h1ad_hub_featured => 'À la une';
+
+  @override
+  String get ng_h1ad_hub_no_results =>
+      'Aucune compétence correspondante trouvée.';
+
+  @override
+  String get ng_h1ad_hub_empty_official =>
+      'Aucune compétence officielle facultative trouvée.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'Certaines sources ont expiré : $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'Aperçu';
+
+  @override
+  String get ng_h1ad_hub_preview_loading =>
+      'Chargement de l\'aperçu de la compétence...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'Fichiers ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'Cette compétence n\'a aucun contenu SKILL.md.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'Installée';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return 'Désinstaller $name ?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'Cela supprime la compétence du hub $name de ce profil.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'Désinstaller';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'L\'aperçu de la compétence n\'a pas été renvoyé.';
 }

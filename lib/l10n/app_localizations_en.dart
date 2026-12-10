@@ -18117,4 +18117,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => 'The model was not saved.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'Check for updates';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'Checking for updates...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '$count skill updates available';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => 'All hub skills are up to date.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'Update available';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'Official catalogue';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'Search hub';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'Source';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'All sources';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (rate limited)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'Search skills';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'Search';
+
+  @override
+  String get ng_h1ad_hub_featured => 'Featured';
+
+  @override
+  String get ng_h1ad_hub_no_results => 'No matching skills found.';
+
+  @override
+  String get ng_h1ad_hub_empty_official => 'No official optional skills found.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'Some sources timed out: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'Preview';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => 'Loading skill preview...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'Files ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'This skill has no SKILL.md content.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'Installed';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return 'Uninstall $name?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'This removes the hub skill $name from this profile.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'Uninstall';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'The skill preview was not returned.';
 }

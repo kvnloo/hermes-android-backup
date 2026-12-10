@@ -78,6 +78,7 @@ enum CapabilityFailure {
   theApiKeysWereNotSaved,
   chooseAModel,
   theModelWasNotSaved,
+  theSkillPreviewWasNotReturned,
 }
 
 String _failureEnglish(
@@ -154,6 +155,8 @@ String _failureEnglish(
   CapabilityFailure.theApiKeysWereNotSaved => 'The API keys were not saved.',
   CapabilityFailure.chooseAModel => 'Choose a model.',
   CapabilityFailure.theModelWasNotSaved => 'The model was not saved.',
+  CapabilityFailure.theSkillPreviewWasNotReturned =>
+    'The skill preview was not returned.',
 };
 
 class CapabilityException implements Exception {
@@ -295,6 +298,123 @@ class HubInstallResult {
   final bool installed;
   final SkillScan scan;
   final String? action;
+}
+
+/// One configured hub source from `GET /api/skills/hub/sources`
+/// (`hermes_cli/web_routers/skills.py:171-206`).
+class SkillHubSource {
+  const SkillHubSource({
+    required this.id,
+    required this.label,
+    this.available,
+    this.rateLimited = false,
+    this.searchable = true,
+  });
+
+  final String id;
+  final String label;
+  final bool? available;
+  final bool rateLimited;
+  final bool searchable;
+}
+
+/// One official, featured or search-result skill from the Skills Hub
+/// (`GET /api/skills/hub/{official,sources,search}`,
+/// `hermes_cli/web_routers/skills.py:79-83,147-239`).
+class SkillHubEntry {
+  const SkillHubEntry({
+    required this.name,
+    required this.description,
+    required this.source,
+    required this.identifier,
+    required this.trustLevel,
+    this.repo,
+    this.tags = const [],
+    this.category,
+    this.installed = false,
+  });
+
+  final String name;
+  final String description;
+  final String source;
+  final String identifier;
+  final String trustLevel;
+  final String? repo;
+  final List<String> tags;
+  final String? category;
+  final bool installed;
+}
+
+/// Configured hub sources, featured skills and installed identifiers
+/// (`GET /api/skills/hub/sources`, `hermes_cli/web_routers/skills.py:171-206`).
+class SkillHubSourcesCatalog {
+  const SkillHubSourcesCatalog({
+    required this.sources,
+    required this.indexAvailable,
+    required this.featured,
+    required this.installedIdentifiers,
+  });
+
+  final List<SkillHubSource> sources;
+  final bool indexAvailable;
+  final List<SkillHubEntry> featured;
+  final Set<String> installedIdentifiers;
+}
+
+/// Results from `GET /api/skills/hub/search`
+/// (`hermes_cli/web_routers/skills.py:209-239`).
+class SkillHubSearchResults {
+  const SkillHubSearchResults({
+    required this.results,
+    required this.sourceCounts,
+    required this.timedOut,
+    required this.installedIdentifiers,
+  });
+
+  final List<SkillHubEntry> results;
+  final Map<String, int> sourceCounts;
+  final List<String> timedOut;
+  final Set<String> installedIdentifiers;
+}
+
+/// Untrusted remote skill preview from `GET /api/skills/hub/preview`
+/// (`hermes_cli/web_routers/skills.py:251-286`).
+class SkillHubPreview {
+  const SkillHubPreview({
+    required this.name,
+    required this.description,
+    required this.source,
+    required this.identifier,
+    required this.trustLevel,
+    this.repo,
+    this.tags = const [],
+    required this.skillMd,
+    required this.files,
+  });
+
+  final String name;
+  final String description;
+  final String source;
+  final String identifier;
+  final String trustLevel;
+  final String? repo;
+  final List<String> tags;
+  final String skillMd;
+  final List<String> files;
+}
+
+/// One updatable hub skill from `GET /api/skills/hub/updates`
+/// (`hermes_cli/web_routers/skills.py:127-144`).
+class SkillHubUpdate {
+  const SkillHubUpdate({
+    required this.name,
+    required this.identifier,
+    required this.source,
+  });
+
+  final String name;
+  final String identifier;
+  final String source;
 }
 
 class PluginRecord {
@@ -1162,6 +1282,189 @@ class CapabilityAdmin {
       body: {'name': _name(name, CapabilityFailure.chooseASkill)},
     );
     _requireOk(decoded, CapabilityFailure.theSkillWasNotRemoved);
+  }
+
+  /// Lists the built-in official optional-skills catalogue
+  /// (`GET /api/skills/hub/official`, `hermes_cli/web_routers/skills.py:147-168`).
+  Future<List<SkillHubEntry>> officialHubSkills() async {
+    final decoded = await _send('GET', 'skills/hub/official');
+    return _rows(decoded, const ['skills']).map(_hubEntry).toList();
+  }
+
+  /// Lists configured hub sources, featured skills and installed identifiers
+  /// (`GET /api/skills/hub/sources`, `hermes_cli/web_routers/skills.py:171-206`).
+  Future<SkillHubSourcesCatalog> skillHubSources() async {
+    final decoded = await _send(
+      'GET',
+      'skills/hub/sources',
+      timeout: const Duration(seconds: 45),
+    );
+    final map = decoded is Map ? decoded : const {};
+    final installed = _installedIdSet(map['installed']);
+    final sources = <SkillHubSource>[
+      for (final row
+          in map['sources'] is List ? map['sources'] as List : const [])
+        if (row is Map && _clean(row['id']?.toString()) != null)
+          SkillHubSource(
+            id: _clean(row['id']?.toString())!,
+            label:
+                _clean(row['label']?.toString()) ??
+                _clean(row['id']?.toString())!,
+            available: row['available'] is bool
+                ? row['available'] as bool
+                : null,
+            rateLimited: row['rate_limited'] == true,
+            searchable: row['searchable'] != false,
+          ),
+    ];
+    final featured = <SkillHubEntry>[
+      for (final row
+          in map['featured'] is List ? map['featured'] as List : const [])
+        if (row is Map) _hubEntry(row, installedIds: installed),
+    ];
+    return SkillHubSourcesCatalog(
+      sources: sources,
+      indexAvailable: map['index_available'] == true,
+      featured: featured,
+      installedIdentifiers: installed,
+    );
+  }
+
+  /// Searches configured hub sources (`GET /api/skills/hub/search`,
+  /// `hermes_cli/web_routers/skills.py:209-239`).
+  Future<SkillHubSearchResults> searchSkillsHub(
+    String query, {
+    String source = 'all',
+    int limit = 20,
+  }) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) {
+      return const SkillHubSearchResults(
+        results: [],
+        sourceCounts: {},
+        timedOut: [],
+        installedIdentifiers: {},
+      );
+    }
+    final capped = limit.clamp(1, 50);
+    final sourceFilter = source.trim().isEmpty ? 'all' : source.trim();
+    final decoded = await _send(
+      'GET',
+      'skills/hub/search',
+      query: {'q': trimmed, 'source': sourceFilter, 'limit': '$capped'},
+      timeout: const Duration(seconds: 45),
+    );
+    final map = decoded is Map ? decoded : const {};
+    final installed = _installedIdSet(map['installed']);
+    final rawCounts = map['source_counts'] is Map
+        ? map['source_counts'] as Map
+        : const {};
+    return SkillHubSearchResults(
+      results: [
+        for (final row
+            in map['results'] is List ? map['results'] as List : const [])
+          if (row is Map) _hubEntry(row, installedIds: installed),
+      ],
+      sourceCounts: {
+        for (final entry in rawCounts.entries)
+          if (entry.value is num) '${entry.key}': (entry.value as num).toInt(),
+      },
+      timedOut: [
+        for (final item
+            in map['timed_out'] is List ? map['timed_out'] as List : const [])
+          if ('$item'.trim().isNotEmpty) '$item'.trim(),
+      ],
+      installedIdentifiers: installed,
+    );
+  }
+
+  /// Fetches a skill's untrusted `SKILL.md` and file manifest without
+  /// installing (`GET /api/skills/hub/preview`,
+  /// `hermes_cli/web_routers/skills.py:251-286`).
+  Future<SkillHubPreview> previewHubSkill(String identifier) async {
+    final id = _identifier(identifier);
+    final decoded = await _send(
+      'GET',
+      'skills/hub/preview',
+      query: {'identifier': id},
+      timeout: const Duration(seconds: 45),
+    );
+    if (decoded is! Map) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.theSkillPreviewWasNotReturned,
+      );
+    }
+    return SkillHubPreview(
+      name: _clean(decoded['name']?.toString()) ?? id,
+      description: '${decoded['description'] ?? ''}',
+      source: '${decoded['source'] ?? ''}',
+      identifier: _clean(decoded['identifier']?.toString()) ?? id,
+      trustLevel: _clean(decoded['trust_level']?.toString()) ?? 'community',
+      repo: _clean(decoded['repo']?.toString()),
+      tags: _stringList(decoded['tags']),
+      skillMd: decoded['skill_md'] is String
+          ? decoded['skill_md'] as String
+          : '',
+      files: _stringList(decoded['files']),
+    );
+  }
+
+  /// Checks configured hub sources for available updates
+  /// (`GET /api/skills/hub/updates`, `hermes_cli/web_routers/skills.py:141-144`).
+  Future<List<SkillHubUpdate>> skillHubUpdates() async {
+    final decoded = await _send(
+      'GET',
+      'skills/hub/updates',
+      timeout: const Duration(seconds: 120),
+    );
+    return _rows(decoded, const ['updates']).map((row) {
+      return SkillHubUpdate(
+        name: '${row['name'] ?? ''}',
+        identifier: '${row['identifier'] ?? ''}',
+        source: '${row['source'] ?? ''}',
+      );
+    }).toList();
+  }
+
+  SkillHubEntry _hubEntry(Map row, {Set<String> installedIds = const {}}) {
+    final identifier = '${row['identifier'] ?? ''}'.trim();
+    return SkillHubEntry(
+      name: '${row['name'] ?? ''}',
+      description: '${row['description'] ?? ''}',
+      source: '${row['source'] ?? ''}',
+      identifier: identifier,
+      trustLevel: _clean(row['trust_level']?.toString()) ?? 'community',
+      repo: _clean(row['repo']?.toString()),
+      tags: _stringList(row['tags']),
+      category: _clean(row['category']?.toString()),
+      installed:
+          row['installed'] == true ||
+          (identifier.isNotEmpty && installedIds.contains(identifier)),
+    );
+  }
+
+  Set<String> _installedIdSet(Object? raw) {
+    if (raw is Map) {
+      return {
+        for (final key in raw.keys)
+          if ('$key'.trim().isNotEmpty) '$key'.trim(),
+      };
+    }
+    if (raw is List) {
+      return {
+        for (final item in raw)
+          if ('$item'.trim().isNotEmpty) '$item'.trim(),
+      };
+    }
+    return const {};
+  }
+
+  List<String> _stringList(Object? raw) {
+    if (raw is! List) return const [];
+    return [
+      for (final item in raw)
+        if ('$item'.trim().isNotEmpty) '$item'.trim(),
+    ];
   }
 
   SkillScan _scan(Object? decoded) {

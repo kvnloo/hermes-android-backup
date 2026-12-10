@@ -18381,6 +18381,102 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => 'O modelo não foi guardado.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'Procurar atualizações';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'A procurar atualizações...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '$count atualizações de competências disponíveis';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates =>
+      'Todas as competências do hub estão atualizadas.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'Atualização disponível';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'Catálogo oficial';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'Pesquisar no hub';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'Origem';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'Todas as origens';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (limite de pedidos)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'Pesquisar competências';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'Pesquisar';
+
+  @override
+  String get ng_h1ad_hub_featured => 'Em destaque';
+
+  @override
+  String get ng_h1ad_hub_no_results =>
+      'Nenhuma competência correspondente encontrada.';
+
+  @override
+  String get ng_h1ad_hub_empty_official =>
+      'Nenhuma competência oficial opcional encontrada.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'Algumas origens excederam o tempo limite: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'Pré-visualizar';
+
+  @override
+  String get ng_h1ad_hub_preview_loading =>
+      'A carregar pré-visualização da competência...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'Ficheiros ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'Esta competência não tem conteúdo SKILL.md.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'Instalada';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return 'Desinstalar $name?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'Isto remove a competência do hub $name deste perfil.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'Desinstalar';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'A pré-visualização da competência não foi devolvida.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36735,4 +36831,100 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => 'O modelo não foi salvo.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'Verificar atualizações';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'Verificando atualizações...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '$count atualizações de habilidades disponíveis';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates =>
+      'Todas as habilidades do hub estão atualizadas.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'Atualização disponível';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'Catálogo oficial';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'Pesquisar no hub';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'Origem';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'Todas as origens';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (limite de taxa)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'Pesquisar habilidades';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'Pesquisar';
+
+  @override
+  String get ng_h1ad_hub_featured => 'Em destaque';
+
+  @override
+  String get ng_h1ad_hub_no_results =>
+      'Nenhuma habilidade correspondente encontrada.';
+
+  @override
+  String get ng_h1ad_hub_empty_official =>
+      'Nenhuma habilidade oficial opcional encontrada.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'Algumas origens atingiram o tempo limite: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'Visualizar';
+
+  @override
+  String get ng_h1ad_hub_preview_loading =>
+      'Carregando visualização da habilidade...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'Arquivos ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'Esta habilidade não tem conteúdo SKILL.md.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'Instalada';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return 'Desinstalar $name?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'Isso remove a habilidade do hub $name deste perfil.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'Desinstalar';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'A visualização da habilidade não foi retornada.';
 }

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../nextgen/theme/nextgen_theme.dart';
 import '../l10n/l10n.dart';
+import '../widgets/markdown_file_preview.dart';
 import 'capability_admin.dart';
 
 typedef ExternalUrlLauncher = Future<bool> Function(Uri uri);
@@ -115,7 +116,23 @@ class _SkillsTab extends StatefulWidget {
 
 class _SkillsTabState extends State<_SkillsTab> {
   final _identifier = TextEditingController();
+  final _searchQuery = TextEditingController();
   List<SkillRecord> _skills = const [];
+  List<SkillHubEntry> _officialSkills = const [];
+  SkillHubSourcesCatalog? _sourcesCatalog;
+  List<SkillHubEntry> _searchResults = const [];
+  List<String> _searchTimedOut = const [];
+  List<SkillHubUpdate>? _updates;
+  String _selectedSource = 'all';
+  String _hubTab = 'official';
+  bool _hasSearched = false;
+  bool _searching = false;
+  bool _checkingUpdates = false;
+  bool _officialSupported = true;
+  bool _sourcesSupported = true;
+  bool _searchSupported = true;
+  bool _previewSupported = true;
+  bool _updatesSupported = true;
   String? _error;
   bool _loading = true;
 
@@ -134,6 +151,7 @@ class _SkillsTabState extends State<_SkillsTab> {
   void dispose() {
     _identifier.removeListener(_onIdentifier);
     _identifier.dispose();
+    _searchQuery.dispose();
     super.dispose();
   }
 
@@ -152,6 +170,173 @@ class _SkillsTabState extends State<_SkillsTab> {
         _error = _capabilityError(context, error);
         _loading = false;
       });
+    }
+    await _loadHubCatalogue();
+  }
+
+  Future<void> _loadHubCatalogue() async {
+    if (_officialSupported) {
+      try {
+        final official = await widget.admin.officialHubSkills();
+        if (!mounted) return;
+        setState(() => _officialSkills = official);
+      } on CapabilityException catch (error) {
+        if (!mounted) return;
+        if (error.notSupported) {
+          setState(() {
+            _officialSupported = false;
+            if (_hubTab == 'official') _hubTab = 'search';
+          });
+        }
+      } catch (_) {
+        // Non-fatal hub catalogue fetch; installed skills stay usable.
+      }
+    }
+    if (_sourcesSupported) {
+      try {
+        final catalog = await widget.admin.skillHubSources();
+        if (!mounted) return;
+        setState(() {
+          _sourcesCatalog = catalog;
+          final validIds = {'all', for (final src in catalog.sources) src.id};
+          if (!validIds.contains(_selectedSource)) {
+            _selectedSource = 'all';
+          }
+        });
+      } on CapabilityException catch (error) {
+        if (!mounted) return;
+        if (error.notSupported) {
+          setState(() => _sourcesSupported = false);
+        }
+      } catch (_) {
+        // Non-fatal hub source fetch; installed skills stay usable.
+      }
+    }
+  }
+
+  Future<void> _checkUpdates() async {
+    if (_checkingUpdates || !_updatesSupported) return;
+    setState(() {
+      _checkingUpdates = true;
+      _error = null;
+    });
+    try {
+      final updates = await widget.admin.skillHubUpdates();
+      if (!mounted) return;
+      setState(() {
+        _updates = updates;
+        _checkingUpdates = false;
+      });
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        setState(() {
+          _checkingUpdates = false;
+          _updatesSupported = false;
+          _updates = null;
+        });
+        return;
+      }
+      setState(() {
+        _checkingUpdates = false;
+        _error = _capabilityError(context, error);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _checkingUpdates = false;
+        _error = _capabilityError(context, error);
+      });
+    }
+  }
+
+  Future<void> _searchHub() async {
+    final query = _searchQuery.text.trim();
+    if (query.isEmpty || _searching || !_searchSupported) return;
+    setState(() {
+      _searching = true;
+      _error = null;
+    });
+    try {
+      final results = await widget.admin.searchSkillsHub(
+        query,
+        source: _selectedSource,
+      );
+      if (!mounted) return;
+      setState(() {
+        _searching = false;
+        _hasSearched = true;
+        _searchResults = results.results;
+        _searchTimedOut = results.timedOut;
+      });
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        setState(() {
+          _searching = false;
+          _searchSupported = false;
+        });
+        return;
+      }
+      setState(() {
+        _searching = false;
+        _error = _capabilityError(context, error);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _searching = false;
+        _error = _capabilityError(context, error);
+      });
+    }
+  }
+
+  Future<void> _previewSkill(
+    String identifier, {
+    required bool alreadyInstalled,
+  }) async {
+    final outcome = await showDialog<_SkillPreviewOutcome>(
+      context: context,
+      builder: (context) => _SkillHubPreviewDialog(
+        admin: widget.admin,
+        identifier: identifier,
+        alreadyInstalled: alreadyInstalled,
+      ),
+    );
+    if (!mounted || outcome == null) return;
+    if (outcome == _SkillPreviewOutcome.unsupported) {
+      setState(() => _previewSupported = false);
+      return;
+    }
+    if (outcome == _SkillPreviewOutcome.install) {
+      await _install(force: false, identifier: identifier);
+    }
+  }
+
+  Future<void> _uninstallHub(SkillRecord skill) async {
+    final l10n = context.sharedL10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.ng_h1ad_hub_uninstall_title(skill.name)),
+        content: SingleChildScrollView(
+          child: Text(l10n.ng_h1ad_hub_uninstall_body(skill.name)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            key: const Key('confirm-uninstall-skill'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.ng_h1ad_hub_uninstall),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await _run(widget.admin.uninstallHubSkill(skill.name));
     }
   }
 
@@ -178,6 +363,9 @@ class _SkillsTabState extends State<_SkillsTab> {
       if (!result.installed) {
         final verdict = _capabilityValue(context, result.scan.verdict);
         final detail = result.scan.findings.join('; ');
+        if (result.scan.caution && _identifier.text.trim() != requested) {
+          _identifier.text = requested;
+        }
         setState(() {
           _cautionFor = result.scan.caution ? requested : null;
           _error = result.scan.blocked
@@ -260,8 +448,280 @@ class _SkillsTabState extends State<_SkillsTab> {
     }
   }
 
+  Widget _buildHubEntryCard(BuildContext context, SkillHubEntry entry) {
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    final badges = <String>[
+      if (entry.category != null && entry.category!.isNotEmpty) entry.category!,
+      if (entry.source.isNotEmpty) entry.source,
+      if (entry.trustLevel.isNotEmpty) entry.trustLevel,
+    ];
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(NgRadii.sm),
+        border: Border.all(color: c.stroke),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(entry.name, style: NgType.label.copyWith(color: c.text)),
+          if (entry.description.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              entry.description,
+              style: NgType.bodySmall.copyWith(color: c.text2),
+            ),
+          ],
+          if (badges.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                for (final badge in badges)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.surface2,
+                      borderRadius: BorderRadius.circular(NgRadii.xs),
+                      border: Border.all(color: c.stroke),
+                    ),
+                    child: Text(
+                      badge,
+                      style: NgType.caption.copyWith(color: c.text3),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (_previewSupported)
+                TextButton(
+                  key: Key('hub-preview-${entry.identifier}'),
+                  onPressed: () => _previewSkill(
+                    entry.identifier,
+                    alreadyInstalled: entry.installed,
+                  ),
+                  child: Text(l10n.ng_h1ad_hub_preview),
+                ),
+              if (entry.installed)
+                Text(
+                  l10n.ng_h1ad_hub_installed,
+                  style: NgType.caption.copyWith(color: c.success),
+                )
+              else
+                TextButton(
+                  key: Key('hub-install-${entry.identifier}'),
+                  onPressed: () =>
+                      _install(force: false, identifier: entry.identifier),
+                  child: Text(l10n.rel_ops_cap_install),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUpdatesSection(BuildContext context) {
+    final updates = _updates;
+    if (updates == null) return const SizedBox.shrink();
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    if (updates.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Text(
+          l10n.ng_h1ad_hub_no_updates,
+          key: const Key('hub-updates-empty'),
+          style: NgType.bodySmall.copyWith(color: c.text3),
+        ),
+      );
+    }
+    return Container(
+      key: const Key('hub-updates-list'),
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(NgRadii.sm),
+        border: Border.all(color: c.warning),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.ng_h1ad_hub_updates_available(updates.length),
+            style: NgType.label.copyWith(color: c.warning),
+          ),
+          const SizedBox(height: 6),
+          for (final update in updates)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text(
+                update.source.isNotEmpty
+                    ? '${update.name} (${update.source})'
+                    : update.name,
+                style: NgType.bodySmall.copyWith(color: c.text2),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkillsHubSection(BuildContext context) {
+    final canSearch = _sourcesSupported && _searchSupported;
+    if (!_officialSupported && !canSearch) return const SizedBox.shrink();
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    final activeTab = _hubTab == 'official' && _officialSupported
+        ? 'official'
+        : canSearch
+        ? 'search'
+        : 'official';
+    final sources = _sourcesCatalog?.sources ?? const <SkillHubSource>[];
+    final featured = _sourcesCatalog?.featured ?? const <SkillHubEntry>[];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 16),
+        Text(
+          l10n.ng_h1ad_hub_section_title,
+          style: NgType.heading.copyWith(color: c.text),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            if (_officialSupported)
+              ChoiceChip(
+                key: const Key('hub-tab-official'),
+                label: Text(l10n.ng_h1ad_hub_tab_official),
+                selected: activeTab == 'official',
+                onSelected: (_) => setState(() => _hubTab = 'official'),
+              ),
+            if (canSearch)
+              ChoiceChip(
+                key: const Key('hub-tab-search'),
+                label: Text(l10n.ng_h1ad_hub_tab_search),
+                selected: activeTab == 'search',
+                onSelected: (_) => setState(() => _hubTab = 'search'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (activeTab == 'official') ...[
+          if (_officialSkills.isEmpty)
+            Text(
+              l10n.ng_h1ad_hub_empty_official,
+              style: NgType.bodySmall.copyWith(color: c.text3),
+            )
+          else
+            for (final entry in _officialSkills)
+              _buildHubEntryCard(context, entry),
+        ] else ...[
+          if (sources.isNotEmpty) ...[
+            DropdownButtonFormField<String>(
+              key: ValueKey('hub-source-filter-$_selectedSource'),
+              initialValue: _selectedSource,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: l10n.ng_h1ad_hub_source_label,
+              ),
+              items: [
+                DropdownMenuItem(
+                  value: 'all',
+                  child: Text(l10n.ng_h1ad_hub_source_all),
+                ),
+                for (final src in sources)
+                  DropdownMenuItem(
+                    value: src.id,
+                    child: Text(
+                      src.rateLimited
+                          ? l10n.ng_h1ad_hub_source_rate_limited(src.label)
+                          : src.label,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _selectedSource = value);
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+          TextField(
+            key: const Key('hub-search-query'),
+            controller: _searchQuery,
+            textInputAction: TextInputAction.search,
+            onSubmitted: (_) => _searchHub(),
+            decoration: InputDecoration(
+              labelText: l10n.ng_h1ad_hub_search_label,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const Key('hub-search-submit'),
+              onPressed: _searching ? null : _searchHub,
+              child: Text(l10n.ng_h1ad_hub_search_button),
+            ),
+          ),
+          if (_searching) const LinearProgressIndicator(),
+          if (_searchTimedOut.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Text(
+                l10n.ng_h1ad_hub_timed_out(_searchTimedOut.join(', ')),
+                key: const Key('hub-search-timeout'),
+                style: NgType.caption.copyWith(color: c.warning),
+              ),
+            ),
+          if (_hasSearched) ...[
+            if (_searchResults.isEmpty)
+              Text(
+                l10n.ng_h1ad_hub_no_results,
+                key: const Key('hub-search-empty'),
+                style: NgType.bodySmall.copyWith(color: c.text3),
+              )
+            else
+              for (final entry in _searchResults)
+                _buildHubEntryCard(context, entry),
+          ] else if (featured.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.ng_h1ad_hub_featured,
+              style: NgType.label.copyWith(color: c.text2),
+            ),
+            for (final entry in featured) _buildHubEntryCard(context, entry),
+          ],
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    final updatableNames = {
+      for (final update in _updates ?? const <SkillHubUpdate>[]) update.name,
+    };
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -270,7 +730,7 @@ class _SkillsTabState extends State<_SkillsTab> {
           key: const Key('hub-identifier'),
           controller: _identifier,
           decoration: InputDecoration(
-            labelText: context.sharedL10n.rel_ops_cap_hub_identifier,
+            labelText: l10n.rel_ops_cap_hub_identifier,
           ),
         ),
         Wrap(
@@ -279,28 +739,57 @@ class _SkillsTabState extends State<_SkillsTab> {
             TextButton(
               key: const Key('hub-install'),
               onPressed: () => _install(force: false),
-              child: Text(context.sharedL10n.rel_ops_cap_install),
+              child: Text(l10n.rel_ops_cap_install),
             ),
+            if (_previewSupported && _identifier.text.trim().isNotEmpty)
+              TextButton(
+                key: const Key('hub-identifier-preview'),
+                onPressed: () => _previewSkill(
+                  _identifier.text.trim(),
+                  alreadyInstalled: false,
+                ),
+                child: Text(l10n.ng_h1ad_hub_preview),
+              ),
             if (_cautionFor != null && _identifier.text.trim() == _cautionFor)
               TextButton(
                 key: const Key('hub-force'),
                 onPressed: () => _install(force: true, identifier: _cautionFor),
+                child: Text(l10n.rel_ops_cap_install_anyway(_cautionFor!)),
+              ),
+            if (_updatesSupported)
+              TextButton(
+                key: const Key('skill-check-updates'),
+                onPressed: _checkingUpdates ? null : _checkUpdates,
                 child: Text(
-                  context.sharedL10n.rel_ops_cap_install_anyway(_cautionFor!),
+                  _checkingUpdates
+                      ? l10n.ng_h1ad_hub_checking_updates
+                      : l10n.ng_h1ad_hub_check_updates,
                 ),
               ),
             TextButton(
               key: const Key('skill-update-all'),
               onPressed: () => _run(widget.admin.updateHubSkills()),
-              child: Text(context.sharedL10n.rel_ops_cap_update_all),
+              child: Text(l10n.rel_ops_cap_update_all),
             ),
           ],
         ),
+        if (_checkingUpdates) const LinearProgressIndicator(),
+        _buildUpdatesSection(context),
         if (_loading) const LinearProgressIndicator(),
         for (final skill in _skills)
           ListTile(
             title: Text(skill.name),
-            subtitle: Text(skill.description),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (skill.description.isNotEmpty) Text(skill.description),
+                if (updatableNames.contains(skill.name))
+                  Text(
+                    l10n.ng_h1ad_hub_update_badge,
+                    style: NgType.caption.copyWith(color: c.warning),
+                  ),
+              ],
+            ),
             trailing: Wrap(
               spacing: 4,
               children: [
@@ -313,8 +802,8 @@ class _SkillsTabState extends State<_SkillsTab> {
                 IconButton(
                   key: Key('skill-lock-${skill.name}'),
                   tooltip: skill.locked
-                      ? context.sharedL10n.rel_ops_cap_unlock
-                      : context.sharedL10n.rel_ops_cap_lock,
+                      ? l10n.rel_ops_cap_unlock
+                      : l10n.rel_ops_cap_lock,
                   onPressed: () => _run(
                     widget.admin.setSkillLocked(skill.name, !skill.locked),
                   ),
@@ -323,19 +812,199 @@ class _SkillsTabState extends State<_SkillsTab> {
                 if (skill.editable) ...[
                   IconButton(
                     key: Key('skill-edit-${skill.name}'),
-                    tooltip: context.sharedL10n.edit,
+                    tooltip: l10n.edit,
                     onPressed: () => _edit(skill),
                     icon: const Icon(Icons.edit_outlined),
                   ),
                   IconButton(
                     key: Key('skill-archive-${skill.name}'),
-                    tooltip: context.sharedL10n.rel_ops_cap_archive,
+                    tooltip: l10n.rel_ops_cap_archive,
                     onPressed: () => _archive(skill),
                     icon: const Icon(Icons.archive_outlined),
                   ),
                 ],
+                if (skill.provenance == 'hub')
+                  IconButton(
+                    key: Key('skill-uninstall-${skill.name}'),
+                    tooltip: l10n.ng_h1ad_hub_uninstall,
+                    onPressed: () => _uninstallHub(skill),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
               ],
             ),
+          ),
+        _buildSkillsHubSection(context),
+      ],
+    );
+  }
+}
+
+enum _SkillPreviewOutcome { close, install, unsupported }
+
+class _SkillHubPreviewDialog extends StatefulWidget {
+  const _SkillHubPreviewDialog({
+    required this.admin,
+    required this.identifier,
+    required this.alreadyInstalled,
+  });
+
+  final CapabilityAdmin admin;
+  final String identifier;
+  final bool alreadyInstalled;
+
+  @override
+  State<_SkillHubPreviewDialog> createState() => _SkillHubPreviewDialogState();
+}
+
+class _SkillHubPreviewDialogState extends State<_SkillHubPreviewDialog> {
+  SkillHubPreview? _preview;
+  String? _error;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final preview = await widget.admin.previewHubSkill(widget.identifier);
+      if (!mounted) return;
+      setState(() {
+        _preview = preview;
+        _loading = false;
+      });
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        Navigator.pop(context, _SkillPreviewOutcome.unsupported);
+        return;
+      }
+      setState(() {
+        _error = _capabilityError(context, error);
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = _capabilityError(context, error);
+        _loading = false;
+      });
+    }
+  }
+
+  Widget _safeMarkdown(BuildContext context, String text) {
+    final preview = MarkdownFilePreview(text: text);
+    if (AppLocalizations.of(context) != null) return preview;
+    return Localizations(
+      locale: const Locale('en'),
+      delegates: AppLocalizations.localizationsDelegates,
+      child: preview,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    final preview = _preview;
+    final viewportHeight = MediaQuery.sizeOf(context).height;
+    final markdownHeight = (viewportHeight * 0.4).clamp(160.0, 380.0);
+
+    return AlertDialog(
+      title: Text(preview?.name ?? widget.identifier),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: _loading
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.ng_h1ad_hub_preview_loading),
+                  const SizedBox(height: 12),
+                  const LinearProgressIndicator(),
+                ],
+              )
+            : _error != null
+            ? SingleChildScrollView(
+                child: Text(
+                  _error!,
+                  key: const Key('hub-preview-error'),
+                  style: NgType.bodySmall.copyWith(color: c.danger),
+                ),
+              )
+            : SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      preview!.identifier,
+                      style: NgType.code.copyWith(color: c.text3),
+                    ),
+                    if (preview.description.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        preview.description,
+                        style: NgType.bodySmall.copyWith(color: c.text2),
+                      ),
+                    ],
+                    if (preview.files.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        l10n.ng_h1ad_hub_preview_files(preview.files.length),
+                        style: NgType.label.copyWith(color: c.text),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        key: const Key('hub-preview-files'),
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: c.surface2,
+                          borderRadius: BorderRadius.circular(NgRadii.xs),
+                          border: Border.all(color: c.stroke),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final file in preview.files)
+                              Text(
+                                file,
+                                style: NgType.code.copyWith(color: c.text2),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    if (preview.skillMd.trim().isEmpty)
+                      Text(
+                        l10n.ng_h1ad_hub_preview_empty_md,
+                        style: NgType.bodySmall.copyWith(color: c.text3),
+                      )
+                    else
+                      SizedBox(
+                        key: const Key('hub-preview-markdown'),
+                        height: markdownHeight,
+                        child: _safeMarkdown(context, preview.skillMd),
+                      ),
+                  ],
+                ),
+              ),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('hub-preview-close'),
+          onPressed: () => Navigator.pop(context, _SkillPreviewOutcome.close),
+          child: Text(l10n.close),
+        ),
+        if (preview != null && !widget.alreadyInstalled)
+          TextButton(
+            key: const Key('hub-preview-install'),
+            onPressed: () =>
+                Navigator.pop(context, _SkillPreviewOutcome.install),
+            child: Text(l10n.rel_ops_cap_install),
           ),
       ],
     );
@@ -2946,6 +3615,8 @@ String _capabilityError(BuildContext context, Object error) {
       context.sharedL10n.ng_h1ad_ts_error_choose_model,
     CapabilityFailure.theModelWasNotSaved =>
       context.sharedL10n.ng_h1ad_ts_error_model_not_saved,
+    CapabilityFailure.theSkillPreviewWasNotReturned =>
+      context.sharedL10n.ng_h1ad_hub_error_preview_missing,
   };
 }
 

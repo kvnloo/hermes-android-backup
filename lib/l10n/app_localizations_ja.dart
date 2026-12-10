@@ -17598,4 +17598,94 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1ad_ts_error_model_not_saved => 'モデルを保存できませんでした。';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'アップデートを確認';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'アップデートを確認しています...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '$count 件のスキルアップデートがあります';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => 'すべてのハブスキルは最新です。';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'アップデートあり';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => '公式カタログ';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'ハブを検索';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'ソース';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'すべてのソース';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label（レート制限中）';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'スキルを検索';
+
+  @override
+  String get ng_h1ad_hub_search_button => '検索';
+
+  @override
+  String get ng_h1ad_hub_featured => '注目';
+
+  @override
+  String get ng_h1ad_hub_no_results => '一致するスキルが見つかりませんでした。';
+
+  @override
+  String get ng_h1ad_hub_empty_official => '公式のオプションスキルが見つかりませんでした。';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return '一部のソースがタイムアウトしました：$sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'プレビュー';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => 'スキルのプレビューを読み込んでいます...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'ファイル（$count）';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md => 'このスキルには SKILL.md の内容がありません。';
+
+  @override
+  String get ng_h1ad_hub_installed => 'インストール済み';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '$name をアンインストールしますか？';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'このプロファイルからハブスキル $name を削除します。';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'アンインストール';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing => 'スキルのプレビューが返されませんでした。';
 }
