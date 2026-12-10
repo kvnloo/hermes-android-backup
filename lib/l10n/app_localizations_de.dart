@@ -20093,4 +20093,175 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       'Die paarweise Roster-Synchronisierung ist deaktiviert, da Gateways bei der Synchronisierung die gesamte Remote-Liste ersetzen und dadurch andere Peers entfernen würden.';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => 'Migration läuft';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready =>
+      'Bereit zum Abschließen der Migration';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain =>
+      'Abschluss der Migration wird bestätigt';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked =>
+      'Migration erfordert Aufmerksamkeit';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return 'Ursprünglicher Raum: $room ($status)';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return 'aktiv · Rev. $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => 'aufgelöst';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => 'auf Server geändert';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => 'Status nicht überprüft';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return 'Verbinde alle verbleibenden Peer-Bots ($peers) erneut, bevor die Migration abgeschlossen wird. Der erneute Beitritt allein beendet den ursprünglichen Raum nicht.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return 'Dieser Ersatzraum enthält nicht mehr alle verbleibenden Peer-Bots ($peers). Der ursprüngliche Raum wurde behalten.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      'Alle verbleibenden Peer-Bots sind verbunden. Schließe die Migration ab, wenn du bereit bist, den ursprünglichen Raum zu beenden.';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => 'Migration abschließen';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action =>
+      'Abschluss erneut versuchen';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action =>
+      'Ursprünglichen Raum prüfen';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action =>
+      'Ursprünglichen Raum öffnen';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => 'Migration verwerfen';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title =>
+      'Migration abschließen und ursprünglichen Raum beenden?';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return 'Im Ersatzraum $replacement sind alle verbleibenden Peers verbunden. Das Beenden des ursprünglichen Raums $original stoppt dessen Arbeit, entzieht Peer-Zugriffe und löst ihn dauerhaft auf.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button =>
+      'Ursprünglichen Raum beenden';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title =>
+      'Migrationsverfolgung verwerfen?';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return 'Der ursprüngliche Raum $original wird nicht beendet und bleibt auf dem Server unverändert. Diesen Migrationshinweis von diesem Gerät entfernen?';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => 'Verwerfen';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return 'Migration abgeschlossen — ursprünglicher Raum $original wurde beendet.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return 'Der ursprüngliche Raum $original hat sich seit Beginn der Migration geändert ($detail). Die Migration wurde sicher abgebrochen, um den geänderten Raum nicht zu beenden. Öffne den ursprünglichen Raum zur Prüfung oder verwirf diesen Hinweis.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return 'Der ursprüngliche Raum $original wurde bereits aufgelöst. Es ist keine weitere Aktion erforderlich.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return 'Es konnte nicht bestätigt werden, ob $original vollständig beendet wurde. Versuche es erneut, um den Status sicher zu prüfen.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority =>
+      'Autoritäts-Gateway geändert';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch => 'Autoritätsepoche geändert';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => 'Revision geändert';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => 'Mitgliedschaft geändert';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return 'Ursprünglicher Raum $original konnte nicht beendet werden: $reason. Der ursprüngliche Raum bleibt erhalten; versuche es später erneut.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      'Verbindung oder Konto wurde gewechselt. Öffne den Raum unter dem besitzenden Konto erneut, um die Migration zu verwalten.';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      'Dieser Ersatzraum wurde aufgelöst, daher kann die Migration von hier aus nicht abgeschlossen werden.';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return 'Ursprünglicher Raum $original konnte nicht überprüft werden: $reason. Erneut prüfen.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return 'Für diesen Raum wurde ein Ersatzraum ($replacement) gestartet (ohne $removed).';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action =>
+      'Ersatzraum öffnen';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'Der Raummigrationsstatus konnte auf diesem Gerät nicht gespeichert werden. Versuche es erneut, sobald der Gerätespeicher verfügbar ist.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'Das Client-Zertifikat oder die Anmeldeidentität dieser Verbindung konnte für die Raummigration nicht überprüft werden.';
 }

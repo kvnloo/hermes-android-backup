@@ -465,3 +465,349 @@ Future<SavedConnection?> showSelectPeerGatewayDialog(
     ),
   );
 }
+
+/// Maps [MigrationDriftReason] values into a localized comma-separated summary.
+String migrationDriftSummaryText(
+  AppLocalizations l,
+  Set<MigrationDriftReason> reasons,
+) {
+  final parts = <String>[
+    if (reasons.contains(MigrationDriftReason.authorityChanged))
+      l.ng_h1mg_room_migration_drift_authority,
+    if (reasons.contains(MigrationDriftReason.epochChanged))
+      l.ng_h1mg_room_migration_drift_epoch,
+    if (reasons.contains(MigrationDriftReason.revisionChanged))
+      l.ng_h1mg_room_migration_drift_revision,
+    if (reasons.contains(MigrationDriftReason.membershipChanged))
+      l.ng_h1mg_room_migration_drift_members,
+  ];
+  return parts.join(', ');
+}
+
+/// Explicit confirmation dialog required before finishing a multi-peer room
+/// migration and permanently disbanding the original room.
+Future<bool> showFinishMigrationConfirmationDialog(
+  BuildContext context, {
+  required String originalRoomName,
+  required String replacementRoomName,
+}) async {
+  final l = context.sharedL10n;
+  final c = NgColors.of(context);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      key: const Key('room-migration-finish-confirm-dialog'),
+      title: Text(l.ng_h1mg_room_migration_finish_confirm_title),
+      content: SingleChildScrollView(
+        child: Text(
+          l.ng_h1mg_room_migration_finish_confirm_body(
+            replacementRoomName,
+            originalRoomName,
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('room-migration-finish-cancel'),
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          key: const Key('room-migration-finish-confirm'),
+          style: FilledButton.styleFrom(
+            backgroundColor: c.danger,
+            foregroundColor: c.onAccent,
+          ),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l.ng_h1mg_room_migration_finish_confirm_button),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true;
+}
+
+/// Explicit confirmation dialog for abandoning local migration tracking while
+/// leaving the original room untouched on the server.
+Future<bool> showAbandonMigrationConfirmationDialog(
+  BuildContext context, {
+  required String originalRoomName,
+}) async {
+  final l = context.sharedL10n;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      key: const Key('room-migration-abandon-dialog'),
+      title: Text(l.ng_h1mg_room_migration_abandon_confirm_title),
+      content: SingleChildScrollView(
+        child: Text(
+          l.ng_h1mg_room_migration_abandon_confirm_body(originalRoomName),
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('room-migration-abandon-cancel'),
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l.cancel),
+        ),
+        FilledButton.tonal(
+          key: const Key('room-migration-abandon-confirm'),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l.ng_h1mg_room_migration_abandon_confirm_button),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true;
+}
+
+/// Replacement-room status & completion card for an in-progress multi-peer
+/// "Start again without peer" migration.
+///
+/// Exposes original room link/status, retained-peer readiness, drift/disband
+/// safety blocks, retryable failures, and offers `'Finish migration'` ONLY
+/// after fresh authoritative reads prove readiness and intact source state.
+class RoomMigrationStatusCard extends StatelessWidget {
+  const RoomMigrationStatusCard({
+    super.key,
+    required this.record,
+    required this.readiness,
+    required this.originalCheck,
+    required this.originalCheckError,
+    required this.actionError,
+    required this.canDisband,
+    required this.busy,
+    required this.onFinishMigration,
+    required this.onRecheckStatus,
+    required this.onOpenOriginalRoom,
+    required this.onAbandonMigration,
+  });
+
+  final RoomMigrationRecord record;
+  final MigrationReplacementReadiness? readiness;
+  final MigrationOriginalCheck? originalCheck;
+  final String? originalCheckError;
+  final String? actionError;
+  final bool canDisband;
+  final bool busy;
+  final VoidCallback onFinishMigration;
+  final VoidCallback onRecheckStatus;
+  final VoidCallback onOpenOriginalRoom;
+  final VoidCallback onAbandonMigration;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.sharedL10n;
+    final c = NgColors.of(context);
+    final isReady = readiness?.ready == true;
+    final hasDrift = originalCheck?.hasDrift == true;
+    final isDisbanded = originalCheck?.isAlreadyDisbanded == true;
+    final isReplacementDisbanded = readiness?.replacementDisbanded == true;
+    final isUncertain = record.status == RoomMigrationStatus.disbandUncertain;
+
+    final bool canOfferFinish =
+        canDisband &&
+        isReady &&
+        !isReplacementDisbanded &&
+        !hasDrift &&
+        !isDisbanded &&
+        (originalCheck?.isIntact == true ||
+            (isUncertain && originalCheckError != null));
+
+    final String title;
+    final Color borderColor;
+    final Color bgColor;
+    if (hasDrift || isDisbanded || isReplacementDisbanded) {
+      title = l.ng_h1mg_room_migration_title_blocked;
+      borderColor = c.danger.withValues(alpha: 0.45);
+      bgColor = c.dangerSoft;
+    } else if (isUncertain) {
+      title = l.ng_h1mg_room_migration_title_uncertain;
+      borderColor = c.warning.withValues(alpha: 0.55);
+      bgColor = c.surface2;
+    } else if (canOfferFinish) {
+      title = l.ng_h1mg_room_migration_title_ready;
+      borderColor = c.accent.withValues(alpha: 0.5);
+      bgColor = c.surface2;
+    } else {
+      title = l.ng_h1mg_room_migration_title_pending;
+      borderColor = c.stroke;
+      bgColor = c.surface2;
+    }
+
+    final originalStatusText = isDisbanded
+        ? l.ng_h1mg_room_migration_status_disbanded
+        : hasDrift
+        ? l.ng_h1mg_room_migration_status_drifted
+        : originalCheck?.isIntact == true
+        ? l.ng_h1mg_room_migration_status_active('${originalCheck!.room.revision}')
+        : l.ng_h1mg_room_migration_status_unknown;
+
+    String? detailText;
+    if (isReplacementDisbanded) {
+      detailText = l.ng_h1mg_room_migration_replacement_disbanded;
+    } else if (isDisbanded) {
+      detailText = l.ng_h1mg_room_migration_source_already_disbanded(
+        record.originalRoomName,
+      );
+    } else if (hasDrift) {
+      detailText = l.ng_h1mg_room_migration_source_drifted(
+        record.originalRoomName,
+        migrationDriftSummaryText(l, originalCheck!.driftReasons),
+      );
+    } else if (readiness != null && readiness!.missingMembers.isNotEmpty) {
+      detailText = l.ng_h1mg_room_migration_missing_members(
+        readiness!.missingMembers.map((p) => p.displayLabel).join(', '),
+      );
+    } else if (readiness != null && readiness!.unreadyPeers.isNotEmpty) {
+      detailText = l.ng_h1mg_room_migration_waiting_peers(
+        readiness!.unreadyPeers.map((u) => u.peer.displayLabel).join(', '),
+      );
+    } else if (isUncertain) {
+      detailText = l.ng_h1mg_room_migration_uncertain_disband(
+        record.originalRoomName,
+      );
+    } else if (canOfferFinish) {
+      detailText = l.ng_h1mg_room_migration_ready_hint;
+    }
+
+    final effectiveError = actionError ?? originalCheckError;
+
+    return Container(
+      key: const Key('room-migration-card'),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(NgRadii.md),
+        border: Border.all(color: borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            key: const Key('room-migration-title'),
+            style: NgType.label.copyWith(color: c.text),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l.ng_h1mg_room_migration_original_line(
+              record.originalRoomName,
+              originalStatusText,
+            ),
+            key: const Key('room-migration-original-status'),
+            style: NgType.caption.copyWith(color: c.text2),
+          ),
+          if (detailText != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              detailText,
+              key: const Key('room-migration-detail'),
+              style: NgType.bodySmall.copyWith(
+                color: (hasDrift || isReplacementDisbanded) ? c.danger : c.text,
+              ),
+            ),
+          ],
+          if (effectiveError != null && effectiveError.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              effectiveError,
+              key: const Key('room-migration-error'),
+              style: NgType.caption.copyWith(color: c.danger),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (canOfferFinish)
+                FilledButton(
+                  key: const Key('room-migration-finish-button'),
+                  onPressed: busy ? null : onFinishMigration,
+                  child: Text(
+                    isUncertain
+                        ? l.ng_h1mg_room_migration_retry_finish_action
+                        : l.ng_h1mg_room_migration_finish_action,
+                  ),
+                ),
+              if (!canOfferFinish &&
+                  !hasDrift &&
+                  !isDisbanded &&
+                  !isReplacementDisbanded &&
+                  (originalCheckError != null || isReady))
+                FilledButton.tonal(
+                  key: const Key('room-migration-recheck-button'),
+                  onPressed: busy ? null : onRecheckStatus,
+                  child: Text(l.ng_h1mg_room_migration_recheck_action),
+                ),
+              OutlinedButton(
+                key: const Key('room-migration-open-original'),
+                onPressed: busy ? null : onOpenOriginalRoom,
+                child: Text(l.ng_h1mg_room_migration_open_original_action),
+              ),
+              TextButton(
+                key: const Key('room-migration-abandon-button'),
+                onPressed: busy ? null : onAbandonMigration,
+                child: Text(l.ng_h1mg_room_migration_abandon_action),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Non-intrusive banner shown on the original room when a replacement room
+/// migration is in progress.
+class OutgoingRoomMigrationBanner extends StatelessWidget {
+  const OutgoingRoomMigrationBanner({
+    super.key,
+    required this.record,
+    required this.busy,
+    required this.onOpenReplacement,
+  });
+
+  final RoomMigrationRecord record;
+  final bool busy;
+  final VoidCallback onOpenReplacement;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.sharedL10n;
+    final c = NgColors.of(context);
+    return Container(
+      key: const Key('room-migration-outgoing-banner'),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: c.surface2,
+        borderRadius: BorderRadius.circular(NgRadii.sm),
+        border: Border.all(color: c.stroke),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.ng_h1mg_room_migration_outgoing_banner(
+              record.replacementRoomName,
+              record.removedMemberLabel,
+            ),
+            style: NgType.bodySmall.copyWith(color: c.text),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton(
+              key: const Key('room-migration-open-replacement'),
+              onPressed: busy ? null : onOpenReplacement,
+              child: Text(l.ng_h1mg_room_migration_open_replacement_action),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -20116,4 +20116,175 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       'La sincronización de listas entre pares está desactivada porque las pasarelas reemplazan toda la lista remota al sincronizar, lo que eliminaría a otros pares.';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => 'Migración en curso';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready =>
+      'Listo para finalizar la migración';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain =>
+      'Confirmando el fin de la migración';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked =>
+      'La migración requiere atención';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return 'Sala original: $room ($status)';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return 'activa · rev $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => 'disuelta';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => 'cambiada en el servidor';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => 'estado sin verificar';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return 'Vuelve a unir a todos los bots peer retenidos ($peers) antes de finalizar la migración. Volver a unirlos no cierra la sala original por sí solo.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return 'Esta sala de reemplazo ya no incluye a todos los bots peer retenidos ($peers). Se conservó la sala original.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      'Todos los bots peer retenidos están conectados. Revisa y finaliza la migración cuando estés listo para cerrar la sala original.';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => 'Finalizar migración';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action =>
+      'Reintentar finalizar migración';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action => 'Comprobar sala original';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action =>
+      'Abrir sala original';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => 'Descartar migración';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title =>
+      '¿Finalizar migración y cerrar la sala original?';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return 'La sala de reemplazo $replacement tiene conectados a todos los peers retenidos. Cerrar la sala original $original detendrá su trabajo, revocará el acceso peer y la disolverá permanentemente.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button =>
+      'Cerrar sala original';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title =>
+      '¿Descartar seguimiento de migración?';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return 'La sala original $original no se cerrará y permanecerá intacta en el servidor. ¿Borrar este aviso de migración de este dispositivo?';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => 'Descartar';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return 'Migración finalizada — se cerró la sala original $original.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return 'La sala original $original cambió desde que comenzó la migración ($detail). Se abortó la migración de forma segura para no cerrar la sala modificada. Ábrela para revisarla o descarta este aviso.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return 'La sala original $original ya fue disuelta. No hace falta ninguna otra acción.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return 'No se pudo confirmar si $original terminó de cerrarse. Reintenta para comprobar su estado de forma segura antes de volver a actuar.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority =>
+      'cambió la pasarela de autoridad';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch =>
+      'cambió la época de autoridad';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => 'cambió la revisión';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => 'cambió la membresía';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return 'No se pudo cerrar la sala original $original: $reason. La sala original sigue conservada; reintenta cuando esté lista.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      'Cambió la conexión o la cuenta. Vuelve a abrir la sala con la cuenta propietaria para gestionar la migración.';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      'Esta sala de reemplazo fue disuelta, por lo que no se puede finalizar la migración desde aquí.';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return 'No se pudo verificar la sala original $original: $reason. Reintenta para comprobar el estado.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return 'Se inició una sala de reemplazo ($replacement) para esta sala (eliminando a $removed).';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action =>
+      'Abrir reemplazo';
+
+  @override
+  String get ng_h1mg_room_migration_storage_failed =>
+      'No se pudo guardar el estado de migración de la sala en este dispositivo. Vuelve a intentarlo cuando el almacenamiento del dispositivo esté disponible.';
+
+  @override
+  String get ng_h1mg_room_migration_identity_unavailable =>
+      'No se pudo verificar el certificado de cliente o la identidad de credenciales de esta conexión para la migración de la sala.';
 }
