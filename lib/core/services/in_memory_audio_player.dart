@@ -70,14 +70,36 @@ Uint8List buildPcmWavBytes(
   return out;
 }
 
+class _StagedAudioClip {
+  _StagedAudioClip({
+    required this.path,
+    required this.bytes,
+    required this.mimeType,
+  });
+
+  final String path;
+  final Uint8List bytes;
+  final String mimeType;
+}
+
 /// Ephemeral loopback HTTP server that serves a single in-memory audio clip
 /// over `http://127.0.0.1:<port>/a/<nonce>.<ext>` so platforms whose audio
 /// plugin lacks an in-memory byte source never write audio to disk.
 class InMemoryLoopbackAudioServer {
+  InMemoryLoopbackAudioServer({
+    @visibleForTesting Future<HttpServer> Function()? bind,
+  }) : _bind = bind ?? _defaultBind;
+
+  static Future<HttpServer> _defaultBind() =>
+      HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+
+  static final RegExp _safeMimePattern = RegExp(r'^[a-z0-9.+-]+/[a-z0-9.+-]+$');
+
+  final Future<HttpServer> Function() _bind;
   HttpServer? _server;
-  String? _activePath;
-  Uint8List? _activeBytes;
-  String _activeMimeType = 'audio/wav';
+  Future<HttpServer>? _binding;
+  Future<void>? _disposeFuture;
+  _StagedAudioClip? _clip;
   bool _disposed = false;
   final Random _random = Random.secure();
 
@@ -85,7 +107,7 @@ class InMemoryLoopbackAudioServer {
   bool get isRunning => _server != null;
 
   @visibleForTesting
-  bool get hasBufferedBytes => _activeBytes != null;
+  bool get hasBufferedBytes => _clip != null;
 
   String _randomNonce() {
     final bytes = List<int>.generate(16, (_) => _random.nextInt(256));
@@ -96,8 +118,13 @@ class InMemoryLoopbackAudioServer {
     return buffer.toString();
   }
 
-  static String _extensionForMime(String mimeType) {
+  static String _sanitizeMimeType(String mimeType) {
     final normalized = mimeType.split(';').first.trim().toLowerCase();
+    return _safeMimePattern.hasMatch(normalized) ? normalized : 'audio/wav';
+  }
+
+  static String _extensionForMime(String mimeType) {
+    final normalized = _sanitizeMimeType(mimeType);
     return switch (normalized) {
       'audio/wav' || 'audio/wave' || 'audio/x-wav' => 'wav',
       'audio/mpeg' || 'audio/mp3' => 'mp3',
@@ -108,26 +135,77 @@ class InMemoryLoopbackAudioServer {
     };
   }
 
+  static bool _constantTimeEquals(String a, String b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return diff == 0;
+  }
+
+  static void _eraseClip(_StagedAudioClip? clip) {
+    if (clip == null) return;
+    clip.bytes.fillRange(0, clip.bytes.length, 0);
+  }
+
+  Future<HttpServer> _ensureServer() {
+    if (_disposed) {
+      return Future<HttpServer>.error(
+        StateError('InMemoryLoopbackAudioServer is disposed'),
+      );
+    }
+    final existing = _server;
+    if (existing != null) return Future<HttpServer>.value(existing);
+    final inFlight = _binding;
+    if (inFlight != null) return inFlight;
+
+    final future = () async {
+      HttpServer? bound;
+      try {
+        bound = await _bind();
+        if (_disposed) {
+          try {
+            await bound.close(force: true);
+          } catch (_) {}
+          throw StateError('InMemoryLoopbackAudioServer is disposed');
+        }
+        _server = bound;
+        unawaited(_serve(bound));
+        return bound;
+      } catch (_) {
+        if (bound != null && !identical(_server, bound)) {
+          try {
+            await bound.close(force: true);
+          } catch (_) {}
+        }
+        rethrow;
+      } finally {
+        _binding = null;
+      }
+    }();
+    _binding = future;
+    return future;
+  }
+
   /// Stores [bytes] in memory and returns its one-clip loopback URL.
   Future<Uri> stage(Uint8List bytes, {required String mimeType}) async {
     if (_disposed) {
       throw StateError('InMemoryLoopbackAudioServer is disposed');
     }
-    var server = _server;
-    if (server == null) {
-      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      if (_disposed) {
-        await server.close(force: true);
-        throw StateError('InMemoryLoopbackAudioServer is disposed');
-      }
-      _server = server;
-      unawaited(_serve(server));
+    final server = await _ensureServer();
+    if (_disposed) {
+      throw StateError('InMemoryLoopbackAudioServer is disposed');
     }
-    final ext = _extensionForMime(mimeType);
+    final safeMime = _sanitizeMimeType(mimeType);
+    final ext = _extensionForMime(safeMime);
     final path = '/a/${_randomNonce()}.$ext';
-    _activePath = path;
-    _activeBytes = bytes;
-    _activeMimeType = mimeType;
+    // Copy into an owned buffer so caller mutations cannot affect playback and
+    // clear()/dispose() can zero-fill staged RAM without mutating caller memory.
+    final copy = Uint8List.fromList(bytes);
+    final previous = _clip;
+    _clip = _StagedAudioClip(path: path, bytes: copy, mimeType: safeMime);
+    _eraseClip(previous);
     return Uri(
       scheme: 'http',
       host: '127.0.0.1',
@@ -137,38 +215,59 @@ class InMemoryLoopbackAudioServer {
   }
 
   /// Drops any staged audio bytes from memory immediately.
-  void clear() {
-    _activePath = null;
-    _activeBytes = null;
+  ///
+  /// When [ifUri] is provided, only clears if the staged clip matches [ifUri]'s
+  /// path so stale cleanup cannot erase a newer clip.
+  void clear({Uri? ifUri}) {
+    final clip = _clip;
+    if (clip == null) return;
+    if (ifUri != null && clip.path != ifUri.path) return;
+    _clip = null;
+    _eraseClip(clip);
   }
 
   Future<void> _serve(HttpServer server) async {
     await for (final request in server) {
-      try {
-        final path = request.uri.path;
-        final bytes = _activeBytes;
-        if (bytes == null ||
-            path != _activePath ||
-            (request.method != 'GET' && request.method != 'HEAD')) {
-          request.response.statusCode = HttpStatus.notFound;
-          await request.response.close();
-          continue;
-        }
-        final total = bytes.length;
-        final rangeHeader = request.headers.value(HttpHeaders.rangeHeader);
-        request.response.headers
-          ..set(HttpHeaders.contentTypeHeader, _activeMimeType)
-          ..set(HttpHeaders.acceptRangesHeader, 'bytes')
-          ..set(HttpHeaders.cacheControlHeader, 'no-store');
+      unawaited(_handleRequest(request));
+    }
+  }
 
-        if (rangeHeader != null && rangeHeader.startsWith('bytes=')) {
-          final parsed = _parseByteRange(rangeHeader.substring(6), total);
+  Future<void> _handleRequest(HttpRequest request) async {
+    try {
+      final path = request.uri.path;
+      final clip = _clip;
+      if (clip == null ||
+          !_constantTimeEquals(path, clip.path) ||
+          (request.method != 'GET' && request.method != 'HEAD')) {
+        request.response
+          ..statusCode = HttpStatus.notFound
+          ..headers.contentLength = 0;
+        await request.response.close();
+        return;
+      }
+      final bytes = clip.bytes;
+      final total = bytes.length;
+      final rangeHeader = request.headers.value(HttpHeaders.rangeHeader);
+      request.response.headers
+        ..set(HttpHeaders.contentTypeHeader, clip.mimeType)
+        ..set(HttpHeaders.acceptRangesHeader, 'bytes')
+        ..set(HttpHeaders.cacheControlHeader, 'no-store');
+
+      if (rangeHeader != null &&
+          rangeHeader.length >= 6 &&
+          rangeHeader.substring(0, 6).toLowerCase() == 'bytes=') {
+        final spec = rangeHeader.substring(6).trim();
+        // Multi-range responses (multipart/byteranges) are not supported;
+        // ignore multi-range headers and serve full 200 per RFC 9110 §14.2.
+        if (!spec.contains(',')) {
+          final parsed = _parseByteRange(spec, total);
           if (parsed == null) {
             request.response
               ..statusCode = HttpStatus.requestedRangeNotSatisfiable
-              ..headers.set(HttpHeaders.contentRangeHeader, 'bytes */$total');
+              ..headers.set(HttpHeaders.contentRangeHeader, 'bytes */$total')
+              ..headers.contentLength = 0;
             await request.response.close();
-            continue;
+            return;
           }
           final (start, end) = parsed;
           final sliceLength = end - start + 1;
@@ -183,27 +282,27 @@ class InMemoryLoopbackAudioServer {
             request.response.add(Uint8List.sublistView(bytes, start, end + 1));
           }
           await request.response.close();
-          continue;
+          return;
         }
-
-        request.response
-          ..statusCode = HttpStatus.ok
-          ..headers.contentLength = total;
-        if (request.method == 'GET') {
-          request.response.add(bytes);
-        }
-        await request.response.close();
-      } catch (_) {
-        try {
-          await request.response.close();
-        } catch (_) {}
       }
+
+      request.response
+        ..statusCode = HttpStatus.ok
+        ..headers.contentLength = total;
+      if (request.method == 'GET') {
+        request.response.add(bytes);
+      }
+      await request.response.close();
+    } catch (_) {
+      try {
+        await request.response.close();
+      } catch (_) {}
     }
   }
 
   static (int, int)? _parseByteRange(String spec, int total) {
     if (total <= 0) return null;
-    final first = spec.split(',').first.trim();
+    final first = spec.trim();
     final dash = first.indexOf('-');
     if (dash < 0) return null;
     final left = first.substring(0, dash).trim();
@@ -233,10 +332,19 @@ class InMemoryLoopbackAudioServer {
   }
 
   /// Clears staged bytes and closes the loopback server.
-  Future<void> dispose() async {
-    if (_disposed) return;
+  Future<void> dispose() {
+    return _disposeFuture ??= _disposeInternal();
+  }
+
+  Future<void> _disposeInternal() async {
     _disposed = true;
     clear();
+    final binding = _binding;
+    if (binding != null) {
+      try {
+        await binding;
+      } catch (_) {}
+    }
     final server = _server;
     _server = null;
     if (server != null) {
@@ -265,6 +373,59 @@ abstract interface class InMemoryAudioSegmentSink {
   Future<void> dispose();
 }
 
+class _ActivePlay {
+  _ActivePlay(this.generation);
+
+  final int generation;
+  final Completer<HandsFreeSpeechOutcome> outcome =
+      Completer<HandsFreeSpeechOutcome>();
+  StreamSubscription<void>? completeSub;
+  StreamSubscription<PlayerState>? stateSub;
+  Timer? stallTimer;
+  Uri? stagedUri;
+  Future<void>? _releaseFuture;
+
+  void complete(HandsFreeSpeechOutcome result) {
+    stallTimer?.cancel();
+    stallTimer = null;
+    if (!outcome.isCompleted) {
+      outcome.complete(result);
+    }
+  }
+
+  void cancelTimerAndClearStaged(InMemoryLoopbackAudioServer? loopback) {
+    stallTimer?.cancel();
+    stallTimer = null;
+    final uri = stagedUri;
+    stagedUri = null;
+    if (uri != null) {
+      loopback?.clear(ifUri: uri);
+    }
+  }
+
+  Future<void> releaseResources(InMemoryLoopbackAudioServer? loopback) {
+    return _releaseFuture ??= _releaseInternal(loopback);
+  }
+
+  Future<void> _releaseInternal(InMemoryLoopbackAudioServer? loopback) async {
+    cancelTimerAndClearStaged(loopback);
+    final complete = completeSub;
+    completeSub = null;
+    final state = stateSub;
+    stateSub = null;
+    if (complete != null) {
+      try {
+        await complete.cancel();
+      } catch (_) {}
+    }
+    if (state != null) {
+      try {
+        await state.cancel();
+      } catch (_) {}
+    }
+  }
+}
+
 /// Default [InMemoryAudioSegmentSink] backed by `package:audioplayers`.
 ///
 /// Uses `BytesSource` on Android and Windows (natively in-memory) and
@@ -275,7 +436,11 @@ class AudioplayersInMemorySink implements InMemoryAudioSegmentSink {
     AudioPlayer Function(String playerId)? createPlayer,
     bool? useLoopbackServer,
     this.stallTimeout = const Duration(seconds: 20),
+    @visibleForTesting
+    InMemoryLoopbackAudioServer Function()? createLoopbackServer,
   }) : _createPlayer = createPlayer ?? ((id) => AudioPlayer(playerId: id)),
+       _createLoopbackServer =
+           createLoopbackServer ?? InMemoryLoopbackAudioServer.new,
        _useLoopbackServer =
            useLoopbackServer ??
            (!kIsWeb &&
@@ -284,19 +449,49 @@ class AudioplayersInMemorySink implements InMemoryAudioSegmentSink {
                    defaultTargetPlatform == TargetPlatform.linux));
 
   final AudioPlayer Function(String playerId) _createPlayer;
+  final InMemoryLoopbackAudioServer Function() _createLoopbackServer;
   final bool _useLoopbackServer;
   final Duration stallTimeout;
 
   AudioPlayer? _player;
   InMemoryLoopbackAudioServer? _loopback;
-  Completer<HandsFreeSpeechOutcome>? _active;
-  StreamSubscription<void>? _completeSub;
-  StreamSubscription<PlayerState>? _stateSub;
-  Timer? _stallTimer;
+  _ActivePlay? _activePlay;
+  int _generation = 0;
+  Future<void> _teardownTail = Future<void>.value();
+  Future<void>? _disposeFuture;
   bool _disposed = false;
 
   AudioPlayer _ensurePlayer() =>
       _player ??= _createPlayer('ares-stream-tts-${const Uuid().v4()}');
+
+  Future<void> _runSerializedTeardown(Future<void> Function() action) {
+    final prev = _teardownTail;
+    final next = prev.then((_) => action(), onError: (_) => action());
+    _teardownTail = next.catchError((Object _) {});
+    return next;
+  }
+
+  Future<void> _stopPlayerSafe() async {
+    final player = _player;
+    if (player == null) return;
+    try {
+      await player.stop();
+    } catch (_) {}
+  }
+
+  Future<void> _haltAfterAbort(_ActivePlay play, int gen) async {
+    if (_disposed || _generation != gen) return;
+    ++_generation;
+    if (identical(_activePlay, play)) {
+      _activePlay = null;
+    }
+    await play.releaseResources(_loopback);
+    await _runSerializedTeardown(() async {
+      if (!_disposed && _activePlay == null) {
+        await _stopPlayerSafe();
+      }
+    });
+  }
 
   @override
   Future<HandsFreeSpeechOutcome> playSegment(
@@ -306,101 +501,180 @@ class AudioplayersInMemorySink implements InMemoryAudioSegmentSink {
     if (isParkedAutomotive || _disposed || bytes.isEmpty) {
       return HandsFreeSpeechOutcome.canceled;
     }
-    await stop();
-    if (_disposed) return HandsFreeSpeechOutcome.canceled;
 
-    final player = _ensurePlayer();
-    final completer = Completer<HandsFreeSpeechOutcome>();
-    _active = completer;
-
-    void finish(HandsFreeSpeechOutcome outcome) {
-      _stallTimer?.cancel();
-      _stallTimer = null;
-      if (!completer.isCompleted) {
-        completer.complete(outcome);
-      }
+    final gen = ++_generation;
+    final previous = _activePlay;
+    if (previous != null) {
+      _activePlay = null;
+      previous.cancelTimerAndClearStaged(_loopback);
     }
 
-    _completeSub = player.onPlayerComplete.listen(
-      (_) => finish(HandsFreeSpeechOutcome.completed),
-      onError: (_) => finish(HandsFreeSpeechOutcome.failed),
+    await _runSerializedTeardown(() async {
+      if (previous != null) {
+        await previous.releaseResources(_loopback);
+      }
+      if (_player != null &&
+          !_disposed &&
+          (previous != null || _generation == gen)) {
+        await _stopPlayerSafe();
+      }
+      previous?.complete(HandsFreeSpeechOutcome.canceled);
+    });
+
+    if (_disposed || _generation != gen) {
+      return HandsFreeSpeechOutcome.canceled;
+    }
+
+    final player = _ensurePlayer();
+    final play = _ActivePlay(gen);
+    _activePlay = play;
+
+    play.completeSub = player.onPlayerComplete.listen(
+      (_) => play.complete(HandsFreeSpeechOutcome.completed),
+      onError: (_) => play.complete(HandsFreeSpeechOutcome.failed),
     );
-    _stateSub = player.onPlayerStateChanged.listen((state) {
+    play.stateSub = player.onPlayerStateChanged.listen((state) {
       if (state == PlayerState.stopped) {
-        finish(HandsFreeSpeechOutcome.canceled);
+        play.complete(HandsFreeSpeechOutcome.canceled);
       }
     });
-    _stallTimer = Timer(stallTimeout, () {
-      finish(HandsFreeSpeechOutcome.deadline);
+    play.stallTimer = Timer(stallTimeout, () {
+      play.complete(HandsFreeSpeechOutcome.deadline);
     });
 
     try {
       final Source source;
       if (_useLoopbackServer) {
-        final server = _loopback ??= InMemoryLoopbackAudioServer();
-        final uri = await server.stage(bytes, mimeType: mimeType);
-        if (_disposed || !identical(_active, completer)) {
-          server.clear();
+        final server = _loopback ??= _createLoopbackServer();
+        final stageFuture = server.stage(bytes, mimeType: mimeType);
+        unawaited(
+          stageFuture.then((uri) {
+            if (_disposed || _generation != gen || play.outcome.isCompleted) {
+              server.clear(ifUri: uri);
+            }
+          }, onError: (Object _, StackTrace _) {}),
+        );
+        final raced = await Future.any<Object?>([
+          stageFuture,
+          play.outcome.future,
+        ]);
+        if (raced is! Uri) {
+          final outcome = raced is HandsFreeSpeechOutcome
+              ? raced
+              : HandsFreeSpeechOutcome.canceled;
+          if (outcome == HandsFreeSpeechOutcome.deadline ||
+              outcome == HandsFreeSpeechOutcome.failed) {
+            await _haltAfterAbort(play, gen);
+          }
+          return outcome;
+        }
+        if (_disposed || _generation != gen) {
+          server.clear(ifUri: raced);
           return HandsFreeSpeechOutcome.canceled;
         }
-        source = UrlSource(uri.toString(), mimeType: mimeType);
+        play.stagedUri = raced;
+        source = UrlSource(raced.toString(), mimeType: mimeType);
       } else {
         source = BytesSource(bytes, mimeType: mimeType);
       }
-      await player.play(source);
-      return await completer.future;
+
+      if (_disposed || _generation != gen) {
+        return HandsFreeSpeechOutcome.canceled;
+      }
+
+      final playFuture = player.play(source);
+      unawaited(
+        playFuture.then(
+          (_) {
+            // If native play() finishes after this play was stopped, timed out,
+            // or superseded and no newer play owns the player, stop native
+            // playback so late start cannot leak audio.
+            if (!_disposed && _generation != gen && _activePlay == null) {
+              unawaited(
+                _runSerializedTeardown(() async {
+                  if (!_disposed && _activePlay == null) {
+                    await _stopPlayerSafe();
+                  }
+                }),
+              );
+            }
+          },
+          onError: (Object _, StackTrace _) {
+            play.complete(HandsFreeSpeechOutcome.failed);
+          },
+        ),
+      );
+
+      final outcome = await play.outcome.future;
+      if (outcome == HandsFreeSpeechOutcome.deadline ||
+          outcome == HandsFreeSpeechOutcome.failed) {
+        await _haltAfterAbort(play, gen);
+      }
+      return outcome;
     } catch (_) {
-      finish(HandsFreeSpeechOutcome.failed);
+      if (_disposed || _generation != gen) {
+        play.complete(HandsFreeSpeechOutcome.canceled);
+        return HandsFreeSpeechOutcome.canceled;
+      }
+      play.complete(HandsFreeSpeechOutcome.failed);
+      await _haltAfterAbort(play, gen);
       return HandsFreeSpeechOutcome.failed;
     } finally {
-      _stallTimer?.cancel();
-      _stallTimer = null;
-      _loopback?.clear();
-      if (identical(_active, completer)) {
-        _active = null;
+      await play.releaseResources(_loopback);
+      if (identical(_activePlay, play)) {
+        _activePlay = null;
       }
-      await _completeSub?.cancel();
-      _completeSub = null;
-      await _stateSub?.cancel();
-      _stateSub = null;
     }
   }
 
   @override
   Future<void> stop() async {
-    _stallTimer?.cancel();
-    _stallTimer = null;
-    _loopback?.clear();
-    final active = _active;
-    _active = null;
-    await _completeSub?.cancel();
-    _completeSub = null;
-    await _stateSub?.cancel();
-    _stateSub = null;
-    try {
-      await _player?.stop();
-    } catch (_) {}
-    if (active != null && !active.isCompleted) {
-      active.complete(HandsFreeSpeechOutcome.canceled);
-    }
+    ++_generation;
+    final active = _activePlay;
+    _activePlay = null;
+    active?.cancelTimerAndClearStaged(_loopback);
+    await _runSerializedTeardown(() async {
+      if (active != null) {
+        await active.releaseResources(_loopback);
+      }
+      if (!_disposed) {
+        await _stopPlayerSafe();
+      }
+      active?.complete(HandsFreeSpeechOutcome.canceled);
+    });
   }
 
   @override
-  Future<void> dispose() async {
-    if (_disposed) return;
+  Future<void> dispose() {
+    return _disposeFuture ??= _disposeInternal();
+  }
+
+  Future<void> _disposeInternal() async {
     _disposed = true;
-    await stop();
-    final player = _player;
-    _player = null;
-    final loopback = _loopback;
-    _loopback = null;
-    if (player != null) {
-      try {
-        await player.dispose();
-      } catch (_) {}
-    }
-    if (loopback != null) {
-      await loopback.dispose();
-    }
+    ++_generation;
+    final active = _activePlay;
+    _activePlay = null;
+    active?.cancelTimerAndClearStaged(_loopback);
+    await _runSerializedTeardown(() async {
+      if (active != null) {
+        await active.releaseResources(_loopback);
+      }
+      final player = _player;
+      _player = null;
+      final loopback = _loopback;
+      _loopback = null;
+      if (player != null) {
+        try {
+          await player.stop();
+        } catch (_) {}
+        try {
+          await player.dispose();
+        } catch (_) {}
+      }
+      active?.complete(HandsFreeSpeechOutcome.canceled);
+      if (loopback != null) {
+        await loopback.dispose();
+      }
+    });
   }
 }
