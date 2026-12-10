@@ -8001,5 +8001,7 @@
   "ng_room_disband_confirm_body": "Dies ist dauerhaft und kann nicht rückgängig gemacht werden. Alle laufenden Aufgaben in diesem Raum werden gestoppt.",
   "ng_room_disbanded": "Raum aufgelöst.",
   "ng_room_options": "Optionen für {name}",
-  "ng_room_no_server_settings": "Dieser Hermes-Server unterstützt das Ändern von Raumeinstellungen aus Ares nicht."
+  "ng_room_no_server_settings": "Dieser Hermes-Server unterstützt das Ändern von Raumeinstellungen aus Ares nicht.",
+  "ng_h1ev_restoring_history": "Chatverlauf wird wiederhergestellt…",
+  "ng_h1ev_restore_history_failed": "Chatverlauf konnte nicht wiederhergestellt werden."
 }

@@ -22,6 +22,7 @@ import '../../core/services/chat_presentation_state.dart';
 import '../../core/services/connection_mutation_barrier.dart';
 import '../../core/services/gateway_wake_word.dart';
 import '../../core/services/gpt_live_conversation.dart';
+import '../../core/services/live_change_refresher.dart';
 import '../../core/services/voice_live_mode.dart';
 import '../../core/services/ws_client.dart';
 import '../nextgen_l10n.dart';
@@ -668,6 +669,10 @@ class NextGenGateway extends ChangeNotifier {
                   event.data['prompt_id'])
               ?.toString();
       if (id != null && id.isNotEmpty) resolveRequest(id);
+    } else if (event.type == 'approval.cancelled') {
+      _handleApprovalCancelled(event);
+    } else if (event.type == 'session.reclaimed') {
+      _handleSessionReclaimed(event);
     } else if (event.type == 'clarify.request') {
       // A session-authority gateway publishes one `clarify.request` event per
       // question (prompt_id, execution_generation, question, choices,
@@ -680,6 +685,65 @@ class NextGenGateway extends ChangeNotifier {
       _scheduleActivityProbe(event.sessionId);
     }
     if (!_events.isClosed) _events.add(event);
+  }
+
+  /// Drops pending approval cards named by an `approval.cancelled` broadcast
+  /// (`hermes-agent/tui_gateway/contracts/events.py:605-622`), matching
+  /// Desktop's `lifecycle.ts:172-195`: named `request_ids` clear only those
+  /// matching ids (sparing any newer approval on the same session); an empty
+  /// list clears every pending approval for that session.
+  void _handleApprovalCancelled(StreamEvent event) {
+    final cancelled = ApprovalCancelledEvent.fromEvent(event);
+    if (cancelled == null) return;
+    final targetSessions = <String>{
+      if (cancelled.sessionId.isNotEmpty) cancelled.sessionId,
+      if (cancelled.storedSessionId.isNotEmpty) cancelled.storedSessionId,
+    };
+    if (targetSessions.isEmpty) return;
+    final ids = cancelled.requestIds.toSet();
+    final toResolve = <String>[];
+    for (final entry in openRequests.entries) {
+      final req = entry.value;
+      if (req.method != 'approval') continue;
+      if (!_belongsTo(req.sessionId, targetSessions)) continue;
+      final queueId = req.params['request_id']?.toString().trim();
+      if (ids.isEmpty ||
+          ids.contains(entry.key) ||
+          (queueId != null && ids.contains(queueId))) {
+        toResolve.add(entry.key);
+      }
+    }
+    for (final entry in _dropped.entries) {
+      if (!_belongsTo(entry.value, targetSessions)) continue;
+      if (ids.isEmpty || ids.contains(entry.key)) {
+        toResolve.add(entry.key);
+      }
+    }
+    for (final id in toResolve) {
+      resolveRequest(id);
+    }
+  }
+
+  /// Clears cached runtime bindings and parked prompts for a reclaimed live
+  /// session (`session.reclaimed`, `events.py:594-602`), matching Desktop's
+  /// `lifecycle.ts:197-239`.
+  void _handleSessionReclaimed(StreamEvent event) {
+    final reclaimed = SessionReclaimedEvent.fromEvent(event);
+    if (reclaimed == null || reclaimed.sessionId.isEmpty) return;
+    final runtimeId = reclaimed.sessionId;
+    final toResolve = <String>[
+      for (final entry in openRequests.entries)
+        if (entry.value.sessionId == runtimeId) entry.key,
+      for (final entry in _dropped.entries)
+        if (entry.value == runtimeId) entry.key,
+    ];
+    for (final id in toResolve) {
+      resolveRequest(id);
+    }
+    final removedBinding = _storedByRuntime.remove(runtimeId) != null;
+    if (removedBinding && !_disposed) {
+      notifyListeners();
+    }
   }
 
   /// Builds and delivers a [NgServerRequest] for a canonical `clarify.request`

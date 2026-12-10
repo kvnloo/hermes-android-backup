@@ -29379,6 +29379,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This Hermes server does not support changing room settings from Ares.'**
   String get ng_room_no_server_settings;
+
+  /// No description provided for @ng_h1ev_restoring_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring chat history…'**
+  String get ng_h1ev_restoring_history;
+
+  /// No description provided for @ng_h1ev_restore_history_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t restore chat history.'**
+  String get ng_h1ev_restore_history_failed;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ class NgCapabilitiesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final gateway = NgScope.of(context).gateway;
     return CapabilityAdminScreen(
+      events: gateway.events,
       admin: CapabilityAdmin.fromDashboard(
         gateway.dashboard,
         profile: gateway.profile,

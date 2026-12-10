@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../services/live_change_refresher.dart';
+import '../services/ws_client.dart';
 import 'capability_admin.dart';
 
 /// Pushes [page] and runs [release] when the route is gone.
@@ -21,9 +25,10 @@ Future<void> pushAndRelease(
 }
 
 class CapabilityAdminScreen extends StatefulWidget {
-  const CapabilityAdminScreen({required this.admin, super.key});
+  const CapabilityAdminScreen({required this.admin, this.events, super.key});
 
   final CapabilityAdmin admin;
+  final Stream<StreamEvent>? events;
 
   @override
   State<CapabilityAdminScreen> createState() => _CapabilityAdminScreenState();
@@ -49,7 +54,7 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
         ),
         body: TabBarView(
           children: [
-            _SkillsTab(admin: widget.admin),
+            _SkillsTab(admin: widget.admin, events: widget.events),
             _PluginsTab(admin: widget.admin),
             _ConnectorsTab(admin: widget.admin),
             _BackendsTab(admin: widget.admin),
@@ -79,25 +84,47 @@ class AgentPolicyScreen extends StatefulWidget {
 }
 
 class _SkillsTab extends StatefulWidget {
-  const _SkillsTab({required this.admin});
+  const _SkillsTab({required this.admin, this.events});
 
   final CapabilityAdmin admin;
+  final Stream<StreamEvent>? events;
 
   @override
   State<_SkillsTab> createState() => _SkillsTabState();
 }
 
-class _SkillsTabState extends State<_SkillsTab> {
+class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
   final _identifier = TextEditingController();
   List<SkillRecord> _skills = const [];
   String? _error;
   bool _loading = true;
+  StreamSubscription<StreamEvent>? _eventsSub;
+  LiveChangeRefresher? _refresher;
+  bool _appActive = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _identifier.addListener(_onIdentifier);
+    _refresher = LiveChangeRefresher(
+      refresh: _load,
+      isVisible: () => isWidgetRouteVisible(
+        context,
+        mounted: mounted,
+        appActive: _appActive,
+      ),
+    );
+    _eventsSub = widget.events?.listen((event) {
+      if (event.type == 'skills.changed') _refresher?.notify();
+    });
     _load();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    if (!_appActive) _refresher?.cancelPending();
   }
 
   void _onIdentifier() {
@@ -106,6 +133,9 @@ class _SkillsTabState extends State<_SkillsTab> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_eventsSub?.cancel());
+    _refresher?.dispose();
     _identifier.removeListener(_onIdentifier);
     _identifier.dispose();
     super.dispose();

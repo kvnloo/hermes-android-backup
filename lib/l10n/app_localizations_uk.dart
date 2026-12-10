@@ -18165,4 +18165,11 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Цей сервер Hermes не підтримує зміну налаштувань кімнати з Ares.';
+
+  @override
+  String get ng_h1ev_restoring_history => 'Відновлення історії чату…';
+
+  @override
+  String get ng_h1ev_restore_history_failed =>
+      'Не вдалося відновити історію чату.';
 }

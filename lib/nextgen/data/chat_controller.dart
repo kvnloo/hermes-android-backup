@@ -23,6 +23,7 @@ import '../../core/render/setup_beat.dart';
 import '../../core/services/attachment_draft_service.dart';
 import '../../core/services/chat_kanban_dock.dart';
 import '../../core/services/completion_cue_player.dart';
+import '../../core/services/live_change_refresher.dart';
 import '../../core/services/remote_workspace.dart';
 import '../../core/services/system_sleep_gate.dart';
 import '../../core/services/composer_draft_store.dart';
@@ -1751,9 +1752,47 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
 
   bool _isMine(StreamEvent event) {
     final id = event.sessionId;
-    if (id == null) return false;
-    return id == runtimeId || id == storedId;
+    if (id != null) {
+      if (id == runtimeId || id == storedId) return true;
+    }
+    if (event.type == 'approval.cancelled') {
+      final cancelled = ApprovalCancelledEvent.fromEvent(event);
+      if (cancelled == null) return false;
+      if (runtimeId != null &&
+          cancelled.sessionId.isNotEmpty &&
+          cancelled.sessionId == runtimeId) {
+        return true;
+      }
+      if (storedId != null &&
+          ((cancelled.storedSessionId.isNotEmpty &&
+                  cancelled.storedSessionId == storedId) ||
+              (cancelled.sessionId.isNotEmpty &&
+                  cancelled.sessionId == storedId))) {
+        return true;
+      }
+      return false;
+    }
+    if (event.type == 'session.reclaimed') {
+      final reclaimed = SessionReclaimedEvent.fromEvent(event);
+      if (reclaimed == null) return false;
+      // Only unbind when our live runtime is the exact runtime reclaimed,
+      // never a newly resumed successor for the same stored chat.
+      return runtimeId != null &&
+          reclaimed.sessionId.isNotEmpty &&
+          reclaimed.sessionId == runtimeId;
+    }
+    return false;
   }
+
+  /// True while the gateway is hydrating deferred resume history
+  /// (`session.resume_progress` with `status: "loading"`).
+  bool resumeHydrating = false;
+
+  /// Current `session.resume_progress` phase when [resumeHydrating] is true.
+  String? resumeHydrationPhase;
+
+  bool _hydratingResumeRows = false;
+  bool _rebindingReclaimed = false;
 
   // ── Catch-up (Kyllene's ChatSession.catchUp) ──────────────────────────
 
@@ -2395,6 +2434,79 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
           gateway.forgetRequest(id);
           if (request?.request.id == id) request = null;
         }
+      case 'approval.cancelled':
+        final cancelled = ApprovalCancelledEvent.fromEvent(event);
+        final current = request;
+        if (cancelled != null &&
+            current != null &&
+            current.kind == NgRequestKind.approval &&
+            current.request.method == 'approval') {
+          final reqId = current.request.id;
+          final queueId = current.request.params['request_id']
+              ?.toString()
+              .trim();
+          final matches =
+              cancelled.requestIds.isEmpty ||
+              cancelled.requestIds.contains(reqId) ||
+              (queueId != null && cancelled.requestIds.contains(queueId));
+          if (matches) {
+            gateway.forgetRequest(reqId);
+            request = null;
+            gateway.noteChatActivityChanged();
+          }
+        }
+      case 'session.reclaimed':
+        final reclaimed = SessionReclaimedEvent.fromEvent(event);
+        if (reclaimed != null &&
+            runtimeId != null &&
+            reclaimed.sessionId == runtimeId) {
+          // Mirror Desktop's lifecycle.ts:197-239: drop the dead runtime and
+          // any prompt bound to it while keeping the visible transcript intact,
+          // then quietly re-bind from the stored session if connected.
+          runtimeId = null;
+          _executionGeneration = null;
+          _dropCursor(gateway.sessionAuthority);
+          _seqEpoch = null;
+          running = false;
+          resumeHydrating = false;
+          resumeHydrationPhase = null;
+          if (request != null) {
+            gateway.forgetRequest(request!.request.id);
+            request = null;
+          }
+          gateway.noteChatActivityChanged();
+          if (storedId != null && !_attaching && gateway.state.isConnected) {
+            unawaited(_rebindAfterReclaim());
+          }
+        }
+      case 'session.resume_progress':
+        final progress = SessionResumeProgressEvent.fromEvent(event);
+        if (progress == null) return;
+        switch (progress.status) {
+          case ResumePhaseStatus.loading:
+            resumeHydrating = true;
+            resumeHydrationPhase = progress.phase;
+          case ResumePhaseStatus.complete:
+            resumeHydrating = false;
+            resumeHydrationPhase = null;
+            final expected = progress.messageCount;
+            if (storedId != null &&
+                progress.phase == 'history' &&
+                expected != null &&
+                expected > _rowIds.length) {
+              unawaited(_hydrateAfterResumeComplete());
+            }
+          case ResumePhaseStatus.failed:
+            resumeHydrating = false;
+            resumeHydrationPhase = null;
+            error = progress.message ?? ngL.ng_h1ev_restore_history_failed;
+            // The gateway discards the failed live session entry
+            // (`session_registry.py:641`); drop the dead runtime binding.
+            runtimeId = null;
+            _executionGeneration = null;
+            _dropCursor(gateway.sessionAuthority);
+            running = false;
+        }
       case 'btw.complete' || 'background.complete':
         // Desktop's dispatcher: the answer to /btw or /background arrives
         // only as this event on the session that asked, so it is the one
@@ -2466,6 +2578,9 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
           'error' ||
           'turn.error' ||
           'request.cancel' ||
+          'approval.cancelled' ||
+          'session.reclaimed' ||
+          'session.resume_progress' ||
           'connection.request' ||
           'connection.update' ||
           'preview.open' ||
@@ -2480,6 +2595,43 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         _changedNow();
       default:
         _changed();
+    }
+  }
+
+  /// Re-attaches a chat whose live runtime was reclaimed (`session.reclaimed`)
+  /// without discarding its rendered transcript or navigating away.
+  Future<void> _rebindAfterReclaim() async {
+    if (_disposed || _rebindingReclaimed || storedId == null) return;
+    _rebindingReclaimed = true;
+    try {
+      await _attach();
+    } catch (_) {
+      // Next interaction or reconnect will attach on demand.
+    } finally {
+      _rebindingReclaimed = false;
+    }
+  }
+
+  /// Fetches the hydrated transcript once `session.resume_progress` reports
+  /// `phase: "history", status: "complete"` with more rows than currently held.
+  Future<void> _hydrateAfterResumeComplete() async {
+    final id = storedId;
+    if (_disposed || _hydratingResumeRows || id == null) return;
+    _hydratingResumeRows = true;
+    try {
+      final limit = max(ngHistoryPage, _rowIds.length).clamp(1, 500);
+      final rows = await _fetchRows(id, limit: limit);
+      if (_disposed || storedId != id || rows.isEmpty) return;
+      final keepQueued = List.of(queued);
+      _setRows(rows, limit);
+      queued
+        ..clear()
+        ..addAll(keepQueued);
+      _changedNow();
+    } catch (_) {
+      // Keep the current transcript intact if the refresh fails.
+    } finally {
+      _hydratingResumeRows = false;
     }
   }
 

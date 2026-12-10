@@ -17953,4 +17953,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'This Hermes server does not support changing room settings from Ares.';
+
+  @override
+  String get ng_h1ev_restoring_history => 'Restoring chat history…';
+
+  @override
+  String get ng_h1ev_restore_history_failed =>
+      'Couldn\'t restore chat history.';
 }

@@ -3276,6 +3276,7 @@ class _NgChatViewState extends State<NgChatView>
                 !_preparing &&
                 !_listening,
           ),
+        if (chat.resumeHydrating) _resumeHydratingBar(c),
         if (chat.error != null) _errorBar(c),
         if (chat.queued.isNotEmpty) _queue(c),
         GatewayWakeListeningBanner(
@@ -3545,6 +3546,33 @@ class _NgChatViewState extends State<NgChatView>
       target: target,
     );
   }
+
+  Widget _resumeHydratingBar(NgColors c) => Container(
+    key: const ValueKey('ng-resume-hydrating'),
+    margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    decoration: BoxDecoration(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(NgRadii.md),
+      border: Border.all(color: c.stroke),
+    ),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 14,
+          height: 14,
+          child: CircularProgressIndicator(strokeWidth: 2, color: c.accent),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            ngL.ng_h1ev_restoring_history,
+            style: NgType.caption.copyWith(color: c.text2),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _errorBar(NgColors c) {
     final message = chat.error ?? '';

@@ -8001,5 +8001,7 @@
   "ng_room_disband_confirm_body": "Isso é permanente e não pode ser desfeito. Qualquer trabalho em andamento nesta sala será interrompido.",
   "ng_room_disbanded": "Sala encerrada.",
   "ng_room_options": "Opções para {name}",
-  "ng_room_no_server_settings": "Este servidor Hermes não oferece suporte para alterar configurações da sala pelo Ares."
+  "ng_room_no_server_settings": "Este servidor Hermes não oferece suporte para alterar configurações da sala pelo Ares.",
+  "ng_h1ev_restoring_history": "Restaurando o histórico da conversa…",
+  "ng_h1ev_restore_history_failed": "Não foi possível restaurar o histórico da conversa."
 }

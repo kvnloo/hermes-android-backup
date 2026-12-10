@@ -374,6 +374,17 @@ final class WorkspaceTarget {
     };
   }
 
+  /// Observes gateway-pushed events whose `type` is in [types] on this
+  /// target's existing socket, while [isCurrent] holds. Returns the function
+  /// that stops watching. Never dials a new socket.
+  void Function() watchGatewayEvents(
+    Set<String> types,
+    void Function(StreamEvent event) onEvent,
+  ) => _socket.watchEvents((event) {
+    if (!types.contains(event.type) || !isCurrent) return;
+    onEvent(event);
+  });
+
   /// Refresh the authenticated session owner before an independently confirmed
   /// operation. Not a server-side CAS or authority to mutate anything.
   Future<void> verifySession() => _guard(checkCurrent, () async {

@@ -17081,6 +17081,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 服务器不支持从 Ares 修改群聊设置。';
+
+  @override
+  String get ng_h1ev_restoring_history => '正在恢复聊天记录…';
+
+  @override
+  String get ng_h1ev_restore_history_failed => '无法恢复聊天记录。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34160,6 +34166,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 服务器不支持从 Ares 修改群聊设置。';
+
+  @override
+  String get ng_h1ev_restoring_history => '正在恢复聊天记录…';
+
+  @override
+  String get ng_h1ev_restore_history_failed => '无法恢复聊天记录。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51248,4 +51260,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 伺服器不支援從 Ares 變更群組設定。';
+
+  @override
+  String get ng_h1ev_restoring_history => '正在還原聊天記錄…';
+
+  @override
+  String get ng_h1ev_restore_history_failed => '無法還原聊天記錄。';
 }

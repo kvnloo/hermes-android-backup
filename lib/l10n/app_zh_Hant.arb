@@ -8959,5 +8959,7 @@
   "ng_room_disband_confirm_body": "此操作為永久性且無法復原，群組中所有進行中的工作都會停止。",
   "ng_room_disbanded": "群組已解散。",
   "ng_room_options": "{name} 的選項",
-  "ng_room_no_server_settings": "此 Hermes 伺服器不支援從 Ares 變更群組設定。"
+  "ng_room_no_server_settings": "此 Hermes 伺服器不支援從 Ares 變更群組設定。",
+  "ng_h1ev_restoring_history": "正在還原聊天記錄…",
+  "ng_h1ev_restore_history_failed": "無法還原聊天記錄。"
 }

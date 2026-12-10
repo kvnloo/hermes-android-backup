@@ -215,7 +215,9 @@ class NgSessionsModel extends ChangeNotifier {
   void _listen() {
     _changes?.cancel();
     _changes = scope.gateway.events.listen((event) {
-      if (event.type != 'sessions.changed' && event.type != 'session.title') {
+      if (event.type != 'sessions.changed' &&
+          event.type != 'session.title' &&
+          event.type != 'session.reclaimed') {
         return;
       }
       if (paused) return;

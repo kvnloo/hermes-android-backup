@@ -1,6 +1,7 @@
 import '../../l10n/app_localizations_en.dart';
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import '../services/live_change_refresher.dart';
 import '../services/profile_file_save.dart';
 import 'package:qr/qr.dart';
 import '../services/remote_workspace.dart';
@@ -99,7 +100,8 @@ class _Editor {
   final Future<void> Function(List<String>) submit;
 }
 
-class _ProfileAdminPanelState extends State<ProfileAdminPanel> {
+class _ProfileAdminPanelState extends State<ProfileAdminPanel>
+    with WidgetsBindingObserver {
   RemoteProfileAdmin get a => widget.admin;
   String get scope => '${widget.label} / ${a.name}';
   bool busy = false;
@@ -115,6 +117,108 @@ class _ProfileAdminPanelState extends State<ProfileAdminPanel> {
   ProfileBackup? completedBackup;
   String? revealedSecret;
   bool showSecret = false;
+  void Function()? _unwatchEvents;
+  LiveChangeRefresher? _platformsRefresher;
+  LiveChangeRefresher? _pairingRefresher;
+  bool _appActive = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _platformsRefresher = LiveChangeRefresher(
+      refresh: _refreshChannelsQuietly,
+      isVisible: () =>
+          channels != null &&
+          !busy &&
+          editor == null &&
+          isWidgetRouteVisible(
+            context,
+            mounted: mounted,
+            appActive: _appActive,
+          ),
+    );
+    _pairingRefresher = LiveChangeRefresher(
+      refresh: _refreshPairsQuietly,
+      isVisible: () =>
+          pairs != null &&
+          !busy &&
+          editor == null &&
+          isWidgetRouteVisible(
+            context,
+            mounted: mounted,
+            appActive: _appActive,
+          ),
+    );
+    _attachWatch();
+  }
+
+  void _attachWatch() {
+    _unwatchEvents?.call();
+    _unwatchEvents = null;
+    try {
+      _unwatchEvents = a.watchEvents(
+        const {'platforms.changed', 'pairing.changed'},
+        (event) {
+          if (event.type == 'platforms.changed') {
+            _platformsRefresher?.notify();
+          } else if (event.type == 'pairing.changed') {
+            _pairingRefresher?.notify();
+          }
+        },
+      );
+    } on UnimplementedError {
+      _unwatchEvents = null;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfileAdminPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.admin, widget.admin)) {
+      _attachWatch();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    if (!_appActive) {
+      _platformsRefresher?.cancelPending();
+      _pairingRefresher?.cancelPending();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _unwatchEvents?.call();
+    _unwatchEvents = null;
+    _platformsRefresher?.dispose();
+    _pairingRefresher?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refreshChannelsQuietly() async {
+    try {
+      final updated = await a.channels();
+      if (!mounted || channels == null) return;
+      setState(() => channels = updated);
+    } catch (_) {
+      // Live refresh stays silent; user-initiated reload reports errors.
+    }
+  }
+
+  Future<void> _refreshPairsQuietly() async {
+    try {
+      final updated = await a.pairs();
+      if (!mounted || pairs == null) return;
+      setState(() => pairs = updated);
+    } catch (_) {
+      // Live refresh stays silent; user-initiated reload reports errors.
+    }
+  }
+
   List<String> csv(String s) => s
       .split(',')
       .map((v) => v.trim())

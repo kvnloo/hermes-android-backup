@@ -282,14 +282,22 @@ class NgMorePage extends StatelessWidget {
                   icon: Icons.auto_fix_high_outlined,
                   title: ngL.ng_skills_library,
                   subtitle: ngL.ng_browse_and_read_installed_skills,
-                  onTap: () => push(SkillsScreen(connection: conn)),
+                  onTap: () => push(
+                    SkillsScreen(
+                      connection: conn,
+                      events: scope.gateway.events,
+                    ),
+                  ),
                 ),
                 NgRow(
                   icon: Icons.extension_outlined,
                   title: ngL.ng_capabilities,
                   subtitle: ngL.ng_release_more_capabilities_subtitle,
                   onTap: () => push(
-                    CapabilityAdminScreen(admin: _capabilityAdmin(context)),
+                    CapabilityAdminScreen(
+                      admin: _capabilityAdmin(context),
+                      events: scope.gateway.events,
+                    ),
                   ),
                 ),
                 NgRow(
@@ -328,6 +336,7 @@ class NgMorePage extends StatelessWidget {
                   onTap: () => push(
                     CronScreen(
                       connection: conn,
+                      events: scope.gateway.events,
                       onOpenSession: (session) {
                         if (!context.mounted ||
                             !identical(

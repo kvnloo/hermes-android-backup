@@ -18215,4 +18215,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Este servidor Hermes no admite cambiar los ajustes de la sala desde Ares.';
+
+  @override
+  String get ng_h1ev_restoring_history => 'Restaurando el historial del chat…';
+
+  @override
+  String get ng_h1ev_restore_history_failed =>
+      'No se pudo restaurar el historial del chat.';
 }

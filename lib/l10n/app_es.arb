@@ -8001,5 +8001,7 @@
   "ng_room_disband_confirm_body": "Esto es permanente y no se puede deshacer. Se detendrá cualquier trabajo en curso en esta sala.",
   "ng_room_disbanded": "Sala disuelta.",
   "ng_room_options": "Opciones para {name}",
-  "ng_room_no_server_settings": "Este servidor Hermes no admite cambiar los ajustes de la sala desde Ares."
+  "ng_room_no_server_settings": "Este servidor Hermes no admite cambiar los ajustes de la sala desde Ares.",
+  "ng_h1ev_restoring_history": "Restaurando el historial del chat…",
+  "ng_h1ev_restore_history_failed": "No se pudo restaurar el historial del chat."
 }

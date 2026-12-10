@@ -8001,5 +8001,7 @@
   "ng_room_disband_confirm_body": "이 작업은 영구적이며 되돌릴 수 없습니다. 이 룸에서 실행 중인 작업은 모두 중지됩니다.",
   "ng_room_disbanded": "룸이 해산되었습니다.",
   "ng_room_options": "{name} 옵션",
-  "ng_room_no_server_settings": "이 Hermes 서버는 Ares에서 룸 설정 변경을 지원하지 않습니다."
+  "ng_room_no_server_settings": "이 Hermes 서버는 Ares에서 룸 설정 변경을 지원하지 않습니다.",
+  "ng_h1ev_restoring_history": "채팅 기록을 복원하는 중…",
+  "ng_h1ev_restore_history_failed": "채팅 기록을 복원하지 못했습니다."
 }

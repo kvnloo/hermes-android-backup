@@ -17442,4 +17442,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'この Hermes サーバーは Ares からのルーム設定の変更に対応していません。';
+
+  @override
+  String get ng_h1ev_restoring_history => 'チャット履歴を復元しています…';
+
+  @override
+  String get ng_h1ev_restore_history_failed => 'チャット履歴を復元できませんでした。';
 }

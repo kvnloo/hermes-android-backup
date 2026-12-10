@@ -8947,5 +8947,7 @@
   "ng_room_disband_confirm_body": "هذا الإجراء نهائي ولا يمكن التراجع عنه. سيتم إيقاف أي عمل جارٍ في هذه الغرفة.",
   "ng_room_disbanded": "تم حلّ الغرفة.",
   "ng_room_options": "خيارات {name}",
-  "ng_room_no_server_settings": "لا يدعم خادم Hermes هذا تغيير إعدادات الغرفة من Ares."
+  "ng_room_no_server_settings": "لا يدعم خادم Hermes هذا تغيير إعدادات الغرفة من Ares.",
+  "ng_h1ev_restoring_history": "جارٍ استعادة سجل المحادثة…",
+  "ng_h1ev_restore_history_failed": "تعذّرت استعادة سجل المحادثة."
 }

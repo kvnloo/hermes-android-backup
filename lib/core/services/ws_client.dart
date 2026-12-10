@@ -20,6 +20,7 @@ import '../models/slash_command.dart';
 import 'canonical_wire.dart';
 import 'gateway_headers.dart';
 import 'hermes_sign_in.dart';
+import 'live_change_refresher.dart';
 import 'phone_use_platform.dart';
 import 'tls_client_factory.dart';
 import '../history/canonical_rewind.dart';
@@ -1259,6 +1260,37 @@ class WsClient {
       event.envelope['execution_generation'],
     );
     _sessionRevisions.noteEvent(event.type, event.sessionId, event.data);
+    if (event.type == 'approval.cancelled') {
+      final cancelled = ApprovalCancelledEvent.fromEvent(event);
+      if (cancelled != null && sessionAuthority) {
+        _canonical.cancelApprovals(
+          sessionId: cancelled.sessionId,
+          requestIds: cancelled.requestIds,
+        );
+      }
+      _dispatchToListeners(event);
+      return;
+    }
+    if (event.type == 'session.reclaimed') {
+      final reclaimed = SessionReclaimedEvent.fromEvent(event);
+      if (reclaimed != null && reclaimed.sessionId.isNotEmpty) {
+        final runtimeId = reclaimed.sessionId;
+        _executionGenerations.remove(runtimeId);
+        _sessionRevisions.forget(runtimeId);
+        if (sessionAuthority) {
+          _canonical.clearSession(runtimeId);
+        }
+        final before = _workspaceBindings.length;
+        _workspaceBindings.removeWhere(
+          (_, binding) => binding.runtimeId == runtimeId,
+        );
+        if (_workspaceBindings.length != before) {
+          _notifyWorkspaceBindings();
+        }
+      }
+      _dispatchToListeners(event);
+      return;
+    }
     if (sessionAuthority) {
       final canonical = _canonical;
       canonical.noteEvent(event.type, event.sessionId, event.data);

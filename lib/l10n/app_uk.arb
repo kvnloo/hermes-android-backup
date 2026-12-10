@@ -8117,5 +8117,7 @@
   "ng_room_disband_confirm_body": "Цю дію неможливо скасувати. Усю поточну роботу в цій кімнаті буде зупинено.",
   "ng_room_disbanded": "Кімнату розпущено.",
   "ng_room_options": "Параметри для «{name}»",
-  "ng_room_no_server_settings": "Цей сервер Hermes не підтримує зміну налаштувань кімнати з Ares."
+  "ng_room_no_server_settings": "Цей сервер Hermes не підтримує зміну налаштувань кімнати з Ares.",
+  "ng_h1ev_restoring_history": "Відновлення історії чату…",
+  "ng_h1ev_restore_history_failed": "Не вдалося відновити історію чату."
 }

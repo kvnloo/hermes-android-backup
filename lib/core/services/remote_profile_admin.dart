@@ -172,6 +172,17 @@ class RemoteProfileAdmin {
     _target.checkCurrent();
   }
 
+  /// Observes gateway-pushed change events (such as `platforms.changed` and
+  /// `pairing.changed`) on the already-connected profile socket while this
+  /// admin handle remains current. Never dials a new socket.
+  void Function() watchEvents(
+    Set<String> types,
+    void Function(StreamEvent event) onEvent,
+  ) => _target.watchGatewayEvents(types, (event) {
+    if (!roster.target.isCurrent || !_target.isCurrent) return;
+    onEvent(event);
+  });
+
   Future<Map> _request(
     ProfileDashboardOp op, {
     String? key,

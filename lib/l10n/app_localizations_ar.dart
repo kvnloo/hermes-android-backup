@@ -17945,4 +17945,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'لا يدعم خادم Hermes هذا تغيير إعدادات الغرفة من Ares.';
+
+  @override
+  String get ng_h1ev_restoring_history => 'جارٍ استعادة سجل المحادثة…';
+
+  @override
+  String get ng_h1ev_restore_history_failed => 'تعذّرت استعادة سجل المحادثة.';
 }
