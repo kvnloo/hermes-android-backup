@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:markdown/markdown.dart' as md;
 
 import '../../core/agent_browser/agent_browser_annotate_models.dart';
 import '../../core/agent_browser/agent_browser_platform.dart';
@@ -25,6 +26,7 @@ import '../../core/preview/chat_preview.dart';
 import '../../core/render/render_scope.dart';
 import '../../core/capabilities/capability_admin.dart';
 import '../../core/render/catalog_install.dart';
+import '../../core/render/latex_math.dart';
 import '../../core/render/rich_transcript.dart';
 import '../../core/render/setup_beat.dart';
 import '../../core/screens/workspace_workers_screen.dart';
@@ -518,6 +520,134 @@ class _NgChatViewState extends State<NgChatView>
   final _focus = FocusNode();
   final _reader = GlobalKey<TranscriptReaderState>();
   final _scroll = ScrollController();
+  final _transcriptViewport = GlobalKey();
+  final _transcriptRows = <String, GlobalKey>{};
+  bool _followReply = true;
+  bool _transcriptFramePending = false;
+  bool _preservingTranscript = false;
+  int _transcriptNavigation = 0;
+  String? _lastAnchorTailKey;
+  int _lastAnchorTailSize = 0;
+
+  static int _itemTailSize(NgItem item) => switch (item) {
+    NgAssistantItem() =>
+      item.text.length + item.reasoning.length + item.tools.length,
+    NgUserItem() => item.text.length,
+    NgNoticeItem() => item.text.length,
+    _ => 0,
+  };
+
+  void _pauseReplyFollowing() {
+    _followReply = false;
+    _transcriptNavigation++;
+  }
+
+  void _alignReplyStart() {
+    if (!_scroll.hasClients || chat.items.isEmpty) return;
+    final row = _transcriptRows[chat.items.last.key]?.currentContext
+        ?.findRenderObject();
+    final viewport = _transcriptViewport.currentContext?.findRenderObject();
+    if (row is! RenderBox ||
+        viewport is! RenderBox ||
+        !row.attached ||
+        !viewport.attached ||
+        !row.hasSize ||
+        !viewport.hasSize) {
+      return;
+    }
+    final overflow =
+        viewport.localToGlobal(Offset.zero).dy +
+        12 -
+        row.localToGlobal(Offset.zero).dy;
+    final position = _scroll.position;
+    final target = (position.pixels + overflow)
+        .clamp(position.minScrollExtent, position.maxScrollExtent)
+        .toDouble();
+    if ((target - position.pixels).abs() > 0.5) _scroll.jumpTo(target);
+  }
+
+  /// Reverse lists anchor a growing row's bottom. Keep its start, or the
+  /// reader's visible passage, in place instead of following streamed text.
+  void _queueTranscriptAnchor() {
+    if (_transcriptFramePending || _preservingTranscript) return;
+    final tail = chat.items.lastOrNull;
+    final tailKey = tail?.key;
+    final tailSize = tail == null ? 0 : _itemTailSize(tail);
+    final tailGrew =
+        tailKey != null &&
+        (tailKey != _lastAnchorTailKey || tailSize > _lastAnchorTailSize);
+    _lastAnchorTailKey = tailKey;
+    _lastAnchorTailSize = tailSize;
+    _transcriptFramePending = true;
+    final owner = chat;
+    final navigation = _transcriptNavigation;
+    final viewport = _transcriptViewport.currentContext?.findRenderObject();
+    final top = viewport is RenderBox && viewport.attached && viewport.hasSize
+        ? viewport.localToGlobal(Offset.zero).dy
+        : 0.0;
+    final anchors = <({String id, GlobalKey key, double top})>[
+      for (final entry in _transcriptRows.entries)
+        if (entry.value.currentContext?.findRenderObject()
+            case final RenderBox box)
+          if (box.attached && box.hasSize)
+            (
+              id: entry.key,
+              key: entry.value,
+              top: box.localToGlobal(Offset.zero).dy,
+            ),
+    ]..sort((a, b) => (a.top - top).abs().compareTo((b.top - top).abs()));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _transcriptFramePending = false;
+      if (!mounted || owner != chat || navigation != _transcriptNavigation) {
+        return;
+      }
+      if (!_scroll.hasClients || chat.items.isEmpty) return;
+      if (_followReply) {
+        if (chat.viewingHistoryWindow) return;
+        if (_transcriptRows[chat.items.last.key]?.currentContext != null) {
+          _alignReplyStart();
+          return;
+        }
+        _scroll.jumpTo(0);
+        // A new tail may be outside the old reading position's lazy window.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted &&
+              owner == chat &&
+              navigation == _transcriptNavigation &&
+              _followReply &&
+              !chat.viewingHistoryWindow) {
+            _alignReplyStart();
+          }
+        });
+        WidgetsBinding.instance.scheduleFrame();
+        return;
+      }
+      for (final anchor in anchors) {
+        final row = anchor.key.currentContext?.findRenderObject();
+        if (row is! RenderBox || !row.attached || !row.hasSize) continue;
+        final delta = anchor.top - row.localToGlobal(Offset.zero).dy;
+        final position = _scroll.position;
+        final target = (position.pixels + delta)
+            .clamp(position.minScrollExtent, position.maxScrollExtent)
+            .toDouble();
+        if ((target - position.pixels).abs() > 0.5) _scroll.jumpTo(target);
+        return;
+      }
+      // A large, non-streamed reply can evict every old visible row. Reuse
+      // the reader's bounded lazy seek rather than estimating row heights.
+      if (!tailGrew) return;
+      final anchor = anchors.firstOrNull;
+      final reader = _reader.currentState;
+      if (anchor != null && reader != null) {
+        _preservingTranscript = true;
+        unawaited(
+          reader
+              .preserveEntry(anchor.id, anchor.top)
+              .whenComplete(() => _preservingTranscript = false),
+        );
+      }
+    });
+  }
 
   /// Files picked for the next message.
   final List<AttachmentDraft> _drafts = [];
@@ -745,6 +875,10 @@ class _NgChatViewState extends State<NgChatView>
   @override
   void initState() {
     super.initState();
+    _lastAnchorTailKey = chat.items.lastOrNull?.key;
+    _lastAnchorTailSize = chat.items.lastOrNull == null
+        ? 0
+        : _itemTailSize(chat.items.lastOrNull!);
     _input.sessionLabelResolver = _resolveSessionLabel;
     WidgetsBinding.instance.addObserver(this);
     CompanionDraft.pending.addListener(_applyCompanionDraft);
@@ -916,6 +1050,13 @@ class _NgChatViewState extends State<NgChatView>
   void didUpdateWidget(covariant NgChatView old) {
     super.didUpdateWidget(old);
     if (old.chat != chat) {
+      _pauseReplyFollowing();
+      _followReply = true;
+      _transcriptRows.clear();
+      _lastAnchorTailKey = chat.items.lastOrNull?.key;
+      _lastAnchorTailSize = chat.items.lastOrNull == null
+          ? 0
+          : _itemTailSize(chat.items.lastOrNull!);
       _transcriptSelection.clear();
       _showSessionFiles = false;
       _preview.close();
@@ -1347,6 +1488,7 @@ class _NgChatViewState extends State<NgChatView>
 
   void _onChat() {
     if (!mounted) return;
+    _queueTranscriptAnchor();
     _wake.bindSessionId(chat.storedId ?? chat.runtimeId);
     // A link for this already-open chat (main page offers it here).
     final offered = chat.consumeInitialText();
@@ -2028,6 +2170,7 @@ class _NgChatViewState extends State<NgChatView>
       _input.clear();
       setState(_drafts.clear);
       // A refused prompt keeps its files on the message for Retry.
+      _followReply = true;
       await chat.send(text, attachments: drafts, composerImageText: raw);
       return;
     }
@@ -2057,15 +2200,18 @@ class _NgChatViewState extends State<NgChatView>
       _input.clear();
       switch (choice) {
         case 'steer':
+          _followReply = true;
           await chat.steer(text);
         case 'queue':
           chat.enqueue(text);
         case 'stop':
+          _followReply = true;
           await chat.stopAndSend(text);
       }
       return;
     }
     _input.clear();
+    _followReply = true;
     await chat.send(text);
   }
 
@@ -3778,6 +3924,7 @@ class _NgChatViewState extends State<NgChatView>
   /// the prompt comes back to an empty composer so the person can send it
   /// deliberately, and newer typing is never replaced.
   Future<void> _retry() async {
+    _followReply = true;
     final owner = chat;
     final last = owner.items
         .whereType<NgUserItem>()
@@ -4142,6 +4289,8 @@ class _NgChatViewState extends State<NgChatView>
       );
     }
     final items = chat.items;
+    final itemKeys = items.map((i) => i.key).toSet();
+    _transcriptRows.removeWhere((key, _) => !itemKeys.contains(key));
     final lastUserIndex = items.lastIndexWhere((i) => i is NgUserItem);
     final lead = chat.running ? 1 : 0;
     final older = chat.hasOlder || chat.loadingOlder ? 1 : 0;
@@ -4163,9 +4312,16 @@ class _NgChatViewState extends State<NgChatView>
       owner: chat,
       scroll: _scroll,
       reverse: true,
-      onLatest: chat.viewingHistoryWindow
-          ? () => unawaited(chat.returnToLatest())
-          : null,
+      onNavigate: _pauseReplyFollowing,
+      onLatest: () {
+        _pauseReplyFollowing();
+        _followReply = true;
+        if (chat.viewingHistoryWindow) {
+          unawaited(chat.returnToLatest());
+        } else if (_scroll.hasClients) {
+          _scroll.jumpTo(_scroll.position.minScrollExtent);
+        }
+      },
       timelineEntries: () => [
         for (final entry in chat.timelinePrompts)
           (loadedId: entry.itemKey, rowId: entry.rowId, preview: entry.preview),
@@ -4231,35 +4387,58 @@ class _NgChatViewState extends State<NgChatView>
                 loadingRowId: chat.jumpingToRowId,
                 onJump: (entry) => unawaited(_jumpToTimelinePrompt(entry)),
               ),
-              child: ListView.builder(
-                key: const ValueKey('ng-transcript'),
-                controller: _scroll,
-                reverse: true,
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                itemCount: items.length + lead + older,
-                findChildIndexCallback: (key) => indexOf[key],
-                itemBuilder: (context, index) {
-                  if (chat.running && index == 0) return _statusLine(c);
-                  if (older == 1 && index == items.length + lead) {
-                    return const Padding(
-                      key: ValueKey('ng-loading-older'),
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Center(
-                        child: SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    );
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification.depth != 0) return false;
+                  if (notification is ScrollStartNotification &&
+                          notification.dragDetails != null ||
+                      notification is ScrollUpdateNotification &&
+                          notification.dragDetails != null ||
+                      notification is UserScrollNotification &&
+                          notification.direction != ScrollDirection.idle) {
+                    _pauseReplyFollowing();
                   }
-                  final i = items.length - 1 - (index - lead);
-                  final item = items[i];
-                  return KeyedSubtree(
-                    key: ValueKey(item.key),
-                    child: _row(c, item, i, lastUserIndex),
-                  );
+                  return false;
                 },
+                child: SizedBox(
+                  key: _transcriptViewport,
+                  child: ListView.builder(
+                    key: const ValueKey('ng-transcript'),
+                    controller: _scroll,
+                    reverse: true,
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    itemCount: items.length + lead + older,
+                    findChildIndexCallback: (key) => indexOf[key],
+                    itemBuilder: (context, index) {
+                      if (chat.running && index == 0) return _statusLine(c);
+                      if (older == 1 && index == items.length + lead) {
+                        return const Padding(
+                          key: ValueKey('ng-loading-older'),
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Center(
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                        );
+                      }
+                      final i = items.length - 1 - (index - lead);
+                      final item = items[i];
+                      return KeyedSubtree(
+                        key: ValueKey(item.key),
+                        child: SizedBox(
+                          key: _transcriptRows.putIfAbsent(
+                            item.key,
+                            GlobalKey.new,
+                          ),
+                          child: _row(c, item, i, lastUserIndex),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
           ),
@@ -4269,6 +4448,7 @@ class _NgChatViewState extends State<NgChatView>
   }
 
   Future<void> _jumpToTimelinePrompt(NgTimelinePrompt entry) async {
+    _pauseReplyFollowing();
     final key = await chat.jumpToTimelinePrompt(entry);
     if (!mounted) return;
     if (key == null) {
@@ -4288,6 +4468,8 @@ class _NgChatViewState extends State<NgChatView>
 
   Widget _row(NgColors c, NgItem item, int i, int lastUserIndex) {
     final items = chat.items;
+    final itemKeys = items.map((i) => i.key).toSet();
+    _transcriptRows.removeWhere((key, _) => !itemKeys.contains(key));
     return switch (item) {
       NgUserItem() => _UserBubble(
         item: item,
@@ -4312,6 +4494,7 @@ class _NgChatViewState extends State<NgChatView>
         children: [
           _AssistantBlock(
             item: item,
+            onOpenSessionId: widget.onOpenSessionId,
             files: _filesClient,
             filesIdentity: (NgScope.of(context).gateway, chat.storedId),
             last: i == items.length - 1,
@@ -5462,9 +5645,66 @@ List<String> ngMarkdownChunks(String text, {int target = 1500}) {
   return out;
 }
 
+final _sessionIdPattern = RegExp(r'^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$');
+
+bool _validSessionId(String id) =>
+    id.length <= 128 && _sessionIdPattern.hasMatch(id);
+
+class _SessionChipSyntax extends md.InlineSyntax {
+  _SessionChipSyntax()
+    : super(r'@session:([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)');
+
+  @override
+  bool tryMatch(md.InlineParser parser, [int? startMatchPos]) {
+    startMatchPos ??= parser.pos;
+    final match = pattern.matchAsPrefix(parser.source, startMatchPos);
+    if (match == null) return false;
+    final id = match[1]!;
+    if (!_validSessionId(id) ||
+        (match.start > 0 &&
+            RegExp(r'[A-Za-z0-9_@]').hasMatch(parser.source[match.start - 1]))) {
+      return false;
+    }
+    parser.writeText();
+    parser.addNode(
+      md.Element.text('a', match[0]!)
+        ..attributes['href'] = 'conduit://session/$id',
+    );
+    parser.consume(match[0]!.length);
+    return true;
+  }
+
+  @override
+  bool onMatch(md.InlineParser parser, Match match) => true;
+}
+
+({String id, String? profile})? _sessionLink(String? href) {
+  if (href == null ||
+      !RegExp(r'^conduit://session/[A-Za-z0-9._-]+(?:\?|$)').hasMatch(href)) {
+    return null;
+  }
+  final uri = Uri.tryParse(href);
+  if (uri == null ||
+      uri.scheme != 'conduit' ||
+      uri.host != 'session' ||
+      uri.userInfo.isNotEmpty ||
+      uri.hasPort ||
+      uri.hasFragment ||
+      uri.pathSegments.length != 1 ||
+      !_validSessionId(uri.pathSegments.single) ||
+      uri.queryParametersAll.keys.any((key) => key != 'profile') ||
+      (uri.queryParametersAll['profile']?.length ?? 0) > 1) {
+    return null;
+  }
+  final profile = uri.queryParameters['profile'];
+  if (profile != null && !_validSessionId(profile)) return null;
+  return (id: uri.pathSegments.single, profile: profile);
+}
+
 class _AssistantBlock extends StatefulWidget {
   const _AssistantBlock({
     required this.item,
+    this.onOpenSessionId,
     required this.last,
     required this.files,
     required this.filesIdentity,
@@ -5482,6 +5722,7 @@ class _AssistantBlock extends StatefulWidget {
   final GenuiMarkdownReader? readBoardMarkdown;
   final Future<void> Function(String prompt)? onIntent;
   final NgAssistantItem item;
+  final void Function(String sessionId, {String? title})? onOpenSessionId;
 
   /// Opens a files client for this chat, for `MEDIA:` deliveries.
   final RemoteFilesDataSource Function() files;
@@ -5539,6 +5780,12 @@ class _AssistantBlockState extends State<_AssistantBlock> {
     final used = <String>{};
     Widget parse(String text) => MarkdownBody(
       data: text,
+      blockSyntaxes: latexMarkdownBlockSyntaxes(),
+      inlineSyntaxes: [
+        _SessionChipSyntax(),
+        ...latexMarkdownInlineSyntaxes(),
+      ],
+      builders: latexMarkdownBuilders(),
       // Plain text inside the reply's one SelectionArea so a drag can run
       // across paragraphs and code fences; a SelectableText here would be
       // its own island and confine the selection to a single block.
@@ -5558,6 +5805,48 @@ class _AssistantBlockState extends State<_AssistantBlock> {
       ),
       onTapLink: (_, href, _) {
         if (_openDelivered(href)) return;
+        final target = _sessionLink(href);
+        if (target != null) {
+          final scope = NgScope.of(context);
+          final currentProfile = scope.gateway.profile;
+          final profile = target.profile ?? currentProfile;
+          if (profile == currentProfile) {
+            final open = widget.onOpenSessionId;
+            if (open != null) {
+              open(target.id);
+              return;
+            }
+          }
+          unawaited(
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => NgScope(
+                  connManager: scope.connManager,
+                  gateway: scope.gateway,
+                  connections: scope.connections,
+                  switchTo: scope.switchTo,
+                  addGateway: scope.addGateway,
+                  signOut: scope.signOut,
+                  reload: scope.reload,
+                  signInAgain: scope.signInAgain,
+                  switchServerProfile: scope.switchServerProfile,
+                  testProfileLoader: scope.testProfileLoader,
+                  onTurnActivityChanged: scope.onTurnActivityChanged,
+                  localRuntime: scope.localRuntime,
+                  useLocalConnection: scope.useLocalConnection,
+                  child: BotChatPage(
+                    connection: scope.connection,
+                    storedId: target.id,
+                    title: target.id,
+                    profile: profile ?? '',
+                    reportActivity: false,
+                  ),
+                ),
+              ),
+            ),
+          );
+          return;
+        }
         // Web links only: handing any other scheme to the system makes
         // Windows offer the Store ("get an app to open this link").
         unawaited(openMarkdownWebLink(context, href));
