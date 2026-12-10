@@ -18480,4 +18480,81 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_h1ad_hub_error_preview_missing =>
       'No se devolvió la vista previa de la habilidad.';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => 'Editar configuración';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'Configuración de MCP';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'Edita la sección mcp_servers de config.yaml. Los servidores proporcionados por complementos se gestionan por separado.';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => 'Cargando configuración...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => 'Guardar';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => 'Guardando...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title =>
+      '¿Descartar cambios sin guardar?';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body =>
+      'No se han guardado tus cambios en la configuración de MCP.';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => 'Seguir editando';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => 'Descartar';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return 'JSON no válido en la línea $line, columna $column: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object =>
+      'La configuración debe ser un objeto JSON.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      'Incluye la entrada del servidor dentro de mcpServers con un nombre de servidor.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers debe ser un objeto JSON que asigne nombres de servidor a sus configuraciones.';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty =>
+      'Cada servidor MCP debe tener un nombre no vacío.';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return 'El servidor \'$name\' debe ser un objeto JSON.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return 'Algunos valores de credenciales se ocultaron al cargar ($fields). Sustituye cada valor oculto por el secreto real o por una referencia de variable de entorno antes de guardar.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return 'No se pueden guardar valores de credenciales ocultos ($fields). Sustitúyelos por el secreto real o por una referencia de variable de entorno.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved =>
+      'No se guardó la configuración de MCP.';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      'No se pueden guardar valores de credenciales ocultos. Sustitúyelos por el secreto real o por una referencia de variable de entorno.';
 }

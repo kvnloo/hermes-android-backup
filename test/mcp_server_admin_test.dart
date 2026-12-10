@@ -17,6 +17,11 @@ import 'package:hermes_android/nextgen/theme/nextgen_theme.dart';
 // - DashboardOAuthFlow.snapshot(): tools/mcp/auth/flows.py:175-186
 // - PUT /api/mcp/servers/{name}/tools: hermes_cli/web_routers/mcp.py:376-393,
 //   MCPServerToolsUpdate in hermes_cli/web_models.py:419-422
+// - GET /api/config?include_defaults=false: hermes_cli/web_routers/config_env.py:82-93
+//   (read_raw_config) and apps/desktop/src/lib/mcp-servers.ts:73-83 (getServers)
+// - PUT /api/mcp/servers: hermes_cli/web_routers/mcp.py:143-163,
+//   MCPServersReplace in hermes_cli/web_models.py:410-413,
+//   apps/desktop/src/app/capabilities/mcp/mcp-doc.ts:5-27
 
 const _serversFixture = {
   'servers': [
@@ -349,6 +354,212 @@ void main() {
             <String, Object?>{},
           ],
         ]);
+      },
+    );
+
+    test(
+      'GET /api/config?include_defaults=false and PUT /api/mcp/servers pin raw config wire shapes',
+      () async {
+        // Contract: hermes_cli/web_routers/config_env.py:82-93,
+        // hermes_cli/web_routers/mcp.py:143-163,
+        // MCPServersReplace in hermes_cli/web_models.py:410-413
+        final calls = <List<Object?>>[];
+        final admin = CapabilityAdmin(
+          profile: 'work',
+          rest: (method, path, {query, body, timeout}) async {
+            calls.add([method, path, query, body]);
+            if (method == 'GET' && path == 'config') {
+              return CapabilityResponse(
+                200,
+                jsonEncode({
+                  'model': 'openai/gpt-5',
+                  'mcp_servers': {
+                    'linear': {
+                      'url': 'https://mcp.linear.app/mcp',
+                      'headers': {
+                        'Authorization': r'Bearer ${MCP_LINEAR_API_KEY}',
+                      },
+                    },
+                    'broken-null-entry': null,
+                  },
+                }),
+              );
+            }
+            if (method == 'PUT' && path == 'mcp/servers') {
+              return const CapabilityResponse(200, '{"ok":true}');
+            }
+            return const CapabilityResponse(500, '{}');
+          },
+        );
+
+        final doc = await admin.mcpServersConfig();
+        expect(doc.redactedPaths, isEmpty);
+        expect(doc.servers.keys, ['linear']);
+        expect(
+          (doc.servers['linear']!['headers']! as Map)['Authorization'],
+          r'Bearer ${MCP_LINEAR_API_KEY}',
+        );
+
+        await admin.replaceMcpServers(doc.servers);
+
+        expect(calls, [
+          [
+            'GET',
+            'config',
+            {'include_defaults': 'false', 'profile': 'work'},
+            null,
+          ],
+          [
+            'PUT',
+            'mcp/servers',
+            {'profile': 'work'},
+            {
+              'servers': {
+                'linear': {
+                  'url': 'https://mcp.linear.app/mcp',
+                  'headers': {'Authorization': r'Bearer ${MCP_LINEAR_API_KEY}'},
+                },
+              },
+            },
+          ],
+        ]);
+      },
+    );
+
+    test(
+      'parseMcpServersJson validates JSON with line/column, wrapper shapes and normalisation',
+      () {
+        // Contract: apps/desktop/src/app/capabilities/mcp/mcp-doc.ts:5-27,
+        // apps/desktop/src/lib/mcp-servers.ts:16-24
+        final wrapped = parseMcpServersJson(
+          '{"mcpServers":{"fs":{"command":"npx","type":"stdio"}}}',
+        );
+        expect(wrapped['fs'], {'command': 'npx', 'transport': 'stdio'});
+
+        final snake = parseMcpServersJson(
+          '{"mcp_servers":{"remote":{"url":"https://example.com/mcp"}}}',
+        );
+        expect(snake['remote'], {'url': 'https://example.com/mcp'});
+
+        final bare = parseMcpServersJson(
+          '{"remote":{"url":"https://example.com/mcp"}}',
+        );
+        expect(bare['remote'], {'url': 'https://example.com/mcp'});
+
+        expect(
+          () => parseMcpServersJson('{\n  "mcpServers": {\n    "a": \n  }\n}'),
+          throwsA(
+            isA<McpConfigParseException>()
+                .having(
+                  (e) => e.kind,
+                  'kind',
+                  McpConfigParseErrorKind.syntaxError,
+                )
+                .having((e) => e.line, 'line', 4)
+                .having((e) => e.column, 'column', 3),
+          ),
+        );
+
+        expect(
+          () => parseMcpServersJson('["not-an-object"]'),
+          throwsA(
+            isA<McpConfigParseException>().having(
+              (e) => e.kind,
+              'kind',
+              McpConfigParseErrorKind.rootNotObject,
+            ),
+          ),
+        );
+
+        expect(
+          () => parseMcpServersJson('{"command":"npx"}'),
+          throwsA(
+            isA<McpConfigParseException>().having(
+              (e) => e.kind,
+              'kind',
+              McpConfigParseErrorKind.unwrappedSingleServer,
+            ),
+          ),
+        );
+
+        expect(
+          () => parseMcpServersJson('{"mcpServers":[]}'),
+          throwsA(
+            isA<McpConfigParseException>().having(
+              (e) => e.kind,
+              'kind',
+              McpConfigParseErrorKind.wrapperNotObject,
+            ),
+          ),
+        );
+
+        expect(
+          () => parseMcpServersJson('{"mcpServers":{"bad":"not-an-object"}}'),
+          throwsA(
+            isA<McpConfigParseException>()
+                .having(
+                  (e) => e.kind,
+                  'kind',
+                  McpConfigParseErrorKind.entryNotObject,
+                )
+                .having((e) => e.detail, 'detail', 'bad'),
+          ),
+        );
+      },
+    );
+
+    test(
+      'redacted credential markers are detected and refused before PUT /api/mcp/servers',
+      () async {
+        // Contract: hermes_cli/web_routers/_common.py:169-180,
+        // hermes_cli/config_credential_values.py:176-199
+        var sentPut = false;
+        final admin = CapabilityAdmin(
+          rest: (method, path, {query, body, timeout}) async {
+            if (method == 'PUT') sentPut = true;
+            return const CapabilityResponse(200, '{"ok":true}');
+          },
+        );
+
+        final paths = findRedactedMcpCredentialPaths({
+          'srv': {
+            'command': 'npx',
+            'env': {
+              'API_KEY': '«redacted:sk-1...7890»',
+              'TOKEN': '***',
+              'LEGACY': 'sk-1...7890',
+              'SAFE_REF': r'${MCP_SRV_API_KEY}',
+              'NORMAL': 'production',
+            },
+            'headers': {'Authorization': 'Bearer ***'},
+          },
+        });
+        expect(
+          paths,
+          unorderedEquals([
+            'srv.env.API_KEY',
+            'srv.env.TOKEN',
+            'srv.env.LEGACY',
+            'srv.headers.Authorization',
+          ]),
+        );
+
+        await expectLater(
+          admin.replaceMcpServers({
+            'srv': {
+              'command': 'npx',
+              'env': {'API_KEY': '«redacted:sk-1...7890»'},
+            },
+          }),
+          throwsA(
+            isA<CapabilityException>().having(
+              (e) => e.reason,
+              'reason',
+              CapabilityFailure.redactedMcpCredentials,
+            ),
+          ),
+        );
+        expect(sentPut, isFalse);
       },
     );
   });
@@ -693,5 +904,365 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('linear'), findsOneWidget);
     });
+
+    testWidgets(
+      'raw MCP config editor validates locally with line/column, shows server errors verbatim, saves and refreshes',
+      (tester) async {
+        final rawServers = <String, Map<String, Object?>>{
+          'linear': {'url': 'https://mcp.linear.app/mcp', 'auth': 'oauth'},
+        };
+        final listServers = <Map<String, Object?>>[
+          {
+            'name': 'linear',
+            'transport': 'http',
+            'url': 'https://mcp.linear.app/mcp',
+            'auth': 'oauth',
+            'enabled': true,
+            'source': 'config',
+          },
+        ];
+        final puts = <Object?>[];
+        var serverErrorOnNextPut = false;
+
+        final admin = CapabilityAdmin(
+          rest: (method, path, {query, body, timeout}) async {
+            if (method == 'GET' && path == 'mcp/servers') {
+              return CapabilityResponse(
+                200,
+                jsonEncode({'servers': listServers}),
+              );
+            }
+            if (method == 'GET' && path == 'config') {
+              return CapabilityResponse(
+                200,
+                jsonEncode({'mcp_servers': rawServers}),
+              );
+            }
+            if (method == 'PUT' && path == 'mcp/servers') {
+              puts.add(body);
+              if (serverErrorOnNextPut) {
+                serverErrorOnNextPut = false;
+                return const CapabilityResponse(
+                  400,
+                  '{"detail":"Server \'plugin-srv\' is provided by plugin \'example-plugin\' and cannot be modified"}',
+                );
+              }
+              final next = (body! as Map)['servers']! as Map;
+              rawServers
+                ..clear()
+                ..addAll({
+                  for (final e in next.entries)
+                    '${e.key}': Map<String, Object?>.from(e.value as Map),
+                });
+              listServers
+                ..clear()
+                ..addAll([
+                  for (final e in rawServers.entries)
+                    {
+                      'name': e.key,
+                      'transport': e.value['url'] != null ? 'http' : 'stdio',
+                      'url': e.value['url'],
+                      'command': e.value['command'],
+                      'enabled': true,
+                      'source': 'config',
+                    },
+                ]);
+              return const CapabilityResponse(200, '{"ok":true}');
+            }
+            return const CapabilityResponse(200, '[]');
+          },
+        );
+
+        await tester.pumpWidget(wrap(admin));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Connectors'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('mcp-edit-config')));
+        await tester.pumpAndSettle();
+
+        // Save button is disabled until an edit is made.
+        final saveBtn = tester.widget<FilledButton>(
+          find.byKey(const Key('mcp-config-save')),
+        );
+        expect(saveBtn.onPressed, isNull);
+
+        // Invalid JSON shows line and column error and sends nothing.
+        await tester.enterText(
+          find.byKey(const Key('mcp-config-editor')),
+          '{\n  "mcpServers": {\n    "broken": \n  }\n}',
+        );
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('mcp-config-save')));
+        await tester.pumpAndSettle();
+
+        expect(puts, isEmpty);
+        expect(find.byKey(const Key('mcp-config-error')), findsOneWidget);
+        expect(find.textContaining('line 4, column 3'), findsOneWidget);
+
+        // Server 400 validation error is shown verbatim next to the editor.
+        serverErrorOnNextPut = true;
+        await tester.enterText(
+          find.byKey(const Key('mcp-config-editor')),
+          jsonEncode({
+            'mcpServers': {
+              'plugin-srv': {'url': 'https://plugin.example/mcp'},
+            },
+          }),
+        );
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('mcp-config-save')));
+        await tester.pumpAndSettle();
+
+        expect(puts, hasLength(1));
+        expect(
+          find.textContaining(
+            "Server 'plugin-srv' is provided by plugin 'example-plugin' and cannot be modified",
+          ),
+          findsOneWidget,
+        );
+
+        // Valid save sends PUT /api/mcp/servers, closes editor, and re-reads list.
+        await tester.enterText(
+          find.byKey(const Key('mcp-config-editor')),
+          jsonEncode({
+            'mcpServers': {
+              'docs': {
+                'command': 'npx',
+                'args': ['-y', 'docs-mcp'],
+              },
+            },
+          }),
+        );
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('mcp-config-save')));
+        await tester.pumpAndSettle();
+
+        expect(puts, hasLength(2));
+        expect(puts.last, {
+          'servers': {
+            'docs': {
+              'command': 'npx',
+              'args': ['-y', 'docs-mcp'],
+            },
+          },
+        });
+        expect(find.text('docs'), findsOneWidget);
+        expect(find.text('linear'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'raw MCP config editor warns on redacted values, refuses saving markers, and warns before discarding edits',
+      (tester) async {
+        var putCount = 0;
+        final admin = CapabilityAdmin(
+          rest: (method, path, {query, body, timeout}) async {
+            if (method == 'GET' && path == 'mcp/servers') {
+              return CapabilityResponse(200, jsonEncode(_serversFixture));
+            }
+            if (method == 'GET' && path == 'config') {
+              return CapabilityResponse(
+                200,
+                jsonEncode({
+                  'mcp_servers': {
+                    'secret-srv': {
+                      'command': 'npx',
+                      'env': {'API_KEY': '«redacted:sk-1...7890»'},
+                    },
+                  },
+                }),
+              );
+            }
+            if (method == 'PUT' && path == 'mcp/servers') {
+              putCount++;
+              return const CapabilityResponse(200, '{"ok":true}');
+            }
+            return const CapabilityResponse(200, '[]');
+          },
+        );
+
+        await tester.pumpWidget(wrap(admin));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Connectors'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('mcp-edit-config')));
+        await tester.pumpAndSettle();
+
+        // Warning banner displayed for redacted value on read.
+        expect(
+          find.byKey(const Key('mcp-config-redacted-warning')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('secret-srv.env.API_KEY'), findsOneWidget);
+
+        // Editing an unrelated field while keeping the redaction marker is refused locally.
+        await tester.enterText(
+          find.byKey(const Key('mcp-config-editor')),
+          jsonEncode({
+            'mcpServers': {
+              'secret-srv': {
+                'command': 'uvx',
+                'env': {'API_KEY': '«redacted:sk-1...7890»'},
+              },
+            },
+          }),
+        );
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('mcp-config-save')));
+        await tester.pumpAndSettle();
+
+        expect(putCount, 0);
+        expect(find.byKey(const Key('mcp-config-error')), findsOneWidget);
+
+        // Cancel with unsaved edits prompts before discarding.
+        await tester.tap(find.byKey(const Key('mcp-config-cancel')));
+        await tester.pumpAndSettle();
+        expect(find.text('Discard unsaved changes?'), findsOneWidget);
+
+        // Keep editing retains draft.
+        await tester.tap(find.byKey(const Key('mcp-config-keep-editing')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('mcp-config-editor')), findsOneWidget);
+
+        // Confirm discard closes editor without saving.
+        await tester.tap(find.byKey(const Key('mcp-config-cancel')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('mcp-config-confirm-discard')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('mcp-config-editor')), findsNothing);
+        expect(putCount, 0);
+      },
+    );
+
+    testWidgets(
+      'older gateway 405 on PUT /api/mcp/servers hides Edit configuration with no error noise',
+      (tester) async {
+        final admin = CapabilityAdmin(
+          rest: (method, path, {query, body, timeout}) async {
+            if (method == 'GET' && path == 'mcp/servers') {
+              return CapabilityResponse(200, jsonEncode(_serversFixture));
+            }
+            if (method == 'GET' && path == 'config') {
+              return CapabilityResponse(
+                200,
+                jsonEncode({'mcp_servers': <String, Object?>{}}),
+              );
+            }
+            if (method == 'PUT' && path == 'mcp/servers') {
+              return const CapabilityResponse(
+                405,
+                '{"detail":"Method Not Allowed"}',
+              );
+            }
+            return const CapabilityResponse(200, '[]');
+          },
+        );
+
+        await tester.pumpWidget(wrap(admin));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Connectors'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('mcp-edit-config')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('mcp-config-editor')),
+          '{"mcpServers":{"x":{"command":"npx"}}}',
+        );
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('mcp-config-save')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('mcp-edit-config')), findsNothing);
+        expect(find.byKey(const Key('connector-error')), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'raw MCP config editor fits 320px phone at 2.0x text with keyboard up and wide desktop',
+      (tester) async {
+        final admin = CapabilityAdmin(
+          rest: (method, path, {query, body, timeout}) async {
+            if (method == 'GET' && path == 'mcp/servers') {
+              return CapabilityResponse(200, jsonEncode(_serversFixture));
+            }
+            if (method == 'GET' && path == 'config') {
+              return CapabilityResponse(
+                200,
+                jsonEncode({
+                  'mcp_servers': {
+                    'linear': {'url': 'https://mcp.linear.app/mcp'},
+                  },
+                }),
+              );
+            }
+            return const CapabilityResponse(200, '[]');
+          },
+        );
+
+        // 320px phone at 2.0x text scale with software keyboard up.
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 640);
+        addTearDown(tester.view.reset);
+
+        var keyboardHeight = 0.0;
+        late StateSetter setInsets;
+        await tester.pumpWidget(
+          StatefulBuilder(
+            builder: (context, setState) {
+              setInsets = setState;
+              return MediaQuery(
+                data: MediaQueryData(
+                  size: const Size(320, 640),
+                  textScaler: const TextScaler.linear(2.0),
+                  viewInsets: EdgeInsets.only(bottom: keyboardHeight),
+                ),
+                child: wrap(admin),
+              );
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Connectors'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Connectors'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('mcp-edit-config')),
+          100,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('mcp-edit-config')));
+        await tester.pumpAndSettle();
+
+        // Raise the software keyboard while editing on a 320px phone at 2.0x text.
+        setInsets(() => keyboardHeight = 260);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const Key('mcp-config-editor')), findsOneWidget);
+        expect(find.byKey(const Key('mcp-config-save')), findsOneWidget);
+
+        // Wide desktop window with the editor open.
+        tester.view.physicalSize = const Size(1280, 800);
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(size: Size(1280, 800)),
+            child: wrap(admin),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Connectors'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('mcp-edit-config')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const Key('mcp-config-editor')), findsOneWidget);
+        expect(find.byKey(const Key('mcp-config-save')), findsOneWidget);
+      },
+    );
   });
 }

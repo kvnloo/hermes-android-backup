@@ -18455,4 +18455,81 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1ad_hub_error_preview_missing =>
       'Die Skill-Vorschau wurde nicht zurückgegeben.';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => 'Konfiguration bearbeiten';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP-Konfiguration';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'Bearbeitet den Abschnitt mcp_servers in config.yaml. Von Plugins bereitgestellte Server werden separat verwaltet.';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => 'Konfiguration wird geladen...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => 'Speichern';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => 'Wird gespeichert...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title =>
+      'Ungespeicherte Änderungen verwerfen?';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body =>
+      'Deine Änderungen an der MCP-Konfiguration wurden nicht gespeichert.';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => 'Weiter bearbeiten';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => 'Verwerfen';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return 'Ungültiges JSON in Zeile $line, Spalte $column: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object =>
+      'Die Konfiguration muss ein JSON-Objekt sein.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      'Setze den Servereintrag mit einem Servernamen unter mcpServers.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers muss ein JSON-Objekt sein, das Servernamen ihren Konfigurationen zuordnet.';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty =>
+      'Jeder MCP-Server muss einen nicht leeren Namen haben.';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return 'Server \'$name\' muss ein JSON-Objekt sein.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return 'Einige Zugangsdaten wurden beim Laden geschwärzt ($fields). Ersetze jeden geschwärzten Wert vor dem Speichern durch das echte Geheimnis oder eine Umgebungsvariablen-Referenz.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return 'Geschwärzte Zugangsdaten können nicht gespeichert werden ($fields). Ersetze sie durch das echte Geheimnis oder eine Umgebungsvariablen-Referenz.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved =>
+      'Die MCP-Konfiguration wurde nicht gespeichert.';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      'Geschwärzte Zugangsdaten können nicht gespeichert werden. Ersetze sie durch das echte Geheimnis oder eine Umgebungsvariablen-Referenz.';
 }

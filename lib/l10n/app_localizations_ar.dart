@@ -18199,4 +18199,80 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_h1ad_hub_error_preview_missing =>
       'لم يتم إرجاع معاينة المهارة.';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => 'تعديل الإعدادات';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'إعدادات MCP';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'يعدّل قسم mcp_servers في config.yaml. تتم إدارة الخوادم الموفَّرة من الإضافات بشكل منفصل.';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => 'جارٍ تحميل الإعدادات...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => 'حفظ';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => 'جارٍ الحفظ...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title =>
+      'تجاهل التغييرات غير المحفوظة؟';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body =>
+      'لم يتم حفظ تعديلاتك على إعدادات MCP.';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => 'متابعة التعديل';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => 'تجاهل';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return 'JSON غير صالح في السطر $line، العمود $column: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object =>
+      'يجب أن تكون الإعدادات كائن JSON.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      'ضع إدخال الخادم داخل mcpServers مع اسم للخادم.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'يجب أن يكون mcpServers كائن JSON يربط أسماء الخوادم بإعداداتها.';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty =>
+      'يجب أن يكون لكل خادم MCP اسم غير فارغ.';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return 'يجب أن يكون الخادم \'$name\' كائن JSON.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return 'تم إخفاء بعض قيم بيانات الاعتماد عند التحميل ($fields). استبدل كل قيمة مخفية بالسر الحقيقي أو بمرجع متغير بيئة قبل الحفظ.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return 'لا يمكن حفظ قيم بيانات اعتماد مخفية ($fields). استبدلها بالسر الحقيقي أو بمرجع متغير بيئة.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => 'لم يتم حفظ إعدادات MCP.';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      'لا يمكن حفظ قيم بيانات اعتماد مخفية. استبدلها بالسر الحقيقي أو بمرجع متغير بيئة.';
 }

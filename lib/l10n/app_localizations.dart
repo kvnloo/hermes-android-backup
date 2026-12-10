@@ -29805,6 +29805,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The skill preview was not returned.'**
   String get ng_h1ad_hub_error_preview_missing;
+
+  /// No description provided for @ng_h1ad_mcp_edit_config.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit configuration'**
+  String get ng_h1ad_mcp_edit_config;
+
+  /// No description provided for @ng_h1ad_mcp_config_title.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP configuration'**
+  String get ng_h1ad_mcp_config_title;
+
+  /// No description provided for @ng_h1ad_mcp_config_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edits the mcp_servers section of config.yaml. Plugin-provided servers are managed separately.'**
+  String get ng_h1ad_mcp_config_hint;
+
+  /// No description provided for @ng_h1ad_mcp_config_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading configuration...'**
+  String get ng_h1ad_mcp_config_loading;
+
+  /// No description provided for @ng_h1ad_mcp_config_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get ng_h1ad_mcp_config_save;
+
+  /// No description provided for @ng_h1ad_mcp_config_saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get ng_h1ad_mcp_config_saving;
+
+  /// No description provided for @ng_h1ad_mcp_config_discard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unsaved changes?'**
+  String get ng_h1ad_mcp_config_discard_title;
+
+  /// No description provided for @ng_h1ad_mcp_config_discard_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your edits to the MCP configuration have not been saved.'**
+  String get ng_h1ad_mcp_config_discard_body;
+
+  /// No description provided for @ng_h1ad_mcp_config_keep_editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get ng_h1ad_mcp_config_keep_editing;
+
+  /// No description provided for @ng_h1ad_mcp_config_discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get ng_h1ad_mcp_config_discard;
+
+  /// No description provided for @ng_h1ad_mcp_config_parse_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid JSON at line {line}, column {column}: {error}'**
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error);
+
+  /// No description provided for @ng_h1ad_mcp_config_root_object.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration must be a JSON object.'**
+  String get ng_h1ad_mcp_config_root_object;
+
+  /// No description provided for @ng_h1ad_mcp_config_wrap_server.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap the server entry under mcpServers with a server name.'**
+  String get ng_h1ad_mcp_config_wrap_server;
+
+  /// No description provided for @ng_h1ad_mcp_config_wrapper_object.
+  ///
+  /// In en, this message translates to:
+  /// **'mcpServers must be a JSON object mapping server names to configurations.'**
+  String get ng_h1ad_mcp_config_wrapper_object;
+
+  /// No description provided for @ng_h1ad_mcp_config_entry_name_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Each MCP server must have a non-empty name.'**
+  String get ng_h1ad_mcp_config_entry_name_empty;
+
+  /// No description provided for @ng_h1ad_mcp_config_entry_object.
+  ///
+  /// In en, this message translates to:
+  /// **'Server \'{name}\' must be a JSON object.'**
+  String ng_h1ad_mcp_config_entry_object(String name);
+
+  /// No description provided for @ng_h1ad_mcp_config_redacted_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Some credential values were redacted on load ({fields}). Replace each redacted value with the real secret or an environment variable reference before saving.'**
+  String ng_h1ad_mcp_config_redacted_notice(String fields);
+
+  /// No description provided for @ng_h1ad_mcp_config_redacted_refuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save redacted credential values ({fields}). Replace them with the real secret or an environment variable reference.'**
+  String ng_h1ad_mcp_config_redacted_refuse(String fields);
+
+  /// No description provided for @ng_h1ad_mcp_error_config_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The MCP configuration was not saved.'**
+  String get ng_h1ad_mcp_error_config_not_saved;
+
+  /// No description provided for @ng_h1ad_mcp_error_redacted_credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save redacted credential values. Replace them with the real secret or an environment variable reference.'**
+  String get ng_h1ad_mcp_error_redacted_credentials;
 }
 
 class _AppLocalizationsDelegate

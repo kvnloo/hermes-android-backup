@@ -1289,6 +1289,7 @@ class _ConnectorsTabState extends State<_ConnectorsTab> {
   bool _removeSupported = true;
   bool _oauthSupported = true;
   bool _toolFilterSupported = true;
+  bool _configEditorSupported = true;
 
   Future<void> _guard(Future<void> Function() action) async {
     try {
@@ -1354,6 +1355,22 @@ class _ConnectorsTabState extends State<_ConnectorsTab> {
     if (!mounted || result == null) return;
     if (result == _McpDialogOutcome.unsupported) {
       setState(() => _oauthSupported = false);
+      return;
+    }
+    if (result == _McpDialogOutcome.saved) {
+      await _load();
+    }
+  }
+
+  Future<void> _editConfig() async {
+    final result = await Navigator.of(context).push<_McpDialogOutcome>(
+      MaterialPageRoute<_McpDialogOutcome>(
+        builder: (context) => _McpConfigEditorPage(admin: widget.admin),
+      ),
+    );
+    if (!mounted || result == null) return;
+    if (result == _McpDialogOutcome.unsupported) {
+      setState(() => _configEditorSupported = false);
       return;
     }
     if (result == _McpDialogOutcome.saved) {
@@ -1443,24 +1460,36 @@ class _ConnectorsTabState extends State<_ConnectorsTab> {
             labelText: context.sharedL10n.rel_ops_cap_http_url,
           ),
         ),
-        TextButton(
-          key: const Key('mcp-add'),
-          onPressed: () async {
-            final spec = _url.text.trim().isEmpty
-                ? McpServerSpec.stdio(command: _command.text.trim())
-                : McpServerSpec.http(url: _url.text.trim());
-            try {
-              await widget.admin.addMcpServer(_name.text, spec);
-              _command.clear();
-              _url.clear();
-              await _load();
-            } catch (error) {
-              if (mounted) {
-                setState(() => _error = _capabilityError(context, error));
-              }
-            }
-          },
-          child: Text(context.sharedL10n.rel_ops_cap_add_server),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            TextButton(
+              key: const Key('mcp-add'),
+              onPressed: () async {
+                final spec = _url.text.trim().isEmpty
+                    ? McpServerSpec.stdio(command: _command.text.trim())
+                    : McpServerSpec.http(url: _url.text.trim());
+                try {
+                  await widget.admin.addMcpServer(_name.text, spec);
+                  _command.clear();
+                  _url.clear();
+                  await _load();
+                } catch (error) {
+                  if (mounted) {
+                    setState(() => _error = _capabilityError(context, error));
+                  }
+                }
+              },
+              child: Text(context.sharedL10n.rel_ops_cap_add_server),
+            ),
+            if (_configEditorSupported)
+              TextButton(
+                key: const Key('mcp-edit-config'),
+                onPressed: _editConfig,
+                child: Text(context.sharedL10n.ng_h1ad_mcp_edit_config),
+              ),
+          ],
         ),
         for (final server in _servers) _buildMcpServerCard(context, server),
         if (_logs != null)
@@ -1726,6 +1755,366 @@ class _ConnectorsTabState extends State<_ConnectorsTab> {
 }
 
 enum _McpDialogOutcome { saved, cancelled, unsupported }
+
+class _McpConfigEditorPage extends StatefulWidget {
+  const _McpConfigEditorPage({required this.admin});
+
+  final CapabilityAdmin admin;
+
+  @override
+  State<_McpConfigEditorPage> createState() => _McpConfigEditorPageState();
+}
+
+class _McpConfigEditorPageState extends State<_McpConfigEditorPage> {
+  final _controller = TextEditingController();
+  String _initialText = '';
+  List<String> _initialRedactedPaths = const [];
+  bool _loading = true;
+  bool _saving = false;
+  bool _loaded = false;
+  String? _error;
+
+  bool get _dirty => _loaded && _controller.text != _initialText;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onTextChanged);
+    _load();
+  }
+
+  void _onTextChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onTextChanged);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final doc = await widget.admin.mcpServersConfig();
+      if (!mounted) return;
+      final formatted = formatMcpServersJson(doc.servers);
+      _initialText = formatted;
+      _controller.text = formatted;
+      setState(() {
+        _initialRedactedPaths = doc.redactedPaths;
+        _loaded = true;
+        _loading = false;
+        _error = null;
+      });
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        Navigator.pop(context, _McpDialogOutcome.unsupported);
+        return;
+      }
+      setState(() {
+        _loading = false;
+        _error = _capabilityError(context, error);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = _capabilityError(context, error);
+      });
+    }
+  }
+
+  String _formatParseError(
+    BuildContext context,
+    McpConfigParseException error,
+  ) {
+    final l10n = context.sharedL10n;
+    return switch (error.kind) {
+      McpConfigParseErrorKind.syntaxError =>
+        l10n.ng_h1ad_mcp_config_parse_error(
+          error.line ?? 1,
+          error.column ?? 1,
+          error.detail ?? '',
+        ),
+      McpConfigParseErrorKind.rootNotObject =>
+        l10n.ng_h1ad_mcp_config_root_object,
+      McpConfigParseErrorKind.unwrappedSingleServer =>
+        l10n.ng_h1ad_mcp_config_wrap_server,
+      McpConfigParseErrorKind.wrapperNotObject =>
+        l10n.ng_h1ad_mcp_config_wrapper_object,
+      McpConfigParseErrorKind.entryNameEmpty =>
+        l10n.ng_h1ad_mcp_config_entry_name_empty,
+      McpConfigParseErrorKind.entryNotObject =>
+        l10n.ng_h1ad_mcp_config_entry_object(error.detail ?? ''),
+    };
+  }
+
+  Future<void> _save() async {
+    if (_saving || _loading || !_loaded) return;
+    final l10n = context.sharedL10n;
+    final Map<String, Map<String, Object?>> parsed;
+    try {
+      parsed = parseMcpServersJson(_controller.text);
+    } on McpConfigParseException catch (error) {
+      setState(() => _error = _formatParseError(context, error));
+      return;
+    }
+
+    final redacted = findRedactedMcpCredentialPaths(parsed);
+    if (redacted.isNotEmpty) {
+      setState(
+        () => _error = l10n.ng_h1ad_mcp_config_redacted_refuse(
+          redacted.join(', '),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await widget.admin.replaceMcpServers(parsed);
+      if (!mounted) return;
+      Navigator.pop(context, _McpDialogOutcome.saved);
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        Navigator.pop(context, _McpDialogOutcome.unsupported);
+        return;
+      }
+      setState(() {
+        _saving = false;
+        _error = _capabilityError(context, error);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = _capabilityError(context, error);
+      });
+    }
+  }
+
+  Future<void> _handleCancel() async {
+    if (_saving) return;
+    if (!_dirty) {
+      Navigator.pop(context, _McpDialogOutcome.cancelled);
+      return;
+    }
+    await _confirmDiscard();
+  }
+
+  Future<void> _confirmDiscard() async {
+    final l10n = context.sharedL10n;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.ng_h1ad_mcp_config_discard_title),
+        content: SingleChildScrollView(
+          child: Text(l10n.ng_h1ad_mcp_config_discard_body),
+        ),
+        actions: [
+          TextButton(
+            key: const Key('mcp-config-keep-editing'),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.ng_h1ad_mcp_config_keep_editing),
+          ),
+          TextButton(
+            key: const Key('mcp-config-confirm-discard'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.ng_h1ad_mcp_config_discard),
+          ),
+        ],
+      ),
+    );
+    if (discard == true && mounted) {
+      Navigator.pop(context, _McpDialogOutcome.cancelled);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    return PopScope(
+      canPop: !_dirty || _saving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_saving) {
+          _confirmDiscard();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: c.background,
+        resizeToAvoidBottomInset: true,
+        appBar: AppBar(
+          title: Text(
+            l10n.ng_h1ad_mcp_config_title,
+            overflow: TextOverflow.ellipsis,
+          ),
+          leading: IconButton(
+            key: const Key('mcp-config-back'),
+            icon: const Icon(Icons.arrow_back),
+            onPressed: _saving ? null : _handleCancel,
+          ),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 880),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.ng_h1ad_mcp_config_hint,
+                            style: NgType.bodySmall.copyWith(color: c.text2),
+                          ),
+                          if (_loading) ...[
+                            const SizedBox(height: 16),
+                            const LinearProgressIndicator(),
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.ng_h1ad_mcp_config_loading,
+                              style: NgType.bodySmall.copyWith(color: c.text3),
+                            ),
+                          ] else ...[
+                            if (_initialRedactedPaths.isNotEmpty) ...[
+                              const SizedBox(height: 12),
+                              Container(
+                                key: const Key('mcp-config-redacted-warning'),
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: c.warningSoft,
+                                  borderRadius: BorderRadius.circular(
+                                    NgRadii.sm,
+                                  ),
+                                  border: Border.all(color: c.warning),
+                                ),
+                                child: Text(
+                                  l10n.ng_h1ad_mcp_config_redacted_notice(
+                                    _initialRedactedPaths.join(', '),
+                                  ),
+                                  style: NgType.bodySmall.copyWith(
+                                    color: c.warning,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            if (_error != null) ...[
+                              const SizedBox(height: 12),
+                              Container(
+                                key: const Key('mcp-config-error'),
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: c.dangerSoft,
+                                  borderRadius: BorderRadius.circular(
+                                    NgRadii.sm,
+                                  ),
+                                  border: Border.all(color: c.danger),
+                                ),
+                                child: SelectableText(
+                                  _error!,
+                                  style: NgType.bodySmall.copyWith(
+                                    color: c.danger,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            if (_loaded) ...[
+                              const SizedBox(height: 12),
+                              TextField(
+                                key: const Key('mcp-config-editor'),
+                                controller: _controller,
+                                enabled: !_saving,
+                                keyboardType: TextInputType.multiline,
+                                maxLines: null,
+                                minLines: 8,
+                                autocorrect: false,
+                                enableSuggestions: false,
+                                spellCheckConfiguration:
+                                    const SpellCheckConfiguration.disabled(),
+                                style: NgType.code.copyWith(color: c.text),
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: c.input,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      NgRadii.sm,
+                                    ),
+                                    borderSide: BorderSide(color: c.stroke),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      NgRadii.sm,
+                                    ),
+                                    borderSide: BorderSide(color: c.stroke),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      NgRadii.sm,
+                                    ),
+                                    borderSide: BorderSide(color: c.accent),
+                                  ),
+                                  contentPadding: const EdgeInsets.all(12),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      border: Border(top: BorderSide(color: c.stroke)),
+                    ),
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        TextButton(
+                          key: const Key('mcp-config-cancel'),
+                          onPressed: _saving ? null : _handleCancel,
+                          child: Text(l10n.cancel),
+                        ),
+                        FilledButton(
+                          key: const Key('mcp-config-save'),
+                          onPressed: (_saving || _loading || !_dirty)
+                              ? null
+                              : _save,
+                          child: Text(
+                            _saving
+                                ? l10n.ng_h1ad_mcp_config_saving
+                                : l10n.ng_h1ad_mcp_config_save,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _McpOAuthDialog extends StatefulWidget {
   const _McpOAuthDialog({
@@ -3617,6 +4006,10 @@ String _capabilityError(BuildContext context, Object error) {
       context.sharedL10n.ng_h1ad_ts_error_model_not_saved,
     CapabilityFailure.theSkillPreviewWasNotReturned =>
       context.sharedL10n.ng_h1ad_hub_error_preview_missing,
+    CapabilityFailure.theMcpConfigWasNotSaved =>
+      context.sharedL10n.ng_h1ad_mcp_error_config_not_saved,
+    CapabilityFailure.redactedMcpCredentials =>
+      context.sharedL10n.ng_h1ad_mcp_error_redacted_credentials,
   };
 }
 

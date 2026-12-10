@@ -79,6 +79,8 @@ enum CapabilityFailure {
   chooseAModel,
   theModelWasNotSaved,
   theSkillPreviewWasNotReturned,
+  theMcpConfigWasNotSaved,
+  redactedMcpCredentials,
 }
 
 String _failureEnglish(
@@ -157,6 +159,10 @@ String _failureEnglish(
   CapabilityFailure.theModelWasNotSaved => 'The model was not saved.',
   CapabilityFailure.theSkillPreviewWasNotReturned =>
     'The skill preview was not returned.',
+  CapabilityFailure.theMcpConfigWasNotSaved =>
+    'The MCP configuration was not saved.',
+  CapabilityFailure.redactedMcpCredentials =>
+    'Cannot save redacted credential values. Replace them with the real secret or an environment variable reference.',
 };
 
 class CapabilityException implements Exception {
@@ -593,6 +599,234 @@ class McpProbe {
   final bool ok;
   final List<String> tools;
   final String? error;
+}
+
+/// Raw `mcp_servers` configuration read from `GET /api/config?include_defaults=false`
+/// (`hermes_cli/web_routers/config_env.py:82-93`, `read_raw_config()`).
+///
+/// Contains only user-defined servers from `config.yaml` (never plugin-provided
+/// servers). [redactedPaths] lists any credential paths that arrived masked on
+/// read so the editor can warn the user and refuse saving a redaction marker
+/// over a real secret.
+class McpServersDocument {
+  const McpServersDocument({
+    required this.servers,
+    this.redactedPaths = const [],
+  });
+
+  final Map<String, Map<String, Object?>> servers;
+  final List<String> redactedPaths;
+}
+
+enum McpConfigParseErrorKind {
+  syntaxError,
+  rootNotObject,
+  unwrappedSingleServer,
+  wrapperNotObject,
+  entryNameEmpty,
+  entryNotObject,
+}
+
+class McpConfigParseException implements Exception {
+  const McpConfigParseException({
+    required this.kind,
+    this.line,
+    this.column,
+    this.detail,
+  });
+
+  final McpConfigParseErrorKind kind;
+  final int? line;
+  final int? column;
+  final String? detail;
+
+  @override
+  String toString() => switch (kind) {
+    McpConfigParseErrorKind.syntaxError =>
+      'Invalid JSON at line ${line ?? 1}, column ${column ?? 1}: ${detail ?? ''}',
+    McpConfigParseErrorKind.rootNotObject =>
+      'Configuration must be a JSON object.',
+    McpConfigParseErrorKind.unwrappedSingleServer =>
+      'Wrap the server in {"mcpServers": {"name": ...}} so it has a name.',
+    McpConfigParseErrorKind.wrapperNotObject =>
+      'mcpServers must be a JSON object.',
+    McpConfigParseErrorKind.entryNameEmpty =>
+      'Each MCP server must have a non-empty name.',
+    McpConfigParseErrorKind.entryNotObject =>
+      "Server '${detail ?? ''}' must be a JSON object.",
+  };
+}
+
+/// Formats `mcp_servers` using the same `{"mcpServers": ...}` wrapper and
+/// 2-space indentation as Hermes Desktop
+/// (`apps/desktop/src/app/capabilities/mcp/mcp-doc.ts:5`).
+String formatMcpServersJson(Map<String, Map<String, Object?>> servers) =>
+    const JsonEncoder.withIndent('  ').convert({'mcpServers': servers});
+
+/// Computes 1-based line and column numbers for a character offset in [text].
+({int line, int column}) lineColumnForOffset(String text, int offset) {
+  final clamped = offset.clamp(0, text.length);
+  var line = 1;
+  var lastNewline = -1;
+  for (var i = 0; i < clamped; i++) {
+    if (text.codeUnitAt(i) == 0x0A) {
+      line++;
+      lastNewline = i;
+    }
+  }
+  return (line: line, column: clamped - lastNewline);
+}
+
+/// Parses and validates an MCP configuration JSON document on the device before
+/// calling `PUT /api/mcp/servers`.
+///
+/// Mirrors Desktop's `parseServersDoc` + `normalizeEntry`
+/// (`apps/desktop/src/app/capabilities/mcp/mcp-doc.ts:7-27`,
+/// `apps/desktop/src/lib/mcp-servers.ts:16-24`) and the backend's
+/// `_replace_mcp_servers` (`hermes_cli/mcp_config.py:286-306`):
+/// accepts `{"mcpServers": {...}}`, `{"mcp_servers": {...}}` or a bare
+/// `{"name": {...}}` map, rejects unwrapped single-server objects and
+/// non-object entries, and normalises `type` to `transport` when absent.
+Map<String, Map<String, Object?>> parseMcpServersJson(String raw) {
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(raw);
+  } on FormatException catch (error) {
+    final pos = lineColumnForOffset(raw, error.offset ?? 0);
+    throw McpConfigParseException(
+      kind: McpConfigParseErrorKind.syntaxError,
+      line: pos.line,
+      column: pos.column,
+      detail: error.message,
+    );
+  }
+
+  if (decoded is! Map) {
+    throw const McpConfigParseException(
+      kind: McpConfigParseErrorKind.rootNotObject,
+    );
+  }
+
+  final Map<Object?, Object?> rawMap;
+  final hasWrapper =
+      decoded.containsKey('mcpServers') || decoded.containsKey('mcp_servers');
+  if (hasWrapper) {
+    final wrapper = decoded.containsKey('mcpServers')
+        ? decoded['mcpServers']
+        : decoded['mcp_servers'];
+    if (wrapper is! Map) {
+      throw const McpConfigParseException(
+        kind: McpConfigParseErrorKind.wrapperNotObject,
+      );
+    }
+    rawMap = wrapper;
+  } else if (decoded['command'] is String || decoded['url'] is String) {
+    throw const McpConfigParseException(
+      kind: McpConfigParseErrorKind.unwrappedSingleServer,
+    );
+  } else {
+    rawMap = decoded;
+  }
+
+  final out = <String, Map<String, Object?>>{};
+  for (final entry in rawMap.entries) {
+    final name = '${entry.key}';
+    if (name.trim().isEmpty) {
+      throw const McpConfigParseException(
+        kind: McpConfigParseErrorKind.entryNameEmpty,
+      );
+    }
+    final value = entry.value;
+    if (value is! Map) {
+      throw McpConfigParseException(
+        kind: McpConfigParseErrorKind.entryNotObject,
+        detail: name,
+      );
+    }
+    final normalized = _copyJsonMap(value);
+    if (normalized['type'] is String && !normalized.containsKey('transport')) {
+      normalized['transport'] = normalized.remove('type');
+    }
+    out[name] = normalized;
+  }
+  return out;
+}
+
+Map<String, Object?> _copyJsonMap(Map<Object?, Object?> raw) {
+  final out = <String, Object?>{};
+  for (final entry in raw.entries) {
+    out['${entry.key}'] = _copyJsonValue(entry.value);
+  }
+  return out;
+}
+
+Object? _copyJsonValue(Object? value) {
+  if (value is Map) return _copyJsonMap(value);
+  if (value is List) return [for (final item in value) _copyJsonValue(item)];
+  return value;
+}
+
+final _mcpLegacyMaskRe = RegExp(r'^.{4}\.\.\..{4}$');
+final _mcpMaskedHeaderSchemeRe = RegExp(
+  r'^(?:Bearer|Basic|Token|Digest)\s+\*\*\*$',
+  caseSensitive: false,
+);
+final _mcpSecretKeyRe = RegExp(
+  r'(?:^|_|-)(?:api_?key|secret|token|password|passwd|authorization|auth_?token|access_?key|private_?key|credential|bearer|x-api-key)(?:$|_|-)',
+  caseSensitive: false,
+);
+
+/// Returns dotted paths of any redacted credential sentinels inside [servers]
+/// (`«redacted...`, `***`, `Bearer ***`, or `abcd...wxyz` masks in credential
+/// fields). Mirrors `hermes_cli/web_routers/_common.py:169-180` and
+/// `hermes_cli/config_credential_values.py:157-199`.
+///
+/// `${ENV_VAR}` references are never treated as redacted markers.
+List<String> findRedactedMcpCredentialPaths(
+  Map<String, Map<String, Object?>> servers,
+) {
+  final paths = <String>[];
+  void walk(Object? node, String path, {required bool credentialContext}) {
+    if (node is Map) {
+      for (final entry in node.entries) {
+        final key = '${entry.key}';
+        final childPath = path.isEmpty ? key : '$path.$key';
+        final nextContext =
+            credentialContext ||
+            key == 'env' ||
+            key == 'headers' ||
+            _mcpSecretKeyRe.hasMatch(key);
+        walk(entry.value, childPath, credentialContext: nextContext);
+      }
+      return;
+    }
+    if (node is List) {
+      for (var i = 0; i < node.length; i++) {
+        walk(node[i], '$path[$i]', credentialContext: credentialContext);
+      }
+      return;
+    }
+    if (node is String) {
+      final trimmed = node.trim();
+      if (trimmed.isEmpty) return;
+      if (trimmed.startsWith(r'${') && trimmed.endsWith('}')) return;
+      if (trimmed.startsWith('«redacted')) {
+        paths.add(path);
+        return;
+      }
+      if (credentialContext &&
+          (trimmed == '***' ||
+              _mcpMaskedHeaderSchemeRe.hasMatch(trimmed) ||
+              _mcpLegacyMaskRe.hasMatch(trimmed))) {
+        paths.add(path);
+      }
+    }
+  }
+
+  for (final entry in servers.entries) {
+    walk(entry.value, entry.key, credentialContext: false);
+  }
+  return paths;
 }
 
 /// One write-only environment key declared by a toolset provider
@@ -1081,6 +1315,18 @@ class CapabilityAdmin {
             decoded['error'] ?? decoded['message'] ?? decoded['detail'];
         if (message is String && message.trim().isNotEmpty) {
           return redactLogText(message.trim());
+        }
+        if (message is List) {
+          final parts = <String>[
+            for (final item in message)
+              if (item is Map && item['msg'] is String)
+                '${item['msg']}'.trim()
+              else if (item is String && item.trim().isNotEmpty)
+                item.trim(),
+          ].where((part) => part.isNotEmpty).toList();
+          if (parts.isNotEmpty) {
+            return redactLogText(parts.join('; '));
+          }
         }
       }
     } on FormatException {
@@ -1664,6 +1910,62 @@ class CapabilityAdmin {
         toolsFilter: McpToolsFilter.parse(row['tools']),
       );
     }).toList();
+  }
+
+  /// Reads the raw user-configured `mcp_servers` map from `config.yaml` via
+  /// `GET /api/config?include_defaults=false`
+  /// (`hermes_cli/web_routers/config_env.py:82-93`, `read_raw_config()`).
+  ///
+  /// Uses `include_defaults=false` so `${ENV_VAR}` templates remain unexpanded
+  /// and only config-owned entries (never plugin-provided servers) are
+  /// returned, matching `apps/desktop/src/lib/mcp-servers.ts:73-83`.
+  Future<McpServersDocument> mcpServersConfig() async {
+    final decoded = await _send(
+      'GET',
+      'config',
+      query: const {'include_defaults': 'false'},
+    );
+    if (decoded is! Map) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.gatewayConfigWasNotReturned,
+      );
+    }
+    final raw = decoded['mcp_servers'];
+    final servers = <String, Map<String, Object?>>{};
+    if (raw is Map) {
+      for (final entry in raw.entries) {
+        if (entry.value is Map) {
+          servers['${entry.key}'] = _copyJsonMap(entry.value as Map);
+        }
+      }
+    }
+    return McpServersDocument(
+      servers: servers,
+      redactedPaths: findRedactedMcpCredentialPaths(servers),
+    );
+  }
+
+  /// Replaces the entire `mcp_servers` map in `config.yaml` via
+  /// `PUT /api/mcp/servers` (`hermes_cli/web_routers/mcp.py:143-163`,
+  /// request model `MCPServersReplace` in `hermes_cli/web_models.py:410-413`).
+  ///
+  /// Refuses on-device if any entry contains a redacted credential sentinel so
+  /// saving can never overwrite a real secret with a redaction marker. Never
+  /// logs the document.
+  Future<void> replaceMcpServers(
+    Map<String, Map<String, Object?>> servers,
+  ) async {
+    if (findRedactedMcpCredentialPaths(servers).isNotEmpty) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.redactedMcpCredentials,
+      );
+    }
+    final decoded = await _send(
+      'PUT',
+      'mcp/servers',
+      body: {'servers': servers},
+    );
+    _requireOk(decoded, CapabilityFailure.theMcpConfigWasNotSaved);
   }
 
   /// Removes a config-owned MCP server (`DELETE /api/mcp/servers/{name}`,

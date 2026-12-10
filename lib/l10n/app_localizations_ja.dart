@@ -17688,4 +17688,76 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1ad_hub_error_preview_missing => 'スキルのプレビューが返されませんでした。';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => '設定を編集';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP 設定';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'config.yaml の mcp_servers セクションを編集します。プラグイン提供のサーバーは個別に管理されます。';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => '設定を読み込み中...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => '保存';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => '保存中...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => '未保存の変更を破棄しますか？';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body => 'MCP 設定への変更は保存されていません。';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => '編集を続ける';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => '破棄';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return '$line 行目 $column 列目の JSON が無効です: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object => '設定は JSON オブジェクトである必要があります。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      'サーバー項目はサーバー名付きで mcpServers の下に配置してください。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers はサーバー名と設定の対応を表す JSON オブジェクトである必要があります。';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty => '各 MCP サーバーには空でない名前が必要です。';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return 'サーバー \'$name\' は JSON オブジェクトである必要があります。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return '一部の認証情報が読み込み時に伏せ字化されました ($fields)。保存前に実際のシークレットまたは環境変数参照へ置き換えてください。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return '伏せ字化された認証情報は保存できません ($fields)。実際のシークレットまたは環境変数参照に置き換えてください。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => 'MCP 設定は保存されませんでした。';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      '伏せ字化された認証情報は保存できません。実際のシークレットまたは環境変数参照に置き換えてください。';
 }

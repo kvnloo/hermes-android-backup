@@ -18209,4 +18209,80 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1ad_hub_error_preview_missing =>
       'The skill preview was not returned.';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => 'Edit configuration';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP configuration';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'Edits the mcp_servers section of config.yaml. Plugin-provided servers are managed separately.';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => 'Loading configuration...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => 'Save';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => 'Saving...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => 'Discard unsaved changes?';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body =>
+      'Your edits to the MCP configuration have not been saved.';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => 'Keep editing';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => 'Discard';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return 'Invalid JSON at line $line, column $column: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object =>
+      'Configuration must be a JSON object.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      'Wrap the server entry under mcpServers with a server name.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers must be a JSON object mapping server names to configurations.';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty =>
+      'Each MCP server must have a non-empty name.';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return 'Server \'$name\' must be a JSON object.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return 'Some credential values were redacted on load ($fields). Replace each redacted value with the real secret or an environment variable reference before saving.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return 'Cannot save redacted credential values ($fields). Replace them with the real secret or an environment variable reference.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved =>
+      'The MCP configuration was not saved.';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      'Cannot save redacted credential values. Replace them with the real secret or an environment variable reference.';
 }

@@ -18433,4 +18433,81 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1ad_hub_error_preview_missing =>
       'Предпросмотр навыка не был возвращён.';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => 'Редактировать конфигурацию';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'Конфигурация MCP';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'Редактирует раздел mcp_servers в config.yaml. Серверы из плагинов управляются отдельно.';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => 'Загрузка конфигурации...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => 'Сохранить';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => 'Сохранение...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title =>
+      'Отменить несохранённые изменения?';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body =>
+      'Ваши изменения конфигурации MCP не были сохранены.';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => 'Продолжить редактирование';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => 'Отменить изменения';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return 'Некорректный JSON в строке $line, столбце $column: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object =>
+      'Конфигурация должна быть JSON-объектом.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      'Поместите запись сервера внутрь mcpServers с именем сервера.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers должен быть JSON-объектом, сопоставляющим имена серверов их настройкам.';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty =>
+      'У каждого сервера MCP должно быть непустое имя.';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return 'Сервер \'$name\' должен быть JSON-объектом.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return 'Некоторые значения учётных данных были скрыты при загрузке ($fields). Перед сохранением замените каждое скрытое значение реальным секретом или ссылкой на переменную окружения.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return 'Нельзя сохранить скрытые учётные данные ($fields). Замените их реальным секретом или ссылкой на переменную окружения.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved =>
+      'Конфигурация MCP не была сохранена.';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      'Нельзя сохранить скрытые учётные данные. Замените их реальным секретом или ссылкой на переменную окружения.';
 }

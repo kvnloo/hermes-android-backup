@@ -17689,4 +17689,77 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1ad_hub_error_preview_missing => '스킬 미리보기가 반환되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => '설정 편집';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP 설정';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'config.yaml의 mcp_servers 섹션을 편집합니다. 플러그인에서 제공하는 서버는 별도로 관리됩니다.';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => '설정을 불러오는 중...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => '저장';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => '저장 중...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => '저장하지 않은 변경 사항을 버릴까요?';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body => 'MCP 설정에 대한 변경 사항이 저장되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => '계속 편집';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => '버리기';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return '$line행 $column열의 JSON이 올바르지 않습니다: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object => '설정은 JSON 객체여야 합니다.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      '서버 항목을 서버 이름과 함께 mcpServers 아래에 넣어 주세요.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers는 서버 이름과 설정을 매핑하는 JSON 객체여야 합니다.';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty =>
+      '각 MCP 서버에는 비어 있지 않은 이름이 필요합니다.';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return '서버 \'$name\'은(는) JSON 객체여야 합니다.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return '불러오는 중 일부 자격 증명 값이 가려졌습니다($fields). 저장하기 전에 실제 시크릿이나 환경 변수 참조로 교체하세요.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return '가려진 자격 증명 값은 저장할 수 없습니다($fields). 실제 시크릿이나 환경 변수 참조로 교체하세요.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => 'MCP 설정을 저장하지 못했습니다.';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      '가려진 자격 증명 값은 저장할 수 없습니다. 실제 시크릿이나 환경 변수 참조로 교체하세요.';
 }

@@ -17326,6 +17326,78 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1ad_hub_error_preview_missing => '未返回技能预览。';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => '编辑配置';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP 配置';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      '编辑 config.yaml 中的 mcp_servers 部分。插件提供的服务器单独管理。';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => '正在加载配置...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => '保存';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => '正在保存...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => '放弃未保存的更改？';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body => '你对 MCP 配置的更改尚未保存。';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => '继续编辑';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => '放弃';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return '第 $line 行第 $column 列的 JSON 无效：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object => '配置必须是 JSON 对象。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      '请将服务器条目放入 mcpServers 下并指定服务器名称。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers 必须是将服务器名称映射到配置的 JSON 对象。';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty => '每个 MCP 服务器都必须有非空名称。';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return '服务器“$name”必须是 JSON 对象。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return '加载时部分凭据值已脱敏（$fields）。保存前请将每个脱敏值替换为真实密钥或环境变量引用。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return '无法保存脱敏的凭据值（$fields）。请将其替换为真实密钥或环境变量引用。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => 'MCP 配置未能保存。';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      '无法保存脱敏的凭据值。请将其替换为真实密钥或环境变量引用。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34650,6 +34722,78 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1ad_hub_error_preview_missing => '未返回技能预览。';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => '编辑配置';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP 配置';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      '编辑 config.yaml 中的 mcp_servers 部分。插件提供的服务器单独管理。';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => '正在加载配置...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => '保存';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => '正在保存...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => '放弃未保存的更改？';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body => '你对 MCP 配置的更改尚未保存。';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => '继续编辑';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => '放弃';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return '第 $line 行第 $column 列的 JSON 无效：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object => '配置必须是 JSON 对象。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      '请将服务器条目放入 mcpServers 下并指定服务器名称。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers 必须是将服务器名称映射到配置的 JSON 对象。';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty => '每个 MCP 服务器都必须有非空名称。';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return '服务器“$name”必须是 JSON 对象。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return '加载时部分凭据值已脱敏（$fields）。保存前请将每个脱敏值替换为真实密钥或环境变量引用。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return '无法保存脱敏的凭据值（$fields）。请将其替换为真实密钥或环境变量引用。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => 'MCP 配置未能保存。';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      '无法保存脱敏的凭据值。请将其替换为真实密钥或环境变量引用。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51983,4 +52127,76 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1ad_hub_error_preview_missing => '未傳回技能預覽。';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => '編輯設定';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP 設定';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      '編輯 config.yaml 中的 mcp_servers 區段。外掛提供的伺服器會分開管理。';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => '正在載入設定...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => '儲存';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => '正在儲存...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => '捨棄未儲存的變更？';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body => '你對 MCP 設定的編輯尚未儲存。';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => '繼續編輯';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => '捨棄';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return '第 $line 行第 $column 欄的 JSON 無效：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object => '設定必須是 JSON 物件。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      '請將伺服器項目放入 mcpServers 底下並提供伺服器名稱。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers 必須是將伺服器名稱對應到設定的 JSON 物件。';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty => '每個 MCP 伺服器都必須有非空名稱。';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return '伺服器「$name」必須是 JSON 物件。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return '載入時部分憑證值已遮罩（$fields）。儲存前請將每個遮罩值替換為真實金鑰或環境變數參照。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return '無法儲存已遮罩的憑證值（$fields）。請替換為真實金鑰或環境變數參照。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => '無法儲存 MCP 設定。';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      '無法儲存已遮罩的憑證值。請替換為真實金鑰或環境變數參照。';
 }
