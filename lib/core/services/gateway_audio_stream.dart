@@ -3,6 +3,9 @@
 // Wire contracts (hermes-agent/hermes_cli/web_routers/audio.py):
 // - GET  /api/audio/voice-config       (lines 152-181; stt.streaming from
 //                                       speech/voice/client_config.py:252-259)
+// - GET  /api/audio/elevenlabs/voices  (lines 223-296)
+// - POST /api/audio/speak              (lines 298-353; TTSSpeakRequest in
+//                                       hermes_cli/web_models.py:275-276)
 // - POST /api/audio/tts-lease          (lines 355-396; TTSLeaseRequest in
 //                                       hermes_cli/web_models.py:284-289)
 // - POST /api/audio/stt-lease          (lines 492-525; STTLeaseRequest in
@@ -59,6 +62,13 @@ class GatewayAudioCapabilities {
   /// Cached verdict for `POST /api/audio/tts-lease`.
   bool? ttsLeaseSupported;
 
+  /// Cached verdict for `POST /api/audio/speak` (non-streaming server TTS
+  /// fallback). `null` = unknown, `false` = unsupported (404/405).
+  bool? serverSpeakSupported;
+
+  /// Cached verdict for `GET /api/audio/elevenlabs/voices`.
+  bool? elevenLabsVoicesSupported;
+
   /// Cached `stt.streaming` flag from `GET /api/audio/voice-config`.
   bool? voiceConfigSttStreaming;
   DateTime? voiceConfigFetchedAt;
@@ -68,9 +78,53 @@ class GatewayAudioCapabilities {
     sttLeaseSupported = null;
     ttsStreamSupported = null;
     ttsLeaseSupported = null;
+    serverSpeakSupported = null;
+    elevenLabsVoicesSupported = null;
     voiceConfigSttStreaming = null;
     voiceConfigFetchedAt = null;
   }
+}
+
+/// Decoded audio payload returned by `POST /api/audio/speak`.
+@immutable
+class ServerSpokenAudio {
+  const ServerSpokenAudio({
+    required this.bytes,
+    required this.mimeType,
+    this.provider,
+  });
+
+  final Uint8List bytes;
+  final String mimeType;
+  final String? provider;
+}
+
+/// Non-secret ElevenLabs voice metadata returned by
+/// `GET /api/audio/elevenlabs/voices` (`audio.py:223-296`).
+@immutable
+class ServerElevenLabsVoice {
+  const ServerElevenLabsVoice({
+    required this.voiceId,
+    required this.name,
+    required this.label,
+  });
+
+  final String voiceId;
+  final String name;
+  final String label;
+}
+
+@immutable
+class ServerElevenLabsVoicesResult {
+  const ServerElevenLabsVoicesResult({
+    required this.available,
+    required this.voices,
+    this.error,
+  });
+
+  final bool available;
+  final List<ServerElevenLabsVoice> voices;
+  final String? error;
 }
 
 /// Active `/api/audio/transcribe-stream` session.
@@ -645,6 +699,160 @@ class GatewayAudioTransport {
       }),
     );
     return session;
+  }
+
+  /// Upper bound on decoded audio bytes accepted from `POST /api/audio/speak`.
+  static const maxServerSpeakAudioBytes = 16 * 1024 * 1024;
+
+  /// Upper bound on text length sent to `POST /api/audio/speak`.
+  static const maxServerSpeakTextChars = 64 * 1024;
+
+  /// Synthesises [text] via the non-streaming server route
+  /// `POST /api/audio/speak` (`hermes_cli/web_routers/audio.py:298-353`,
+  /// `TTSSpeakRequest` in `hermes_cli/web_models.py:275-276`).
+  ///
+  /// Returns `null` silently on older gateways (HTTP 404/405, cached on
+  /// [capabilities]), provider errors, timeouts or malformed payloads so the
+  /// caller can fall back to device TTS with no error noise. Audio bytes are
+  /// decoded strictly in memory and never logged or written to disk.
+  Future<ServerSpokenAudio?> speakText(String text, {Duration? timeout}) async {
+    if (!_isCurrent || capabilities.serverSpeakSupported == false) return null;
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return null;
+    final clipped = trimmed.length <= maxServerSpeakTextChars
+        ? trimmed
+        : trimmed.substring(0, maxServerSpeakTextChars);
+    final effectiveTimeout =
+        timeout ??
+        Duration(seconds: (45 + (clipped.length ~/ 250)).clamp(45, 120));
+    try {
+      final response = await dashboard.apiRequest(
+        'POST',
+        'audio/speak',
+        body: <String, dynamic>{'text': clipped},
+        queryParameters: _profileQuery,
+        timeout: effectiveTimeout,
+      );
+      if (!_isCurrent) return null;
+      if (response.statusCode == 404 || response.statusCode == 405) {
+        capabilities.serverSpeakSupported = false;
+        return null;
+      }
+      if (response.statusCode != 200) return null;
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map || decoded['ok'] != true) return null;
+      final dataUrl = decoded['data_url'];
+      if (dataUrl is! String || dataUrl.isEmpty) return null;
+      final parsed = parseAudioDataUrl(
+        dataUrl,
+        fallbackMimeType: decoded['mime_type']?.toString(),
+        maxBytes: maxServerSpeakAudioBytes,
+      );
+      if (parsed == null) return null;
+      capabilities.serverSpeakSupported = true;
+      final provider = decoded['provider']?.toString().trim();
+      return ServerSpokenAudio(
+        bytes: parsed.bytes,
+        mimeType: parsed.mimeType,
+        provider: (provider == null || provider.isEmpty) ? null : provider,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Parses a base64 `data:<mime>;base64,<payload>` audio URL in memory with a
+  /// strict decoded-byte bound.
+  @visibleForTesting
+  static ({Uint8List bytes, String mimeType})? parseAudioDataUrl(
+    String dataUrl, {
+    String? fallbackMimeType,
+    int maxBytes = maxServerSpeakAudioBytes,
+  }) {
+    final trimmed = dataUrl.trim();
+    if (!trimmed.startsWith('data:')) return null;
+    final comma = trimmed.indexOf(',');
+    if (comma < 0) return null;
+    final header = trimmed.substring(5, comma);
+    if (!header.toLowerCase().contains(';base64')) return null;
+    final headerMime = header.split(';').first.trim().toLowerCase();
+    final fallback = (fallbackMimeType ?? '')
+        .split(';')
+        .first
+        .trim()
+        .toLowerCase();
+    final mime = headerMime.startsWith('audio/')
+        ? headerMime
+        : fallback.startsWith('audio/')
+        ? fallback
+        : 'audio/mpeg';
+    final encoded = trimmed.substring(comma + 1).trim();
+    if (encoded.isEmpty) return null;
+    // Fast upper-bound estimate before allocating decoded bytes.
+    final estimatedBytes = (encoded.length * 3) ~/ 4;
+    if (estimatedBytes > maxBytes + 4) return null;
+    try {
+      final bytes = base64Decode(encoded);
+      if (bytes.isEmpty || bytes.length > maxBytes) return null;
+      return (bytes: bytes, mimeType: mime);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Lists server-side ElevenLabs voices via `GET /api/audio/elevenlabs/voices`
+  /// (`hermes_cli/web_routers/audio.py:223-296`). Returns `null` silently on
+  /// older gateways (404/405, cached on [capabilities]) or network failures.
+  Future<ServerElevenLabsVoicesResult?> fetchElevenLabsVoices({
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    if (!_isCurrent || capabilities.elevenLabsVoicesSupported == false) {
+      return null;
+    }
+    try {
+      final response = await dashboard.apiRequest(
+        'GET',
+        'audio/elevenlabs/voices',
+        queryParameters: _profileQuery,
+        timeout: timeout,
+      );
+      if (!_isCurrent) return null;
+      if (response.statusCode == 404 || response.statusCode == 405) {
+        capabilities.elevenLabsVoicesSupported = false;
+        return null;
+      }
+      if (response.statusCode != 200) return null;
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map) return null;
+      capabilities.elevenLabsVoicesSupported = true;
+      final available = decoded['available'] == true;
+      final rawVoices = decoded['voices'];
+      final voices = <ServerElevenLabsVoice>[];
+      if (rawVoices is List) {
+        for (final entry in rawVoices) {
+          if (entry is! Map) continue;
+          final voiceId = (entry['voice_id'] ?? '').toString().trim();
+          if (voiceId.isEmpty) continue;
+          final name = (entry['name'] ?? voiceId).toString().trim();
+          final label = (entry['label'] ?? name).toString().trim();
+          voices.add(
+            ServerElevenLabsVoice(
+              voiceId: voiceId,
+              name: name.isEmpty ? voiceId : name,
+              label: label.isEmpty ? voiceId : label,
+            ),
+          );
+        }
+      }
+      final err = decoded['error']?.toString().trim();
+      return ServerElevenLabsVoicesResult(
+        available: available,
+        voices: List.unmodifiable(voices),
+        error: (err == null || err.isEmpty) ? null : err,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Best-effort TTS engine warm-up / release (`POST /api/audio/tts-lease`).

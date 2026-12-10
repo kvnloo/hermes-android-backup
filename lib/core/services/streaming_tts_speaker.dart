@@ -362,9 +362,11 @@ class GatewayStreamingTtsSpeaker implements StreamingReplySpeaker {
       _fallbackPrepared = false;
     }
     final transport = _transportProvider();
-    final canTryStream =
-        transport != null && transport.capabilities.ttsStreamSupported != false;
-    return canTryStream || _fallbackPrepared;
+    final canTryGateway =
+        transport != null &&
+        (transport.capabilities.ttsStreamSupported != false ||
+            transport.capabilities.serverSpeakSupported != false);
+    return canTryGateway || _fallbackPrepared;
   }
 
   @override
@@ -436,8 +438,28 @@ class GatewayStreamingTtsSpeaker implements StreamingReplySpeaker {
       if (_disposed || !isCurrent()) return HandsFreeSpeechOutcome.canceled;
     }
 
-    // Older gateway, refused upgrade, or server `{"type": "fallback"}`:
-    // silently keep today's fallback path.
+    // Rung 2: non-streaming server TTS fallback (`POST /api/audio/speak`)
+    // when `/api/audio/speak-stream` was unavailable or answered `fallback`.
+    final transport = _transportProvider();
+    if (transport != null &&
+        transport.capabilities.serverSpeakSupported != false) {
+      final audio = await transport.speakText(spoken);
+      if (_disposed || !isCurrent()) return HandsFreeSpeechOutcome.canceled;
+      if (audio != null && audio.bytes.isNotEmpty) {
+        final outcome = await _sink.playSegment(
+          audio.bytes,
+          mimeType: audio.mimeType,
+        );
+        if (outcome == HandsFreeSpeechOutcome.completed ||
+            outcome == HandsFreeSpeechOutcome.canceled) {
+          return outcome;
+        }
+        if (_disposed || !isCurrent()) return HandsFreeSpeechOutcome.canceled;
+      }
+    }
+
+    // Rung 3: older gateway (404/405 on both server TTS routes) or server TTS
+    // failure: silently keep today's local device TTS fallback.
     if (!_fallbackPrepared) {
       try {
         _fallbackPrepared = await fallback.prepare();
