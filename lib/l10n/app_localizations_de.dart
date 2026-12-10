@@ -18309,4 +18309,57 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_filter_not_saved =>
       'Der Werkzeugfilter wurde nicht gespeichert.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API-Schlüssel';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note =>
+      'Schlüssel sind nur zum Schreiben bestimmt und werden nie wieder in die App eingelesen.';
+
+  @override
+  String get ng_h1ad_ts_key_set => 'Konfiguriert';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => 'Nicht festgelegt';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => 'Neuen Wert zum Ersetzen eingeben';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'API-Schlüssel eingeben';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'API-Schlüssel speichern';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'API-Schlüssel gespeichert.';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'Modell';
+
+  @override
+  String get ng_h1ad_ts_model_label => 'Generierungsmodell';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'Modell aktualisiert.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key =>
+      'Gib mindestens einen API-Schlüssel ein.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed =>
+      'Das Werkzeugset konnte nicht aktualisiert werden.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved =>
+      'Die API-Schlüssel wurden nicht gespeichert.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'Wähle ein Modell aus.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved =>
+      'Das Modell wurde nicht gespeichert.';
 }

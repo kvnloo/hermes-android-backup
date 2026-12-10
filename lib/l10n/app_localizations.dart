@@ -29553,6 +29553,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The tool filter was not saved.'**
   String get ng_h1ad_mcp_error_filter_not_saved;
+
+  /// No description provided for @ng_h1ad_ts_api_keys.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys'**
+  String get ng_h1ad_ts_api_keys;
+
+  /// No description provided for @ng_h1ad_ts_api_keys_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys are write-only and are never read back into the app.'**
+  String get ng_h1ad_ts_api_keys_note;
+
+  /// No description provided for @ng_h1ad_ts_key_set.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get ng_h1ad_ts_key_set;
+
+  /// No description provided for @ng_h1ad_ts_key_not_set.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get ng_h1ad_ts_key_not_set;
+
+  /// No description provided for @ng_h1ad_ts_key_hint_replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter new value to replace'**
+  String get ng_h1ad_ts_key_hint_replace;
+
+  /// No description provided for @ng_h1ad_ts_key_hint_enter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter API key'**
+  String get ng_h1ad_ts_key_hint_enter;
+
+  /// No description provided for @ng_h1ad_ts_save_keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Save API keys'**
+  String get ng_h1ad_ts_save_keys;
+
+  /// No description provided for @ng_h1ad_ts_keys_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys saved.'**
+  String get ng_h1ad_ts_keys_saved;
+
+  /// No description provided for @ng_h1ad_ts_model_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get ng_h1ad_ts_model_section;
+
+  /// No description provided for @ng_h1ad_ts_model_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Generation model'**
+  String get ng_h1ad_ts_model_label;
+
+  /// No description provided for @ng_h1ad_ts_model_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Model updated.'**
+  String get ng_h1ad_ts_model_saved;
+
+  /// No description provided for @ng_h1ad_ts_error_enter_key.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one API key.'**
+  String get ng_h1ad_ts_error_enter_key;
+
+  /// No description provided for @ng_h1ad_ts_error_toggle_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The toolset could not be updated.'**
+  String get ng_h1ad_ts_error_toggle_failed;
+
+  /// No description provided for @ng_h1ad_ts_error_keys_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The API keys were not saved.'**
+  String get ng_h1ad_ts_error_keys_not_saved;
+
+  /// No description provided for @ng_h1ad_ts_error_choose_model.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model.'**
+  String get ng_h1ad_ts_error_choose_model;
+
+  /// No description provided for @ng_h1ad_ts_error_model_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The model was not saved.'**
+  String get ng_h1ad_ts_error_model_not_saved;
 }
 
 class _AppLocalizationsDelegate

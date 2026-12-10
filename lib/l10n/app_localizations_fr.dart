@@ -18382,4 +18382,57 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_filter_not_saved =>
       'Le filtre d\'outils n\'a pas été enregistré.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'Clés API';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note =>
+      'Les clés sont en écriture seule et ne sont jamais relues dans l\'application.';
+
+  @override
+  String get ng_h1ad_ts_key_set => 'Configurée';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => 'Non définie';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace =>
+      'Saisissez une nouvelle valeur pour remplacer';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'Saisissez la clé API';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'Enregistrer les clés API';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'Clés API enregistrées.';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'Modèle';
+
+  @override
+  String get ng_h1ad_ts_model_label => 'Modèle de génération';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'Modèle mis à jour.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => 'Saisissez au moins une clé API.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed =>
+      'Impossible de mettre à jour l\'ensemble d\'outils.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved =>
+      'Les clés API n\'ont pas été enregistrées.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'Choisissez un modèle.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved =>
+      'Le modèle n\'a pas été enregistré.';
 }

@@ -8040,5 +8040,21 @@
   "ng_h1ad_mcp_error_not_removed": "O servidor não foi removido.",
   "ng_h1ad_mcp_error_oauth_missing": "O gateway não devolveu um fluxo OAuth.",
   "ng_h1ad_mcp_error_invalid_auth_url": "O gateway devolveu um URL de autorização inválido.",
-  "ng_h1ad_mcp_error_filter_not_saved": "O filtro de ferramentas não foi guardado."
+  "ng_h1ad_mcp_error_filter_not_saved": "O filtro de ferramentas não foi guardado.",
+  "ng_h1ad_ts_api_keys": "Chaves de API",
+  "ng_h1ad_ts_api_keys_note": "As chaves são apenas de escrita e nunca são lidas novamente para a aplicação.",
+  "ng_h1ad_ts_key_set": "Configurada",
+  "ng_h1ad_ts_key_not_set": "Não definida",
+  "ng_h1ad_ts_key_hint_replace": "Introduza um novo valor para substituir",
+  "ng_h1ad_ts_key_hint_enter": "Introduza a chave de API",
+  "ng_h1ad_ts_save_keys": "Guardar chaves de API",
+  "ng_h1ad_ts_keys_saved": "Chaves de API guardadas.",
+  "ng_h1ad_ts_model_section": "Modelo",
+  "ng_h1ad_ts_model_label": "Modelo de geração",
+  "ng_h1ad_ts_model_saved": "Modelo atualizado.",
+  "ng_h1ad_ts_error_enter_key": "Introduza pelo menos uma chave de API.",
+  "ng_h1ad_ts_error_toggle_failed": "Não foi possível atualizar o conjunto de ferramentas.",
+  "ng_h1ad_ts_error_keys_not_saved": "As chaves de API não foram guardadas.",
+  "ng_h1ad_ts_error_choose_model": "Escolha um modelo.",
+  "ng_h1ad_ts_error_model_not_saved": "O modelo não foi guardado."
 }

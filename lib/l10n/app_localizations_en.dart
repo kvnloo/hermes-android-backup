@@ -18067,4 +18067,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_filter_not_saved =>
       'The tool filter was not saved.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API keys';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note =>
+      'Keys are write-only and are never read back into the app.';
+
+  @override
+  String get ng_h1ad_ts_key_set => 'Configured';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => 'Not set';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => 'Enter new value to replace';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'Enter API key';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'Save API keys';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'API keys saved.';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'Model';
+
+  @override
+  String get ng_h1ad_ts_model_label => 'Generation model';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'Model updated.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => 'Enter at least one API key.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed =>
+      'The toolset could not be updated.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => 'The API keys were not saved.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'Choose a model.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => 'The model was not saved.';
 }

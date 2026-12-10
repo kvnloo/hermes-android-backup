@@ -18057,4 +18057,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1ad_mcp_error_filter_not_saved => 'لم يتم حفظ مرشح الأدوات.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'مفاتيح API';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note =>
+      'المفاتيح للكتابة فقط ولا تتم قراءتها مجدداً داخل التطبيق.';
+
+  @override
+  String get ng_h1ad_ts_key_set => 'مُعَدّ';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => 'غير محدد';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => 'أدخل قيمة جديدة للاستبدال';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'أدخل مفتاح API';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'حفظ مفاتيح API';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'تم حفظ مفاتيح API.';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'النموذج';
+
+  @override
+  String get ng_h1ad_ts_model_label => 'نموذج التوليد';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'تم تحديث النموذج.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => 'أدخل مفتاح API واحداً على الأقل.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => 'تعذر تحديث مجموعة الأدوات.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => 'لم يتم حفظ مفاتيح API.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'اختر نموذجاً.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => 'لم يتم حفظ النموذج.';
 }

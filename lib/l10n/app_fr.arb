@@ -8040,5 +8040,21 @@
   "ng_h1ad_mcp_error_not_removed": "Le serveur n'a pas été supprimé.",
   "ng_h1ad_mcp_error_oauth_missing": "La passerelle n'a pas renvoyé de flux OAuth.",
   "ng_h1ad_mcp_error_invalid_auth_url": "La passerelle a renvoyé une URL d'autorisation non valide.",
-  "ng_h1ad_mcp_error_filter_not_saved": "Le filtre d'outils n'a pas été enregistré."
+  "ng_h1ad_mcp_error_filter_not_saved": "Le filtre d'outils n'a pas été enregistré.",
+  "ng_h1ad_ts_api_keys": "Clés API",
+  "ng_h1ad_ts_api_keys_note": "Les clés sont en écriture seule et ne sont jamais relues dans l'application.",
+  "ng_h1ad_ts_key_set": "Configurée",
+  "ng_h1ad_ts_key_not_set": "Non définie",
+  "ng_h1ad_ts_key_hint_replace": "Saisissez une nouvelle valeur pour remplacer",
+  "ng_h1ad_ts_key_hint_enter": "Saisissez la clé API",
+  "ng_h1ad_ts_save_keys": "Enregistrer les clés API",
+  "ng_h1ad_ts_keys_saved": "Clés API enregistrées.",
+  "ng_h1ad_ts_model_section": "Modèle",
+  "ng_h1ad_ts_model_label": "Modèle de génération",
+  "ng_h1ad_ts_model_saved": "Modèle mis à jour.",
+  "ng_h1ad_ts_error_enter_key": "Saisissez au moins une clé API.",
+  "ng_h1ad_ts_error_toggle_failed": "Impossible de mettre à jour l'ensemble d'outils.",
+  "ng_h1ad_ts_error_keys_not_saved": "Les clés API n'ont pas été enregistrées.",
+  "ng_h1ad_ts_error_choose_model": "Choisissez un modèle.",
+  "ng_h1ad_ts_error_model_not_saved": "Le modèle n'a pas été enregistré."
 }

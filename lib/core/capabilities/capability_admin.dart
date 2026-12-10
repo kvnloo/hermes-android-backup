@@ -73,6 +73,11 @@ enum CapabilityFailure {
   oauthFlowWasNotReturned,
   invalidAuthorizationUrl,
   theToolFilterWasNotSaved,
+  enterAtLeastOneApiKey,
+  theToolsetWasNotUpdated,
+  theApiKeysWereNotSaved,
+  chooseAModel,
+  theModelWasNotSaved,
 }
 
 String _failureEnglish(
@@ -143,6 +148,12 @@ String _failureEnglish(
     'The gateway returned an invalid authorisation URL.',
   CapabilityFailure.theToolFilterWasNotSaved =>
     'The tool filter was not saved.',
+  CapabilityFailure.enterAtLeastOneApiKey => 'Enter at least one API key.',
+  CapabilityFailure.theToolsetWasNotUpdated =>
+    'The toolset could not be updated.',
+  CapabilityFailure.theApiKeysWereNotSaved => 'The API keys were not saved.',
+  CapabilityFailure.chooseAModel => 'Choose a model.',
+  CapabilityFailure.theModelWasNotSaved => 'The model was not saved.',
 };
 
 class CapabilityException implements Exception {
@@ -464,18 +475,37 @@ class McpProbe {
   final String? error;
 }
 
+/// One write-only environment key declared by a toolset provider
+/// (`GET /api/tools/toolsets/{name}/config`, `hermes_cli/web_routers/tools.py:369-374`).
+/// Only presence (`is_set`) is ever returned by the server.
+class ToolsetEnvVar {
+  const ToolsetEnvVar({
+    required this.key,
+    required this.prompt,
+    required this.isSet,
+    this.url,
+  });
+
+  final String key;
+  final String prompt;
+  final bool isSet;
+  final String? url;
+}
+
 class ToolProviderRecord {
   const ToolProviderRecord({
     required this.name,
     required this.status,
     required this.active,
     this.setupKey,
+    this.envVars = const [],
   });
 
   final String name;
   final String status;
   final bool active;
   final String? setupKey;
+  final List<ToolsetEnvVar> envVars;
 }
 
 class ToolsetSetup {
@@ -483,11 +513,92 @@ class ToolsetSetup {
     required this.name,
     required this.providers,
     this.activeProvider,
+    this.label,
+    this.description = '',
+    this.enabled = true,
+    this.configured = false,
+    this.hasCategory = true,
   });
 
   final String name;
   final List<ToolProviderRecord> providers;
   final String? activeProvider;
+  final String? label;
+  final String description;
+  final bool enabled;
+  final bool configured;
+  final bool hasCategory;
+
+  String get displayName =>
+      label != null && label!.trim().isNotEmpty ? label!.trim() : name;
+}
+
+/// Response from `PUT /api/tools/toolsets/{name}` (`hermes_cli/web_routers/tools.py:343-345`).
+class ToolsetToggleResult {
+  const ToolsetToggleResult({
+    required this.name,
+    required this.enabled,
+    this.postSetupStarted,
+  });
+
+  final String name;
+  final bool enabled;
+  final String? postSetupStarted;
+}
+
+/// Response from `PUT /api/tools/toolsets/{name}/env` (`hermes_cli/web_routers/tools.py:628`).
+class ToolsetEnvSaveResult {
+  const ToolsetEnvSaveResult({
+    required this.name,
+    required this.saved,
+    required this.skipped,
+    required this.isSet,
+  });
+
+  final String name;
+  final List<String> saved;
+  final List<String> skipped;
+  final Map<String, bool> isSet;
+}
+
+/// One model row from `GET /api/tools/toolsets/{name}/models`
+/// (`hermes_cli/web_routers/tools.py:461-466`).
+class ToolsetModelOption {
+  const ToolsetModelOption({
+    required this.id,
+    required this.display,
+    this.speed = '',
+    this.strengths = '',
+    this.price = '',
+  });
+
+  final String id;
+  final String display;
+  final String speed;
+  final String strengths;
+  final String price;
+}
+
+/// Model catalogue for a toolset backend (`GET /api/tools/toolsets/{name}/models`,
+/// `hermes_cli/web_routers/tools.py:434-471`).
+class ToolsetModelsCatalog {
+  const ToolsetModelsCatalog({
+    required this.name,
+    required this.hasModels,
+    required this.models,
+    this.provider,
+    this.plugin,
+    this.current,
+    this.defaultModel,
+  });
+
+  final String name;
+  final bool hasModels;
+  final String? provider;
+  final String? plugin;
+  final List<ToolsetModelOption> models;
+  final String? current;
+  final String? defaultModel;
 }
 
 class TerminalBackendRecord {
@@ -1453,8 +1564,33 @@ class CapabilityAdmin {
         name: '${row['name'] ?? ''}',
         providers: const [],
         activeProvider: row['active_provider']?.toString(),
+        label: _clean(row['label']?.toString()),
+        description: '${row['description'] ?? ''}',
+        enabled: row['enabled'] != false,
+        configured: row['configured'] == true,
       );
     }).toList();
+  }
+
+  /// Enables or disables a configurable toolset (`PUT /api/tools/toolsets/{name}`,
+  /// `hermes_cli/web_routers/tools.py:284-345`, body `ToolsetToggle`).
+  Future<ToolsetToggleResult> setToolsetEnabled(
+    String name,
+    bool enabled,
+  ) async {
+    final toolset = _name(name, CapabilityFailure.chooseAToolset);
+    final decoded = await _send(
+      'PUT',
+      'tools/toolsets/${Uri.encodeComponent(toolset)}',
+      body: {'enabled': enabled},
+    );
+    _requireOk(decoded, CapabilityFailure.theToolsetWasNotUpdated);
+    final map = decoded is Map ? decoded : const {};
+    return ToolsetToggleResult(
+      name: _clean(map['name']?.toString()) ?? toolset,
+      enabled: map['enabled'] is bool ? map['enabled'] as bool : enabled,
+      postSetupStarted: _clean(map['post_setup_started']?.toString()),
+    );
   }
 
   Future<ToolsetSetup> toolsetSetup(String name) async {
@@ -1483,13 +1619,156 @@ class CapabilityAdmin {
                     (row['post_setup'] as String).isNotEmpty
                 ? row['post_setup'] as String
                 : null,
+            envVars: [
+              for (final ev
+                  in row['env_vars'] is List
+                      ? row['env_vars'] as List
+                      : const [])
+                if (ev is Map && _clean(ev['key']?.toString()) != null)
+                  ToolsetEnvVar(
+                    key: _clean(ev['key']?.toString())!,
+                    prompt:
+                        _clean(ev['prompt']?.toString()) ??
+                        _clean(ev['key']?.toString())!,
+                    isSet: ev['is_set'] == true,
+                    url: _clean(ev['url']?.toString()),
+                  ),
+            ],
           ),
     ];
     return ToolsetSetup(
       name: '${decoded['name'] ?? toolset}',
       providers: providers,
       activeProvider: decoded['active_provider']?.toString(),
+      hasCategory: decoded['has_category'] != false,
     );
+  }
+
+  /// Writes toolset-specific API keys (`PUT /api/tools/toolsets/{name}/env`,
+  /// `hermes_cli/web_routers/tools.py:591-629`, body `ToolsetEnvUpdate`).
+  /// Keys are write-only: secret values are never logged or returned and are
+  /// scrubbed from any error message.
+  Future<ToolsetEnvSaveResult> saveToolsetEnv(
+    String name,
+    Map<String, String> env,
+  ) async {
+    final toolset = _name(name, CapabilityFailure.chooseAToolset);
+    final cleaned = <String, String>{};
+    for (final entry in env.entries) {
+      final key = entry.key.trim();
+      final value = entry.value.trim();
+      if (key.isNotEmpty && value.isNotEmpty) {
+        cleaned[key] = value;
+      }
+    }
+    if (cleaned.isEmpty) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.enterAtLeastOneApiKey,
+      );
+    }
+    final secrets = cleaned.values;
+    try {
+      final decoded = await _send(
+        'PUT',
+        'tools/toolsets/${Uri.encodeComponent(toolset)}/env',
+        body: {'env': cleaned},
+      );
+      _requireOk(decoded, CapabilityFailure.theApiKeysWereNotSaved);
+      final map = decoded is Map ? decoded : const {};
+      final rawIsSet = map['is_set'] is Map ? map['is_set'] as Map : const {};
+      return ToolsetEnvSaveResult(
+        name: _clean(map['name']?.toString()) ?? toolset,
+        saved: [
+          for (final item
+              in map['saved'] is List ? map['saved'] as List : const [])
+            '$item',
+        ],
+        skipped: [
+          for (final item
+              in map['skipped'] is List ? map['skipped'] as List : const [])
+            '$item',
+        ],
+        isSet: {
+          for (final entry in rawIsSet.entries)
+            '${entry.key}': entry.value == true,
+        },
+      );
+    } on CapabilityException catch (error) {
+      if (error.reason != null) rethrow;
+      throw CapabilityException(
+        redactLogText(scrubSecrets(error.message, secrets)),
+        statusCode: error.statusCode,
+        rpcCode: error.rpcCode,
+      );
+    } catch (error) {
+      throw CapabilityException(redactLogText(scrubSecrets('$error', secrets)));
+    }
+  }
+
+  /// Reads the selectable model catalogue for a toolset backend
+  /// (`GET /api/tools/toolsets/{name}/models`,
+  /// `hermes_cli/web_routers/tools.py:434-471`).
+  Future<ToolsetModelsCatalog> toolsetModels(
+    String name, {
+    String? provider,
+  }) async {
+    final toolset = _name(name, CapabilityFailure.chooseAToolset);
+    final selectedProvider = _clean(provider);
+    final decoded = await _send(
+      'GET',
+      'tools/toolsets/${Uri.encodeComponent(toolset)}/models',
+      query: selectedProvider == null ? null : {'provider': selectedProvider},
+    );
+    if (decoded is! Map) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.toolBackendStatusWasNotReturned,
+      );
+    }
+    final models = <ToolsetModelOption>[
+      for (final row
+          in decoded['models'] is List ? decoded['models'] as List : const [])
+        if (row is Map && _clean(row['id']?.toString()) != null)
+          ToolsetModelOption(
+            id: _clean(row['id']?.toString())!,
+            display:
+                _clean(row['display']?.toString()) ??
+                _clean(row['id']?.toString())!,
+            speed: '${row['speed'] ?? ''}',
+            strengths: '${row['strengths'] ?? ''}',
+            price: '${row['price'] ?? ''}',
+          ),
+    ];
+    return ToolsetModelsCatalog(
+      name: _clean(decoded['name']?.toString()) ?? toolset,
+      hasModels: decoded['has_models'] == true && models.isNotEmpty,
+      provider: _clean(decoded['provider']?.toString()),
+      plugin: _clean(decoded['plugin']?.toString()),
+      models: models,
+      current: _clean(decoded['current']?.toString()),
+      defaultModel: _clean(decoded['default']?.toString()),
+    );
+  }
+
+  /// Persists the selected image/video generation model for a toolset backend
+  /// (`PUT /api/tools/toolsets/{name}/model`,
+  /// `hermes_cli/web_routers/tools.py:474-503`, body `ToolsetModelSelect`).
+  Future<void> selectToolsetModel(
+    String name,
+    String model, {
+    String? provider,
+  }) async {
+    final toolset = _name(name, CapabilityFailure.chooseAToolset);
+    final modelId = model.trim();
+    if (modelId.isEmpty) {
+      throw const CapabilityException.reason(CapabilityFailure.chooseAModel);
+    }
+    final selectedProvider = _clean(provider);
+    final decoded = await _send(
+      'PUT',
+      'tools/toolsets/${Uri.encodeComponent(toolset)}/model',
+      body: {'model': modelId, 'provider': ?selectedProvider},
+    );
+    _requireOk(decoded, CapabilityFailure.theModelWasNotSaved);
   }
 
   Future<void> selectToolsetProvider(String name, String provider) async {

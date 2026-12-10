@@ -17551,4 +17551,52 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1ad_mcp_error_filter_not_saved => '도구 필터가 저장되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API 키';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note => '키는 쓰기 전용이며 앱으로 다시 읽혀 오지 않습니다.';
+
+  @override
+  String get ng_h1ad_ts_key_set => '설정됨';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => '설정되지 않음';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => '교체할 새 값 입력';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'API 키 입력';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'API 키 저장';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'API 키가 저장되었습니다.';
+
+  @override
+  String get ng_h1ad_ts_model_section => '모델';
+
+  @override
+  String get ng_h1ad_ts_model_label => '생성 모델';
+
+  @override
+  String get ng_h1ad_ts_model_saved => '모델이 업데이트되었습니다.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => 'API 키를 하나 이상 입력하세요.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => '도구 세트를 업데이트할 수 없습니다.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => 'API 키가 저장되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => '모델을 선택하세요.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => '모델이 저장되지 않았습니다.';
 }

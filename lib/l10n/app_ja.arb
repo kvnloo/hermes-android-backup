@@ -8040,5 +8040,21 @@
   "ng_h1ad_mcp_error_not_removed": "サーバーを削除できませんでした。",
   "ng_h1ad_mcp_error_oauth_missing": "ゲートウェイから OAuth フローが返されませんでした。",
   "ng_h1ad_mcp_error_invalid_auth_url": "ゲートウェイが無効な認証 URL を返しました。",
-  "ng_h1ad_mcp_error_filter_not_saved": "ツールフィルターを保存できませんでした。"
+  "ng_h1ad_mcp_error_filter_not_saved": "ツールフィルターを保存できませんでした。",
+  "ng_h1ad_ts_api_keys": "API キー",
+  "ng_h1ad_ts_api_keys_note": "キーは書き込み専用で、アプリに読み戻されることはありません。",
+  "ng_h1ad_ts_key_set": "設定済み",
+  "ng_h1ad_ts_key_not_set": "未設定",
+  "ng_h1ad_ts_key_hint_replace": "置き換える新しい値を入力",
+  "ng_h1ad_ts_key_hint_enter": "API キーを入力",
+  "ng_h1ad_ts_save_keys": "API キーを保存",
+  "ng_h1ad_ts_keys_saved": "API キーを保存しました。",
+  "ng_h1ad_ts_model_section": "モデル",
+  "ng_h1ad_ts_model_label": "生成モデル",
+  "ng_h1ad_ts_model_saved": "モデルを更新しました。",
+  "ng_h1ad_ts_error_enter_key": "API キーを1つ以上入力してください。",
+  "ng_h1ad_ts_error_toggle_failed": "ツールセットを更新できませんでした。",
+  "ng_h1ad_ts_error_keys_not_saved": "API キーを保存できませんでした。",
+  "ng_h1ad_ts_error_choose_model": "モデルを選択してください。",
+  "ng_h1ad_ts_error_model_not_saved": "モデルを保存できませんでした。"
 }

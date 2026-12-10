@@ -8040,5 +8040,21 @@
   "ng_h1ad_mcp_error_not_removed": "Сервер не был удалён.",
   "ng_h1ad_mcp_error_oauth_missing": "Шлюз не вернул поток OAuth.",
   "ng_h1ad_mcp_error_invalid_auth_url": "Шлюз вернул недопустимый URL авторизации.",
-  "ng_h1ad_mcp_error_filter_not_saved": "Фильтр инструментов не был сохранён."
+  "ng_h1ad_mcp_error_filter_not_saved": "Фильтр инструментов не был сохранён.",
+  "ng_h1ad_ts_api_keys": "API-ключи",
+  "ng_h1ad_ts_api_keys_note": "Ключи доступны только для записи и никогда не считываются обратно в приложение.",
+  "ng_h1ad_ts_key_set": "Настроен",
+  "ng_h1ad_ts_key_not_set": "Не задан",
+  "ng_h1ad_ts_key_hint_replace": "Введите новое значение для замены",
+  "ng_h1ad_ts_key_hint_enter": "Введите API-ключ",
+  "ng_h1ad_ts_save_keys": "Сохранить API-ключи",
+  "ng_h1ad_ts_keys_saved": "API-ключи сохранены.",
+  "ng_h1ad_ts_model_section": "Модель",
+  "ng_h1ad_ts_model_label": "Модель генерации",
+  "ng_h1ad_ts_model_saved": "Модель обновлена.",
+  "ng_h1ad_ts_error_enter_key": "Введите хотя бы один API-ключ.",
+  "ng_h1ad_ts_error_toggle_failed": "Не удалось обновить набор инструментов.",
+  "ng_h1ad_ts_error_keys_not_saved": "API-ключи не были сохранены.",
+  "ng_h1ad_ts_error_choose_model": "Выберите модель.",
+  "ng_h1ad_ts_error_model_not_saved": "Модель не была сохранена."
 }

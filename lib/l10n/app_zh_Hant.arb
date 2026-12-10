@@ -8998,5 +8998,21 @@
   "ng_h1ad_mcp_error_not_removed": "未能移除伺服器。",
   "ng_h1ad_mcp_error_oauth_missing": "閘道未傳回 OAuth 流程。",
   "ng_h1ad_mcp_error_invalid_auth_url": "閘道傳回了無效的授權連結。",
-  "ng_h1ad_mcp_error_filter_not_saved": "未能儲存工具篩選設定。"
+  "ng_h1ad_mcp_error_filter_not_saved": "未能儲存工具篩選設定。",
+  "ng_h1ad_ts_api_keys": "API 金鑰",
+  "ng_h1ad_ts_api_keys_note": "金鑰僅供寫入，絕不會讀回應用程式中。",
+  "ng_h1ad_ts_key_set": "已設定",
+  "ng_h1ad_ts_key_not_set": "未設定",
+  "ng_h1ad_ts_key_hint_replace": "輸入新值以取代",
+  "ng_h1ad_ts_key_hint_enter": "輸入 API 金鑰",
+  "ng_h1ad_ts_save_keys": "儲存 API 金鑰",
+  "ng_h1ad_ts_keys_saved": "已儲存 API 金鑰。",
+  "ng_h1ad_ts_model_section": "模型",
+  "ng_h1ad_ts_model_label": "生成模型",
+  "ng_h1ad_ts_model_saved": "模型已更新。",
+  "ng_h1ad_ts_error_enter_key": "請至少輸入一個 API 金鑰。",
+  "ng_h1ad_ts_error_toggle_failed": "未能更新工具組。",
+  "ng_h1ad_ts_error_keys_not_saved": "未能儲存 API 金鑰。",
+  "ng_h1ad_ts_error_choose_model": "請選擇一個模型。",
+  "ng_h1ad_ts_error_model_not_saved": "未能儲存模型。"
 }

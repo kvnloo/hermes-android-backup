@@ -17188,6 +17188,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1ad_mcp_error_filter_not_saved => '未能保存工具过滤设置。';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API 密钥';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note => '密钥仅支持写入，绝不会读回到应用中。';
+
+  @override
+  String get ng_h1ad_ts_key_set => '已配置';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => '未设置';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => '输入新值以替换';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => '输入 API 密钥';
+
+  @override
+  String get ng_h1ad_ts_save_keys => '保存 API 密钥';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => '已保存 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_model_section => '模型';
+
+  @override
+  String get ng_h1ad_ts_model_label => '生成模型';
+
+  @override
+  String get ng_h1ad_ts_model_saved => '模型已更新。';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => '请至少输入一个 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => '未能更新工具集。';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => '未能保存 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => '请选择一个模型。';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => '未能保存模型。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34374,6 +34422,54 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1ad_mcp_error_filter_not_saved => '未能保存工具过滤设置。';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API 密钥';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note => '密钥仅支持写入，绝不会读回到应用中。';
+
+  @override
+  String get ng_h1ad_ts_key_set => '已配置';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => '未设置';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => '输入新值以替换';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => '输入 API 密钥';
+
+  @override
+  String get ng_h1ad_ts_save_keys => '保存 API 密钥';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => '已保存 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_model_section => '模型';
+
+  @override
+  String get ng_h1ad_ts_model_label => '生成模型';
+
+  @override
+  String get ng_h1ad_ts_model_saved => '模型已更新。';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => '请至少输入一个 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => '未能更新工具集。';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => '未能保存 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => '请选择一个模型。';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => '未能保存模型。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51569,4 +51665,52 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1ad_mcp_error_filter_not_saved => '未能儲存工具篩選設定。';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API 金鑰';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note => '金鑰僅供寫入，絕不會讀回應用程式中。';
+
+  @override
+  String get ng_h1ad_ts_key_set => '已設定';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => '未設定';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => '輸入新值以取代';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => '輸入 API 金鑰';
+
+  @override
+  String get ng_h1ad_ts_save_keys => '儲存 API 金鑰';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => '已儲存 API 金鑰。';
+
+  @override
+  String get ng_h1ad_ts_model_section => '模型';
+
+  @override
+  String get ng_h1ad_ts_model_label => '生成模型';
+
+  @override
+  String get ng_h1ad_ts_model_saved => '模型已更新。';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => '請至少輸入一個 API 金鑰。';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => '未能更新工具組。';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => '未能儲存 API 金鑰。';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => '請選擇一個模型。';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => '未能儲存模型。';
 }

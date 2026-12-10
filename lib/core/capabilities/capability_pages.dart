@@ -1555,13 +1555,67 @@ class _BackendsTab extends StatefulWidget {
 class _BackendsTabState extends State<_BackendsTab> {
   List<ToolsetSetup> _toolsets = const [];
   ToolsetSetup? _setup;
+  ToolsetModelsCatalog? _models;
   List<TerminalBackendRecord> _backends = const [];
+  final Map<String, TextEditingController> _envControllers = {};
+  bool _toggleSupported = true;
+  bool _envSaveSupported = true;
+  bool _modelsSupported = true;
+  bool _savingEnv = false;
+  bool _savingModel = false;
+  String? _notice;
   String? _error;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _clearAndDisposeEnvControllers();
+    super.dispose();
+  }
+
+  void _clearAndDisposeEnvControllers() {
+    for (final controller in _envControllers.values) {
+      controller.clear();
+      controller.dispose();
+    }
+    _envControllers.clear();
+  }
+
+  void _syncEnvControllers(ToolsetSetup? setup) {
+    final needed = <String>{
+      if (setup != null)
+        for (final provider in setup.providers)
+          for (final envVar in provider.envVars) envVar.key,
+    };
+    for (final key in _envControllers.keys.toList()) {
+      if (!needed.contains(key)) {
+        _envControllers[key]!.clear();
+        _envControllers[key]!.dispose();
+        _envControllers.remove(key);
+      } else {
+        // Never carry typed secret text across toolset switches or refreshes.
+        _envControllers[key]!.clear();
+      }
+    }
+    for (final key in needed) {
+      _envControllers.putIfAbsent(key, TextEditingController.new);
+    }
+  }
+
+  List<ToolsetEnvVar> _uniqueEnvVars(ToolsetSetup setup) {
+    final seen = <String>{};
+    final out = <ToolsetEnvVar>[];
+    for (final provider in setup.providers) {
+      for (final envVar in provider.envVars) {
+        if (seen.add(envVar.key)) out.add(envVar);
+      }
+    }
+    return out;
   }
 
   Future<void> _guard(Future<void> Function() action) async {
@@ -1586,23 +1640,368 @@ class _BackendsTabState extends State<_BackendsTab> {
     }
   }
 
+  Future<void> _toggleToolset(ToolsetSetup toolset, bool enabled) async {
+    try {
+      await widget.admin.setToolsetEnabled(toolset.name, enabled);
+      if (!mounted) return;
+      setState(() => _error = null);
+      await _load();
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        setState(() => _toggleSupported = false);
+        return;
+      }
+      setState(() => _error = _capabilityError(context, error));
+    } catch (error) {
+      if (mounted) setState(() => _error = _capabilityError(context, error));
+    }
+  }
+
+  Future<void> _openToolset(String name) async {
+    try {
+      final setup = await widget.admin.toolsetSetup(name);
+      ToolsetModelsCatalog? models;
+      if (_modelsSupported) {
+        try {
+          models = await widget.admin.toolsetModels(name);
+        } on CapabilityException catch (error) {
+          if (error.notSupported) {
+            _modelsSupported = false;
+          } else {
+            rethrow;
+          }
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _setup = setup;
+        _models = models;
+        _notice = null;
+        _error = null;
+        _syncEnvControllers(setup);
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = _capabilityError(context, error));
+    }
+  }
+
+  Future<void> _saveEnvKeys() async {
+    final setup = _setup;
+    if (setup == null || _savingEnv) return;
+    final pending = <String, String>{};
+    for (final entry in _envControllers.entries) {
+      final value = entry.value.text.trim();
+      if (value.isNotEmpty) {
+        pending[entry.key] = value;
+      }
+    }
+    setState(() {
+      _savingEnv = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      await widget.admin.saveToolsetEnv(setup.name, pending);
+      for (final controller in _envControllers.values) {
+        controller.clear();
+      }
+      final refreshed = await widget.admin.toolsetSetup(setup.name);
+      if (!mounted) return;
+      setState(() {
+        _savingEnv = false;
+        _setup = refreshed;
+        _notice = context.sharedL10n.ng_h1ad_ts_keys_saved;
+        _syncEnvControllers(refreshed);
+      });
+      await _load();
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        for (final controller in _envControllers.values) {
+          controller.clear();
+        }
+        setState(() {
+          _savingEnv = false;
+          _envSaveSupported = false;
+        });
+        return;
+      }
+      setState(() {
+        _savingEnv = false;
+        _error = _capabilityError(context, error);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _savingEnv = false;
+        _error = _capabilityError(context, error);
+      });
+    }
+  }
+
+  Future<void> _selectModel(String modelId) async {
+    final setup = _setup;
+    final catalog = _models;
+    if (setup == null || catalog == null || _savingModel) return;
+    setState(() {
+      _savingModel = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      await widget.admin.selectToolsetModel(
+        setup.name,
+        modelId,
+        provider: catalog.provider,
+      );
+      final refreshed = await widget.admin.toolsetModels(
+        setup.name,
+        provider: catalog.provider,
+      );
+      if (!mounted) return;
+      setState(() {
+        _savingModel = false;
+        _models = refreshed;
+        _notice = context.sharedL10n.ng_h1ad_ts_model_saved;
+      });
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        setState(() {
+          _savingModel = false;
+          _modelsSupported = false;
+          _models = null;
+        });
+        return;
+      }
+      setState(() {
+        _savingModel = false;
+        _error = _capabilityError(context, error);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _savingModel = false;
+        _error = _capabilityError(context, error);
+      });
+    }
+  }
+
+  Widget _buildToolsetCard(BuildContext context, ToolsetSetup toolset) {
+    final c = NgColors.of(context);
+    final selected = _setup?.name == toolset.name;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Material(
+        color: selected ? c.surface2 : c.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(NgRadii.sm),
+          side: BorderSide(color: selected ? c.accent : c.stroke),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          key: Key('toolset-row-${toolset.name}'),
+          title: Text(
+            toolset.displayName,
+            style: NgType.label.copyWith(color: c.text),
+          ),
+          subtitle: toolset.description.isNotEmpty
+              ? Text(
+                  toolset.description,
+                  style: NgType.caption.copyWith(color: c.text3),
+                )
+              : null,
+          trailing: _toggleSupported
+              ? Switch(
+                  key: Key('toolset-enable-${toolset.name}'),
+                  value: toolset.enabled,
+                  onChanged: (enabled) => _toggleToolset(toolset, enabled),
+                )
+              : null,
+          onTap: () => _openToolset(toolset.name),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEnvKeysSection(BuildContext context, ToolsetSetup setup) {
+    final envVars = _uniqueEnvVars(setup);
+    if (!_envSaveSupported || envVars.isEmpty) return const SizedBox.shrink();
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(NgRadii.sm),
+        border: Border.all(color: c.stroke),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.ng_h1ad_ts_api_keys,
+            style: NgType.label.copyWith(color: c.text),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.ng_h1ad_ts_api_keys_note,
+            style: NgType.caption.copyWith(color: c.text3),
+          ),
+          const SizedBox(height: 8),
+          for (final envVar in envVars) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    envVar.prompt == envVar.key
+                        ? envVar.key
+                        : '${envVar.prompt} (${envVar.key})',
+                    style: NgType.bodySmall.copyWith(color: c.text2),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  envVar.isSet
+                      ? l10n.ng_h1ad_ts_key_set
+                      : l10n.ng_h1ad_ts_key_not_set,
+                  key: Key('toolset-env-status-${envVar.key}'),
+                  style: NgType.caption.copyWith(
+                    color: envVar.isSet ? c.success : c.text3,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            TextField(
+              key: Key('toolset-env-${envVar.key}'),
+              controller: _envControllers.putIfAbsent(
+                envVar.key,
+                TextEditingController.new,
+              ),
+              obscureText: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              enabled: !_savingEnv,
+              decoration: InputDecoration(
+                hintText: envVar.isSet
+                    ? l10n.ng_h1ad_ts_key_hint_replace
+                    : l10n.ng_h1ad_ts_key_hint_enter,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const Key('toolset-env-save'),
+              onPressed: _savingEnv ? null : _saveEnvKeys,
+              child: Text(l10n.ng_h1ad_ts_save_keys),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModelPickerSection(
+    BuildContext context,
+    ToolsetModelsCatalog catalog,
+  ) {
+    if (!_modelsSupported || !catalog.hasModels || catalog.models.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    final currentId = catalog.models.any((m) => m.id == catalog.current)
+        ? catalog.current
+        : catalog.models.first.id;
+    final selectedModel = catalog.models.firstWhere(
+      (m) => m.id == currentId,
+      orElse: () => catalog.models.first,
+    );
+    final meta = [
+      if (selectedModel.speed.isNotEmpty) selectedModel.speed,
+      if (selectedModel.strengths.isNotEmpty) selectedModel.strengths,
+      if (selectedModel.price.isNotEmpty) selectedModel.price,
+    ].join(' · ');
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(NgRadii.sm),
+        border: Border.all(color: c.stroke),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.ng_h1ad_ts_model_section,
+            style: NgType.label.copyWith(color: c.text),
+          ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            key: ValueKey('toolset-model-picker-${catalog.name}-$currentId'),
+            initialValue: currentId,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l10n.ng_h1ad_ts_model_label),
+            items: [
+              for (final model in catalog.models)
+                DropdownMenuItem(
+                  value: model.id,
+                  child: Text(model.display, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: _savingModel
+                ? null
+                : (value) {
+                    if (value != null && value != catalog.current) {
+                      _selectModel(value);
+                    }
+                  },
+          ),
+          if (meta.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              meta,
+              key: const Key('toolset-model-meta'),
+              style: NgType.caption.copyWith(color: c.text3),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final c = NgColors.of(context);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (_error != null) Text(_error!),
-        for (final toolset in _toolsets)
-          ListTile(
-            title: Text(toolset.name),
-            onTap: () => _guard(() async {
-              final setup = await widget.admin.toolsetSetup(toolset.name);
-              if (!mounted) return;
-              setState(() => _setup = setup);
-            }),
+        if (_error != null)
+          Text(
+            _error!,
+            key: const Key('backends-error'),
+            style: NgType.bodySmall.copyWith(color: c.danger),
           ),
+        if (_notice != null)
+          Text(
+            _notice!,
+            key: const Key('backends-notice'),
+            style: NgType.bodySmall.copyWith(color: c.success),
+          ),
+        for (final toolset in _toolsets) _buildToolsetCard(context, toolset),
         if (_setup != null) ...[
-          Text(context.sharedL10n.rel_ops_cap_backends_for(_setup!.name)),
+          const SizedBox(height: 8),
+          Text(
+            context.sharedL10n.rel_ops_cap_backends_for(_setup!.name),
+            style: NgType.heading.copyWith(color: c.text),
+          ),
           for (final provider in _setup!.providers) ...[
             ListTile(
               title: Text(provider.name),
@@ -1616,11 +2015,7 @@ class _BackendsTabState extends State<_BackendsTab> {
                           _setup!.name,
                           provider.name,
                         );
-                        final setup = await widget.admin.toolsetSetup(
-                          _setup!.name,
-                        );
-                        if (!mounted) return;
-                        setState(() => _setup = setup);
+                        await _openToolset(_setup!.name);
                       }),
                       child: Text(context.sharedL10n.rel_ops_cap_use),
                     ),
@@ -1637,8 +2032,14 @@ class _BackendsTabState extends State<_BackendsTab> {
                 child: Text(context.sharedL10n.rel_ops_cap_run_setup),
               ),
           ],
+          _buildEnvKeysSection(context, _setup!),
+          if (_models != null) _buildModelPickerSection(context, _models!),
         ],
-        Text(context.sharedL10n.rel_ops_cap_terminal_backends),
+        const SizedBox(height: 12),
+        Text(
+          context.sharedL10n.rel_ops_cap_terminal_backends,
+          style: NgType.heading.copyWith(color: c.text),
+        ),
         for (final backend in _backends)
           ListTile(
             title: Text(backend.label),
@@ -2535,6 +2936,16 @@ String _capabilityError(BuildContext context, Object error) {
       context.sharedL10n.ng_h1ad_mcp_error_invalid_auth_url,
     CapabilityFailure.theToolFilterWasNotSaved =>
       context.sharedL10n.ng_h1ad_mcp_error_filter_not_saved,
+    CapabilityFailure.enterAtLeastOneApiKey =>
+      context.sharedL10n.ng_h1ad_ts_error_enter_key,
+    CapabilityFailure.theToolsetWasNotUpdated =>
+      context.sharedL10n.ng_h1ad_ts_error_toggle_failed,
+    CapabilityFailure.theApiKeysWereNotSaved =>
+      context.sharedL10n.ng_h1ad_ts_error_keys_not_saved,
+    CapabilityFailure.chooseAModel =>
+      context.sharedL10n.ng_h1ad_ts_error_choose_model,
+    CapabilityFailure.theModelWasNotSaved =>
+      context.sharedL10n.ng_h1ad_ts_error_model_not_saved,
   };
 }
 

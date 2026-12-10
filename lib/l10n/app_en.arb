@@ -14199,5 +14199,21 @@
   "ng_h1ad_mcp_error_not_removed": "The server was not removed.",
   "ng_h1ad_mcp_error_oauth_missing": "The gateway did not return an OAuth flow.",
   "ng_h1ad_mcp_error_invalid_auth_url": "The gateway returned an invalid authorisation URL.",
-  "ng_h1ad_mcp_error_filter_not_saved": "The tool filter was not saved."
+  "ng_h1ad_mcp_error_filter_not_saved": "The tool filter was not saved.",
+  "ng_h1ad_ts_api_keys": "API keys",
+  "ng_h1ad_ts_api_keys_note": "Keys are write-only and are never read back into the app.",
+  "ng_h1ad_ts_key_set": "Configured",
+  "ng_h1ad_ts_key_not_set": "Not set",
+  "ng_h1ad_ts_key_hint_replace": "Enter new value to replace",
+  "ng_h1ad_ts_key_hint_enter": "Enter API key",
+  "ng_h1ad_ts_save_keys": "Save API keys",
+  "ng_h1ad_ts_keys_saved": "API keys saved.",
+  "ng_h1ad_ts_model_section": "Model",
+  "ng_h1ad_ts_model_label": "Generation model",
+  "ng_h1ad_ts_model_saved": "Model updated.",
+  "ng_h1ad_ts_error_enter_key": "Enter at least one API key.",
+  "ng_h1ad_ts_error_toggle_failed": "The toolset could not be updated.",
+  "ng_h1ad_ts_error_keys_not_saved": "The API keys were not saved.",
+  "ng_h1ad_ts_error_choose_model": "Choose a model.",
+  "ng_h1ad_ts_error_model_not_saved": "The model was not saved."
 }

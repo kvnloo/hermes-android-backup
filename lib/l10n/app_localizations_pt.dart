@@ -18328,6 +18328,59 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_filter_not_saved =>
       'O filtro de ferramentas não foi guardado.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'Chaves de API';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note =>
+      'As chaves são apenas de escrita e nunca são lidas novamente para a aplicação.';
+
+  @override
+  String get ng_h1ad_ts_key_set => 'Configurada';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => 'Não definida';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace =>
+      'Introduza um novo valor para substituir';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'Introduza a chave de API';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'Guardar chaves de API';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'Chaves de API guardadas.';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'Modelo';
+
+  @override
+  String get ng_h1ad_ts_model_label => 'Modelo de geração';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'Modelo atualizado.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key =>
+      'Introduza pelo menos uma chave de API.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed =>
+      'Não foi possível atualizar o conjunto de ferramentas.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved =>
+      'As chaves de API não foram guardadas.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'Escolha um modelo.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => 'O modelo não foi guardado.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36629,4 +36682,57 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_h1ad_mcp_error_filter_not_saved =>
       'O filtro de ferramentas não foi salvo.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'Chaves de API';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note =>
+      'As chaves são somente de gravação e nunca são lidas de volta no aplicativo.';
+
+  @override
+  String get ng_h1ad_ts_key_set => 'Configurada';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => 'Não definida';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace =>
+      'Digite um novo valor para substituir';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'Digite a chave de API';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'Salvar chaves de API';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'Chaves de API salvas.';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'Modelo';
+
+  @override
+  String get ng_h1ad_ts_model_label => 'Modelo de geração';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'Modelo atualizado.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key =>
+      'Digite pelo menos uma chave de API.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed =>
+      'Não foi possível atualizar o conjunto de ferramentas.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved =>
+      'As chaves de API não foram salvas.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'Escolha um modelo.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => 'O modelo não foi salvo.';
 }

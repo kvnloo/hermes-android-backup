@@ -8156,5 +8156,21 @@
   "ng_h1ad_mcp_error_not_removed": "Сервер не було видалено.",
   "ng_h1ad_mcp_error_oauth_missing": "Шлюз не повернув потік OAuth.",
   "ng_h1ad_mcp_error_invalid_auth_url": "Шлюз повернув недійсну URL-адресу авторизації.",
-  "ng_h1ad_mcp_error_filter_not_saved": "Фільтр інструментів не було збережено."
+  "ng_h1ad_mcp_error_filter_not_saved": "Фільтр інструментів не було збережено.",
+  "ng_h1ad_ts_api_keys": "API-ключі",
+  "ng_h1ad_ts_api_keys_note": "Ключі призначені лише для запису й ніколи не зчитуються назад у застосунок.",
+  "ng_h1ad_ts_key_set": "Налаштовано",
+  "ng_h1ad_ts_key_not_set": "Не задано",
+  "ng_h1ad_ts_key_hint_replace": "Введіть нове значення для заміни",
+  "ng_h1ad_ts_key_hint_enter": "Введіть API-ключ",
+  "ng_h1ad_ts_save_keys": "Зберегти API-ключі",
+  "ng_h1ad_ts_keys_saved": "API-ключі збережено.",
+  "ng_h1ad_ts_model_section": "Модель",
+  "ng_h1ad_ts_model_label": "Модель генерації",
+  "ng_h1ad_ts_model_saved": "Модель оновлено.",
+  "ng_h1ad_ts_error_enter_key": "Введіть принаймні один API-ключ.",
+  "ng_h1ad_ts_error_toggle_failed": "Не вдалося оновити набір інструментів.",
+  "ng_h1ad_ts_error_keys_not_saved": "API-ключі не було збережено.",
+  "ng_h1ad_ts_error_choose_model": "Виберіть модель.",
+  "ng_h1ad_ts_error_model_not_saved": "Модель не було збережено."
 }

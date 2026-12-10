@@ -8040,5 +8040,21 @@
   "ng_h1ad_mcp_error_not_removed": "Der Server wurde nicht entfernt.",
   "ng_h1ad_mcp_error_oauth_missing": "Das Gateway hat keinen OAuth-Ablauf zurückgegeben.",
   "ng_h1ad_mcp_error_invalid_auth_url": "Das Gateway hat eine ungültige Autorisierungs-URL zurückgegeben.",
-  "ng_h1ad_mcp_error_filter_not_saved": "Der Werkzeugfilter wurde nicht gespeichert."
+  "ng_h1ad_mcp_error_filter_not_saved": "Der Werkzeugfilter wurde nicht gespeichert.",
+  "ng_h1ad_ts_api_keys": "API-Schlüssel",
+  "ng_h1ad_ts_api_keys_note": "Schlüssel sind nur zum Schreiben bestimmt und werden nie wieder in die App eingelesen.",
+  "ng_h1ad_ts_key_set": "Konfiguriert",
+  "ng_h1ad_ts_key_not_set": "Nicht festgelegt",
+  "ng_h1ad_ts_key_hint_replace": "Neuen Wert zum Ersetzen eingeben",
+  "ng_h1ad_ts_key_hint_enter": "API-Schlüssel eingeben",
+  "ng_h1ad_ts_save_keys": "API-Schlüssel speichern",
+  "ng_h1ad_ts_keys_saved": "API-Schlüssel gespeichert.",
+  "ng_h1ad_ts_model_section": "Modell",
+  "ng_h1ad_ts_model_label": "Generierungsmodell",
+  "ng_h1ad_ts_model_saved": "Modell aktualisiert.",
+  "ng_h1ad_ts_error_enter_key": "Gib mindestens einen API-Schlüssel ein.",
+  "ng_h1ad_ts_error_toggle_failed": "Das Werkzeugset konnte nicht aktualisiert werden.",
+  "ng_h1ad_ts_error_keys_not_saved": "Die API-Schlüssel wurden nicht gespeichert.",
+  "ng_h1ad_ts_error_choose_model": "Wähle ein Modell aus.",
+  "ng_h1ad_ts_error_model_not_saved": "Das Modell wurde nicht gespeichert."
 }

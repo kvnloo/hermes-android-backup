@@ -18290,4 +18290,54 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_filter_not_saved =>
       'Фильтр инструментов не был сохранён.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API-ключи';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note =>
+      'Ключи доступны только для записи и никогда не считываются обратно в приложение.';
+
+  @override
+  String get ng_h1ad_ts_key_set => 'Настроен';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => 'Не задан';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => 'Введите новое значение для замены';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'Введите API-ключ';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'Сохранить API-ключи';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'API-ключи сохранены.';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'Модель';
+
+  @override
+  String get ng_h1ad_ts_model_label => 'Модель генерации';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'Модель обновлена.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => 'Введите хотя бы один API-ключ.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed =>
+      'Не удалось обновить набор инструментов.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => 'API-ключи не были сохранены.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'Выберите модель.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => 'Модель не была сохранена.';
 }

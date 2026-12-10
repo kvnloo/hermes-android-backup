@@ -17550,4 +17550,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1ad_mcp_error_filter_not_saved => 'ツールフィルターを保存できませんでした。';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API キー';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note => 'キーは書き込み専用で、アプリに読み戻されることはありません。';
+
+  @override
+  String get ng_h1ad_ts_key_set => '設定済み';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => '未設定';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => '置き換える新しい値を入力';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'API キーを入力';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'API キーを保存';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'API キーを保存しました。';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'モデル';
+
+  @override
+  String get ng_h1ad_ts_model_label => '生成モデル';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'モデルを更新しました。';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => 'API キーを1つ以上入力してください。';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => 'ツールセットを更新できませんでした。';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => 'API キーを保存できませんでした。';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'モデルを選択してください。';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => 'モデルを保存できませんでした。';
 }

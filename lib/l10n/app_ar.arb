@@ -8986,5 +8986,21 @@
   "ng_h1ad_mcp_error_not_removed": "لم تتم إزالة الخادم.",
   "ng_h1ad_mcp_error_oauth_missing": "لم تُرجع البوابة مسار OAuth.",
   "ng_h1ad_mcp_error_invalid_auth_url": "أرجعت البوابة رابط تفويض غير صالح.",
-  "ng_h1ad_mcp_error_filter_not_saved": "لم يتم حفظ مرشح الأدوات."
+  "ng_h1ad_mcp_error_filter_not_saved": "لم يتم حفظ مرشح الأدوات.",
+  "ng_h1ad_ts_api_keys": "مفاتيح API",
+  "ng_h1ad_ts_api_keys_note": "المفاتيح للكتابة فقط ولا تتم قراءتها مجدداً داخل التطبيق.",
+  "ng_h1ad_ts_key_set": "مُعَدّ",
+  "ng_h1ad_ts_key_not_set": "غير محدد",
+  "ng_h1ad_ts_key_hint_replace": "أدخل قيمة جديدة للاستبدال",
+  "ng_h1ad_ts_key_hint_enter": "أدخل مفتاح API",
+  "ng_h1ad_ts_save_keys": "حفظ مفاتيح API",
+  "ng_h1ad_ts_keys_saved": "تم حفظ مفاتيح API.",
+  "ng_h1ad_ts_model_section": "النموذج",
+  "ng_h1ad_ts_model_label": "نموذج التوليد",
+  "ng_h1ad_ts_model_saved": "تم تحديث النموذج.",
+  "ng_h1ad_ts_error_enter_key": "أدخل مفتاح API واحداً على الأقل.",
+  "ng_h1ad_ts_error_toggle_failed": "تعذر تحديث مجموعة الأدوات.",
+  "ng_h1ad_ts_error_keys_not_saved": "لم يتم حفظ مفاتيح API.",
+  "ng_h1ad_ts_error_choose_model": "اختر نموذجاً.",
+  "ng_h1ad_ts_error_model_not_saved": "لم يتم حفظ النموذج."
 }
