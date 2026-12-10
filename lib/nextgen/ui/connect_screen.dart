@@ -26,6 +26,7 @@ import 'brand.dart' show NgSetupBrandHeader;
 import 'certificate_picker.dart';
 import 'cloud_providers_page.dart';
 import 'local_runtime_screen.dart';
+import 'sign_in_web_page.dart';
 import 'widgets.dart';
 import '../nextgen_l10n.dart';
 
@@ -128,7 +129,7 @@ class _NgConnectScreenState extends State<NgConnectScreen> {
           existing.deploymentToken?.isNotEmpty == true;
       _showCertificate = existing.clientCertificate != null;
       _profile = existing.gatewayProfile;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _test());
+      WidgetsBinding.instance.addPostFrameCallback((_) => _signInAgain());
     }
   }
 
@@ -171,6 +172,18 @@ class _NgConnectScreenState extends State<NgConnectScreen> {
     _pendingProfileChoice = null;
     _persistPending = null;
     _signedInProfiles = const [];
+  }
+
+  /// Signing in again to a saved gateway: once it answers, its address needs
+  /// no second look, so the sign-in is the first thing shown. An address that
+  /// no longer answers stays on screen to be corrected.
+  Future<void> _signInAgain() async {
+    await _test();
+    if (!mounted || _status == null) return;
+    setState(() {
+      _signInStep = true;
+      _signInError = null;
+    });
   }
 
   Future<void> _test() async {
@@ -440,12 +453,22 @@ class _NgConnectScreenState extends State<NgConnectScreen> {
       _waitingForBrowser = true;
       _signInError = null;
     });
+    // On a phone the sign-in page opens inside the app: in the system
+    // browser the app is suspended before the callback can reach it.
+    final navigator = Navigator.of(context);
     final result = await HermesSignIn().browserSignIn(
       _url!,
       certificate: _certificate.config,
       customHeaders: _customHeadersMap,
       openBrowser: (uri) =>
           launchUrl(uri, mode: LaunchMode.externalApplication),
+      page: NgSignInWebPage.supported
+          ? (authorize, isCallback) => NgSignInWebPage.show(
+              navigator,
+              authorize: authorize,
+              isCallback: isCallback,
+            )
+          : null,
     );
     if (!mounted) return;
     await _handle(result, 'browser');
@@ -469,6 +492,9 @@ class _NgConnectScreenState extends State<NgConnectScreen> {
         _signInError = message;
       case SignInGatewayHasNoAuth():
         _signInError = ngL.ng_token_gateway_has_no_sign_in;
+      case SignInCancelled():
+        // Closed by the person: nothing went wrong.
+        break;
     }
     if (mounted) {
       setState(() {

@@ -5379,6 +5379,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get ng_sign_in_with_browser => 'Увійти через браузер';
 
   @override
+  String get ng_sign_in_use_default_browser => 'Відкрити в типовому браузері';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       'Завершіть вхід на відкритій сторінці. Hermes повернеться автоматично, коли ви закінчите.';
 

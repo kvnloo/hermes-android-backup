@@ -5405,6 +5405,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ng_sign_in_with_browser => 'Se connecter avec le navigateur';
 
   @override
+  String get ng_sign_in_use_default_browser =>
+      'Utiliser plutôt le navigateur par défaut';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       'Terminez la connexion sur la page qui s’est ouverte. Hermes reviendra automatiquement une fois terminé.';
 

@@ -2164,6 +2164,7 @@
   "ng_signing_in": "Signing in…",
   "ng_waiting_for_the_browser": "Waiting for the browser…",
   "ng_sign_in_with_browser": "Sign in with browser",
+  "ng_sign_in_use_default_browser": "Use your default browser instead",
   "ng_finish_signing_in_on_the_page": "Finish signing in on the page that opened. Hermes comes back by itself when you're done.",
   "ng_use_a_different_gateway": "Use a different gateway",
   "ng_same_wi_fi_or_local_network": "Same Wi-Fi or local network",

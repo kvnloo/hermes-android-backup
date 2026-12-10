@@ -5348,6 +5348,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ng_sign_in_with_browser => 'Sign in with browser';
 
   @override
+  String get ng_sign_in_use_default_browser =>
+      'Use your default browser instead';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       'Finish signing in on the page that opened. Hermes comes back by itself when you\'re done.';
 

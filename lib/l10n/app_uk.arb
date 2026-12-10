@@ -1661,6 +1661,7 @@
   "ng_signing_in": "Вхід…",
   "ng_waiting_for_the_browser": "Очікування браузера…",
   "ng_sign_in_with_browser": "Увійти через браузер",
+  "ng_sign_in_use_default_browser": "Відкрити в типовому браузері",
   "ng_finish_signing_in_on_the_page": "Завершіть вхід на відкритій сторінці. Hermes повернеться автоматично, коли ви закінчите.",
   "ng_use_a_different_gateway": "Використати інший шлюз",
   "ng_same_wi_fi_or_local_network": "Та сама мережа Wi-Fi або локальна мережа",

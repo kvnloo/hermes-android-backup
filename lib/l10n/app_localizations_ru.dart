@@ -5383,6 +5383,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ng_sign_in_with_browser => 'Войти через браузер';
 
   @override
+  String get ng_sign_in_use_default_browser =>
+      'Открыть в браузере по умолчанию';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       'Завершите вход на открывшейся странице. Hermes вернётся автоматически.';
 
