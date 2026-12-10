@@ -9,6 +9,8 @@ import '../widgets/markdown_file_preview.dart';
 import '../services/live_change_refresher.dart';
 import '../services/ws_client.dart';
 import 'capability_admin.dart';
+import 'discover_models.dart';
+import 'discover_view.dart';
 
 typedef ExternalUrlLauncher = Future<bool> Function(Uri uri);
 
@@ -43,6 +45,10 @@ class CapabilityAdminScreen extends StatefulWidget {
     this.events,
     this.launchExternalUrl,
     this.oauthPollInterval = const Duration(seconds: 1),
+    this.initialTabIndex = 0,
+    this.discoverOwner,
+    this.discoverPublicPluginFeedFetcher,
+    this.onOpenHost,
     super.key,
   });
 
@@ -50,6 +56,10 @@ class CapabilityAdminScreen extends StatefulWidget {
   final Stream<StreamEvent>? events;
   final ExternalUrlLauncher? launchExternalUrl;
   final Duration oauthPollInterval;
+  final int initialTabIndex;
+  final DiscoverOwnerSnapshot? discoverOwner;
+  final DiscoverPublicPluginFeedFetcher? discoverPublicPluginFeedFetcher;
+  final VoidCallback? onOpenHost;
 
   @override
   State<CapabilityAdminScreen> createState() => _CapabilityAdminScreenState();
@@ -59,7 +69,8 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 4,
+      length: 5,
+      initialIndex: widget.initialTabIndex.clamp(0, 4),
       child: Scaffold(
         appBar: AppBar(
           title: Text(context.sharedL10n.rel_ops_cap_capabilities),
@@ -70,6 +81,10 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
               Tab(text: context.sharedL10n.rel_ops_cap_plugins),
               Tab(text: context.sharedL10n.rel_ops_cap_connectors),
               Tab(text: context.sharedL10n.rel_ops_cap_backends),
+              Tab(
+                key: const Key('cap-tab-discover'),
+                text: context.sharedL10n.ng_discover_title,
+              ),
             ],
           ),
         ),
@@ -84,6 +99,12 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
               oauthPollInterval: widget.oauthPollInterval,
             ),
             _BackendsTab(admin: widget.admin),
+            DiscoverCatalogueView(
+              admin: widget.admin,
+              owner: widget.discoverOwner,
+              publicPluginFeedFetcher: widget.discoverPublicPluginFeedFetcher,
+              onOpenHost: widget.onOpenHost,
+            ),
           ],
         ),
       ),
@@ -834,6 +855,12 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
               onPressed: () => _run(widget.admin.updateHubSkills()),
               child: Text(l10n.rel_ops_cap_update_all),
             ),
+            TextButton.icon(
+              key: const Key('skills-open-discover'),
+              onPressed: () => DefaultTabController.maybeOf(context)?.animateTo(4),
+              icon: const Icon(Icons.explore_outlined, size: 16),
+              label: Text(l10n.ng_discover_title),
+            ),
           ],
         ),
         if (_checkingUpdates) const LinearProgressIndicator(),
@@ -1567,6 +1594,12 @@ class _PluginsTabState extends State<_PluginsTab> {
                 await _show(await widget.admin.updateAllPlugins(), '');
               }),
               child: Text(context.sharedL10n.rel_ops_cap_update_plugins),
+            ),
+            TextButton.icon(
+              key: const Key('plugins-open-discover'),
+              onPressed: () => DefaultTabController.maybeOf(context)?.animateTo(4),
+              icon: const Icon(Icons.explore_outlined, size: 16),
+              label: Text(context.sharedL10n.ng_discover_title),
             ),
             if (_pendingName != null)
               TextButton(
@@ -4463,6 +4496,8 @@ String _capabilityError(BuildContext context, Object error) {
       ),
     CapabilityFailure.theSkillWasNotCreated =>
       context.sharedL10n.ng_h1ad_skill_error_not_created,
+    CapabilityFailure.pluginRefMustBeFullSha =>
+      context.sharedL10n.ng_discover_git_ref_invalid,
   };
 }
 

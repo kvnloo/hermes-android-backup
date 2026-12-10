@@ -21,7 +21,9 @@ class NgCapabilitiesPage extends StatelessWidget {
           return gateway.call(
             method,
             params,
-            timeout: const Duration(seconds: 45),
+            timeout: method == 'plugins.manage'
+                ? const Duration(seconds: 120)
+                : const Duration(seconds: 45),
           );
         },
       ),

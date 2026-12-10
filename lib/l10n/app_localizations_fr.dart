@@ -20385,4 +20385,316 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_cacheui_setting_animate_disabled_hint =>
       'Activez l’état du cache du prompt pour animer l’icône';
+
+  @override
+  String get ng_discover_title => 'Découvrir';
+
+  @override
+  String get ng_discover_more_subtitle =>
+      'Parcourir et installer des compétences et extensions';
+
+  @override
+  String get ng_discover_skills_tab => 'Compétences';
+
+  @override
+  String get ng_discover_plugins_tab => 'Extensions';
+
+  @override
+  String get ng_discover_filter_all => 'Tout';
+
+  @override
+  String get ng_discover_filter_available => 'Disponibles';
+
+  @override
+  String get ng_discover_filter_installed => 'Installés';
+
+  @override
+  String get ng_discover_search_skills_hint => 'Rechercher des compétences';
+
+  @override
+  String get ng_discover_search_plugins_hint => 'Rechercher des extensions';
+
+  @override
+  String get ng_discover_source_filter_label => 'Source';
+
+  @override
+  String get ng_discover_source_all => 'Toutes les sources';
+
+  @override
+  String get ng_discover_tier_filter_label => 'Niveau';
+
+  @override
+  String get ng_discover_tier_all => 'Tous les niveaux';
+
+  @override
+  String get ng_discover_category_filter_label => 'Catégorie';
+
+  @override
+  String get ng_discover_category_all => 'Toutes les catégories';
+
+  @override
+  String get ng_discover_status_installed => 'Installé';
+
+  @override
+  String get ng_discover_status_enabled => 'Activé';
+
+  @override
+  String get ng_discover_status_disabled => 'Désactivé';
+
+  @override
+  String get ng_discover_status_needs_setup => 'Configuration requise';
+
+  @override
+  String get ng_discover_status_restart_required => 'Redémarrage requis';
+
+  @override
+  String get ng_discover_status_update_available => 'Mise à jour disponible';
+
+  @override
+  String get ng_discover_badge_featured => 'En vedette';
+
+  @override
+  String get ng_discover_source_gateway => 'Catalogue de la passerelle';
+
+  @override
+  String get ng_discover_source_public_feed => 'Catalogue officiel Hermes';
+
+  @override
+  String get ng_discover_check_updates => 'Vérifier les mises à jour';
+
+  @override
+  String get ng_discover_checking_updates => 'Vérification des mises à jour…';
+
+  @override
+  String get ng_discover_no_updates => 'Tout est à jour.';
+
+  @override
+  String ng_discover_updates_found(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mises à jour disponibles',
+      one: '1 mise à jour disponible',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ng_discover_update_check_failed(String error) {
+    return 'Échec de la vérification des mises à jour : $error';
+  }
+
+  @override
+  String get ng_discover_empty_title => 'Rien ici pour le moment';
+
+  @override
+  String get ng_discover_empty_filtered =>
+      'Aucun élément ne correspond à votre recherche ou vos filtres.';
+
+  @override
+  String get ng_discover_clear_filters => 'Effacer les filtres';
+
+  @override
+  String get ng_discover_error_title => 'Impossible de charger le catalogue';
+
+  @override
+  String get ng_discover_permission_denied_title => 'Autorisation refusée';
+
+  @override
+  String get ng_discover_permission_denied_body =>
+      'Cette passerelle a refusé l\'accès au catalogue. Vérifiez les autorisations de votre compte et réessayez.';
+
+  @override
+  String get ng_discover_unsupported_skills =>
+      'Cette passerelle ne prend pas en charge la découverte de compétences. Les compétences installées restent disponibles.';
+
+  @override
+  String ng_discover_unsupported_plugins(String detail) {
+    return 'Impossible de charger ni cette passerelle ni le flux officiel d\'extensions ($detail). Vous pouvez toujours installer depuis un dépôt Git vérifié ou gérer les extensions installées ci-dessous.';
+  }
+
+  @override
+  String get ng_discover_retry => 'Réessayer';
+
+  @override
+  String get ng_discover_refresh => 'Actualiser';
+
+  @override
+  String get ng_discover_details => 'Détails';
+
+  @override
+  String get ng_discover_install => 'Installer';
+
+  @override
+  String get ng_discover_installing => 'Installation…';
+
+  @override
+  String get ng_discover_enable => 'Activer';
+
+  @override
+  String get ng_discover_disable => 'Désactiver';
+
+  @override
+  String get ng_discover_update => 'Mettre à jour';
+
+  @override
+  String get ng_discover_remove => 'Supprimer';
+
+  @override
+  String get ng_discover_install_from_git => 'Installer depuis Git';
+
+  @override
+  String get ng_discover_git_source_label => 'Dépôt ou owner/repo';
+
+  @override
+  String get ng_discover_git_source_hint =>
+      'https://github.com/owner/repo ou owner/repo#subdir';
+
+  @override
+  String get ng_discover_git_ref_label =>
+      'SHA de commit épinglé (40 hex en option)';
+
+  @override
+  String get ng_discover_git_ref_hint =>
+      'Laissez vide pour résoudre d\'abord le commit exact. Les noms de branche sont interdits.';
+
+  @override
+  String get ng_discover_git_ref_invalid =>
+      'La référence doit être un SHA hexadécimal complet de 40 caractères. Les branches sont interdites.';
+
+  @override
+  String get ng_discover_inspect_action => 'Inspecter la source';
+
+  @override
+  String get ng_discover_inspecting => 'Inspection de la source…';
+
+  @override
+  String get ng_discover_insecure_scheme_warning =>
+      'Cette URL utilise un schéma non chiffré ou local. Préférez https:// ou git@.';
+
+  @override
+  String get ng_discover_detail_origin => 'Origine de la source';
+
+  @override
+  String get ng_discover_detail_version => 'Version';
+
+  @override
+  String get ng_discover_detail_commit_ref => 'Commit épinglé';
+
+  @override
+  String get ng_discover_detail_installed_ref => 'Commit installé';
+
+  @override
+  String get ng_discover_detail_platforms => 'Plateformes';
+
+  @override
+  String get ng_discover_detail_requires_hermes => 'Nécessite Hermes';
+
+  @override
+  String get ng_discover_detail_permissions => 'Capacités et autorisations';
+
+  @override
+  String get ng_discover_detail_setup_env =>
+      'Configuration requise (variables d\'environnement)';
+
+  @override
+  String get ng_discover_detail_known_issues =>
+      'Configuration et limites connues';
+
+  @override
+  String get ng_discover_detail_instructions =>
+      'Instructions de la compétence (aperçu en lecture seule)';
+
+  @override
+  String ng_discover_detail_files(int count) {
+    return 'Fichiers ($count)';
+  }
+
+  @override
+  String get ng_discover_detail_docs => 'Ouvrir la documentation';
+
+  @override
+  String get ng_discover_detail_components => 'Composants détectés';
+
+  @override
+  String get ng_discover_detail_component_agent => 'Extension d\'agent';
+
+  @override
+  String get ng_discover_detail_component_desktop =>
+      'Partie interface bureau (non exécutée sur mobile)';
+
+  @override
+  String get ng_discover_plugin_code_warning =>
+      'Les extensions exécutent du code sur l\'hôte de la passerelle et peuvent nécessiter un redémarrage manuel de celle-ci.';
+
+  @override
+  String get ng_discover_not_running_note =>
+      'Installé ne signifie pas actif tant que l\'extension n\'est pas activée et que tout redémarrage requis n\'est pas effectué.';
+
+  @override
+  String ng_discover_confirm_install_title(String name) {
+    return 'Installer $name ?';
+  }
+
+  @override
+  String ng_discover_confirm_install_body(String target, String source) {
+    return 'Passerelle cible : $target\nSource : $source';
+  }
+
+  @override
+  String ng_discover_confirm_install_commit(String sha) {
+    return 'Commit épinglé : $sha';
+  }
+
+  @override
+  String ng_discover_confirm_remove_title(String name) {
+    return 'Supprimer $name ?';
+  }
+
+  @override
+  String ng_discover_confirm_remove_body(String name, String target) {
+    return 'Cela supprimera $name de $target. Les fichiers et la configuration installés sur la passerelle pourront être supprimés ou désactivés.';
+  }
+
+  @override
+  String get ng_discover_install_outcome_unknown =>
+      'Résultat de l\'installation inconnu (connexion perdue ou expirée). Actualisez d\'abord l\'inventaire avant de réessayer.';
+
+  @override
+  String ng_discover_install_spawned(String target) {
+    return 'Installation démarrée sur $target. Actualisez pour confirmer la fin.';
+  }
+
+  @override
+  String ng_discover_install_success(String name, String target) {
+    return '$name installé sur $target.';
+  }
+
+  @override
+  String get ng_discover_restart_banner =>
+      'Un redémarrage de la passerelle est requis pour activer les changements. Redémarrez-la manuellement depuis Opérations de l\'hôte.';
+
+  @override
+  String ng_discover_setup_banner(String name, String items) {
+    return 'Configuration requise pour $name : configurez $items.';
+  }
+
+  @override
+  String ng_discover_removed_blocked(String reason) {
+    return 'Bloqué du catalogue : $reason';
+  }
+
+  @override
+  String get ng_discover_owner_changed =>
+      'La passerelle ou le compte sélectionné a changé. Les détails en attente ont été fermés.';
+
+  @override
+  String ng_discover_skill_scan_caution_title(String name) {
+    return 'Avertissement de sécurité pour $name';
+  }
+
+  @override
+  String ng_discover_skill_scan_caution_body(String target, String findings) {
+    return 'Passerelle cible : $target\nObservations : $findings\n\nInstaller quand même ?';
+  }
 }

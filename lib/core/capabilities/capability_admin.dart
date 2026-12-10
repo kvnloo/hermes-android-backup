@@ -1,4 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
 
 import '../services/connection_manager.dart';
 import '../services/ws_client.dart';
@@ -91,6 +95,7 @@ enum CapabilityFailure {
   skillBodyRequired,
   skillContentTooLong,
   theSkillWasNotCreated,
+  pluginRefMustBeFullSha,
 }
 
 String _failureEnglish(
@@ -189,19 +194,26 @@ String _failureEnglish(
   CapabilityFailure.skillContentTooLong =>
     'SKILL.md content exceeds $skillMaxContentChars characters.',
   CapabilityFailure.theSkillWasNotCreated => 'The skill was not created.',
+  CapabilityFailure.pluginRefMustBeFullSha =>
+    'Commit ref must be a full 40-character hex commit SHA.',
 };
 
 class CapabilityException implements Exception {
-  const CapabilityException(String message, {this.statusCode, this.rpcCode})
-    : _message = message,
-      reason = null,
-      method = null;
+  const CapabilityException(
+    String message, {
+    this.statusCode,
+    this.rpcCode,
+    this.outcomeUnknown = false,
+  }) : _message = message,
+       reason = null,
+       method = null;
 
   const CapabilityException.reason(
     this.reason, {
     this.statusCode,
     this.rpcCode,
     this.method,
+    this.outcomeUnknown = false,
   }) : _message = null;
 
   final String? _message;
@@ -209,6 +221,7 @@ class CapabilityException implements Exception {
   final String? method;
   final int? statusCode;
   final int? rpcCode;
+  final bool outcomeUnknown;
   String get message =>
       _message ??
       _failureEnglish(reason!, statusCode: statusCode, method: method);
@@ -223,6 +236,15 @@ class CapabilityException implements Exception {
 
   bool get notSupported =>
       methodMissing || routeMissing || statusCode == 405 || statusCode == 501;
+
+  bool get pluginActionUnsupported => notSupported || rpcCode == 4017;
+
+  bool get permissionDenied =>
+      statusCode == 401 ||
+      statusCode == 403 ||
+      rpcCode == 4003 ||
+      rpcCode == -32001 ||
+      rpcCode == -32003;
 
   @override
   String toString() => message;
@@ -574,6 +596,32 @@ class SkillHubUpdate {
   final String source;
 }
 
+/// A full 40-character hexadecimal git commit SHA.
+final RegExp fullCommitShaPattern = RegExp(r'^[0-9a-fA-F]{40}$');
+
+/// True when [value] is a valid 40-character hex commit SHA.
+bool isFullCommitSha(String value) =>
+    fullCommitShaPattern.hasMatch(value.trim());
+
+/// True when [identifier] uses an insecure (`http://`) or local (`file://`)
+/// URL scheme (`hermes_cli/plugins_cmd_inspect.py:174`).
+bool isInsecurePluginSource(String identifier) {
+  final lower = identifier.trim().toLowerCase();
+  return lower.startsWith('http://') || lower.startsWith('file://');
+}
+
+class PluginServerSummary {
+  const PluginServerSummary({
+    required this.name,
+    required this.state,
+    this.sentence = '',
+  });
+
+  final String name;
+  final String state;
+  final String sentence;
+}
+
 class PluginRecord {
   const PluginRecord({
     required this.name,
@@ -581,6 +629,21 @@ class PluginRecord {
     required this.description,
     required this.status,
     required this.hasDesktopHalf,
+    this.version = '',
+    this.source = '',
+    this.portable = false,
+    this.catalogName,
+    this.catalogTier,
+    this.installedSha,
+    this.catalogSha,
+    this.catalogVersion,
+    this.updateAvailable = false,
+    this.updateTarget,
+    this.pinnedSha,
+    this.tools = const [],
+    this.hasSettingsSchema = false,
+    this.missingRequiredSettings = const [],
+    this.servers = const [],
   });
 
   final String name;
@@ -588,8 +651,227 @@ class PluginRecord {
   final String description;
   final String status;
   final bool hasDesktopHalf;
+  final String version;
+  final String source;
+  final bool portable;
+  final String? catalogName;
+  final String? catalogTier;
+  final String? installedSha;
+  final String? catalogSha;
+  final String? catalogVersion;
+  final bool updateAvailable;
+  final String? updateTarget;
+  final String? pinnedSha;
+  final List<String> tools;
+  final bool hasSettingsSchema;
+  final List<String> missingRequiredSettings;
+  final List<PluginServerSummary> servers;
 
   bool get enabled => status == 'enabled' || status == 'active';
+  bool get removable => source.isEmpty ? true : source != 'bundled';
+}
+
+/// Curated plugin-catalog entry (`GET /api/dashboard/plugins/catalog` or
+/// Desktop's `/docs/api/plugins.json`).
+class PluginCatalogEntry {
+  const PluginCatalogEntry({
+    required this.name,
+    required this.description,
+    required this.repo,
+    required this.sha,
+    required this.tier,
+    required this.category,
+    this.title = '',
+    this.maintainer = '',
+    this.subdir = '',
+    this.version = '',
+    this.requiresHermes = '',
+    this.docsUrl = '',
+    this.platforms = const [],
+    this.providesTools = const [],
+    this.providesHooks = const [],
+    this.providesMiddleware = const [],
+    this.requiresEnv = const [],
+    this.knownIssues = const [],
+    this.installed = false,
+    this.installedSha,
+    this.updateAvailable = false,
+    this.runtimeStatus,
+  });
+
+  final String name;
+  final String title;
+  final String description;
+  final String repo;
+  final String sha;
+  final String subdir;
+  final String tier;
+  final String category;
+  final String maintainer;
+  final String version;
+  final String requiresHermes;
+  final String docsUrl;
+  final List<String> platforms;
+  final List<String> providesTools;
+  final List<String> providesHooks;
+  final List<String> providesMiddleware;
+  final List<String> requiresEnv;
+  final List<String> knownIssues;
+  final bool installed;
+  final String? installedSha;
+  final bool updateAvailable;
+  final String? runtimeStatus;
+
+  String get displayName => title.trim().isNotEmpty ? title.trim() : name;
+
+  String get installIdentifier => subdir.isNotEmpty ? '$repo#$subdir' : repo;
+}
+
+class RemovedPluginEntry {
+  const RemovedPluginEntry({
+    required this.name,
+    this.repo = '',
+    this.reason = '',
+    this.date = '',
+  });
+
+  final String name;
+  final String repo;
+  final String reason;
+  final String date;
+}
+
+class PluginCatalogFeed {
+  const PluginCatalogFeed({
+    required this.entries,
+    this.removed = const [],
+    this.generatedAt,
+    required this.fromGateway,
+  });
+
+  final List<PluginCatalogEntry> entries;
+  final List<RemovedPluginEntry> removed;
+  final String? generatedAt;
+  final bool fromGateway;
+}
+
+class PluginInspection {
+  const PluginInspection({
+    required this.ok,
+    this.agent = false,
+    this.desktop = false,
+    this.agentName,
+    this.desktopName,
+    this.sha,
+    this.warnings = const [],
+    this.insecure = false,
+    this.error,
+    this.unsupported = false,
+  });
+
+  final bool ok;
+  final bool agent;
+  final bool desktop;
+  final String? agentName;
+  final String? desktopName;
+  final String? sha;
+  final List<String> warnings;
+  final bool insecure;
+  final String? error;
+  final bool unsupported;
+}
+
+class PluginInstallOutcome {
+  const PluginInstallOutcome({
+    required this.ok,
+    this.pluginName,
+    this.enabled,
+    this.keptDisabled = false,
+    this.restartRequired = false,
+    this.gatewayReloaded = false,
+    this.missingEnv = const [],
+    this.warnings = const [],
+    this.knownIssues = const [],
+    this.pythonDependencies = const [],
+    this.missingDependencies = const [],
+    this.liveSkills = const [],
+    this.liveMcpServers = const [],
+    this.deferredKinds = const [],
+    this.consentRequired = false,
+    this.scanBlocked = false,
+    this.sourceMoved = false,
+    this.exists = false,
+    this.lines = const [],
+    this.message,
+  });
+
+  final bool ok;
+  final String? pluginName;
+  final bool? enabled;
+  final bool keptDisabled;
+  final bool restartRequired;
+  final bool gatewayReloaded;
+  final List<String> missingEnv;
+  final List<String> warnings;
+  final List<String> knownIssues;
+  final List<String> pythonDependencies;
+  final List<String> missingDependencies;
+  final List<String> liveSkills;
+  final List<String> liveMcpServers;
+  final List<String> deferredKinds;
+  final bool consentRequired;
+  final bool scanBlocked;
+  final bool sourceMoved;
+  final bool exists;
+  final List<String> lines;
+  final String? message;
+}
+
+class PluginToggleOutcome {
+  const PluginToggleOutcome({
+    required this.ok,
+    this.unchanged = false,
+    this.restartRequired = false,
+    this.gatewayReloaded = false,
+    this.name,
+    this.missingDependencies = const [],
+  });
+
+  final bool ok;
+  final bool unchanged;
+  final bool restartRequired;
+  final bool gatewayReloaded;
+  final String? name;
+  final List<String> missingDependencies;
+}
+
+class PluginUpdateCheckRow {
+  const PluginUpdateCheckRow({
+    required this.name,
+    required this.klass,
+    this.current,
+    this.latest,
+    this.updateAvailable,
+    this.needsFixing,
+    this.minHermes,
+    this.reason = '',
+  });
+
+  final String name;
+  final String klass;
+  final String? current;
+  final String? latest;
+  final bool? updateAvailable;
+  final String? needsFixing;
+  final String? minHermes;
+  final String reason;
+}
+
+class PluginCatalogLookupResult {
+  const PluginCatalogLookupResult({required this.status, this.entry});
+
+  final String status;
+  final PluginCatalogEntry? entry;
 }
 
 class PluginMutation {
@@ -1427,6 +1709,23 @@ class CapabilityAdmin {
     return query;
   }
 
+  static bool _looksLikeLostReply(Object error) {
+    if (error is TimeoutException ||
+        error is SocketException ||
+        error is HttpException ||
+        error is WebSocketException ||
+        error is http.ClientException) {
+      return true;
+    }
+    final lower = '$error'.toLowerCase();
+    return lower.contains('timed out') ||
+        lower.contains('timeout') ||
+        lower.contains('socket') ||
+        lower.contains('connection closed') ||
+        lower.contains('connection reset') ||
+        lower.contains('broken pipe');
+  }
+
   Future<Object?> _send(
     String method,
     String path, {
@@ -1434,17 +1733,31 @@ class CapabilityAdmin {
     Object? body,
     Duration? timeout,
   }) async {
-    final response = await _rest(
-      method,
-      path,
-      query: _query(query),
-      body: body,
-      timeout: timeout,
-    );
+    final CapabilityResponse response;
+    try {
+      response = await _rest(
+        method,
+        path,
+        query: _query(query),
+        body: body,
+        timeout: timeout,
+      );
+    } catch (error) {
+      if (error is CapabilityException) rethrow;
+      if (_looksLikeLostReply(error)) {
+        throw CapabilityException(
+          redactLogText('$error'),
+          outcomeUnknown: true,
+        );
+      }
+      rethrow;
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw CapabilityException(
         _refusal(response),
         statusCode: response.statusCode,
+        outcomeUnknown:
+            response.statusCode == 408 || response.statusCode == 504,
       );
     }
     final raw = response.body.trim();
@@ -1511,9 +1824,13 @@ class CapabilityAdmin {
       throw CapabilityException(
         scrubSecrets(error.message, secrets),
         rpcCode: error.code,
+        outcomeUnknown: _looksLikeLostReply(error.message),
       );
     } catch (error) {
-      throw CapabilityException(scrubSecrets('$error', secrets));
+      throw CapabilityException(
+        scrubSecrets('$error', secrets),
+        outcomeUnknown: _looksLikeLostReply(error),
+      );
     }
   }
 
@@ -1966,15 +2283,379 @@ class CapabilityAdmin {
 
   Future<List<PluginRecord>> plugins() async {
     final decoded = await _call('plugins.manage', {'action': 'list'});
-    return _rows(decoded, const ['plugins']).map((row) {
-      return PluginRecord(
-        name: '${row['name'] ?? ''}',
-        key: '${row['key'] ?? ''}',
-        description: '${row['description'] ?? ''}',
-        status: '${row['status'] ?? ''}',
-        hasDesktopHalf: row['has_desktop_half'] == true,
+    return _rows(decoded, const ['plugins']).map(_pluginRecord).toList();
+  }
+
+  PluginRecord _pluginRecord(Map row) {
+    final serversRaw = row['servers'];
+    final servers = <PluginServerSummary>[
+      if (serversRaw is List)
+        for (final s in serversRaw)
+          if (s is Map && '${s['name'] ?? ''}'.trim().isNotEmpty)
+            PluginServerSummary(
+              name: '${s['name']}'.trim(),
+              state: '${s['state'] ?? 'unknown'}'.trim(),
+              sentence: '${s['sentence'] ?? ''}'.trim(),
+            ),
+    ];
+    final schemaRaw = row['settings_schema'];
+    final missingRequired = <String>[];
+    var hasSchema = false;
+    if (schemaRaw is List && schemaRaw.isNotEmpty) {
+      hasSchema = true;
+      for (final item in schemaRaw) {
+        if (item is Map && item['required'] == true) {
+          final key = '${item['label'] ?? item['key'] ?? ''}'.trim();
+          final type = '${item['type'] ?? ''}'.trim();
+          final missing = type == 'secret'
+              ? item['has_value'] != true
+              : item['value'] == null || '${item['value']}'.trim().isEmpty;
+          if (missing && key.isNotEmpty) missingRequired.add(key);
+        }
+      }
+    }
+    return PluginRecord(
+      name: '${row['name'] ?? ''}',
+      key: '${row['key'] ?? ''}',
+      description: '${row['description'] ?? ''}',
+      status: '${row['status'] ?? ''}',
+      hasDesktopHalf: row['has_desktop_half'] == true,
+      version: '${row['version'] ?? ''}',
+      source: '${row['source'] ?? ''}',
+      portable: row['portable'] == true,
+      catalogName: _clean(row['catalog_name']?.toString()),
+      catalogTier: _clean(row['catalog_tier']?.toString()),
+      installedSha: _clean(row['installed_sha']?.toString()),
+      catalogSha: _clean(row['catalog_sha']?.toString()),
+      catalogVersion: _clean(row['catalog_version']?.toString()),
+      updateAvailable: row['update_available'] == true,
+      updateTarget: _clean(row['update_target']?.toString()),
+      pinnedSha: _clean(row['pinned_sha']?.toString()),
+      tools: _stringList(row['tools']),
+      hasSettingsSchema: hasSchema,
+      missingRequiredSettings: missingRequired,
+      servers: servers,
+    );
+  }
+
+  /// Fetches the gateway's curated plugin catalogue merged with installed state
+  /// (`GET /api/dashboard/plugins/catalog`,
+  /// `hermes_cli/web_routers/dashboard_ui.py:161-183`).
+  Future<PluginCatalogFeed> dashboardPluginCatalog() async {
+    final decoded = await _send(
+      'GET',
+      'dashboard/plugins/catalog',
+      timeout: const Duration(seconds: 30),
+    );
+    if (decoded is! Map) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.theGatewayReturnedAResponseThatCouldNotBeRead,
       );
-    }).toList();
+    }
+    final entries = <PluginCatalogEntry>[
+      for (final row in _rows(decoded['entries'], const []))
+        if (_clean(row['name']?.toString()) != null)
+          _pluginCatalogEntry(row, camelCase: false),
+    ];
+    final removed = <RemovedPluginEntry>[
+      for (final row in _rows(decoded['removed'], const []))
+        if (_clean(row['name']?.toString()) != null)
+          RemovedPluginEntry(
+            name: _clean(row['name']?.toString())!,
+            repo: '${row['repo'] ?? ''}',
+            reason: '${row['reason'] ?? ''}',
+            date: '${row['date'] ?? ''}',
+          ),
+    ];
+    return PluginCatalogFeed(
+      entries: entries,
+      removed: removed,
+      generatedAt: _clean(decoded['generated_at']?.toString()),
+      fromGateway: true,
+    );
+  }
+
+  /// Parses Desktop's canonical public plugin feed JSON
+  /// (`https://nousresearch.github.io/hermes-agent/docs/api/plugins.json`,
+  /// `website/scripts/extract-plugins.py:257-282`).
+  static PluginCatalogFeed parsePublicPluginsJson(Object? decoded) {
+    if (decoded is! List) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.theGatewayReturnedAResponseThatCouldNotBeRead,
+      );
+    }
+    final entries = <PluginCatalogEntry>[
+      for (final row in decoded)
+        if (row is Map && _clean(row['name']?.toString()) != null)
+          _pluginCatalogEntry(row, camelCase: true),
+    ];
+    return PluginCatalogFeed(entries: entries, fromGateway: false);
+  }
+
+  static PluginCatalogEntry _pluginCatalogEntry(
+    Map row, {
+    required bool camelCase,
+  }) {
+    final caps = row['capabilities'] is Map
+        ? row['capabilities'] as Map
+        : const {};
+    List<String> strList(Object? raw) => [
+      if (raw is List)
+        for (final item in raw)
+          if ('$item'.trim().isNotEmpty) '$item'.trim(),
+    ];
+    return PluginCatalogEntry(
+      name: _clean(row['name']?.toString()) ?? '',
+      title: _clean(row['title']?.toString()) ?? '',
+      description: '${row['description'] ?? ''}',
+      repo: '${row['repo'] ?? ''}',
+      sha: '${row['sha'] ?? ''}'.toLowerCase(),
+      subdir: '${row['subdir'] ?? ''}',
+      tier: _clean(row['tier']?.toString()) ?? 'community',
+      category: _clean(row['category']?.toString()) ?? 'general',
+      maintainer: '${row['maintainer'] ?? ''}',
+      version: '${row['version'] ?? ''}',
+      requiresHermes:
+          '${row[camelCase ? 'requiresHermes' : 'requires_hermes'] ?? ''}',
+      docsUrl: '${row[camelCase ? 'docsUrl' : 'docs_url'] ?? ''}',
+      platforms: strList(row['platforms']),
+      providesTools: strList(
+        caps[camelCase ? 'providesTools' : 'provides_tools'],
+      ),
+      providesHooks: strList(
+        caps[camelCase ? 'providesHooks' : 'provides_hooks'],
+      ),
+      providesMiddleware: strList(
+        caps[camelCase ? 'providesMiddleware' : 'provides_middleware'],
+      ),
+      requiresEnv: strList(caps[camelCase ? 'requiresEnv' : 'requires_env']),
+      knownIssues: strList(row[camelCase ? 'knownIssues' : 'known_issues']),
+      installed: row['installed'] == true,
+      installedSha: _clean(row['installed_sha']?.toString()),
+      updateAvailable: row['update_available'] == true,
+      runtimeStatus: _clean(row['runtime_status']?.toString()),
+    );
+  }
+
+  /// Looks up one curated plugin-catalog entry by name via
+  /// `plugins.catalog.lookup` (`tui_gateway/methods_plugin_catalog.py:21-41`).
+  Future<PluginCatalogLookupResult> lookupCatalogPlugin(String name) async {
+    final trimmed = _name(name, CapabilityFailure.chooseAPlugin);
+    final decoded = await _call('plugins.catalog.lookup', {'name': trimmed});
+    final status = _clean(decoded['status']?.toString()) ?? 'unavailable';
+    final rawEntry = decoded['entry'];
+    final entry = rawEntry is Map && _clean(rawEntry['name']?.toString()) != null
+        ? _pluginCatalogEntry(rawEntry, camelCase: false)
+        : null;
+    return PluginCatalogLookupResult(status: status, entry: entry);
+  }
+
+  /// Read-only pre-install inspection of a plugin source or catalog entry
+  /// (`plugins.manage inspect`, `tui_gateway/methods_tools.py:1744-1752`).
+  Future<PluginInspection> inspectPlugin(
+    String identifier, {
+    String? catalogName,
+  }) async {
+    final trimmedId = identifier.trim();
+    final trimmedCatalog = _clean(catalogName);
+    if (trimmedId.isEmpty && trimmedCatalog == null) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.enterASkillOrPluginIdentifier,
+      );
+    }
+    try {
+      final decoded = await _call('plugins.manage', {
+        'action': 'inspect',
+        'identifier': trimmedId,
+        'catalog_name': ?trimmedCatalog,
+      });
+      final ok = decoded['ok'] == true;
+      final rawSha = _clean(decoded['sha']?.toString());
+      return PluginInspection(
+        ok: ok,
+        agent: ok && decoded['agent'] == true,
+        desktop: ok && decoded['desktop'] == true,
+        agentName: _clean(decoded['agent_name']?.toString()),
+        desktopName: _clean(decoded['desktop_name']?.toString()),
+        sha: rawSha != null && isFullCommitSha(rawSha)
+            ? rawSha.toLowerCase()
+            : null,
+        warnings: _stringList(decoded['warnings']),
+        insecure: decoded['insecure'] == true,
+        error: ok ? null : _clean(decoded['error']?.toString()),
+      );
+    } on CapabilityException catch (error) {
+      if (error.pluginActionUnsupported) {
+        return PluginInspection(
+          ok: false,
+          unsupported: true,
+          error: error.message,
+        );
+      }
+      rethrow;
+    }
+  }
+
+  /// Detailed `plugins.manage install` preserving profile, 40-char commit `ref`,
+  /// `inspected_sha`, activation details, `missing_env`, and restart status.
+  Future<PluginInstallOutcome> installPluginDetailed({
+    String identifier = '',
+    String? catalogName,
+    String? ref,
+    String? inspectedSha,
+    bool force = false,
+    bool enable = true,
+  }) async {
+    final trimmedCatalog = _clean(catalogName);
+    final trimmedId = identifier.trim();
+    if (trimmedCatalog == null && trimmedId.isEmpty) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.enterASkillOrPluginIdentifier,
+      );
+    }
+    final cleanRef = _clean(ref);
+    if (cleanRef != null && !isFullCommitSha(cleanRef)) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.pluginRefMustBeFullSha,
+      );
+    }
+    final cleanInspected = _clean(inspectedSha);
+    if (cleanInspected != null && !isFullCommitSha(cleanInspected)) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.pluginRefMustBeFullSha,
+      );
+    }
+    final decoded = await _call('plugins.manage', {
+      'action': 'install',
+      'identifier': trimmedId,
+      'catalog_name': ?trimmedCatalog,
+      if (cleanRef != null) 'ref': cleanRef.toLowerCase(),
+      if (cleanRef == null && cleanInspected != null)
+        'inspected_sha': cleanInspected.toLowerCase(),
+      'force': force,
+      'enable': enable,
+    });
+    final activation = decoded['activation'] is Map
+        ? decoded['activation'] as Map
+        : null;
+    final liveNow = activation?['live_now'] is Map
+        ? activation!['live_now'] as Map
+        : null;
+    final deferredRaw = activation?['deferred'] is Map
+        ? activation!['deferred'] as Map
+        : const {};
+    final deferredKinds = <String>[
+      for (final entry in deferredRaw.entries)
+        if (entry.value is List && (entry.value as List).isNotEmpty)
+          '${entry.key}',
+    ];
+    final liveSkills = <String>[
+      if (liveNow?['skills'] is List)
+        for (final s in liveNow!['skills'] as List)
+          if (s is Map && _clean(s['name']?.toString()) != null)
+            _clean(s['name']?.toString())!,
+    ];
+    final liveMcpServers = <String>[
+      if (liveNow?['mcp_servers'] is List)
+        for (final s in liveNow!['mcp_servers'] as List)
+          if (s is Map && _clean(s['name']?.toString()) != null)
+            _clean(s['name']?.toString())!,
+    ];
+    final lines = <String>[
+      for (final line
+          in decoded['delta_lines'] is List
+              ? decoded['delta_lines'] as List
+              : const [])
+        '$line',
+      for (final finding
+          in decoded['scan_findings'] is List
+              ? decoded['scan_findings'] as List
+              : const [])
+        finding is Map
+            ? '${finding['description'] ?? finding['pattern_id'] ?? finding}'
+            : '$finding',
+    ];
+    final consentRequired = decoded['consent_required'] == true;
+    final scanBlocked = decoded['scan_blocked'] == true;
+    final ok = decoded['ok'] != false && !consentRequired && !scanBlocked;
+    final message = _clean(decoded['error']?.toString());
+    final lowerMsg = (message ?? '').toLowerCase();
+    return PluginInstallOutcome(
+      ok: ok,
+      pluginName: _clean(
+        (decoded['plugin_name'] ?? decoded['name'])?.toString(),
+      ),
+      enabled: decoded['enabled'] is bool ? decoded['enabled'] as bool : null,
+      keptDisabled: decoded['kept_disabled'] == true,
+      restartRequired: decoded['restart_required'] == true,
+      gatewayReloaded: decoded['gateway_reloaded'] == true,
+      missingEnv: _stringList(decoded['missing_env']),
+      warnings: _stringList(decoded['warnings']),
+      knownIssues: _stringList(decoded['known_issues']),
+      pythonDependencies: _stringList(decoded['python_dependencies']),
+      missingDependencies: _stringList(activation?['missing_dependencies']),
+      liveSkills: liveSkills,
+      liveMcpServers: liveMcpServers,
+      deferredKinds: deferredKinds,
+      consentRequired: consentRequired,
+      scanBlocked: scanBlocked,
+      sourceMoved: lowerMsg.contains('moved'),
+      exists: lowerMsg.contains('already exists'),
+      lines: lines,
+      message: message,
+    );
+  }
+
+  /// Toggles an installed plugin by its canonical [key] and returns whether a
+  /// gateway restart is required.
+  Future<PluginToggleOutcome> togglePluginDetailed(
+    String key,
+    bool enable,
+  ) async {
+    final pluginKey = key.trim();
+    if (pluginKey.isEmpty) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.thisGatewayDidNotGiveThePluginAStableKey,
+      );
+    }
+    final decoded = await _call('plugins.manage', {
+      'action': 'toggle',
+      'key': pluginKey,
+      'enable': enable,
+    });
+    _requireOk(decoded, CapabilityFailure.thePluginWasNotChanged);
+    final activation = decoded['activation'] is Map
+        ? decoded['activation'] as Map
+        : null;
+    return PluginToggleOutcome(
+      ok: decoded['ok'] != false,
+      unchanged: decoded['unchanged'] == true,
+      restartRequired: decoded['restart_required'] == true,
+      gatewayReloaded: decoded['gateway_reloaded'] == true,
+      name: _clean(decoded['name']?.toString()),
+      missingDependencies: _stringList(activation?['missing_dependencies']),
+    );
+  }
+
+  /// Read-only update check for installed plugins (`plugins.manage check`,
+  /// `tui_gateway/methods_tools.py:1875-1880`).
+  Future<List<PluginUpdateCheckRow>> checkPluginUpdates() async {
+    final decoded = await _call('plugins.manage', {'action': 'check'});
+    return [
+      for (final row in _rows(decoded, const ['check_results']))
+        PluginUpdateCheckRow(
+          name: '${row['name'] ?? ''}',
+          klass: '${row['class'] ?? ''}',
+          current: _clean(row['current']?.toString()),
+          latest: _clean(row['latest']?.toString()),
+          updateAvailable: row['update_available'] is bool
+              ? row['update_available'] as bool
+              : null,
+          needsFixing: _clean(row['needs_fixing']?.toString()),
+          minHermes: _clean(row['min_hermes']?.toString()),
+          reason: '${row['reason'] ?? ''}',
+        ),
+    ];
   }
 
   Future<PluginMutation> installPlugin(

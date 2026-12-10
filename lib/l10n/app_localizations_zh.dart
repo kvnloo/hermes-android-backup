@@ -19048,6 +19048,302 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_cacheui_setting_animate_disabled_hint => '开启提示词缓存状态以启用图标动画';
+
+  @override
+  String get ng_discover_title => '发现';
+
+  @override
+  String get ng_discover_more_subtitle => '浏览并安装技能与插件';
+
+  @override
+  String get ng_discover_skills_tab => '技能';
+
+  @override
+  String get ng_discover_plugins_tab => '插件';
+
+  @override
+  String get ng_discover_filter_all => '全部';
+
+  @override
+  String get ng_discover_filter_available => '可用';
+
+  @override
+  String get ng_discover_filter_installed => '已安装';
+
+  @override
+  String get ng_discover_search_skills_hint => '搜索技能';
+
+  @override
+  String get ng_discover_search_plugins_hint => '搜索插件';
+
+  @override
+  String get ng_discover_source_filter_label => '来源';
+
+  @override
+  String get ng_discover_source_all => '所有来源';
+
+  @override
+  String get ng_discover_tier_filter_label => '层级';
+
+  @override
+  String get ng_discover_tier_all => '所有层级';
+
+  @override
+  String get ng_discover_category_filter_label => '分类';
+
+  @override
+  String get ng_discover_category_all => '所有分类';
+
+  @override
+  String get ng_discover_status_installed => '已安装';
+
+  @override
+  String get ng_discover_status_enabled => '已启用';
+
+  @override
+  String get ng_discover_status_disabled => '已禁用';
+
+  @override
+  String get ng_discover_status_needs_setup => '需要配置';
+
+  @override
+  String get ng_discover_status_restart_required => '需要重启';
+
+  @override
+  String get ng_discover_status_update_available => '有可用更新';
+
+  @override
+  String get ng_discover_badge_featured => '精选';
+
+  @override
+  String get ng_discover_source_gateway => '网关目录';
+
+  @override
+  String get ng_discover_source_public_feed => 'Hermes 官方目录';
+
+  @override
+  String get ng_discover_check_updates => '检查更新';
+
+  @override
+  String get ng_discover_checking_updates => '正在检查更新…';
+
+  @override
+  String get ng_discover_no_updates => '均已是最新版本。';
+
+  @override
+  String ng_discover_updates_found(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个可用更新',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ng_discover_update_check_failed(String error) {
+    return '检查更新失败：$error';
+  }
+
+  @override
+  String get ng_discover_empty_title => '暂无内容';
+
+  @override
+  String get ng_discover_empty_filtered => '没有符合当前搜索或筛选条件的项目。';
+
+  @override
+  String get ng_discover_clear_filters => '清除筛选';
+
+  @override
+  String get ng_discover_error_title => '无法加载目录';
+
+  @override
+  String get ng_discover_permission_denied_title => '权限被拒绝';
+
+  @override
+  String get ng_discover_permission_denied_body => '此网关拒绝访问目录。请检查您的账户权限后重试。';
+
+  @override
+  String get ng_discover_unsupported_skills => '此网关不支持技能发现中心。已安装的技能仍可使用。';
+
+  @override
+  String ng_discover_unsupported_plugins(String detail) {
+    return '无法从此网关或官方插件源加载目录（$detail）。您仍可通过受信任的 Git 仓库安装或在下方管理已安装的插件。';
+  }
+
+  @override
+  String get ng_discover_retry => '重试';
+
+  @override
+  String get ng_discover_refresh => '刷新';
+
+  @override
+  String get ng_discover_details => '详情';
+
+  @override
+  String get ng_discover_install => '安装';
+
+  @override
+  String get ng_discover_installing => '正在安装…';
+
+  @override
+  String get ng_discover_enable => '启用';
+
+  @override
+  String get ng_discover_disable => '禁用';
+
+  @override
+  String get ng_discover_update => '更新';
+
+  @override
+  String get ng_discover_remove => '移除';
+
+  @override
+  String get ng_discover_install_from_git => '从 Git 安装';
+
+  @override
+  String get ng_discover_git_source_label => '仓库地址或 owner/repo';
+
+  @override
+  String get ng_discover_git_source_hint =>
+      'https://github.com/owner/repo 或 owner/repo#subdir';
+
+  @override
+  String get ng_discover_git_ref_label => '固定提交 SHA（可选 40 位十六进制）';
+
+  @override
+  String get ng_discover_git_ref_hint => '留空将先解析精确提交。不允许填写分支名。';
+
+  @override
+  String get ng_discover_git_ref_invalid => '提交引用必须是完整的 40 位十六进制 SHA。不允许使用分支名。';
+
+  @override
+  String get ng_discover_inspect_action => '检查来源';
+
+  @override
+  String get ng_discover_inspecting => '正在检查来源…';
+
+  @override
+  String get ng_discover_insecure_scheme_warning =>
+      '此 URL 使用未加密或本地协议。建议使用 https:// 或 git@。';
+
+  @override
+  String get ng_discover_detail_origin => '来源';
+
+  @override
+  String get ng_discover_detail_version => '版本';
+
+  @override
+  String get ng_discover_detail_commit_ref => '固定提交';
+
+  @override
+  String get ng_discover_detail_installed_ref => '已安装提交';
+
+  @override
+  String get ng_discover_detail_platforms => '平台';
+
+  @override
+  String get ng_discover_detail_requires_hermes => '需要 Hermes';
+
+  @override
+  String get ng_discover_detail_permissions => '能力与权限';
+
+  @override
+  String get ng_discover_detail_setup_env => '需要配置（环境变量）';
+
+  @override
+  String get ng_discover_detail_known_issues => '配置与已知说明';
+
+  @override
+  String get ng_discover_detail_instructions => '技能说明（只读预览）';
+
+  @override
+  String ng_discover_detail_files(int count) {
+    return '文件（$count）';
+  }
+
+  @override
+  String get ng_discover_detail_docs => '打开文档';
+
+  @override
+  String get ng_discover_detail_components => '检测到的组件';
+
+  @override
+  String get ng_discover_detail_component_agent => '智能体插件';
+
+  @override
+  String get ng_discover_detail_component_desktop => '桌面端 UI 部分（不在移动端运行）';
+
+  @override
+  String get ng_discover_plugin_code_warning => '插件会在网关主机上执行代码，可能需要手动重启网关才能生效。';
+
+  @override
+  String get ng_discover_not_running_note => '已安装不代表已运行，需先启用并完成所需的网关重启。';
+
+  @override
+  String ng_discover_confirm_install_title(String name) {
+    return '安装 $name？';
+  }
+
+  @override
+  String ng_discover_confirm_install_body(String target, String source) {
+    return '目标网关：$target\n来源：$source';
+  }
+
+  @override
+  String ng_discover_confirm_install_commit(String sha) {
+    return '固定提交：$sha';
+  }
+
+  @override
+  String ng_discover_confirm_remove_title(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String ng_discover_confirm_remove_body(String name, String target) {
+    return '这将从 $target 移除 $name。网关上该项目的已安装文件和配置可能会被删除或禁用。';
+  }
+
+  @override
+  String get ng_discover_install_outcome_unknown =>
+      '安装结果未知（连接中断或超时）。请先刷新列表再决定是否重试。';
+
+  @override
+  String ng_discover_install_spawned(String target) {
+    return '已在 $target 上启动安装。请刷新以确认完成。';
+  }
+
+  @override
+  String ng_discover_install_success(String name, String target) {
+    return '$name 已安装到 $target。';
+  }
+
+  @override
+  String get ng_discover_restart_banner => '需要重启网关以使更改生效。准备好后请在主机操作中手动重启网关。';
+
+  @override
+  String ng_discover_setup_banner(String name, String items) {
+    return '$name 需要配置：请设置 $items。';
+  }
+
+  @override
+  String ng_discover_removed_blocked(String reason) {
+    return '已被目录屏蔽：$reason';
+  }
+
+  @override
+  String get ng_discover_owner_changed => '所选网关或账户已切换，已关闭待处理详情。';
+
+  @override
+  String ng_discover_skill_scan_caution_title(String name) {
+    return '$name 的安全提示';
+  }
+
+  @override
+  String ng_discover_skill_scan_caution_body(String target, String findings) {
+    return '目标网关：$target\n检查结果：$findings\n\n仍然安装吗？';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38094,6 +38390,302 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_cacheui_setting_animate_disabled_hint => '开启提示词缓存状态以启用图标动画';
+
+  @override
+  String get ng_discover_title => '发现';
+
+  @override
+  String get ng_discover_more_subtitle => '浏览并安装技能与插件';
+
+  @override
+  String get ng_discover_skills_tab => '技能';
+
+  @override
+  String get ng_discover_plugins_tab => '插件';
+
+  @override
+  String get ng_discover_filter_all => '全部';
+
+  @override
+  String get ng_discover_filter_available => '可用';
+
+  @override
+  String get ng_discover_filter_installed => '已安装';
+
+  @override
+  String get ng_discover_search_skills_hint => '搜索技能';
+
+  @override
+  String get ng_discover_search_plugins_hint => '搜索插件';
+
+  @override
+  String get ng_discover_source_filter_label => '来源';
+
+  @override
+  String get ng_discover_source_all => '所有来源';
+
+  @override
+  String get ng_discover_tier_filter_label => '层级';
+
+  @override
+  String get ng_discover_tier_all => '所有层级';
+
+  @override
+  String get ng_discover_category_filter_label => '分类';
+
+  @override
+  String get ng_discover_category_all => '所有分类';
+
+  @override
+  String get ng_discover_status_installed => '已安装';
+
+  @override
+  String get ng_discover_status_enabled => '已启用';
+
+  @override
+  String get ng_discover_status_disabled => '已禁用';
+
+  @override
+  String get ng_discover_status_needs_setup => '需要配置';
+
+  @override
+  String get ng_discover_status_restart_required => '需要重启';
+
+  @override
+  String get ng_discover_status_update_available => '有可用更新';
+
+  @override
+  String get ng_discover_badge_featured => '精选';
+
+  @override
+  String get ng_discover_source_gateway => '网关目录';
+
+  @override
+  String get ng_discover_source_public_feed => 'Hermes 官方目录';
+
+  @override
+  String get ng_discover_check_updates => '检查更新';
+
+  @override
+  String get ng_discover_checking_updates => '正在检查更新…';
+
+  @override
+  String get ng_discover_no_updates => '均已是最新版本。';
+
+  @override
+  String ng_discover_updates_found(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个可用更新',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ng_discover_update_check_failed(String error) {
+    return '检查更新失败：$error';
+  }
+
+  @override
+  String get ng_discover_empty_title => '暂无内容';
+
+  @override
+  String get ng_discover_empty_filtered => '没有符合当前搜索或筛选条件的项目。';
+
+  @override
+  String get ng_discover_clear_filters => '清除筛选';
+
+  @override
+  String get ng_discover_error_title => '无法加载目录';
+
+  @override
+  String get ng_discover_permission_denied_title => '权限被拒绝';
+
+  @override
+  String get ng_discover_permission_denied_body => '此网关拒绝访问目录。请检查您的账户权限后重试。';
+
+  @override
+  String get ng_discover_unsupported_skills => '此网关不支持技能发现中心。已安装的技能仍可使用。';
+
+  @override
+  String ng_discover_unsupported_plugins(String detail) {
+    return '无法从此网关或官方插件源加载目录（$detail）。您仍可通过受信任的 Git 仓库安装或在下方管理已安装的插件。';
+  }
+
+  @override
+  String get ng_discover_retry => '重试';
+
+  @override
+  String get ng_discover_refresh => '刷新';
+
+  @override
+  String get ng_discover_details => '详情';
+
+  @override
+  String get ng_discover_install => '安装';
+
+  @override
+  String get ng_discover_installing => '正在安装…';
+
+  @override
+  String get ng_discover_enable => '启用';
+
+  @override
+  String get ng_discover_disable => '禁用';
+
+  @override
+  String get ng_discover_update => '更新';
+
+  @override
+  String get ng_discover_remove => '移除';
+
+  @override
+  String get ng_discover_install_from_git => '从 Git 安装';
+
+  @override
+  String get ng_discover_git_source_label => '仓库地址或 owner/repo';
+
+  @override
+  String get ng_discover_git_source_hint =>
+      'https://github.com/owner/repo 或 owner/repo#subdir';
+
+  @override
+  String get ng_discover_git_ref_label => '固定提交 SHA（可选 40 位十六进制）';
+
+  @override
+  String get ng_discover_git_ref_hint => '留空将先解析精确提交。不允许填写分支名。';
+
+  @override
+  String get ng_discover_git_ref_invalid => '提交引用必须是完整的 40 位十六进制 SHA。不允许使用分支名。';
+
+  @override
+  String get ng_discover_inspect_action => '检查来源';
+
+  @override
+  String get ng_discover_inspecting => '正在检查来源…';
+
+  @override
+  String get ng_discover_insecure_scheme_warning =>
+      '此 URL 使用未加密或本地协议。建议使用 https:// 或 git@。';
+
+  @override
+  String get ng_discover_detail_origin => '来源';
+
+  @override
+  String get ng_discover_detail_version => '版本';
+
+  @override
+  String get ng_discover_detail_commit_ref => '固定提交';
+
+  @override
+  String get ng_discover_detail_installed_ref => '已安装提交';
+
+  @override
+  String get ng_discover_detail_platforms => '平台';
+
+  @override
+  String get ng_discover_detail_requires_hermes => '需要 Hermes';
+
+  @override
+  String get ng_discover_detail_permissions => '能力与权限';
+
+  @override
+  String get ng_discover_detail_setup_env => '需要配置（环境变量）';
+
+  @override
+  String get ng_discover_detail_known_issues => '配置与已知说明';
+
+  @override
+  String get ng_discover_detail_instructions => '技能说明（只读预览）';
+
+  @override
+  String ng_discover_detail_files(int count) {
+    return '文件（$count）';
+  }
+
+  @override
+  String get ng_discover_detail_docs => '打开文档';
+
+  @override
+  String get ng_discover_detail_components => '检测到的组件';
+
+  @override
+  String get ng_discover_detail_component_agent => '智能体插件';
+
+  @override
+  String get ng_discover_detail_component_desktop => '桌面端 UI 部分（不在移动端运行）';
+
+  @override
+  String get ng_discover_plugin_code_warning => '插件会在网关主机上执行代码，可能需要手动重启网关才能生效。';
+
+  @override
+  String get ng_discover_not_running_note => '已安装不代表已运行，需先启用并完成所需的网关重启。';
+
+  @override
+  String ng_discover_confirm_install_title(String name) {
+    return '安装 $name？';
+  }
+
+  @override
+  String ng_discover_confirm_install_body(String target, String source) {
+    return '目标网关：$target\n来源：$source';
+  }
+
+  @override
+  String ng_discover_confirm_install_commit(String sha) {
+    return '固定提交：$sha';
+  }
+
+  @override
+  String ng_discover_confirm_remove_title(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String ng_discover_confirm_remove_body(String name, String target) {
+    return '这将从 $target 移除 $name。网关上该项目的已安装文件和配置可能会被删除或禁用。';
+  }
+
+  @override
+  String get ng_discover_install_outcome_unknown =>
+      '安装结果未知（连接中断或超时）。请先刷新列表再决定是否重试。';
+
+  @override
+  String ng_discover_install_spawned(String target) {
+    return '已在 $target 上启动安装。请刷新以确认完成。';
+  }
+
+  @override
+  String ng_discover_install_success(String name, String target) {
+    return '$name 已安装到 $target。';
+  }
+
+  @override
+  String get ng_discover_restart_banner => '需要重启网关以使更改生效。准备好后请在主机操作中手动重启网关。';
+
+  @override
+  String ng_discover_setup_banner(String name, String items) {
+    return '$name 需要配置：请设置 $items。';
+  }
+
+  @override
+  String ng_discover_removed_blocked(String reason) {
+    return '已被目录屏蔽：$reason';
+  }
+
+  @override
+  String get ng_discover_owner_changed => '所选网关或账户已切换，已关闭待处理详情。';
+
+  @override
+  String ng_discover_skill_scan_caution_title(String name) {
+    return '$name 的安全提示';
+  }
+
+  @override
+  String ng_discover_skill_scan_caution_body(String target, String findings) {
+    return '目标网关：$target\n检查结果：$findings\n\n仍然安装吗？';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -57150,4 +57742,303 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_cacheui_setting_animate_disabled_hint => '開啟提示詞快取狀態以啟用圖示動畫';
+
+  @override
+  String get ng_discover_title => '探索';
+
+  @override
+  String get ng_discover_more_subtitle => '瀏覽並安裝技能與外掛';
+
+  @override
+  String get ng_discover_skills_tab => '技能';
+
+  @override
+  String get ng_discover_plugins_tab => '外掛';
+
+  @override
+  String get ng_discover_filter_all => '全部';
+
+  @override
+  String get ng_discover_filter_available => '可用';
+
+  @override
+  String get ng_discover_filter_installed => '已安裝';
+
+  @override
+  String get ng_discover_search_skills_hint => '搜尋技能';
+
+  @override
+  String get ng_discover_search_plugins_hint => '搜尋外掛';
+
+  @override
+  String get ng_discover_source_filter_label => '來源';
+
+  @override
+  String get ng_discover_source_all => '所有來源';
+
+  @override
+  String get ng_discover_tier_filter_label => '層級';
+
+  @override
+  String get ng_discover_tier_all => '所有層級';
+
+  @override
+  String get ng_discover_category_filter_label => '分類';
+
+  @override
+  String get ng_discover_category_all => '所有分類';
+
+  @override
+  String get ng_discover_status_installed => '已安裝';
+
+  @override
+  String get ng_discover_status_enabled => '已啟用';
+
+  @override
+  String get ng_discover_status_disabled => '已停用';
+
+  @override
+  String get ng_discover_status_needs_setup => '需要設定';
+
+  @override
+  String get ng_discover_status_restart_required => '需要重新啟動';
+
+  @override
+  String get ng_discover_status_update_available => '有可用更新';
+
+  @override
+  String get ng_discover_badge_featured => '精選';
+
+  @override
+  String get ng_discover_source_gateway => '閘道目錄';
+
+  @override
+  String get ng_discover_source_public_feed => 'Hermes 官方目錄';
+
+  @override
+  String get ng_discover_check_updates => '檢查更新';
+
+  @override
+  String get ng_discover_checking_updates => '正在檢查更新…';
+
+  @override
+  String get ng_discover_no_updates => '皆已是最新版本。';
+
+  @override
+  String ng_discover_updates_found(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個可用更新',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ng_discover_update_check_failed(String error) {
+    return '檢查更新失敗：$error';
+  }
+
+  @override
+  String get ng_discover_empty_title => '尚無內容';
+
+  @override
+  String get ng_discover_empty_filtered => '沒有符合目前搜尋或篩選條件的項目。';
+
+  @override
+  String get ng_discover_clear_filters => '清除篩選';
+
+  @override
+  String get ng_discover_error_title => '無法載入目錄';
+
+  @override
+  String get ng_discover_permission_denied_title => '權限遭拒';
+
+  @override
+  String get ng_discover_permission_denied_body => '此閘道拒絕存取目錄。請檢查您的帳戶權限後重試。';
+
+  @override
+  String get ng_discover_unsupported_skills => '此閘道不支援技能探索中心。已安裝的技能仍可使用。';
+
+  @override
+  String ng_discover_unsupported_plugins(String detail) {
+    return '無法從此閘道或官方外掛來源載入目錄（$detail）。您仍可透過受信任的 Git 儲存庫安裝或在下方管理已安裝的外掛。';
+  }
+
+  @override
+  String get ng_discover_retry => '重試';
+
+  @override
+  String get ng_discover_refresh => '重新整理';
+
+  @override
+  String get ng_discover_details => '詳情';
+
+  @override
+  String get ng_discover_install => '安裝';
+
+  @override
+  String get ng_discover_installing => '正在安裝…';
+
+  @override
+  String get ng_discover_enable => '啟用';
+
+  @override
+  String get ng_discover_disable => '停用';
+
+  @override
+  String get ng_discover_update => '更新';
+
+  @override
+  String get ng_discover_remove => '移除';
+
+  @override
+  String get ng_discover_install_from_git => '從 Git 安裝';
+
+  @override
+  String get ng_discover_git_source_label => '儲存庫位址或 owner/repo';
+
+  @override
+  String get ng_discover_git_source_hint =>
+      'https://github.com/owner/repo 或 owner/repo#subdir';
+
+  @override
+  String get ng_discover_git_ref_label => '固定提交 SHA（選填 40 位十六進位）';
+
+  @override
+  String get ng_discover_git_ref_hint => '留空將先解析精確提交。不允許填寫分支名稱。';
+
+  @override
+  String get ng_discover_git_ref_invalid =>
+      '提交參照必須是完整的 40 位十六進位 SHA。不允許使用分支名稱。';
+
+  @override
+  String get ng_discover_inspect_action => '檢查來源';
+
+  @override
+  String get ng_discover_inspecting => '正在檢查來源…';
+
+  @override
+  String get ng_discover_insecure_scheme_warning =>
+      '此 URL 使用未加密或本機協定。建議使用 https:// 或 git@。';
+
+  @override
+  String get ng_discover_detail_origin => '來源';
+
+  @override
+  String get ng_discover_detail_version => '版本';
+
+  @override
+  String get ng_discover_detail_commit_ref => '固定提交';
+
+  @override
+  String get ng_discover_detail_installed_ref => '已安裝提交';
+
+  @override
+  String get ng_discover_detail_platforms => '平台';
+
+  @override
+  String get ng_discover_detail_requires_hermes => '需要 Hermes';
+
+  @override
+  String get ng_discover_detail_permissions => '能力與權限';
+
+  @override
+  String get ng_discover_detail_setup_env => '需要設定（環境變數）';
+
+  @override
+  String get ng_discover_detail_known_issues => '設定與已知說明';
+
+  @override
+  String get ng_discover_detail_instructions => '技能說明（唯讀預覽）';
+
+  @override
+  String ng_discover_detail_files(int count) {
+    return '檔案（$count）';
+  }
+
+  @override
+  String get ng_discover_detail_docs => '開啟文件';
+
+  @override
+  String get ng_discover_detail_components => '偵測到的元件';
+
+  @override
+  String get ng_discover_detail_component_agent => '代理外掛';
+
+  @override
+  String get ng_discover_detail_component_desktop => '桌面端 UI 部分（不在行動裝置執行）';
+
+  @override
+  String get ng_discover_plugin_code_warning =>
+      '外掛會在閘道主機上執行程式碼，可能需要手動重新啟動閘道才能啟用。';
+
+  @override
+  String get ng_discover_not_running_note => '已安裝不代表已執行，需先啟用並完成所需的閘道重新啟動。';
+
+  @override
+  String ng_discover_confirm_install_title(String name) {
+    return '安裝 $name？';
+  }
+
+  @override
+  String ng_discover_confirm_install_body(String target, String source) {
+    return '目標閘道：$target\n來源：$source';
+  }
+
+  @override
+  String ng_discover_confirm_install_commit(String sha) {
+    return '固定提交：$sha';
+  }
+
+  @override
+  String ng_discover_confirm_remove_title(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String ng_discover_confirm_remove_body(String name, String target) {
+    return '這將從 $target 移除 $name。閘道上此項目的已安裝檔案與設定可能會被刪除或停用。';
+  }
+
+  @override
+  String get ng_discover_install_outcome_unknown =>
+      '安裝結果未知（連線中斷或逾時）。請先重新整理清單再決定是否重試。';
+
+  @override
+  String ng_discover_install_spawned(String target) {
+    return '已在 $target 上啟動安裝。請重新整理以確認完成。';
+  }
+
+  @override
+  String ng_discover_install_success(String name, String target) {
+    return '$name 已安裝到 $target。';
+  }
+
+  @override
+  String get ng_discover_restart_banner =>
+      '需要重新啟動閘道才能使變更生效。準備好後請在主機操作中手動重新啟動閘道。';
+
+  @override
+  String ng_discover_setup_banner(String name, String items) {
+    return '$name 需要設定：請設定 $items。';
+  }
+
+  @override
+  String ng_discover_removed_blocked(String reason) {
+    return '已被目錄封鎖：$reason';
+  }
+
+  @override
+  String get ng_discover_owner_changed => '所選閘道或帳戶已變更，已關閉待處理詳情。';
+
+  @override
+  String ng_discover_skill_scan_caution_title(String name) {
+    return '$name 的安全提示';
+  }
+
+  @override
+  String ng_discover_skill_scan_caution_body(String target, String findings) {
+    return '目標閘道：$target\n檢查結果：$findings\n\n仍要安裝嗎？';
+  }
 }

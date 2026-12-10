@@ -48,6 +48,7 @@ enum NgDestination {
   inbox,
   insights,
   capabilities,
+  discover,
   archived,
   housekeeping,
   agents,

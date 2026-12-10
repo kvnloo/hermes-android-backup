@@ -39,6 +39,7 @@ import '../../core/services/remote_files_client.dart';
 import '../data/model_capabilities.dart';
 import '../theme/nextgen_theme.dart';
 import 'cli_page.dart';
+import 'discover_page.dart';
 import 'host_browser_page.dart';
 import 'server_plugins_page.dart';
 import 'models_page.dart';
@@ -59,7 +60,13 @@ CapabilityAdmin _capabilityAdmin(BuildContext context) {
     profile: gateway.profile,
     rpc: (method, params) async {
       await gateway.connected();
-      return gateway.call(method, params, timeout: const Duration(seconds: 45));
+      return gateway.call(
+        method,
+        params,
+        timeout: method == 'plugins.manage'
+            ? const Duration(seconds: 120)
+            : const Duration(seconds: 45),
+      );
     },
   );
 }
@@ -317,6 +324,13 @@ class NgMorePage extends StatelessWidget {
                   title: ngL.ng_host_browser_title,
                   subtitle: ngL.ng_host_browser_more_subtitle,
                   onTap: () => push(const NgHostBrowserPage()),
+                ),
+                NgRow(
+                  key: const ValueKey('ng-more-discover'),
+                  icon: Icons.explore_outlined,
+                  title: ngL.ng_discover_title,
+                  subtitle: ngL.ng_discover_more_subtitle,
+                  onTap: () => push(const NgDiscoverPage()),
                 ),
                 NgRow(
                   key: const ValueKey('ng-more-server-plugins'),

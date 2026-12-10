@@ -32668,6 +32668,522 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn on Prompt cache status to animate the icon'**
   String get ng_cacheui_setting_animate_disabled_hint;
+
+  /// No description provided for @ng_discover_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get ng_discover_title;
+
+  /// No description provided for @ng_discover_more_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse and install skills and plugins'**
+  String get ng_discover_more_subtitle;
+
+  /// No description provided for @ng_discover_skills_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get ng_discover_skills_tab;
+
+  /// No description provided for @ng_discover_plugins_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins'**
+  String get ng_discover_plugins_tab;
+
+  /// No description provided for @ng_discover_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ng_discover_filter_all;
+
+  /// No description provided for @ng_discover_filter_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get ng_discover_filter_available;
+
+  /// No description provided for @ng_discover_filter_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get ng_discover_filter_installed;
+
+  /// No description provided for @ng_discover_search_skills_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search skills'**
+  String get ng_discover_search_skills_hint;
+
+  /// No description provided for @ng_discover_search_plugins_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search plugins'**
+  String get ng_discover_search_plugins_hint;
+
+  /// No description provided for @ng_discover_source_filter_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get ng_discover_source_filter_label;
+
+  /// No description provided for @ng_discover_source_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All sources'**
+  String get ng_discover_source_all;
+
+  /// No description provided for @ng_discover_tier_filter_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier'**
+  String get ng_discover_tier_filter_label;
+
+  /// No description provided for @ng_discover_tier_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All tiers'**
+  String get ng_discover_tier_all;
+
+  /// No description provided for @ng_discover_category_filter_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get ng_discover_category_filter_label;
+
+  /// No description provided for @ng_discover_category_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get ng_discover_category_all;
+
+  /// No description provided for @ng_discover_status_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get ng_discover_status_installed;
+
+  /// No description provided for @ng_discover_status_enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get ng_discover_status_enabled;
+
+  /// No description provided for @ng_discover_status_disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get ng_discover_status_disabled;
+
+  /// No description provided for @ng_discover_status_needs_setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs setup'**
+  String get ng_discover_status_needs_setup;
+
+  /// No description provided for @ng_discover_status_restart_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart required'**
+  String get ng_discover_status_restart_required;
+
+  /// No description provided for @ng_discover_status_update_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get ng_discover_status_update_available;
+
+  /// No description provided for @ng_discover_badge_featured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get ng_discover_badge_featured;
+
+  /// No description provided for @ng_discover_source_gateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway catalog'**
+  String get ng_discover_source_gateway;
+
+  /// No description provided for @ng_discover_source_public_feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Official Hermes catalog'**
+  String get ng_discover_source_public_feed;
+
+  /// No description provided for @ng_discover_check_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check updates'**
+  String get ng_discover_check_updates;
+
+  /// No description provided for @ng_discover_checking_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking updates…'**
+  String get ng_discover_checking_updates;
+
+  /// No description provided for @ng_discover_no_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is up to date.'**
+  String get ng_discover_no_updates;
+
+  /// No description provided for @ng_discover_updates_found.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 update available} other{{count} updates available}}'**
+  String ng_discover_updates_found(int count);
+
+  /// No description provided for @ng_discover_update_check_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check failed: {error}'**
+  String ng_discover_update_check_failed(String error);
+
+  /// No description provided for @ng_discover_empty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get ng_discover_empty_title;
+
+  /// No description provided for @ng_discover_empty_filtered.
+  ///
+  /// In en, this message translates to:
+  /// **'No items match your current search or filters.'**
+  String get ng_discover_empty_filtered;
+
+  /// No description provided for @ng_discover_clear_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get ng_discover_clear_filters;
+
+  /// No description provided for @ng_discover_error_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load catalog'**
+  String get ng_discover_error_title;
+
+  /// No description provided for @ng_discover_permission_denied_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission denied'**
+  String get ng_discover_permission_denied_title;
+
+  /// No description provided for @ng_discover_permission_denied_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway denied access to the catalog. Check your account permissions and retry.'**
+  String get ng_discover_permission_denied_body;
+
+  /// No description provided for @ng_discover_unsupported_skills.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway does not support the skills discovery hub. Installed skills remain available.'**
+  String get ng_discover_unsupported_skills;
+
+  /// No description provided for @ng_discover_unsupported_plugins.
+  ///
+  /// In en, this message translates to:
+  /// **'Neither this gateway nor the official plugin feed could be loaded ({detail}). You can still install from a verified Git repository or manage installed plugins below.'**
+  String ng_discover_unsupported_plugins(String detail);
+
+  /// No description provided for @ng_discover_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get ng_discover_retry;
+
+  /// No description provided for @ng_discover_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get ng_discover_refresh;
+
+  /// No description provided for @ng_discover_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get ng_discover_details;
+
+  /// No description provided for @ng_discover_install.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get ng_discover_install;
+
+  /// No description provided for @ng_discover_installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get ng_discover_installing;
+
+  /// No description provided for @ng_discover_enable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get ng_discover_enable;
+
+  /// No description provided for @ng_discover_disable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get ng_discover_disable;
+
+  /// No description provided for @ng_discover_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get ng_discover_update;
+
+  /// No description provided for @ng_discover_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get ng_discover_remove;
+
+  /// No description provided for @ng_discover_install_from_git.
+  ///
+  /// In en, this message translates to:
+  /// **'Install from Git'**
+  String get ng_discover_install_from_git;
+
+  /// No description provided for @ng_discover_git_source_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository or owner/repo'**
+  String get ng_discover_git_source_label;
+
+  /// No description provided for @ng_discover_git_source_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://github.com/owner/repo or owner/repo#subdir'**
+  String get ng_discover_git_source_hint;
+
+  /// No description provided for @ng_discover_git_ref_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned commit SHA (optional 40-char hex)'**
+  String get ng_discover_git_ref_label;
+
+  /// No description provided for @ng_discover_git_ref_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to resolve the exact commit first. Branch names are not allowed.'**
+  String get ng_discover_git_ref_hint;
+
+  /// No description provided for @ng_discover_git_ref_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Commit ref must be a full 40-character hex SHA. Branch names are not allowed.'**
+  String get ng_discover_git_ref_invalid;
+
+  /// No description provided for @ng_discover_inspect_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect source'**
+  String get ng_discover_inspect_action;
+
+  /// No description provided for @ng_discover_inspecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspecting source…'**
+  String get ng_discover_inspecting;
+
+  /// No description provided for @ng_discover_insecure_scheme_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'This URL uses an unencrypted or local scheme. Prefer https:// or git@.'**
+  String get ng_discover_insecure_scheme_warning;
+
+  /// No description provided for @ng_discover_detail_origin.
+  ///
+  /// In en, this message translates to:
+  /// **'Source origin'**
+  String get ng_discover_detail_origin;
+
+  /// No description provided for @ng_discover_detail_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get ng_discover_detail_version;
+
+  /// No description provided for @ng_discover_detail_commit_ref.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned commit'**
+  String get ng_discover_detail_commit_ref;
+
+  /// No description provided for @ng_discover_detail_installed_ref.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed commit'**
+  String get ng_discover_detail_installed_ref;
+
+  /// No description provided for @ng_discover_detail_platforms.
+  ///
+  /// In en, this message translates to:
+  /// **'Platforms'**
+  String get ng_discover_detail_platforms;
+
+  /// No description provided for @ng_discover_detail_requires_hermes.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires Hermes'**
+  String get ng_discover_detail_requires_hermes;
+
+  /// No description provided for @ng_discover_detail_permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Capabilities & permissions'**
+  String get ng_discover_detail_permissions;
+
+  /// No description provided for @ng_discover_detail_setup_env.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup required (environment variables)'**
+  String get ng_discover_detail_setup_env;
+
+  /// No description provided for @ng_discover_detail_known_issues.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup & known caveats'**
+  String get ng_discover_detail_known_issues;
+
+  /// No description provided for @ng_discover_detail_instructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill instructions (read-only preview)'**
+  String get ng_discover_detail_instructions;
+
+  /// No description provided for @ng_discover_detail_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files ({count})'**
+  String ng_discover_detail_files(int count);
+
+  /// No description provided for @ng_discover_detail_docs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open documentation'**
+  String get ng_discover_detail_docs;
+
+  /// No description provided for @ng_discover_detail_components.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected components'**
+  String get ng_discover_detail_components;
+
+  /// No description provided for @ng_discover_detail_component_agent.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent plugin'**
+  String get ng_discover_detail_component_agent;
+
+  /// No description provided for @ng_discover_detail_component_desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop UI half (not run on mobile)'**
+  String get ng_discover_detail_component_desktop;
+
+  /// No description provided for @ng_discover_plugin_code_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins run code on the gateway host and may require a manual gateway restart to activate.'**
+  String get ng_discover_plugin_code_warning;
+
+  /// No description provided for @ng_discover_not_running_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed does not mean active until enabled and any required gateway restart completes.'**
+  String get ng_discover_not_running_note;
+
+  /// No description provided for @ng_discover_confirm_install_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name}?'**
+  String ng_discover_confirm_install_title(String name);
+
+  /// No description provided for @ng_discover_confirm_install_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Target gateway: {target}\nSource: {source}'**
+  String ng_discover_confirm_install_body(String target, String source);
+
+  /// No description provided for @ng_discover_confirm_install_commit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned commit: {sha}'**
+  String ng_discover_confirm_install_commit(String sha);
+
+  /// No description provided for @ng_discover_confirm_remove_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String ng_discover_confirm_remove_title(String name);
+
+  /// No description provided for @ng_discover_confirm_remove_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove {name} from {target}. Installed files and configuration for this item on the gateway may be deleted or disabled.'**
+  String ng_discover_confirm_remove_body(String name, String target);
+
+  /// No description provided for @ng_discover_install_outcome_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Install outcome unknown (connection lost or timed out). Refresh inventory first before trying again.'**
+  String get ng_discover_install_outcome_unknown;
+
+  /// No description provided for @ng_discover_install_spawned.
+  ///
+  /// In en, this message translates to:
+  /// **'Install started on {target}. Refresh to confirm completion.'**
+  String ng_discover_install_spawned(String target);
+
+  /// No description provided for @ng_discover_install_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} installed on {target}.'**
+  String ng_discover_install_success(String name, String target);
+
+  /// No description provided for @ng_discover_restart_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway restart required to activate changes. Restart the gateway manually from Host operations when ready.'**
+  String get ng_discover_restart_banner;
+
+  /// No description provided for @ng_discover_setup_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup needed for {name}: configure {items}.'**
+  String ng_discover_setup_banner(String name, String items);
+
+  /// No description provided for @ng_discover_removed_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked from catalog: {reason}'**
+  String ng_discover_removed_blocked(String reason);
+
+  /// No description provided for @ng_discover_owner_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected gateway or account changed. Pending details were closed.'**
+  String get ng_discover_owner_changed;
+
+  /// No description provided for @ng_discover_skill_scan_caution_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Security caution for {name}'**
+  String ng_discover_skill_scan_caution_title(String name);
+
+  /// No description provided for @ng_discover_skill_scan_caution_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Target gateway: {target}\nFindings: {findings}\n\nInstall anyway?'**
+  String ng_discover_skill_scan_caution_body(String target, String findings);
 }
 
 class _AppLocalizationsDelegate

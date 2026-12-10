@@ -32,6 +32,7 @@ import '../data/sidebar_agents.dart';
 import '../nextgen_preferences.dart';
 import '../theme/nextgen_theme.dart';
 import 'capabilities_page.dart';
+import 'discover_page.dart';
 import 'brand.dart';
 import 'chat_view.dart';
 import 'inbox_page.dart';
@@ -1037,6 +1038,12 @@ class _NgMainPageState extends State<_NgMainContent>
         keywords: const ['skills', 'plugins', 'mcp', 'tools'],
       ),
       PaletteAction(
+        id: 'nav-discover',
+        label: ngL.ng_discover_title,
+        icon: Icons.explore_outlined,
+        keywords: const ['discover', 'catalog', 'skills', 'plugins', 'install'],
+      ),
+      PaletteAction(
         id: 'nav-agents',
         label: ngL.ng_agents,
         icon: Icons.smart_toy_outlined,
@@ -1165,6 +1172,8 @@ class _NgMainPageState extends State<_NgMainContent>
           _go(NgDestination.insights);
         case 'nav-capabilities':
           _go(NgDestination.capabilities);
+        case 'nav-discover':
+          _go(NgDestination.discover);
         case 'nav-agents':
           _go(NgDestination.agents);
         case 'nav-archived':
@@ -1303,6 +1312,8 @@ class _NgMainPageState extends State<_NgMainContent>
             path == '/plugins' ||
             path == '/mcp') {
           _go(NgDestination.capabilities);
+        } else if (path == '/discover' || path == '/catalog') {
+          _go(NgDestination.discover);
         } else if (path == '/agents' || path == '/bots') {
           _go(NgDestination.agents);
         } else if (path == '/archived') {
@@ -1473,6 +1484,7 @@ class _NgMainPageState extends State<_NgMainContent>
       ),
       NgDestination.insights => const NgInsightsPage(),
       NgDestination.capabilities => const NgCapabilitiesPage(),
+      NgDestination.discover => const NgDiscoverPage(),
       NgDestination.archived => NgArchivedPage(onOpenSession: _open),
       NgDestination.housekeeping => NgSessionHousekeepingPage(
         onSessionsMutated: () => unawaited(_sessions?.refresh()),

@@ -20258,4 +20258,318 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_cacheui_setting_animate_disabled_hint =>
       'Увімкніть стан кешу запиту, щоб анімувати значок';
+
+  @override
+  String get ng_discover_title => 'Огляд';
+
+  @override
+  String get ng_discover_more_subtitle =>
+      'Перегляд і встановлення навичок і плагінів';
+
+  @override
+  String get ng_discover_skills_tab => 'Навички';
+
+  @override
+  String get ng_discover_plugins_tab => 'Плагіни';
+
+  @override
+  String get ng_discover_filter_all => 'Усі';
+
+  @override
+  String get ng_discover_filter_available => 'Доступні';
+
+  @override
+  String get ng_discover_filter_installed => 'Встановлені';
+
+  @override
+  String get ng_discover_search_skills_hint => 'Пошук навичок';
+
+  @override
+  String get ng_discover_search_plugins_hint => 'Пошук плагінів';
+
+  @override
+  String get ng_discover_source_filter_label => 'Джерело';
+
+  @override
+  String get ng_discover_source_all => 'Усі джерела';
+
+  @override
+  String get ng_discover_tier_filter_label => 'Рівень';
+
+  @override
+  String get ng_discover_tier_all => 'Усі рівні';
+
+  @override
+  String get ng_discover_category_filter_label => 'Категорія';
+
+  @override
+  String get ng_discover_category_all => 'Усі категорії';
+
+  @override
+  String get ng_discover_status_installed => 'Встановлено';
+
+  @override
+  String get ng_discover_status_enabled => 'Увімкнено';
+
+  @override
+  String get ng_discover_status_disabled => 'Вимкнено';
+
+  @override
+  String get ng_discover_status_needs_setup => 'Потребує налаштування';
+
+  @override
+  String get ng_discover_status_restart_required => 'Потрібен перезапуск';
+
+  @override
+  String get ng_discover_status_update_available => 'Доступне оновлення';
+
+  @override
+  String get ng_discover_badge_featured => 'Рекомендоване';
+
+  @override
+  String get ng_discover_source_gateway => 'Каталог шлюзу';
+
+  @override
+  String get ng_discover_source_public_feed => 'Офіційний каталог Hermes';
+
+  @override
+  String get ng_discover_check_updates => 'Перевірити оновлення';
+
+  @override
+  String get ng_discover_checking_updates => 'Перевірка оновлень…';
+
+  @override
+  String get ng_discover_no_updates => 'Усе актуально.';
+
+  @override
+  String ng_discover_updates_found(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count оновлень доступно',
+      many: '$count оновлень доступно',
+      few: '$count оновлення доступні',
+      one: '$count оновлення доступне',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ng_discover_update_check_failed(String error) {
+    return 'Не вдалося перевірити оновлення: $error';
+  }
+
+  @override
+  String get ng_discover_empty_title => 'Поки що порожньо';
+
+  @override
+  String get ng_discover_empty_filtered =>
+      'Жоден елемент не відповідає поточному пошуку чи фільтрам.';
+
+  @override
+  String get ng_discover_clear_filters => 'Очистити фільтри';
+
+  @override
+  String get ng_discover_error_title => 'Не вдалося завантажити каталог';
+
+  @override
+  String get ng_discover_permission_denied_title => 'Доступ заборонено';
+
+  @override
+  String get ng_discover_permission_denied_body =>
+      'Цей шлюз заборонив доступ до каталогу. Перевірте права облікового запису та повторіть спробу.';
+
+  @override
+  String get ng_discover_unsupported_skills =>
+      'Цей шлюз не підтримує хаб пошуку навичок. Встановлені навички залишаються доступними.';
+
+  @override
+  String ng_discover_unsupported_plugins(String detail) {
+    return 'Не вдалося завантажити каталог шлюзу та офіційну стрічку плагінів ($detail). Ви можете встановити плагін із перевіреного Git-репозиторію або керувати встановленими нижче.';
+  }
+
+  @override
+  String get ng_discover_retry => 'Повторити';
+
+  @override
+  String get ng_discover_refresh => 'Оновити';
+
+  @override
+  String get ng_discover_details => 'Деталі';
+
+  @override
+  String get ng_discover_install => 'Встановити';
+
+  @override
+  String get ng_discover_installing => 'Встановлення…';
+
+  @override
+  String get ng_discover_enable => 'Увімкнути';
+
+  @override
+  String get ng_discover_disable => 'Вимкнути';
+
+  @override
+  String get ng_discover_update => 'Оновити';
+
+  @override
+  String get ng_discover_remove => 'Видалити';
+
+  @override
+  String get ng_discover_install_from_git => 'Встановити з Git';
+
+  @override
+  String get ng_discover_git_source_label => 'Репозиторій або owner/repo';
+
+  @override
+  String get ng_discover_git_source_hint =>
+      'https://github.com/owner/repo або owner/repo#subdir';
+
+  @override
+  String get ng_discover_git_ref_label =>
+      'Закріплений SHA коміту (40 hex, необов\'язково)';
+
+  @override
+  String get ng_discover_git_ref_hint =>
+      'Залиште порожнім, щоб спочатку визначити точний коміт. Назви гілок заборонені.';
+
+  @override
+  String get ng_discover_git_ref_invalid =>
+      'Посилання на коміт має бути повним 40-символьним hex SHA. Назви гілок заборонені.';
+
+  @override
+  String get ng_discover_inspect_action => 'Перевірити джерело';
+
+  @override
+  String get ng_discover_inspecting => 'Перевірка джерела…';
+
+  @override
+  String get ng_discover_insecure_scheme_warning =>
+      'Ця URL-адреса використовує незашифровану або локальну схему. Краще https:// або git@.';
+
+  @override
+  String get ng_discover_detail_origin => 'Походження';
+
+  @override
+  String get ng_discover_detail_version => 'Версія';
+
+  @override
+  String get ng_discover_detail_commit_ref => 'Закріплений коміт';
+
+  @override
+  String get ng_discover_detail_installed_ref => 'Встановлений коміт';
+
+  @override
+  String get ng_discover_detail_platforms => 'Платформи';
+
+  @override
+  String get ng_discover_detail_requires_hermes => 'Потрібен Hermes';
+
+  @override
+  String get ng_discover_detail_permissions => 'Можливості та права';
+
+  @override
+  String get ng_discover_detail_setup_env =>
+      'Потрібне налаштування (змінні середовища)';
+
+  @override
+  String get ng_discover_detail_known_issues =>
+      'Налаштування та відомі застереження';
+
+  @override
+  String get ng_discover_detail_instructions =>
+      'Інструкції навички (лише перегляд)';
+
+  @override
+  String ng_discover_detail_files(int count) {
+    return 'Файли ($count)';
+  }
+
+  @override
+  String get ng_discover_detail_docs => 'Відкрити документацію';
+
+  @override
+  String get ng_discover_detail_components => 'Виявлені компоненти';
+
+  @override
+  String get ng_discover_detail_component_agent => 'Плагін агента';
+
+  @override
+  String get ng_discover_detail_component_desktop =>
+      'Десктопна частина UI (не запускається на телефоні)';
+
+  @override
+  String get ng_discover_plugin_code_warning =>
+      'Плагіни виконують код на хості шлюзу й можуть вимагати ручного перезапуску шлюзу для активації.';
+
+  @override
+  String get ng_discover_not_running_note =>
+      '«Встановлено» не означає «активно», доки не увімкнено та не виконано потрібний перезапуск.';
+
+  @override
+  String ng_discover_confirm_install_title(String name) {
+    return 'Встановити $name?';
+  }
+
+  @override
+  String ng_discover_confirm_install_body(String target, String source) {
+    return 'Цільовий шлюз: $target\nДжерело: $source';
+  }
+
+  @override
+  String ng_discover_confirm_install_commit(String sha) {
+    return 'Закріплений коміт: $sha';
+  }
+
+  @override
+  String ng_discover_confirm_remove_title(String name) {
+    return 'Видалити $name?';
+  }
+
+  @override
+  String ng_discover_confirm_remove_body(String name, String target) {
+    return 'Це видалить $name з $target. Установлені файли та конфігурація на шлюзі можуть бути видалені або вимкнені.';
+  }
+
+  @override
+  String get ng_discover_install_outcome_unknown =>
+      'Результат встановлення невідомий (з\'єднання втрачено або вичерпано час). Спочатку оновіть список перед повторною спробою.';
+
+  @override
+  String ng_discover_install_spawned(String target) {
+    return 'Встановлення запущено на $target. Оновіть список для підтвердження.';
+  }
+
+  @override
+  String ng_discover_install_success(String name, String target) {
+    return '$name встановлено на $target.';
+  }
+
+  @override
+  String get ng_discover_restart_banner =>
+      'Для активації змін потрібен перезапуск шлюзу. Перезапустіть його вручну в операціях хоста.';
+
+  @override
+  String ng_discover_setup_banner(String name, String items) {
+    return 'Потрібне налаштування для $name: налаштуйте $items.';
+  }
+
+  @override
+  String ng_discover_removed_blocked(String reason) {
+    return 'Заблоковано в каталозі: $reason';
+  }
+
+  @override
+  String get ng_discover_owner_changed =>
+      'Вибраний шлюз або обліковий запис змінився. Відкриті деталі закрито.';
+
+  @override
+  String ng_discover_skill_scan_caution_title(String name) {
+    return 'Попередження безпеки для $name';
+  }
+
+  @override
+  String ng_discover_skill_scan_caution_body(String target, String findings) {
+    return 'Цільовий шлюз: $target\nВиявлено: $findings\n\nВсе одно встановити?';
+  }
 }
