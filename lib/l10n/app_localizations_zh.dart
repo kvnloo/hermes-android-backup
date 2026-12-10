@@ -18850,6 +18850,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1xm_relay_no_peers => '请先添加另一个已登录的网关连接，以使用跨网关房间和机器人中继。';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh => '已保存的对等连接已更改。请重新选择并确认刷新后的对等节点。';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      '已禁用成对名册同步，因为网关在同步时会替换整个远程名册，导致丢失其他对等节点。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -37698,6 +37705,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1xm_relay_no_peers => '请先添加另一个已登录的网关连接，以使用跨网关房间和机器人中继。';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh => '已保存的对等连接已更改。请重新选择并确认刷新后的对等节点。';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      '已禁用成对名册同步，因为网关在同步时会替换整个远程名册，导致丢失其他对等节点。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -56556,4 +56570,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1xm_relay_no_peers => '請先新增另一個已登入的閘道器連線，以使用跨閘道器房間與機器人中繼。';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh => '已儲存的對等連線已變更。請重新選擇並確認重新整理後的對等節點。';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      '已停用成對名冊同步，因為閘道器在同步時會取代整個遠端名冊，導致遺失其他對等節點。';
 }

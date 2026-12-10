@@ -32359,6 +32359,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add another signed-in gateway connection to use cross-gateway rooms and bot relay.'**
   String get ng_h1xm_relay_no_peers;
+
+  /// No description provided for @ng_h1xm_peer_changed_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved peer connections changed. Select and confirm the refreshed peer again.'**
+  String get ng_h1xm_peer_changed_refresh;
+
+  /// No description provided for @ng_h1xm_relay_sync_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairwise roster sync is disabled because gateways replace the entire remote roster on sync, which would drop other peers.'**
+  String get ng_h1xm_relay_sync_unavailable;
 }
 
 class _AppLocalizationsDelegate

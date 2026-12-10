@@ -498,6 +498,9 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
   final Map<String, DiscoveredPeerBot> _selectedPeers = {};
   List<SavedConnection> _peerConnections = const [];
   String? _selectedPeerConnectionId;
+  int _peerPickerEpoch = 0;
+  int _peerRefreshGen = 0;
+  bool _disposed = false;
   List<DiscoveredPeerBot> _discoveredPeerBots = const [];
   bool _discoveringPeers = false;
   String? _peerDiscoveryError;
@@ -520,19 +523,72 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
     if (home != null) {
       _homeAccount = ConnectionMutationBarrier.capture(home.id);
     }
+    ConnectionMutationBarrier.addListener(_onConnectionsChanged);
     if (widget.capabilities?.seatsPeers == true &&
         widget.peerConnectionsLoader != null) {
       unawaited(_loadPeerConnections());
     }
   }
 
-  Future<void> _loadPeerConnections() async {
+  void _onConnectionsChanged() {
+    if (!mounted || _disposed) return;
+    final staleIds = <String>{
+      for (final c in _peerConnections)
+        if (!c.isSnapshotCurrent) c.id,
+      for (final b in _discoveredPeerBots)
+        if (!b.connection.isSnapshotCurrent) b.connection.id,
+      for (final b in _selectedPeers.values)
+        if (!b.connection.isSnapshotCurrent) b.connection.id,
+    };
+    if (staleIds.isEmpty) return;
+    _invalidateStalePeers(staleIds);
+    unawaited(_refreshPeerConnections(preserveSelection: false));
+  }
+
+  void _invalidateStalePeers(Set<String> staleIds) {
+    setState(() {
+      _selectedPeers.removeWhere(
+        (_, b) =>
+            staleIds.contains(b.connection.id) || !b.connection.isSnapshotCurrent,
+      );
+      if (_discoveredPeerBots.any(
+        (b) =>
+            staleIds.contains(b.connection.id) || !b.connection.isSnapshotCurrent,
+      )) {
+        _discoveredPeerBots = const [];
+      }
+      if (_selectedPeerConnectionId != null &&
+          staleIds.contains(_selectedPeerConnectionId)) {
+        _selectedPeerConnectionId = null;
+        _peerPickerEpoch++;
+      }
+      _peerDiscoveryError = context.sharedL10n.ng_h1xm_peer_changed_refresh;
+    });
+  }
+
+  Future<void> _loadPeerConnections() =>
+      _refreshPeerConnections(preserveSelection: true);
+
+  Future<void> _refreshPeerConnections({required bool preserveSelection}) async {
+    final loader = widget.peerConnectionsLoader;
+    if (loader == null || !mounted || _disposed) return;
+    final gen = ++_peerRefreshGen;
     try {
-      final loaded = await widget.peerConnectionsLoader!();
-      if (!mounted) return;
+      final loaded = await loader();
+      if (!mounted || _disposed || gen != _peerRefreshGen) return;
       setState(() {
         _peerConnections = loaded;
-        _selectedPeerConnectionId = loaded.isNotEmpty ? loaded.first.id : null;
+        if (preserveSelection) {
+          _selectedPeerConnectionId = loaded.isNotEmpty
+              ? loaded.first.id
+              : null;
+        } else if (_selectedPeerConnectionId != null &&
+            !loaded.any(
+              (c) => c.id == _selectedPeerConnectionId && c.isSnapshotCurrent,
+            )) {
+          _selectedPeerConnectionId = null;
+        }
+        _peerPickerEpoch++;
       });
     } catch (_) {
       // Peer connections are optional for creating a room.
@@ -546,6 +602,11 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
         .firstOrNull;
     if (home == null || peer == null || _discoveringPeers || _busy) return;
     final l = context.sharedL10n;
+    if (!peer.isSnapshotCurrent) {
+      _invalidateStalePeers({peer.id});
+      await _refreshPeerConnections(preserveSelection: false);
+      return;
+    }
     setState(() {
       _discoveringPeers = true;
       _peerDiscoveryError = null;
@@ -560,9 +621,10 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
         peer,
         homeStillCurrent: () =>
             mounted &&
+            !_disposed &&
             ConnectionMutationBarrier.isCurrent(home.id, _homeAccount),
       );
-      if (!mounted) return;
+      if (!mounted || _disposed) return;
       setState(() {
         _discoveredPeerBots = result.bots;
         _discoveringPeers = false;
@@ -570,8 +632,20 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
           _peerDiscoveryError = l.ng_h1xm_peer_no_bots(peer.label);
         }
       });
+    } on WorkspaceException catch (e) {
+      if (!mounted || _disposed) return;
+      if (e.reason == WorkspaceFailure.stale && !peer.isSnapshotCurrent) {
+        setState(() => _discoveringPeers = false);
+        _invalidateStalePeers({peer.id});
+        await _refreshPeerConnections(preserveSelection: false);
+        return;
+      }
+      setState(() {
+        _discoveringPeers = false;
+        _peerDiscoveryError = l.ng_h1xm_peer_discover_failed(peer.label, '$e');
+      });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || _disposed) return;
       setState(() {
         _discoveringPeers = false;
         _peerDiscoveryError = l.ng_h1xm_peer_discover_failed(peer.label, '$e');
@@ -597,6 +671,8 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
 
   @override
   void dispose() {
+    _disposed = true;
+    ConnectionMutationBarrier.removeListener(_onConnectionsChanged);
     _nameInput.removeListener(_onInputChanged);
     _nameInput.dispose();
     _purposeInput.dispose();
@@ -745,6 +821,21 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
       return;
     }
     if (peerBots.isNotEmpty) {
+      final l = context.sharedL10n;
+      Future<bool> rejectIfAnyPeerStale() async {
+        final staleIds = <String>{
+          for (final p in peerBots)
+            if (!p.connection.isSnapshotCurrent) p.connection.id,
+        };
+        if (staleIds.isEmpty) return false;
+        _invalidateStalePeers(staleIds);
+        setState(() => _submitError = l.ng_h1xm_peer_changed_refresh);
+        await _refreshPeerConnections(preserveSelection: false);
+        return true;
+      }
+
+      if (await rejectIfAnyPeerStale()) return;
+      if (!mounted) return;
       final homeLabel = widget.homeConnection?.label ?? '';
       final confirmed = await showPeerGrantConfirmationDialog(
         context,
@@ -754,7 +845,8 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
             '@${p.profile.handle} (${p.connection.label} · ${p.targetState.endpointUrl})',
         ],
       );
-      if (!confirmed || !mounted) return;
+      if (!confirmed || !mounted || _disposed) return;
+      if (await rejectIfAnyPeerStale()) return;
     }
     setState(() {
       _busy = true;
@@ -893,6 +985,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                   CreateRoomPeerPickerSection(
                     peerConnections: _peerConnections,
                     selectedPeerConnectionId: _selectedPeerConnectionId,
+                    peerPickerEpoch: _peerPickerEpoch,
                     onPeerConnectionChanged: (id) => setState(() {
                       _selectedPeerConnectionId = id;
                       _discoveredPeerBots = const [];

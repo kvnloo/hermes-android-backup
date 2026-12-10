@@ -4468,12 +4468,24 @@ class _BotRoomScreenState extends State<BotRoomScreen>
       peerConnections: peers,
     );
     if (chosen == null || !mounted || !_owns(target)) return;
+    if (!chosen.isSnapshotCurrent) {
+      setState(() {
+        _peerErrors[member.memberId] = l.ng_h1xm_peer_changed_refresh;
+      });
+      return;
+    }
     final confirmed = await showPeerGrantConfirmationDialog(
       context,
       homeLabel: widget.connection.label,
       targets: ['@${member.handle} (${chosen.label})'],
     );
     if (!confirmed || !mounted || !_owns(target)) return;
+    if (!chosen.isSnapshotCurrent) {
+      setState(() {
+        _peerErrors[member.memberId] = l.ng_h1xm_peer_changed_refresh;
+      });
+      return;
+    }
 
     setState(() {
       _acting = true;
@@ -4510,6 +4522,14 @@ class _BotRoomScreenState extends State<BotRoomScreen>
           member.title,
           e.message,
         );
+      });
+    } on WorkspaceException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _peerErrors[member.memberId] =
+            e.reason == WorkspaceFailure.stale && !chosen.isSnapshotCurrent
+            ? l.ng_h1xm_peer_changed_refresh
+            : l.ng_h1xm_peer_rejoin_failed(member.title, e.reason.name);
       });
     } catch (e) {
       if (!mounted) return;

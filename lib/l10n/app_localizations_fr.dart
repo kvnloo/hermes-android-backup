@@ -20172,4 +20172,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_h1xm_relay_no_peers =>
       'Ajoutez une autre passerelle connectée pour utiliser les salons et le relais inter-passerelles.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'Les connexions homologues enregistrées ont changé. Sélectionnez et confirmez à nouveau l\'homologue actualisé.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'La synchronisation par paires des listes est désactivée car les passerelles remplacent toute la liste distante lors de la synchronisation, ce qui supprimerait d\'autres homologues.';
 }

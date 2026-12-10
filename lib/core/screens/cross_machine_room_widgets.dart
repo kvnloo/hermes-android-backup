@@ -81,6 +81,7 @@ class CreateRoomPeerPickerSection extends StatelessWidget {
     super.key,
     required this.peerConnections,
     required this.selectedPeerConnectionId,
+    this.peerPickerEpoch = 0,
     required this.onPeerConnectionChanged,
     required this.onDiscover,
     required this.discovering,
@@ -94,6 +95,7 @@ class CreateRoomPeerPickerSection extends StatelessWidget {
 
   final List<SavedConnection> peerConnections;
   final String? selectedPeerConnectionId;
+  final int peerPickerEpoch;
   final ValueChanged<String?> onPeerConnectionChanged;
   final VoidCallback onDiscover;
   final bool discovering;
@@ -112,7 +114,7 @@ class CreateRoomPeerPickerSection extends StatelessWidget {
     final atMax = totalSelectedCount >= roomMaxMembers;
     final currentId = peerConnections.any((p) => p.id == selectedPeerConnectionId)
         ? selectedPeerConnectionId
-        : peerConnections.first.id;
+        : null;
     final readyBots = [
       for (final b in discoveredBots)
         if (b.ready) b,
@@ -143,28 +145,31 @@ class CreateRoomPeerPickerSection extends StatelessWidget {
             style: NgType.caption.copyWith(color: c.text2),
           ),
           const SizedBox(height: 10),
-          DropdownButtonFormField<String>(
-            key: const Key('room-create-peer-gateway-picker'),
-            isExpanded: true,
-            initialValue: currentId,
-            decoration: InputDecoration(
-              labelText: l.ng_h1xm_peer_gateway_label,
-              border: const OutlineInputBorder(),
-              isDense: true,
-            ),
-            items: [
-              for (final conn in peerConnections)
-                DropdownMenuItem<String>(
-                  value: conn.id,
-                  child: Text(
-                    conn.label.isNotEmpty ? conn.label : conn.host,
-                    overflow: TextOverflow.ellipsis,
+          KeyedSubtree(
+            key: ValueKey(peerPickerEpoch),
+            child: DropdownButtonFormField<String>(
+              key: const Key('room-create-peer-gateway-picker'),
+              isExpanded: true,
+              initialValue: currentId,
+              decoration: InputDecoration(
+                labelText: l.ng_h1xm_peer_gateway_label,
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+              items: [
+                for (final conn in peerConnections)
+                  DropdownMenuItem<String>(
+                    value: conn.id,
+                    child: Text(
+                      conn.label.isNotEmpty ? conn.label : conn.host,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-            ],
-            onChanged: enabled && !discovering
-                ? onPeerConnectionChanged
-                : null,
+              ],
+              onChanged: enabled && !discovering
+                  ? onPeerConnectionChanged
+                  : null,
+            ),
           ),
           const SizedBox(height: 8),
           Align(

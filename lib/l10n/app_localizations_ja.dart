@@ -19245,4 +19245,12 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_h1xm_relay_no_peers =>
       'ゲートウェイ横断ルームやボットリレーを使うには、別のサインイン済みゲートウェイを追加してください。';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      '保存されたピア接続が変更されました。更新後のピアを再選択して確認してください。';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'ゲートウェイは同期時にリモート名簿全体を置き換えるため、他のピアが失われる恐れがあり、1対1の名簿同期は無効になっています。';
 }

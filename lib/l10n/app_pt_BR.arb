@@ -8618,5 +8618,7 @@
   "ng_h1xm_relay_drain_empty": "Nenhum envelope pendente entre gateways.",
   "ng_h1xm_relay_drain_summary": "{count} envelopes de saída processados.",
   "@ng_h1xm_relay_drain_summary": {"placeholders": {"count": {"type": "String"}}},
-  "ng_h1xm_relay_no_peers": "Adicione outra conexão de gateway autenticada para usar salas e retransmissão entre gateways."
+  "ng_h1xm_relay_no_peers": "Adicione outra conexão de gateway autenticada para usar salas e retransmissão entre gateways.",
+  "ng_h1xm_peer_changed_refresh": "As conexões de pares salvas mudaram. Selecione e confirme novamente o par atualizado.",
+  "ng_h1xm_relay_sync_unavailable": "A sincronização de listas entre pares está desativada porque os gateways substituem toda a lista remota ao sincronizar, o que removeria outros pares."
 }

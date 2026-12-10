@@ -8618,5 +8618,7 @@
   "ng_h1xm_relay_drain_empty": "Keine ausstehenden Nachrichten im Postausgang.",
   "ng_h1xm_relay_drain_summary": "{count} Postausgangs-Nachrichten verarbeitet.",
   "@ng_h1xm_relay_drain_summary": {"placeholders": {"count": {"type": "String"}}},
-  "ng_h1xm_relay_no_peers": "Füge eine weitere angemeldete Gateway-Verbindung hinzu, um gateway-übergreifende Räume und Relay zu nutzen."
+  "ng_h1xm_relay_no_peers": "Füge eine weitere angemeldete Gateway-Verbindung hinzu, um gateway-übergreifende Räume und Relay zu nutzen.",
+  "ng_h1xm_peer_changed_refresh": "Gespeicherte Peer-Verbindungen haben sich geändert. Aktualisierten Peer erneut auswählen und bestätigen.",
+  "ng_h1xm_relay_sync_unavailable": "Die paarweise Roster-Synchronisierung ist deaktiviert, da Gateways bei der Synchronisierung die gesamte Remote-Liste ersetzen und dadurch andere Peers entfernen würden."
 }

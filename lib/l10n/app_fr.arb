@@ -8618,5 +8618,7 @@
   "ng_h1xm_relay_drain_empty": "Aucune enveloppe inter-passerelles en attente.",
   "ng_h1xm_relay_drain_summary": "{count} enveloppes de sortie traitées.",
   "@ng_h1xm_relay_drain_summary": {"placeholders": {"count": {"type": "String"}}},
-  "ng_h1xm_relay_no_peers": "Ajoutez une autre passerelle connectée pour utiliser les salons et le relais inter-passerelles."
+  "ng_h1xm_relay_no_peers": "Ajoutez une autre passerelle connectée pour utiliser les salons et le relais inter-passerelles.",
+  "ng_h1xm_peer_changed_refresh": "Les connexions homologues enregistrées ont changé. Sélectionnez et confirmez à nouveau l'homologue actualisé.",
+  "ng_h1xm_relay_sync_unavailable": "La synchronisation par paires des listes est désactivée car les passerelles remplacent toute la liste distante lors de la synchronisation, ce qui supprimerait d'autres homologues."
 }

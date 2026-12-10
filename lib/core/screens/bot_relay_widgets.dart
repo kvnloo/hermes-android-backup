@@ -278,7 +278,10 @@ class _LiveTeammateWaitsBannerState extends State<LiveTeammateWaitsBanner>
         _pane?.close();
         final pane = _pane = widget.owner.pane();
         target = await pane.bind(widget.owner.route());
-        if (!mounted || !identical(pane, _pane)) return;
+        if (!mounted || !identical(pane, _pane)) {
+          pane.close();
+          return;
+        }
         _target = target;
       }
       final res = await target.botDeliveryList(widget.profile);
@@ -360,6 +363,9 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
 
   List<SavedConnection> _peers = const [];
   String? _selectedPeerId;
+  int _peerPickerEpoch = 0;
+  int _peerRefreshGen = 0;
+  bool _disposed = false;
   bool _discoveringPeer = false;
   String? _peerDiscoverError;
   List<BotRosterProfile> _peerBots = const [];
@@ -369,7 +375,6 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
   bool _busy = false;
   bool _outboxPendingSignaled = false;
   CrossGatewayDmResult? _lastDmResult;
-  String? _syncStatus;
   String? _relayError;
   List<OutboxRelayItemResult> _outboxResults = const [];
 
@@ -381,38 +386,80 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
       homeConnection: widget.homeConnection,
       openPeerSession: widget.openPeerSession,
     );
-    ConnectionMutationBarrier.addListener(_onHomeAccountChanged);
+    ConnectionMutationBarrier.addListener(_onConnectionChanged);
     unawaited(_init());
   }
 
   @override
   void dispose() {
-    ConnectionMutationBarrier.removeListener(_onHomeAccountChanged);
+    _disposed = true;
+    ConnectionMutationBarrier.removeListener(_onConnectionChanged);
     _unwatchOutbox?.call();
     _unwatchOutbox = null;
     _dmController.dispose();
     _pane?.close();
+    _pane = null;
+    _target = null;
     super.dispose();
   }
 
-  void _onHomeAccountChanged() {
-    if (ConnectionMutationBarrier.isCurrent(
+  void _onConnectionChanged() {
+    if (!mounted || _disposed) return;
+    if (!ConnectionMutationBarrier.isCurrent(
       widget.homeConnection.id,
       _homeAccount,
     )) {
-      return;
-    }
-    _pane?.invalidate();
-    _target = null;
-    if (mounted) {
+      _pane?.invalidate();
+      _target = null;
       setState(() {
         _relayError = context.sharedL10n.ng_bots_account_changed_refresh;
       });
+    }
+    if (_peers.any((p) => !p.isSnapshotCurrent)) {
+      _invalidateStalePeers(context.sharedL10n.ng_h1xm_peer_changed_refresh);
+      unawaited(_refreshPeers(preserveSelection: false));
+    }
+  }
+
+  void _invalidateStalePeers(String message) {
+    if (!mounted || _disposed) return;
+    setState(() {
+      _peerBots = const [];
+      _selectedTargetProfile = null;
+      _peerDiscoverError = null;
+      _lastDmResult = null;
+      _selectedPeerId = null;
+      _peerPickerEpoch++;
+      _relayError = message;
+    });
+  }
+
+  Future<void> _refreshPeers({required bool preserveSelection}) async {
+    if (!mounted || _disposed) return;
+    final gen = ++_peerRefreshGen;
+    try {
+      final peers = await widget.peerConnectionsLoader();
+      if (!mounted || _disposed || gen != _peerRefreshGen) return;
+      setState(() {
+        _peers = peers;
+        if (preserveSelection) {
+          _selectedPeerId = peers.isNotEmpty ? peers.first.id : null;
+        } else if (_selectedPeerId != null &&
+            !peers.any(
+              (p) => p.id == _selectedPeerId && p.isSnapshotCurrent,
+            )) {
+          _selectedPeerId = null;
+        }
+        _peerPickerEpoch++;
+      });
+    } catch (_) {
+      // Leave peer list unchanged/empty.
     }
   }
 
   bool _owns(WorkspaceTarget target) =>
       mounted &&
+      !_disposed &&
       identical(target, _target) &&
       target.isCurrent &&
       ConnectionMutationBarrier.isCurrent(
@@ -421,6 +468,9 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
       );
 
   Future<WorkspaceTarget> _bound() async {
+    if (!mounted || _disposed) {
+      throw const WorkspaceException(WorkspaceFailure.stale);
+    }
     final existing = _target;
     if (existing != null && existing.isCurrent) return existing;
     _unwatchOutbox?.call();
@@ -428,41 +478,55 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
     _pane?.close();
     final pane = _pane = widget.homeOwner.pane();
     final bound = await pane.bind(widget.homeRoute);
-    if (!mounted || !identical(pane, _pane)) return bound;
+    if (!mounted || _disposed || !identical(pane, _pane)) {
+      pane.close();
+      throw const WorkspaceException(WorkspaceFailure.stale);
+    }
     _target = bound;
     _unwatchOutbox = bound.liveEventWatcher?.call(
       const {'bot_relay.outbox.pending'},
       (_) {
-        if (mounted) setState(() => _outboxPendingSignaled = true);
+        if (mounted && !_disposed) {
+          setState(() => _outboxPendingSignaled = true);
+        }
       },
     );
     return bound;
   }
 
   Future<void> _init() async {
+    if (!mounted || _disposed) return;
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (mounted) {
-        setState(() => _dismissed = BotDeliveryDismissStore.read(prefs));
-      }
+      if (!mounted || _disposed) return;
+      setState(() => _dismissed = BotDeliveryDismissStore.read(prefs));
     } catch (_) {
-      // Keep empty dismissed set.
+      if (!mounted || _disposed) return;
     }
     try {
       final peers = await widget.peerConnectionsLoader();
-      if (mounted) {
-        setState(() {
-          _peers = peers;
-          _selectedPeerId = peers.isNotEmpty ? peers.first.id : null;
-        });
-      }
+      if (!mounted || _disposed) return;
+      setState(() {
+        _peers = peers;
+        _selectedPeerId = peers.isNotEmpty ? peers.first.id : null;
+        _peerPickerEpoch++;
+      });
     } catch (_) {
-      // Leave peer list empty.
+      if (!mounted || _disposed) return;
     }
+    if (!mounted || _disposed) return;
     await _refreshDeliveries();
   }
 
   Future<void> _refreshDeliveries() async {
+    if (!mounted || _disposed) return;
+    if (!ConnectionMutationBarrier.isCurrent(
+      widget.homeConnection.id,
+      _homeAccount,
+    )) {
+      setState(() => _loadingDeliveries = false);
+      return;
+    }
     setState(() {
       _loadingDeliveries = true;
       _deliveriesStale = false;
@@ -479,7 +543,7 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
         _loadingDeliveries = false;
       });
     } on WorkspaceException catch (e) {
-      if (!mounted) return;
+      if (!mounted || _disposed) return;
       setState(() {
         _loadingDeliveries = false;
         if (e.reason == WorkspaceFailure.unsupported) {
@@ -490,7 +554,7 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
         }
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || _disposed) return;
       setState(() {
         _loadingDeliveries = false;
         _deliveriesStale = _deliveries.isNotEmpty;
@@ -515,27 +579,44 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
     final peer = _selectedPeer;
     if (peer == null || _discoveringPeer || _busy) return;
     final l = context.sharedL10n;
+    if (!peer.isSnapshotCurrent) {
+      _invalidateStalePeers(l.ng_h1xm_peer_changed_refresh);
+      await _refreshPeers(preserveSelection: false);
+      return;
+    }
     setState(() {
       _discoveringPeer = true;
       _peerDiscoverError = null;
       _peerBots = const [];
       _selectedTargetProfile = null;
     });
-    final peerEpoch = ConnectionMutationBarrier.capture(peer.id);
     final opener = widget.openPeerSession ?? DesktopPeerGatewaySession.new;
     final session = opener(peer);
     try {
       final peerTarget = await session.bindTarget();
       if (!mounted ||
+          _disposed ||
           !ConnectionMutationBarrier.isCurrent(
             widget.homeConnection.id,
             _homeAccount,
           ) ||
-          !ConnectionMutationBarrier.isCurrent(peer.id, peerEpoch)) {
+          !peer.isSnapshotCurrent) {
+        if (mounted && !_disposed && !peer.isSnapshotCurrent) {
+          setState(() => _discoveringPeer = false);
+          _invalidateStalePeers(l.ng_h1xm_peer_changed_refresh);
+          await _refreshPeers(preserveSelection: false);
+        }
         return;
       }
       final roster = await peerTarget.botRoster(includeSessions: false);
-      if (!mounted) return;
+      if (!mounted || _disposed || !peer.isSnapshotCurrent) {
+        if (mounted && !_disposed && !peer.isSnapshotCurrent) {
+          setState(() => _discoveringPeer = false);
+          _invalidateStalePeers(l.ng_h1xm_peer_changed_refresh);
+          await _refreshPeers(preserveSelection: false);
+        }
+        return;
+      }
       setState(() {
         _peerBots = roster.profiles;
         _selectedTargetProfile = roster.profiles.isNotEmpty
@@ -547,7 +628,7 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
         }
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || _disposed) return;
       setState(() {
         _discoveringPeer = false;
         _peerDiscoverError = l.ng_h1xm_peer_discover_failed(peer.label, '$e');
@@ -563,6 +644,11 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
     final body = _dmController.text.trim();
     if (peer == null || targetProfile == null || body.isEmpty || _busy) return;
     final l = context.sharedL10n;
+    if (!peer.isSnapshotCurrent) {
+      _invalidateStalePeers(l.ng_h1xm_peer_changed_refresh);
+      await _refreshPeers(preserveSelection: false);
+      return;
+    }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -590,7 +676,12 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted || _disposed) return;
+    if (!peer.isSnapshotCurrent) {
+      _invalidateStalePeers(l.ng_h1xm_peer_changed_refresh);
+      await _refreshPeers(preserveSelection: false);
+      return;
+    }
 
     setState(() {
       _busy = true;
@@ -607,12 +698,13 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
         body: body,
         homeStillCurrent: () =>
             mounted &&
+            !_disposed &&
             ConnectionMutationBarrier.isCurrent(
               widget.homeConnection.id,
               _homeAccount,
             ),
       );
-      if (!mounted) return;
+      if (!mounted || _disposed) return;
       setState(() {
         _lastDmResult = result;
         _busy = false;
@@ -620,68 +712,20 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
       if (result.outcome == CrossGatewayDmOutcome.settled) {
         _dmController.clear();
       }
-    } catch (e) {
-      if (!mounted) return;
+    } on WorkspaceException catch (e) {
+      if (!mounted || _disposed) return;
+      if (e.reason == WorkspaceFailure.stale && !peer.isSnapshotCurrent) {
+        setState(() => _busy = false);
+        _invalidateStalePeers(l.ng_h1xm_peer_changed_refresh);
+        await _refreshPeers(preserveSelection: false);
+        return;
+      }
       setState(() {
         _busy = false;
         _relayError = '$e';
       });
-    }
-  }
-
-  Future<void> _confirmAndSyncRosters() async {
-    final peer = _selectedPeer;
-    if (peer == null || _busy) return;
-    final l = context.sharedL10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        key: const Key('bot-relay-sync-confirm-dialog'),
-        title: Text(l.ng_h1xm_relay_sync_confirm_title),
-        content: Text(
-          l.ng_h1xm_relay_sync_confirm_body(
-            widget.homeConnection.label,
-            peer.label,
-          ),
-        ),
-        actions: [
-          TextButton(
-            key: const Key('bot-relay-sync-cancel'),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            key: const Key('bot-relay-sync-confirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l.ng_h1xm_relay_sync_action),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-
-    setState(() {
-      _busy = true;
-      _relayError = null;
-      _syncStatus = null;
-    });
-    try {
-      final target = await _bound();
-      if (!_owns(target)) return;
-      final res = await _relayService.syncPeerRosters(
-        homeTarget: target,
-        peerConnection: peer,
-      );
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _syncStatus = l.ng_h1xm_relay_sync_done(
-          '${res.homeAgentCount}',
-          '${res.peerAgentCount}',
-        );
-      });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || _disposed) return;
       setState(() {
         _busy = false;
         _relayError = '$e';
@@ -692,6 +736,12 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
   Future<void> _drainOutbox() async {
     final peer = _selectedPeer;
     if (peer == null || _busy) return;
+    final l = context.sharedL10n;
+    if (!peer.isSnapshotCurrent) {
+      _invalidateStalePeers(l.ng_h1xm_peer_changed_refresh);
+      await _refreshPeers(preserveSelection: false);
+      return;
+    }
     setState(() {
       _busy = true;
       _relayError = null;
@@ -704,14 +754,26 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
         homeTarget: target,
         selectedPeers: [peer],
       );
-      if (!mounted) return;
+      if (!mounted || _disposed) return;
       setState(() {
         _busy = false;
         _outboxPendingSignaled = false;
         _outboxResults = results;
       });
+    } on WorkspaceException catch (e) {
+      if (!mounted || _disposed) return;
+      if (e.reason == WorkspaceFailure.stale && !peer.isSnapshotCurrent) {
+        setState(() => _busy = false);
+        _invalidateStalePeers(l.ng_h1xm_peer_changed_refresh);
+        await _refreshPeers(preserveSelection: false);
+        return;
+      }
+      setState(() {
+        _busy = false;
+        _relayError = '$e';
+      });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || _disposed) return;
       setState(() {
         _busy = false;
         _relayError = '$e';
@@ -814,33 +876,37 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
                     style: NgType.bodySmall.copyWith(color: c.text2),
                   )
                 else ...[
-                  DropdownButtonFormField<String>(
-                    key: const Key('bot-relay-peer-picker'),
-                    isExpanded: true,
-                    initialValue: peer?.id,
-                    decoration: InputDecoration(
-                      labelText: l.ng_h1xm_peer_gateway_label,
-                      border: const OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                    items: [
-                      for (final p in _peers)
-                        DropdownMenuItem<String>(
-                          value: p.id,
-                          child: Text(
-                            p.label.isNotEmpty ? p.label : p.host,
-                            overflow: TextOverflow.ellipsis,
+                  KeyedSubtree(
+                    key: ValueKey(_peerPickerEpoch),
+                    child: DropdownButtonFormField<String>(
+                      key: const Key('bot-relay-peer-picker'),
+                      isExpanded: true,
+                      initialValue: peer?.id,
+                      decoration: InputDecoration(
+                        labelText: l.ng_h1xm_peer_gateway_label,
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      items: [
+                        for (final p in _peers)
+                          DropdownMenuItem<String>(
+                            value: p.id,
+                            child: Text(
+                              p.label.isNotEmpty ? p.label : p.host,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                    ],
-                    onChanged: _busy || _discoveringPeer
-                        ? null
-                        : (id) => setState(() {
-                            _selectedPeerId = id;
-                            _peerBots = const [];
-                            _selectedTargetProfile = null;
-                            _peerDiscoverError = null;
-                          }),
+                      ],
+                      onChanged: _busy || _discoveringPeer
+                          ? null
+                          : (id) => setState(() {
+                              _selectedPeerId = id;
+                              _peerBots = const [];
+                              _selectedTargetProfile = null;
+                              _peerDiscoverError = null;
+                              _relayError = null;
+                            }),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Align(
@@ -968,14 +1034,6 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
                     runSpacing: 8,
                     children: [
                       OutlinedButton.icon(
-                        key: const Key('bot-relay-sync-rosters'),
-                        icon: const Icon(Icons.sync_outlined, size: 18),
-                        label: Text(l.ng_h1xm_relay_sync_action),
-                        onPressed: _busy || peer == null
-                            ? null
-                            : () => unawaited(_confirmAndSyncRosters()),
-                      ),
-                      OutlinedButton.icon(
                         key: const Key('bot-relay-drain-outbox'),
                         icon: const Icon(Icons.outbox_outlined, size: 18),
                         label: Text(l.ng_h1xm_relay_drain_action),
@@ -985,14 +1043,12 @@ class _CrossGatewayBotRelaySheetState extends State<CrossGatewayBotRelaySheet> {
                       ),
                     ],
                   ),
-                  if (_syncStatus != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      _syncStatus!,
-                      key: const Key('bot-relay-sync-status'),
-                      style: NgType.caption.copyWith(color: c.text2),
-                    ),
-                  ],
+                  const SizedBox(height: 6),
+                  Text(
+                    l.ng_h1xm_relay_sync_unavailable,
+                    key: const Key('bot-relay-sync-unavailable'),
+                    style: NgType.caption.copyWith(color: c.text2),
+                  ),
                   if (_outboxResults.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(

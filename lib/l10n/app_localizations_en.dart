@@ -19815,4 +19815,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1xm_relay_no_peers =>
       'Add another signed-in gateway connection to use cross-gateway rooms and bot relay.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'Saved peer connections changed. Select and confirm the refreshed peer again.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'Pairwise roster sync is disabled because gateways replace the entire remote roster on sync, which would drop other peers.';
 }

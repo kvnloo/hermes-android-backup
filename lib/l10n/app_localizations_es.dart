@@ -20108,4 +20108,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_h1xm_relay_no_peers =>
       'Añade otra conexión de pasarela con sesión iniciada para usar salas y retransmisión entre pasarelas.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'Las conexiones entre pares guardadas cambiaron. Vuelve a seleccionar y confirmar el par actualizado.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'La sincronización de listas entre pares está desactivada porque las pasarelas reemplazan toda la lista remota al sincronizar, lo que eliminaría a otros pares.';
 }

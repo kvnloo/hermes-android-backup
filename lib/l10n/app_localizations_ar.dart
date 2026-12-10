@@ -19793,4 +19793,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_h1xm_relay_no_peers =>
       'أضف اتصال بوابة آخر مسجّل الدخول لاستخدام الغرف والترحيل عبر البوابات.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'تغيّرت اتصالات الأقران المحفوظة. اختر القرين المحدَّث وأكّده مجددًا.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'مزامنة قوائم الأقران الثنائية معطّلة لأن البوابات تستبدل القائمة البعيدة كاملةً عند المزامنة، مما قد يحذف أقرانًا آخرين.';
 }

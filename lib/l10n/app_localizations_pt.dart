@@ -20108,6 +20108,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_h1xm_relay_no_peers =>
       'Adicione outra ligação de gateway autenticada para usar salas e retransmissão entre gateways.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'As ligações de pares guardadas foram alteradas. Selecione e confirme novamente o par atualizado.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'A sincronização de listas entre pares está desativada porque os gateways substituem toda a lista remota ao sincronizar, o que removeria outros pares.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -40185,4 +40193,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_h1xm_relay_no_peers =>
       'Adicione outra conexão de gateway autenticada para usar salas e retransmissão entre gateways.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'As conexões de pares salvas mudaram. Selecione e confirme novamente o par atualizado.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'A sincronização de listas entre pares está desativada porque os gateways substituem toda a lista remota ao sincronizar, o que removeria outros pares.';
 }

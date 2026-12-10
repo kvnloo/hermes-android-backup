@@ -20045,4 +20045,12 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1xm_relay_no_peers =>
       'Додайте ще одне авторизоване підключення шлюзу, щоб використовувати міжшлюзові кімнати та ретрансляцію.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'Збережені пір-підключення змінилися. Виберіть і підтвердьте оновлений пір знову.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'Попарна синхронізація списків вимкнена, оскільки під час синхронізації шлюзи повністю перезаписують віддалений список і видаляють інших пірів.';
 }

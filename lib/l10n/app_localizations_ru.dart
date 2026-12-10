@@ -20054,4 +20054,12 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1xm_relay_no_peers =>
       'Добавьте ещё одно авторизованное подключение шлюза, чтобы использовать межшлюзовые комнаты и ретрансляцию.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'Сохранённые пир-подключения изменились. Выберите и подтвердите обновлённый пир снова.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'Попарная синхронизация списков отключена, так как при синхронизации шлюзы полностью перезаписывают удалённый список и удаляют других пиров.';
 }

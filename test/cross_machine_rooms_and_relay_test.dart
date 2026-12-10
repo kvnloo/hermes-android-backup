@@ -18,6 +18,7 @@ import 'package:hermes_android/core/screens/bot_relay_widgets.dart';
 import 'package:hermes_android/core/screens/bots_screen.dart';
 import 'package:hermes_android/core/screens/room_settings_screen.dart';
 import 'package:hermes_android/core/services/connection_manager.dart';
+import 'package:hermes_android/core/services/connection_mutation_barrier.dart';
 import 'package:hermes_android/core/services/cross_machine_rooms.dart';
 import 'package:hermes_android/core/services/remote_workspace.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
@@ -187,6 +188,10 @@ class _FakeLoopbackGateway {
           return;
         }
         final answer = await handler(method, params);
+        if (answer['__drop_connection__'] == true) {
+          await ws.close();
+          return;
+        }
         if (answer.containsKey('error')) {
           ws.add(
             jsonEncode({'jsonrpc': '2.0', 'id': id, 'error': answer['error']}),
@@ -1081,23 +1086,29 @@ void main() {
         final homeTarget = await pane.bind(homeGw.workspace.route());
         final relay = CrossGatewayBotRelayService(homeConnection: homeConn);
 
-        // 1. Roster sync: each gateway receives ONLY the other's agents.
-        final syncRes = await relay.syncPeerRosters(
-          homeTarget: homeTarget,
-          peerConnection: peerConnB,
+        // 1. Pairwise roster sync fails closed without overwriting either
+        // gateway's global remote roster (`bot_relay.roster.sync`).
+        await expectLater(
+          relay.syncPeerRosters(
+            homeTarget: homeTarget,
+            peerConnection: peerConnB,
+          ),
+          throwsA(
+            isA<WorkspaceException>().having(
+              (e) => e.reason,
+              'reason',
+              WorkspaceFailure.unsupported,
+            ),
+          ),
         );
-        expect(syncRes.homeAgentCount, 1);
-        expect(syncRes.peerAgentCount, 1);
-        final syncOnA = gatewayA.calls
-            .where((c) => c.method == 'bot_relay.roster.sync')
-            .single
-            .params['agents'] as List;
-        final syncOnB = gatewayB.calls
-            .where((c) => c.method == 'bot_relay.roster.sync')
-            .single
-            .params['agents'] as List;
-        expect((syncOnA.single as Map)['profile'], 'beta');
-        expect((syncOnB.single as Map)['profile'], 'alpha');
+        expect(
+          gatewayA.calls.where((c) => c.method == 'bot_relay.roster.sync'),
+          isEmpty,
+        );
+        expect(
+          gatewayB.calls.where((c) => c.method == 'bot_relay.roster.sync'),
+          isEmpty,
+        );
 
         // 2. Explicit cross-gateway DM goes ONLY to Peer B with canonical author.
         final dmRes = await relay.sendCrossGatewayDm(
@@ -1462,6 +1473,776 @@ void main() {
             ),
           ),
         );
+      },
+    );
+  });
+
+  group('Review fix regressions (dual-gateway loopback)', () {
+    HttpOverrides? savedHttp;
+    setUp(() {
+      savedHttp = HttpOverrides.current;
+      HttpOverrides.global = null;
+    });
+    tearDown(() {
+      HttpOverrides.global = savedHttp;
+    });
+
+    test(
+      'Finding 1 (HIGH): completed peer mutation + lease release invalidates retained and caller-created snapshots with zero old-origin auth or RPCs',
+      () async {
+        final gatewayA = await _FakeLoopbackGateway.start(
+          token: 'fix1-home-tok',
+          expectedCustomHeader: 'fix1-home-hdr',
+          handler: (method, params) => {'ok': true},
+        );
+        addTearDown(gatewayA.close);
+
+        final gatewayOldB = await _FakeLoopbackGateway.start(
+          token: 'fix1-old-b-tok',
+          expectedCustomHeader: 'fix1-old-b-hdr',
+          handler: (method, params) => {'ok': true},
+        );
+        addTearDown(gatewayOldB.close);
+
+        final gatewayNewB = await _FakeLoopbackGateway.start(
+          token: 'fix1-new-b-tok',
+          expectedCustomHeader: 'fix1-new-b-hdr',
+          handler: (method, params) => {'ok': true},
+        );
+        addTearDown(gatewayNewB.close);
+
+        SharedPreferences.setMockInitialValues({});
+        HttpOverrides.global = null;
+        final prefs = await SharedPreferences.getInstance();
+        final credStore = _MemoryCredStore();
+        final manager = ConnectionManager(
+          prefs,
+          credentialStore: credStore,
+          nativePushSupported: false,
+        );
+
+        await manager.saveConnection(
+          'Home',
+          '127.0.0.1',
+          gatewayA.port,
+          '',
+          desktopGatewayUrl: gatewayA.baseUrl,
+          dashboardPort: gatewayA.port,
+          deploymentToken: 'fix1-home-tok',
+          customHeaders: const {'X-Origin-Secret': 'fix1-home-hdr'},
+        );
+        await manager.saveConnection(
+          'Peer Old B',
+          '127.0.0.1',
+          gatewayOldB.port,
+          '',
+          desktopGatewayUrl: gatewayOldB.baseUrl,
+          dashboardPort: gatewayOldB.port,
+          deploymentToken: 'fix1-old-b-tok',
+          customHeaders: const {'X-Origin-Secret': 'fix1-old-b-hdr'},
+        );
+
+        final allLoaded = await manager.loadConnectionsWithSecrets();
+        final homeConn = allLoaded.firstWhere((c) => c.label == 'Home');
+        final eligible = await loadEligiblePeerConnections(manager, homeConn);
+        expect(eligible, hasLength(1));
+        final retainedB = eligible.single;
+
+        // Caller-created & copied snapshots constructed prior to mutation must
+        // not bypass the epoch invariant either.
+        final callerCreatedB = gatewayOldB.savedConnection(
+          id: retainedB.id,
+          label: 'Caller Created B',
+        );
+        final copiedB = callerCreatedB.copyWith(label: 'Copied B');
+
+        // Complete an edit mutation on B and release the transaction lease.
+        await manager.updateConnection(
+          retainedB.id,
+          'Peer New B',
+          '127.0.0.1',
+          gatewayNewB.port,
+          '',
+          desktopGatewayUrl: gatewayNewB.baseUrl,
+          dashboardPort: gatewayNewB.port,
+          deploymentToken: 'fix1-new-b-tok',
+          customHeaders: const {'X-Origin-Secret': 'fix1-new-b-hdr'},
+        );
+        expect(ConnectionMutationBarrier.isPending(retainedB.id), isFalse);
+
+        final homeGw = NextGenGateway(homeConn);
+        addTearDown(homeGw.dispose);
+        final pane = homeGw.workspace.pane();
+        addTearDown(pane.close);
+        final homeTarget = await pane.bind(homeGw.workspace.route());
+        gatewayA.calls.clear();
+
+        var openedSessions = 0;
+        PeerGatewaySession countingOpener(SavedConnection conn) {
+          openedSessions += 1;
+          return DesktopPeerGatewaySession(conn);
+        }
+
+        final coordinator = CrossMachineRoomCoordinator(
+          homeConnection: homeConn,
+          openPeerSession: countingOpener,
+        );
+        final relay = CrossGatewayBotRelayService(
+          homeConnection: homeConn,
+          openPeerSession: countingOpener,
+        );
+
+        // Direct DesktopPeerGatewaySession must reject before dialing old origin.
+        final directSession = DesktopPeerGatewaySession(retainedB);
+        addTearDown(directSession.close);
+        await expectLater(
+          directSession.bindTarget(),
+          throwsA(
+            isA<WorkspaceException>().having(
+              (e) => e.reason,
+              'reason',
+              WorkspaceFailure.stale,
+            ),
+          ),
+        );
+
+        // Discovery rejects retained, caller-created, and copied snapshots.
+        for (final staleSnapshot in [retainedB, callerCreatedB, copiedB]) {
+          await expectLater(
+            coordinator.discoverPeerConnection(
+              staleSnapshot,
+              homeStillCurrent: () => true,
+            ),
+            throwsA(
+              isA<WorkspaceException>().having(
+                (e) => e.reason,
+                'reason',
+                WorkspaceFailure.stale,
+              ),
+            ),
+          );
+        }
+
+        // Seating rejects before touching home or old peer.
+        final room = RoomSummary.fromJson({
+          'room_id': 'room-stale-seat',
+          'name': 'Stale Seat',
+          'authority_gateway_id': 'install:home',
+          'authority_epoch': 1,
+          'revision': 1,
+          'members': [
+            {
+              'member_id': 'alpha',
+              'profile': 'alpha',
+              'handle': 'alpha',
+              'target': {'kind': 'local', 'profile': 'alpha'},
+            },
+            {
+              'member_id': 'beta',
+              'profile': 'beta',
+              'handle': 'beta',
+              'target': {
+                'kind': 'peer',
+                'peer_id': 'install:peer-b',
+                'installation_id': 'install:peer-b',
+                'profile': 'beta',
+                'capability_digest': _validDigestB,
+              },
+            },
+          ],
+        });
+        await expectLater(
+          coordinator.seatPeerMember(
+            homeTarget: homeTarget,
+            room: room,
+            member: room.members[1],
+            peerConnection: retainedB,
+          ),
+          throwsA(
+            isA<WorkspaceException>().having(
+              (e) => e.reason,
+              'reason',
+              WorkspaceFailure.stale,
+            ),
+          ),
+        );
+
+        // CreateRoomWithPeers rejects before calling groups.create on home.
+        await expectLater(
+          coordinator.createRoomWithPeers(
+            homeTarget: homeTarget,
+            name: 'Should Not Create',
+            localMembers: [room.members[0]],
+            peerBots: [
+              DiscoveredPeerBot(
+                connection: retainedB,
+                profile: const BotRosterProfile(
+                  name: 'beta',
+                  path: '/beta',
+                  isDefault: false,
+                  displayName: 'Beta',
+                ),
+                targetState: PeerTargetState.ready(
+                  gateway: 'install:peer-b',
+                  installationId: 'install:peer-b',
+                  catalogDigest: _validDigestB,
+                  renewal: true,
+                  profile: 'beta',
+                  endpointUrl: 'https://peer-b.example.com/p/beta',
+                  transportSecurity: 'tls',
+                ),
+              ),
+            ],
+            intent: CrossMachineRoomCreationIntent(),
+          ),
+          throwsA(
+            isA<WorkspaceException>().having(
+              (e) => e.reason,
+              'reason',
+              WorkspaceFailure.stale,
+            ),
+          ),
+        );
+
+        // DM, roster sync, and outbox drain reject before opening/dialing/RPCs.
+        await expectLater(
+          relay.sendCrossGatewayDm(
+            peerConnection: retainedB,
+            senderProfile: 'alpha',
+            senderHandle: 'alpha',
+            senderTitle: 'Alpha',
+            targetProfile: 'beta',
+            body: 'Should not send',
+            homeStillCurrent: () => true,
+          ),
+          throwsA(
+            isA<WorkspaceException>().having(
+              (e) => e.reason,
+              'reason',
+              WorkspaceFailure.stale,
+            ),
+          ),
+        );
+        await expectLater(
+          relay.syncPeerRosters(
+            homeTarget: homeTarget,
+            peerConnection: retainedB,
+          ),
+          throwsA(
+            isA<WorkspaceException>().having(
+              (e) => e.reason,
+              'reason',
+              WorkspaceFailure.stale,
+            ),
+          ),
+        );
+        await expectLater(
+          relay.drainAndRelayOutbox(
+            homeTarget: homeTarget,
+            selectedPeers: [retainedB],
+          ),
+          throwsA(
+            isA<WorkspaceException>().having(
+              (e) => e.reason,
+              'reason',
+              WorkspaceFailure.stale,
+            ),
+          ),
+        );
+
+        // Zero old-origin dials/auth and zero home mutation RPCs.
+        expect(openedSessions, 0);
+        expect(gatewayOldB.observedHeaders, isEmpty);
+        expect(gatewayOldB.calls, isEmpty);
+        expect(gatewayNewB.observedHeaders, isEmpty);
+        expect(gatewayA.calls, isEmpty);
+
+        // Also test deletion after load + lease release.
+        final refreshed = await loadEligiblePeerConnections(manager, homeConn);
+        expect(refreshed, hasLength(1));
+        final retainedNewB = refreshed.single;
+        await manager.deleteConnection(retainedNewB.id);
+        expect(ConnectionMutationBarrier.isPending(retainedNewB.id), isFalse);
+        await expectLater(
+          relay.sendCrossGatewayDm(
+            peerConnection: retainedNewB,
+            senderProfile: 'alpha',
+            senderHandle: 'alpha',
+            senderTitle: 'Alpha',
+            targetProfile: 'beta',
+            body: 'Deleted peer should never dial',
+            homeStillCurrent: () => true,
+          ),
+          throwsA(
+            isA<WorkspaceException>().having(
+              (e) => e.reason,
+              'reason',
+              WorkspaceFailure.stale,
+            ),
+          ),
+        );
+        expect(openedSessions, 0);
+        expect(gatewayNewB.observedHeaders, isEmpty);
+      },
+    );
+
+    test(
+      'Finding 2 (HIGH): draining with B selected retains unselected C without terminal runtime_offline, then selecting C delivers original ID once',
+      () async {
+        final outbox = <Map<String, dynamic>>[
+          {
+            'id': _validDeliveryId1,
+            'created_at': 1750000000.0,
+            'from_profile': 'alpha',
+            'from_handle': 'alpha',
+            'target_connection': 'conn-b',
+            'target_profile': 'beta',
+            'target_handle': 'beta',
+            'message': 'Message from 🤖 Alpha (@alpha): for B',
+          },
+          {
+            'id': _validDeliveryId2,
+            'created_at': 1750000001.0,
+            'from_profile': 'alpha',
+            'from_handle': 'alpha',
+            'target_connection': 'conn-c',
+            'target_profile': 'gamma',
+            'target_handle': 'gamma',
+            'message': 'Message from 🤖 Alpha (@alpha): for C',
+          },
+        ];
+        final claimed = <Map<String, dynamic>>[];
+        final repliesById = <String, Map<String, dynamic>>{};
+        final replyCalls = <Map<String, dynamic>>[];
+
+        final gatewayA = await _FakeLoopbackGateway.start(
+          token: 'fix2-home-tok',
+          expectedCustomHeader: 'fix2-home-hdr',
+          handler: (method, params) {
+            switch (method) {
+              case 'bot_relay.outbox.drain':
+                // Exact `bots/relay.py:326-397` semantics: atomically claim
+                // entire outbox and replay unanswered claims on subsequent drains.
+                claimed.addAll(outbox);
+                outbox.clear();
+                final unanswered = [
+                  for (final env in claimed)
+                    if (!repliesById.containsKey(env['id'])) env,
+                ];
+                return {'envelopes': unanswered};
+              case 'bot_relay.reply':
+                replyCalls.add(params);
+                final id = params['id'] as String;
+                repliesById.putIfAbsent(id, () => params);
+                return {'ok': true};
+              default:
+                return {};
+            }
+          },
+        );
+        addTearDown(gatewayA.close);
+
+        final deliveredOnB = <String>[];
+        final gatewayB = await _FakeLoopbackGateway.start(
+          token: 'fix2-b-tok',
+          expectedCustomHeader: 'fix2-b-hdr',
+          handler: (method, params) {
+            if (method == 'bot_relay.deliver') {
+              deliveredOnB.add(params['id'] as String);
+              return {
+                'status': 'settled',
+                'delivery_id': params['id'],
+                'profile_home': '/b',
+                'session_id': 'sess-b',
+                'admission_id': 'adm-b',
+                'message': params['message'],
+                'reply': 'B done',
+              };
+            }
+            return {};
+          },
+        );
+        addTearDown(gatewayB.close);
+
+        final deliveredOnC = <String>[];
+        final gatewayC = await _FakeLoopbackGateway.start(
+          token: 'fix2-c-tok',
+          expectedCustomHeader: 'fix2-c-hdr',
+          handler: (method, params) {
+            if (method == 'bot_relay.deliver') {
+              deliveredOnC.add(params['id'] as String);
+              return {
+                'status': 'settled',
+                'delivery_id': params['id'],
+                'profile_home': '/c',
+                'session_id': 'sess-c',
+                'admission_id': 'adm-c',
+                'message': params['message'],
+                'reply': 'C done',
+              };
+            }
+            return {};
+          },
+        );
+        addTearDown(gatewayC.close);
+
+        final homeConn = gatewayA.savedConnection(id: 'conn-a', label: 'Home');
+        final peerB = gatewayB.savedConnection(id: 'conn-b', label: 'Peer B');
+        final peerC = gatewayC.savedConnection(id: 'conn-c', label: 'Peer C');
+
+        final homeGw = NextGenGateway(homeConn);
+        addTearDown(homeGw.dispose);
+        final pane = homeGw.workspace.pane();
+        addTearDown(pane.close);
+        final homeTarget = await pane.bind(homeGw.workspace.route());
+
+        final relay = CrossGatewayBotRelayService(homeConnection: homeConn);
+
+        // Pass 1: drain with ONLY B selected.
+        final passB = await relay.drainAndRelayOutbox(
+          homeTarget: homeTarget,
+          selectedPeers: [peerB],
+        );
+        expect(deliveredOnB, [_validDeliveryId1]);
+        expect(deliveredOnC, isEmpty);
+        expect(gatewayC.observedHeaders, isEmpty);
+        // C must NOT receive a terminal `bot_relay.reply` (`runtime_offline`).
+        expect(
+          replyCalls.where((r) => r['id'] == _validDeliveryId2),
+          isEmpty,
+        );
+        expect(repliesById.containsKey(_validDeliveryId2), isFalse);
+        expect(passB.where((r) => r.envelope.id == _validDeliveryId1), hasLength(1));
+        expect(passB.where((r) => r.envelope.id == _validDeliveryId2), isEmpty);
+
+        // Pass 2: explicitly select C and drain -> delivers & ACKs original ID once.
+        final passC = await relay.drainAndRelayOutbox(
+          homeTarget: homeTarget,
+          selectedPeers: [peerC],
+        );
+        expect(passC, hasLength(1));
+        expect(passC.single.envelope.id, _validDeliveryId2);
+        expect(passC.single.outcome, CrossGatewayDmOutcome.settled);
+        expect(passC.single.repliedToSender, isTrue);
+        expect(deliveredOnC, [_validDeliveryId2]);
+        expect(
+          replyCalls.where((r) => r['id'] == _validDeliveryId2),
+          hasLength(1),
+        );
+        expect(repliesById[_validDeliveryId2]!['reply'], 'C done');
+
+        // Pass 3: draining C again never re-delivers or re-ACKs.
+        final passC2 = await relay.drainAndRelayOutbox(
+          homeTarget: homeTarget,
+          selectedPeers: [peerC],
+        );
+        expect(passC2, isEmpty);
+        expect(deliveredOnC, [_validDeliveryId2]);
+      },
+    );
+
+    test(
+      'Finding 3 (MEDIUM): pairwise roster sync fails closed and preserves existing peers on both A and B without silent overwrite',
+      () async {
+        final rosterOnA = <Map<String, dynamic>>[
+          {
+            'profile': 'gamma',
+            'handle': 'gamma',
+            'connection_id': 'conn-c',
+            'connection_label': 'Peer C',
+            'title': 'Gamma',
+          },
+        ];
+        final rosterOnB = <Map<String, dynamic>>[
+          {
+            'profile': 'gamma',
+            'handle': 'gamma',
+            'connection_id': 'conn-c',
+            'connection_label': 'Peer C',
+            'title': 'Gamma',
+          },
+        ];
+
+        final gatewayA = await _FakeLoopbackGateway.start(
+          token: 'fix3-a-tok',
+          expectedCustomHeader: 'fix3-a-hdr',
+          handler: (method, params) {
+            if (method == 'bot_relay.roster.sync') {
+              rosterOnA
+                ..clear()
+                ..addAll(
+                  (params['agents'] as List).cast<Map<String, dynamic>>(),
+                );
+              return {'count': rosterOnA.length};
+            }
+            return {};
+          },
+        );
+        addTearDown(gatewayA.close);
+
+        final gatewayB = await _FakeLoopbackGateway.start(
+          token: 'fix3-b-tok',
+          expectedCustomHeader: 'fix3-b-hdr',
+          handler: (method, params) {
+            if (method == 'bot_relay.roster.sync') {
+              rosterOnB
+                ..clear()
+                ..addAll(
+                  (params['agents'] as List).cast<Map<String, dynamic>>(),
+                );
+              return {'count': rosterOnB.length};
+            }
+            return {};
+          },
+        );
+        addTearDown(gatewayB.close);
+
+        final homeConn = gatewayA.savedConnection(id: 'conn-a', label: 'Home');
+        final peerB = gatewayB.savedConnection(id: 'conn-b', label: 'Peer B');
+
+        final homeGw = NextGenGateway(homeConn);
+        addTearDown(homeGw.dispose);
+        final pane = homeGw.workspace.pane();
+        addTearDown(pane.close);
+        final homeTarget = await pane.bind(homeGw.workspace.route());
+
+        final relay = CrossGatewayBotRelayService(homeConnection: homeConn);
+        await expectLater(
+          relay.syncPeerRosters(
+            homeTarget: homeTarget,
+            peerConnection: peerB,
+          ),
+          throwsA(
+            isA<WorkspaceException>().having(
+              (e) => e.reason,
+              'reason',
+              WorkspaceFailure.unsupported,
+            ),
+          ),
+        );
+
+        // Existing rows for Peer C remain intact on BOTH A and B.
+        expect(rosterOnA.single['connection_id'], 'conn-c');
+        expect(rosterOnB.single['connection_id'], 'conn-c');
+        expect(
+          gatewayA.calls.where((c) => c.method == 'bot_relay.roster.sync'),
+          isEmpty,
+        );
+        expect(
+          gatewayB.calls.where((c) => c.method == 'bot_relay.roster.sync'),
+          isEmpty,
+        );
+      },
+    );
+
+    test(
+      'Finding 4 (MEDIUM): startAgainWithoutPeer retains exact room ID and payload across dropped create reply and never disbands original until replacement confirmed/seated',
+      () async {
+        final createPayloads = <Map<String, dynamic>>[];
+        final createdRooms = <String, Map<String, dynamic>>{};
+        final disbandedRooms = <String>[];
+        var dropNextCreateReply = true;
+
+        final gatewayA = await _FakeLoopbackGateway.start(
+          token: 'fix4-home-tok',
+          expectedCustomHeader: 'fix4-home-hdr',
+          handler: (method, params) {
+            switch (method) {
+              case 'groups.create':
+                createPayloads.add(Map<String, dynamic>.from(params));
+                final roomId = params['room_id'] as String;
+                final room = createdRooms.putIfAbsent(
+                  roomId,
+                  () => {
+                    'room_id': roomId,
+                    'name': params['name'],
+                    'members': params['members'],
+                    'authority_gateway_id': 'install:home-4',
+                    'authority_epoch': 1,
+                    'revision': 1,
+                    'created_at': 1750000000.0,
+                    'updated_at': 1750000000.0,
+                  },
+                );
+                if (dropNextCreateReply) {
+                  dropNextCreateReply = false;
+                  return {'__drop_connection__': true};
+                }
+                return {'room': room};
+              case 'groups.disband':
+                disbandedRooms.add(params['room_id'] as String);
+                return {
+                  'tombstone': {
+                    'room_id': params['room_id'],
+                    'disbanded_at': 1750000100.0,
+                    'idempotent': false,
+                  },
+                };
+              default:
+                return {};
+            }
+          },
+        );
+        addTearDown(gatewayA.close);
+
+        final homeConn = gatewayA.savedConnection(
+          id: 'conn-home-4',
+          label: 'Home',
+          profile: 'alpha',
+        );
+        final homeGw = NextGenGateway(homeConn);
+        addTearDown(homeGw.dispose);
+        final pane = homeGw.workspace.pane();
+        addTearDown(pane.close);
+        final homeTarget = await pane.bind(homeGw.workspace.route());
+
+        final originalRoom = RoomSummary.fromJson({
+          'room_id': 'room-orig-sw-4',
+          'name': 'Ops Room',
+          'authority_gateway_id': 'install:home-4',
+          'authority_epoch': 1,
+          'revision': 1,
+          'members': [
+            {
+              'member_id': 'alpha',
+              'profile': 'alpha',
+              'handle': 'alpha',
+              'target': {'kind': 'local', 'profile': 'alpha'},
+            },
+            {
+              'member_id': 'beta',
+              'profile': 'beta',
+              'handle': 'beta',
+              'target': {'kind': 'local', 'profile': 'beta'},
+            },
+            {
+              'member_id': 'peer-away',
+              'profile': 'gamma',
+              'handle': 'peer-away',
+              'target': {
+                'kind': 'peer',
+                'peer_id': 'install:peer-away',
+                'installation_id': 'install:peer-away',
+                'profile': 'gamma',
+                'capability_digest': _validDigestB,
+              },
+            },
+          ],
+        });
+
+        // Attempt 1: committed on server, but response is dropped.
+        final coordinator1 = CrossMachineRoomCoordinator(
+          homeConnection: homeConn,
+        );
+        await expectLater(
+          coordinator1.startAgainWithoutPeer(
+            homeTarget: homeTarget,
+            room: originalRoom,
+            removedMemberId: 'peer-away',
+            peerConnectionsByInstallation: const {},
+          ),
+          throwsA(isA<WorkspaceException>()),
+        );
+        expect(createdRooms, hasLength(1));
+        expect(disbandedRooms, isEmpty);
+
+        // Reconnect / reopen screen with a fresh gateway target & coordinator; retry.
+        final homeGw2 = NextGenGateway(homeConn);
+        addTearDown(homeGw2.dispose);
+        final pane2 = homeGw2.workspace.pane();
+        addTearDown(pane2.close);
+        final homeTarget2 = await pane2.bind(homeGw2.workspace.route());
+        final coordinator2 = CrossMachineRoomCoordinator(
+          homeConnection: homeConn,
+        );
+        final retryRes = await coordinator2.startAgainWithoutPeer(
+          homeTarget: homeTarget2,
+          room: originalRoom,
+          removedMemberId: 'peer-away',
+          peerConnectionsByInstallation: const {},
+        );
+
+        expect(createPayloads, hasLength(2));
+        expect(createPayloads[1]['room_id'], createPayloads[0]['room_id']);
+        expect(createPayloads[1]['name'], createPayloads[0]['name']);
+        expect(
+          jsonEncode(createPayloads[1]['members']),
+          jsonEncode(createPayloads[0]['members']),
+        );
+        expect(createdRooms, hasLength(1));
+        expect(retryRes.originalDisbanded, isTrue);
+        expect(disbandedRooms, ['room-orig-sw-4']);
+
+        // Multi-peer room: when another peer remains unseated, original is NOT disbanded.
+        createdRooms.clear();
+        createPayloads.clear();
+        disbandedRooms.clear();
+        dropNextCreateReply = true;
+        final multiPeerRoom = RoomSummary.fromJson({
+          'room_id': 'room-orig-sw-multi',
+          'name': 'Multi Ops',
+          'authority_gateway_id': 'install:home-4',
+          'authority_epoch': 1,
+          'revision': 1,
+          'members': [
+            {
+              'member_id': 'alpha',
+              'profile': 'alpha',
+              'handle': 'alpha',
+              'target': {'kind': 'local', 'profile': 'alpha'},
+            },
+            {
+              'member_id': 'peer-stay',
+              'profile': 'beta',
+              'handle': 'peer-stay',
+              'target': {
+                'kind': 'peer',
+                'peer_id': 'install:peer-stay',
+                'installation_id': 'install:peer-stay',
+                'profile': 'beta',
+                'capability_digest': _validDigestA,
+              },
+            },
+            {
+              'member_id': 'peer-drop',
+              'profile': 'gamma',
+              'handle': 'peer-drop',
+              'target': {
+                'kind': 'peer',
+                'peer_id': 'install:peer-drop',
+                'installation_id': 'install:peer-drop',
+                'profile': 'gamma',
+                'capability_digest': _validDigestB,
+              },
+            },
+          ],
+        });
+        await expectLater(
+          coordinator2.startAgainWithoutPeer(
+            homeTarget: homeTarget2,
+            room: multiPeerRoom,
+            removedMemberId: 'peer-drop',
+            peerConnectionsByInstallation: const {},
+          ),
+          throwsA(isA<WorkspaceException>()),
+        );
+        final homeGw3 = NextGenGateway(homeConn);
+        addTearDown(homeGw3.dispose);
+        final pane3 = homeGw3.workspace.pane();
+        addTearDown(pane3.close);
+        final homeTarget3 = await pane3.bind(homeGw3.workspace.route());
+        final multiRetry = await coordinator2.startAgainWithoutPeer(
+          homeTarget: homeTarget3,
+          room: multiPeerRoom,
+          removedMemberId: 'peer-drop',
+          peerConnectionsByInstallation: const {},
+        );
+        expect(createPayloads, hasLength(2));
+        expect(createPayloads[1]['room_id'], createPayloads[0]['room_id']);
+        expect(createdRooms, hasLength(1));
+        expect(multiRetry.unjoined, hasLength(1));
+        expect(multiRetry.originalDisbanded, isFalse);
+        expect(disbandedRooms, isEmpty);
       },
     );
   });
@@ -2083,22 +2864,15 @@ void main() {
         expect(dmDelivered, isTrue);
         expect(find.byKey(const Key('bot-relay-dm-outcome')), findsOneWidget);
 
-        // Sync peer rosters requires explicit confirmation dialog.
-        await tester.ensureVisible(
-          find.byKey(const Key('bot-relay-sync-rosters')),
-        );
-        await tester.tap(find.byKey(const Key('bot-relay-sync-rosters')));
-        await tester.pumpAndSettle();
+        // Destructive pairwise roster sync action is omitted/disabled with an
+        // accurate explanation; zero `bot_relay.roster.sync` RPCs are sent.
+        expect(find.byKey(const Key('bot-relay-sync-rosters')), findsNothing);
         expect(
-          find.byKey(const Key('bot-relay-sync-confirm-dialog')),
+          find.byKey(const Key('bot-relay-sync-unavailable')),
           findsOneWidget,
         );
-        await tester.tap(find.byKey(const Key('bot-relay-sync-confirm')));
-        await tester.pumpAndSettle();
-
-        expect(homeSynced, isTrue);
-        expect(peerSynced, isTrue);
-        expect(find.byKey(const Key('bot-relay-sync-status')), findsOneWidget);
+        expect(homeSynced, isFalse);
+        expect(peerSynced, isFalse);
         expect(tester.takeException(), isNull);
       },
     );
@@ -2356,4 +3130,520 @@ void main() {
       },
     );
   });
+
+  group('Review fix regressions (UI & lifecycle)', () {
+    testWidgets(
+      'Finding 1 (HIGH, UI): mutated peer in CrossGatewayBotRelaySheet rejects before client/dial and refreshes selection',
+      (tester) async {
+        final homeGateway = _RelayBotsReviewGateway();
+        final peerGateway = _RelayBotsReviewGateway(installIdOverride: 'peer');
+        homeGateway.relayOverride = (method, params) {
+          if (method == 'bot_delivery.list') {
+            return {
+              'result': {'sender': 'workbot', 'deliveries': const []},
+            };
+          }
+          return null;
+        };
+
+        var currentPeers = [
+          SavedConnection(
+            id: 'peer-ui-mut',
+            label: 'Old Peer Label',
+            host: '127.0.0.1',
+            port: 9223,
+            dashboardPortOverride: 9223,
+            apiKey: '',
+            desktopGatewayUrl: 'http://127.0.0.1:9223',
+            singleLogin: true,
+            signInMethod: 'token',
+            deploymentToken: 'old-tok',
+          ),
+        ];
+        var peerSessionOpens = 0;
+
+        final homeOwner = botsReviewOwner(homeGateway);
+        addTearDown(homeOwner.close);
+
+        await tester.pumpWidget(
+          _sizedApp(
+            Scaffold(
+              body: CrossGatewayBotRelaySheet(
+                homeOwner: homeOwner,
+                homeRoute: homeOwner.route(),
+                homeConnection: botsReviewConnection,
+                senderBot: const BotRosterProfile(
+                  name: 'workbot',
+                  path: '/w',
+                  isDefault: false,
+                  displayName: 'WorkBot',
+                ),
+                peerConnectionsLoader: () async => currentPeers,
+                openPeerSession: (conn) {
+                  peerSessionOpens += 1;
+                  return _FakeWidgetPeerSession(conn, peerGateway);
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Discover bots with initial snapshot.
+        await tester.tap(find.byKey(const Key('bot-relay-discover-peer')));
+        await tester.pumpAndSettle();
+        expect(peerSessionOpens, 1);
+        await tester.enterText(
+          find.byKey(const Key('bot-relay-dm-input')),
+          'Ping after edit',
+        );
+        await tester.pumpAndSettle();
+
+        // Complete a mutation + lease release on peer-ui-mut while sheet stays open.
+        currentPeers = [
+          SavedConnection(
+            id: 'peer-ui-mut',
+            label: 'Refreshed Peer Label',
+            host: '127.0.0.1',
+            port: 9224,
+            dashboardPortOverride: 9224,
+            apiKey: '',
+            desktopGatewayUrl: 'http://127.0.0.1:9224',
+            singleLogin: true,
+            signInMethod: 'token',
+            deploymentToken: 'new-tok',
+          ),
+        ];
+        final lease = ConnectionMutationBarrier.begin(['peer-ui-mut']);
+        lease.release();
+        await tester.pumpAndSettle();
+
+        // Selection was cleared and refreshed; tapping Send/Discover cannot fire
+        // until user freshly selects the refreshed peer.
+        expect(peerSessionOpens, 1);
+        expect(find.byKey(const Key('bot-relay-error')), findsOneWidget);
+        expect(
+          find.byKey(const Key('bot-relay-target-bot-picker')),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Finding 1 (HIGH, UI): mutated peer in CreateRoomSheet rejects during confirmation without calling onCreate or opening peer client',
+      (tester) async {
+        final peerGateway = _RelayBotsReviewGateway(installIdOverride: 'studio');
+        peerGateway.roomOverride = (method, params) {
+          if (method == 'groups.capabilities') {
+            final profile = params['profile'] as String? ?? 'workbot';
+            final catalog = _peerCatalog(
+              installId: 'install:studio',
+              profile: profile,
+              endpointUrl: 'https://studio.example.com/p/$profile',
+              transportSecurity: 'tls',
+              digest: _validDigestA,
+            );
+            return {
+              'result': {
+                'protocol_version': 2,
+                'driver': true,
+                'persistent_process': true,
+                'authority_gateway_id': 'install:studio',
+                'room_link': {
+                  'enabled': true,
+                  'profile': profile,
+                  'catalog': catalog,
+                  'endpoint': catalog['endpoint'],
+                },
+                'features': ['peer_renewal_horizon'],
+                'methods': ['groups.peer.invite', 'groups.peer.revoke'],
+                'max_log_limit': 500,
+              },
+            };
+          }
+          return null;
+        };
+
+        var currentPeers = [
+          SavedConnection(
+            id: 'peer-cr-mut',
+            label: 'Studio Old',
+            host: '127.0.0.1',
+            port: 9226,
+            dashboardPortOverride: 9226,
+            apiKey: '',
+            desktopGatewayUrl: 'http://127.0.0.1:9226',
+            singleLogin: true,
+            signInMethod: 'token',
+            deploymentToken: 'old-tok',
+          ),
+        ];
+        var createCalls = 0;
+        var peerOpens = 0;
+        final caps = RoomCapabilities.fromJson({
+          'protocol_version': 2,
+          'driver': true,
+          'persistent_process': true,
+          'authority_gateway_id': 'install:home',
+          'room_link': {'enabled': false},
+          'features': ['peer_renewal_horizon'],
+          'methods': ['groups.create', 'groups.peer.register'],
+          'max_log_limit': 500,
+          'seatable_profiles': ['workbot'],
+        });
+
+        await tester.pumpWidget(
+          _sizedApp(
+            Scaffold(
+              body: CreateRoomSheet(
+                roster: const [
+                  BotRosterProfile(
+                    name: 'workbot',
+                    path: '/w',
+                    isDefault: false,
+                    displayName: 'WorkBot',
+                  ),
+                ],
+                capabilities: caps,
+                homeConnection: botsReviewConnection,
+                peerConnectionsLoader: () async => currentPeers,
+                openPeerSession: (conn) {
+                  peerOpens += 1;
+                  return _FakeWidgetPeerSession(conn, peerGateway);
+                },
+                onCreate: (_) async {
+                  createCalls += 1;
+                  return null;
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(
+          find.byKey(const Key('room-create-peer-discover')),
+        );
+        await tester.tap(find.byKey(const Key('room-create-peer-discover')));
+        await tester.pumpAndSettle();
+        expect(peerOpens, 1);
+
+        await tester.enterText(
+          find.byKey(const Key('room-create-name')),
+          'Mutated Guard Room',
+        );
+        await tester.ensureVisible(
+          find.byKey(const Key('room-member-chip-workbot')),
+        );
+        await tester.tap(find.byKey(const Key('room-member-chip-workbot')));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.byKey(const Key('room-peer-chip-peer-cr-mut-workbot')),
+        );
+        await tester.tap(
+          find.byKey(const Key('room-peer-chip-peer-cr-mut-workbot')),
+        );
+        await tester.pumpAndSettle();
+
+        // Mutate + release peer before tapping submit.
+        currentPeers = [
+          SavedConnection(
+            id: 'peer-cr-mut',
+            label: 'Studio Refreshed',
+            host: '127.0.0.1',
+            port: 9227,
+            dashboardPortOverride: 9227,
+            apiKey: '',
+            desktopGatewayUrl: 'http://127.0.0.1:9227',
+            singleLogin: true,
+            signInMethod: 'token',
+            deploymentToken: 'new-tok',
+          ),
+        ];
+        final lease = ConnectionMutationBarrier.begin(['peer-cr-mut']);
+        lease.release();
+        await tester.pumpAndSettle();
+
+        // Stale peer chip was cleared and refreshed; create cannot proceed.
+        expect(
+          find.byKey(const Key('room-peer-chip-peer-cr-mut-workbot')),
+          findsNothing,
+        );
+        expect(find.byKey(const Key('room-create-peer-error')), findsOneWidget);
+        expect(createCalls, 0);
+        expect(peerOpens, 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Finding 5 (MEDIUM): dismissing CrossGatewayBotRelaySheet while peerConnectionsLoader is pending causes zero exceptions, clients, or RPCs',
+      (tester) async {
+        final homeGateway = _RelayBotsReviewGateway();
+        final homeOwner = botsReviewOwner(homeGateway);
+        addTearDown(homeOwner.close);
+
+        final loaderCompleter = Completer<List<SavedConnection>>();
+        var openedPeerSessions = 0;
+
+        await tester.pumpWidget(
+          _sizedApp(
+            Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    key: const Key('open-relay-sheet-btn'),
+                    onPressed: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => CrossGatewayBotRelaySheet(
+                          homeOwner: homeOwner,
+                          homeRoute: homeOwner.route(),
+                          homeConnection: botsReviewConnection,
+                          senderBot: const BotRosterProfile(
+                            name: 'workbot',
+                            path: '/w',
+                            isDefault: false,
+                            displayName: 'WorkBot',
+                          ),
+                          peerConnectionsLoader: () => loaderCompleter.future,
+                          openPeerSession: (conn) {
+                            openedPeerSessions += 1;
+                            return _FakeWidgetPeerSession(conn, homeGateway);
+                          },
+                        ),
+                      );
+                    },
+                    child: const Text('Open'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.byKey(const Key('open-relay-sheet-btn')));
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.byType(CrossGatewayBotRelaySheet), findsOneWidget);
+        expect(homeGateway.calls, isEmpty);
+
+        // Dismiss modal while peerConnectionsLoader is still pending.
+        Navigator.of(
+          tester.element(find.byType(CrossGatewayBotRelaySheet)),
+        ).pop();
+        await tester.pumpAndSettle();
+        expect(find.byType(CrossGatewayBotRelaySheet), findsNothing);
+
+        // Complete the held peer loader AFTER disposal.
+        loaderCompleter.complete([
+          SavedConnection(
+            id: 'peer-late-1',
+            label: 'Late Peer',
+            host: '127.0.0.1',
+            port: 9225,
+            dashboardPortOverride: 9225,
+            apiKey: '',
+            desktopGatewayUrl: 'http://127.0.0.1:9225',
+            singleLogin: true,
+            signInMethod: 'token',
+            deploymentToken: 'late-tok',
+          ),
+        ]);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(homeGateway.calls, isEmpty);
+        expect(openedPeerSessions, 0);
+      },
+    );
+
+    testWidgets(
+      'Finding 1 (HIGH, UI): mutated peer during BotRoomScreen Rejoin grant confirmation rejects before peer dial or home state probe',
+      (tester) async {
+        final homeGateway = BotsReviewGateway();
+        final peerGateway = _RelayBotsReviewGateway(installIdOverride: 'studio');
+        final peerRoom = RoomSummary.fromJson({
+          'room_id': 'room-rejoin-stale',
+          'name': 'Rejoin Stale',
+          'authority_gateway_id': 'install:home-1',
+          'authority_epoch': 1,
+          'revision': 2,
+          'members': [
+            {
+              'member_id': 'workbot',
+              'profile': 'workbot',
+              'handle': 'workbot',
+              'display_name': 'WorkBot',
+              'target': {'kind': 'local', 'profile': 'workbot'},
+            },
+            {
+              'member_id': 'beta-studio',
+              'profile': 'beta',
+              'handle': 'beta-studio',
+              'display_name': 'Beta · Studio',
+              'target': {
+                'kind': 'peer',
+                'peer_id': 'install:studio',
+                'installation_id': 'install:studio',
+                'profile': 'beta',
+                'capability_digest': _validDigestB,
+              },
+            },
+          ],
+        });
+        homeGateway.roomMethods = [
+          ...homeGateway.roomMethods,
+          'groups.peer.register',
+        ];
+        homeGateway.roomOverride = (method, params) {
+          if (method == 'groups.state') {
+            return {
+              'result': {
+                'room': {
+                  'room_id': peerRoom.roomId,
+                  'name': peerRoom.name,
+                  'authority_gateway_id': 'install:home-1',
+                  'authority_epoch': 1,
+                  'revision': 2,
+                  'members': [
+                    for (final m in peerRoom.members)
+                      {
+                        'member_id': m.memberId,
+                        'profile': m.profile,
+                        'handle': m.handle,
+                        'display_name': m.displayName,
+                        'target': m.target,
+                      },
+                  ],
+                },
+                'driver_status': {
+                  'running': true,
+                  'working': false,
+                  'blocked': false,
+                  'counts': {},
+                  'pending_actions': const [],
+                  'peer_routes': [
+                    {
+                      'room_id': peerRoom.roomId,
+                      'member_id': 'beta-studio',
+                      'status': 'missing',
+                    },
+                  ],
+                },
+              },
+            };
+          }
+          return null;
+        };
+
+        final peerConn = SavedConnection(
+          id: 'studio-rejoin-mut',
+          label: 'Studio Old',
+          host: '127.0.0.1',
+          port: 9228,
+          dashboardPortOverride: 9228,
+          apiKey: '',
+          desktopGatewayUrl: 'http://127.0.0.1:9228',
+          singleLogin: true,
+          signInMethod: 'token',
+          deploymentToken: 'old-tok',
+        );
+        var peerOpens = 0;
+        final homeOwner = botsReviewOwner(homeGateway);
+        addTearDown(homeOwner.close);
+
+        await tester.pumpWidget(
+          _sizedApp(
+            BotRoomScreen(
+              owner: homeOwner,
+              route: homeOwner.route(),
+              connection: botsReviewConnection,
+              room: peerRoom,
+              peerConnectionsLoader: () async => [peerConn],
+              openPeerSession: (conn) {
+                peerOpens += 1;
+                return _FakeWidgetPeerSession(conn, peerGateway);
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final rejoinBtn = find.byKey(
+          const Key('room-peer-rejoin-beta-studio'),
+        );
+        await tester.ensureVisible(rejoinBtn);
+        await tester.tap(rejoinBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const Key('room-peer-select-gateway-continue')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('room-peer-grant-confirm-dialog')),
+          findsOneWidget,
+        );
+        final stateCallsBeforeConfirm = homeGateway.calls
+            .where((c) => c.method == 'groups.state')
+            .length;
+
+        // Mutate + release peer while grant confirmation dialog is open.
+        final lease = ConnectionMutationBarrier.begin(['studio-rejoin-mut']);
+        lease.release();
+
+        await tester.tap(find.byKey(const Key('room-peer-grant-confirm')));
+        await tester.pumpAndSettle();
+
+        expect(peerOpens, 0);
+        expect(
+          homeGateway.calls.where((c) => c.method == 'groups.state').length,
+          stateCallsBeforeConfirm,
+        );
+        expect(
+          homeGateway.calls.where((c) => c.method == 'groups.peer.register'),
+          isEmpty,
+        );
+        expect(
+          find.byKey(const Key('room-peer-error-beta-studio')),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
+}
+
+class _MemoryCredStore implements CredentialStore {
+  final Map<String, String> _values = <String, String>{};
+  final Map<String, String> _cache = <String, String>{};
+
+  @override
+  Future<void> delete(String key) async {
+    _values.remove(key);
+    _cache.remove(key);
+  }
+
+  @override
+  Future<String?> read(String key) async {
+    final value = _values[key];
+    if (value == null) {
+      _cache.remove(key);
+    } else {
+      _cache[key] = value;
+    }
+    return value;
+  }
+
+  @override
+  String? readCached(String key) => _cache[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    _values[key] = value;
+  }
 }

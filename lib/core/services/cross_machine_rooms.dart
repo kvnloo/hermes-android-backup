@@ -310,16 +310,19 @@ typedef PeerGatewaySessionOpener =
 typedef PeerConnectionsLoader = Future<List<SavedConnection>> Function();
 
 /// Default production [PeerGatewaySession] backed by an isolated
-/// [DesktopGatewayClient] and fenced by [ConnectionMutationBarrier].
+/// [DesktopGatewayClient] and fenced by the snapshot's load-time
+/// [ConnectionMutationBarrier] epoch.
+///
+/// Rejects stale snapshots in [bindTarget] BEFORE constructing or dialing a
+/// [DesktopGatewayClient].
 final class DesktopPeerGatewaySession implements PeerGatewaySession {
   DesktopPeerGatewaySession(this.connection)
-    : _epoch = ConnectionMutationBarrier.capture(connection.id),
-      _client = DesktopGatewayClient.fromConnection(connection);
+    : _epoch = connection.snapshotEpoch;
 
   @override
   final SavedConnection connection;
   final Object? _epoch;
-  final DesktopGatewayClient _client;
+  DesktopGatewayClient? _client;
   WorkspacePane? _pane;
   bool _closed = false;
 
@@ -329,8 +332,9 @@ final class DesktopPeerGatewaySession implements PeerGatewaySession {
       throw const WorkspaceException(WorkspaceFailure.stale);
     }
     _pane?.close();
-    final pane = _pane = _client.workspace.pane();
-    final target = await pane.bind(_client.workspace.route());
+    final client = _client ??= DesktopGatewayClient.fromConnection(connection);
+    final pane = _pane = client.workspace.pane();
+    final target = await pane.bind(client.workspace.route());
     if (_closed || !ConnectionMutationBarrier.isCurrent(connection.id, _epoch)) {
       pane.close();
       throw const WorkspaceException(WorkspaceFailure.stale);
@@ -344,7 +348,8 @@ final class DesktopPeerGatewaySession implements PeerGatewaySession {
     _closed = true;
     _pane?.close();
     _pane = null;
-    _client.close();
+    _client?.close();
+    _client = null;
   }
 }
 
@@ -581,28 +586,54 @@ CrossMachineRosterBuild buildCrossMachineRoster({
   );
 }
 
-/// Preserves one room creation attempt's `room_id` across uncertain retries
-/// (`canonical-groups.ts:282-347`), so a dropped response never creates a
-/// duplicate room.
+/// Frozen room-creation payload retained across uncertain retries.
+@immutable
+final class CrossMachineRoomCreationPayload {
+  const CrossMachineRoomCreationPayload({
+    required this.roomId,
+    required this.name,
+    required this.members,
+  });
+
+  final String roomId;
+  final String name;
+  final List<RoomMember> members;
+}
+
+/// Preserves one room creation attempt's `room_id` and exact payload across
+/// uncertain retries (`canonical-groups.ts:282-347`), so a dropped response
+/// never creates a duplicate room.
 final class CrossMachineRoomCreationIntent {
   String? _key;
-  String? _roomId;
+  CrossMachineRoomCreationPayload? _payload;
   bool uncertain = false;
 
-  String roomIdFor(String key, String Function() generateRoomId) {
-    if (_key != key || _roomId == null) {
+  CrossMachineRoomCreationPayload payloadFor(
+    String key,
+    CrossMachineRoomCreationPayload Function() makePayload,
+  ) {
+    if (_key != key || _payload == null) {
       _key = key;
-      _roomId = generateRoomId();
+      _payload = makePayload();
       uncertain = false;
     }
-    return _roomId!;
+    return _payload!;
   }
+
+  String roomIdFor(String key, String Function() generateRoomId) => payloadFor(
+    key,
+    () => CrossMachineRoomCreationPayload(
+      roomId: generateRoomId(),
+      name: '',
+      members: const [],
+    ),
+  ).roomId;
 
   void markUncertain() => uncertain = true;
 
   void clear() {
     _key = null;
-    _roomId = null;
+    _payload = null;
     uncertain = false;
   }
 }
@@ -670,6 +701,12 @@ final class CrossMachineRoomCoordinator {
     }
   }
 
+  static final _startWithoutPeerIntents =
+      <String, CrossMachineRoomCreationIntent>{};
+
+  @visibleForTesting
+  static void clearStartWithoutPeerIntents() => _startWithoutPeerIntents.clear();
+
   /// Explicitly discovers profiles and RoomLink peer capability on ONE
   /// user-selected [peerConnection]. Never dials unselected connections and
   /// always closes its short-lived client in `finally`.
@@ -678,10 +715,10 @@ final class CrossMachineRoomCoordinator {
     required bool Function() homeStillCurrent,
   }) async {
     _checkNotSameGateway(peerConnection);
-    if (!homeStillCurrent()) {
+    if (!homeStillCurrent() || !peerConnection.isSnapshotCurrent) {
       throw const WorkspaceException(WorkspaceFailure.stale);
     }
-    final peerEpoch = ConnectionMutationBarrier.capture(peerConnection.id);
+    final peerEpoch = peerConnection.snapshotEpoch;
     final session = _openPeerSession(peerConnection);
     try {
       final peerTarget = await session.bindTarget();
@@ -755,6 +792,9 @@ final class CrossMachineRoomCoordinator {
   }) async {
     _checkNotSameGateway(peerConnection);
     homeTarget.checkCurrent();
+    if (!peerConnection.isSnapshotCurrent) {
+      throw const WorkspaceException(WorkspaceFailure.stale);
+    }
     final pinInstall = member.peerInstallationId;
     final pinDigest = member.peerCapabilityDigest;
     final pinProfile = member.peerProfile;
@@ -774,13 +814,16 @@ final class CrossMachineRoomCoordinator {
       includeDisbanded: true,
     );
     homeTarget.checkCurrent();
+    if (!peerConnection.isSnapshotCurrent) {
+      throw const WorkspaceException(WorkspaceFailure.stale);
+    }
     if (preState.room.disbanded ||
         preState.room.authorityGatewayId != room.authorityGatewayId ||
         preState.room.authorityEpoch != room.authorityEpoch) {
       throw const PeerJoinException('room_ended');
     }
 
-    final peerEpoch = ConnectionMutationBarrier.capture(peerConnection.id);
+    final peerEpoch = peerConnection.snapshotEpoch;
     final session = _openPeerSession(peerConnection);
     try {
       final peerTarget = await session.bindTarget();
@@ -917,6 +960,11 @@ final class CrossMachineRoomCoordinator {
     String Function()? generateRoomId,
   }) async {
     homeTarget.checkCurrent();
+    for (final p in peerBots) {
+      if (!p.connection.isSnapshotCurrent) {
+        throw const WorkspaceException(WorkspaceFailure.stale);
+      }
+    }
     final built = buildCrossMachineRoster(
       localMembers: localMembers,
       peerBots: peerBots,
@@ -1003,12 +1051,18 @@ final class CrossMachineRoomCoordinator {
   /// remaining peer members using [peerConnectionsByInstallation], and disbands
   /// the original room ONLY if every remaining peer joined successfully
   /// (exact Desktop parity: `canonical-group-peers.ts:397-419`).
+  ///
+  /// Retains the exact replacement `room_id`, `name`, and `members` payload
+  /// keyed by `(homeConnection.id, homeProfile, room.roomId, removedMemberId)`
+  /// across uncertain create failures (including screen/sheet reopen) until
+  /// confirmed success or definitive [RoomRefusal].
   Future<StartRoomWithoutPeerResult> startAgainWithoutPeer({
     required WorkspaceTarget homeTarget,
     required RoomSummary room,
     required String removedMemberId,
     required Map<String, SavedConnection> peerConnectionsByInstallation,
     String? replacementName,
+    CrossMachineRoomCreationIntent? intent,
   }) async {
     homeTarget.checkCurrent();
     final remaining = [
@@ -1018,13 +1072,58 @@ final class CrossMachineRoomCoordinator {
     if (remaining.length < roomMinMembers) {
       throw const PeerJoinException('roster_groupSize');
     }
+    for (final member in remaining) {
+      if (!member.isPeer) continue;
+      final installId = member.peerInstallationId;
+      final peerConn = installId != null
+          ? peerConnectionsByInstallation[installId]
+          : null;
+      if (peerConn != null && !peerConn.isSnapshotCurrent) {
+        throw const WorkspaceException(WorkspaceFailure.stale);
+      }
+    }
+
+    final homeProfile =
+        homeTarget.effectiveProfile ?? homeConnection.gatewayProfile ?? '';
+    final attemptKey = jsonEncode([
+      homeConnection.id,
+      homeProfile,
+      room.roomId,
+      removedMemberId,
+    ]);
+    final resolvedIntent =
+        intent ??
+        _startWithoutPeerIntents.putIfAbsent(
+          attemptKey,
+          CrossMachineRoomCreationIntent.new,
+        );
     final nextName = (replacementName ?? '${room.name} (updated)').trim();
-    final nextRoomId = 'room-${const Uuid().v4().substring(0, 12)}';
-    final replacement = await homeTarget.roomCreate(
-      roomId: nextRoomId,
-      name: nextName,
-      members: remaining,
+    final payload = resolvedIntent.payloadFor(
+      attemptKey,
+      () => CrossMachineRoomCreationPayload(
+        roomId: 'room-${const Uuid().v4().substring(0, 12)}',
+        name: nextName,
+        members: List<RoomMember>.unmodifiable(remaining),
+      ),
     );
+
+    final RoomSummary replacement;
+    try {
+      replacement = await homeTarget.roomCreate(
+        roomId: payload.roomId,
+        name: payload.name,
+        members: payload.members,
+      );
+      resolvedIntent.clear();
+      if (intent == null) _startWithoutPeerIntents.remove(attemptKey);
+    } on RoomRefusal {
+      resolvedIntent.clear();
+      if (intent == null) _startWithoutPeerIntents.remove(attemptKey);
+      rethrow;
+    } catch (_) {
+      resolvedIntent.markUncertain();
+      rethrow;
+    }
     homeTarget.checkCurrent();
 
     final unjoined = <UnjoinedPeerFailure>[];
@@ -1184,10 +1283,6 @@ final class CrossGatewayBotRelayService {
   /// Per-target delivery lane tails (`targetConnection::targetProfile`).
   final _targetLanes = <String, Future<void>>{};
 
-  /// Last good roster rows per connection id so transient fetch failures never
-  /// falsely declare a live machine offline (`relay.ts:380-387`).
-  final _rosterCache = <String, List<Map<String, dynamic>>>{};
-
   void _checkNotSameGateway(SavedConnection peerConnection) {
     if (peerConnection.id == homeConnection.id) {
       throw const PeerJoinException('peer_same_as_home');
@@ -1200,25 +1295,6 @@ final class CrossGatewayBotRelayService {
     } on ArgumentError {
       throw const PeerJoinException('peer_connection_invalid');
     }
-  }
-
-  static List<Map<String, dynamic>> _rosterRowsFor(
-    SavedConnection conn,
-    List<BotRosterProfile> profiles,
-  ) {
-    final hermesTaken = profiles.any((p) => p.name == 'hermes');
-    final label = conn.label.trim().isNotEmpty ? conn.label.trim() : conn.id;
-    return [
-      for (final p in profiles)
-        {
-          'profile': p.name,
-          'handle': p.name == 'default' && hermesTaken ? 'default' : p.handle,
-          'connection_id': conn.id,
-          'connection_label': label,
-          'title': p.title,
-          'description': p.description,
-        },
-    ];
   }
 
   /// Sends one identified DM (`bot_relay.deliver`) from [senderProfile] on
@@ -1241,7 +1317,7 @@ final class CrossGatewayBotRelayService {
     if (trimmedBody.isEmpty || targetProfile.trim().isEmpty) {
       throw const WorkspaceException(WorkspaceFailure.invalid);
     }
-    if (!homeStillCurrent()) {
+    if (!homeStillCurrent() || !peerConnection.isSnapshotCurrent) {
       throw const WorkspaceException(WorkspaceFailure.stale);
     }
     final id = deliveryId ?? generateRelayDeliveryId();
@@ -1255,7 +1331,7 @@ final class CrossGatewayBotRelayService {
     final stampedMessage =
         'Message from 🤖 $displaySender (@${cleanHandle.isEmpty ? senderProfile : cleanHandle}): $trimmedBody';
 
-    final peerEpoch = ConnectionMutationBarrier.capture(peerConnection.id);
+    final peerEpoch = peerConnection.snapshotEpoch;
     final session = _openPeerSession(peerConnection);
     try {
       final peerTarget = await session.bindTarget();
@@ -1316,59 +1392,24 @@ final class CrossGatewayBotRelayService {
     }
   }
 
-  /// Syncs remote agent rosters (`bot_relay.roster.sync`) between [homeTarget]
-  /// and ONE explicitly selected [peerConnection]. Each gateway receives ONLY
-  /// the OTHER gateway's agents.
+  /// Fails closed rather than issuing a destructive pairwise
+  /// `bot_relay.roster.sync`.
+  ///
+  /// Pinned Hermes Agent gateways (`tui_gateway/contracts/groups_bot_relay.py`,
+  /// `bots/relay.py:137-145`) expose only a gateway-wide replacement RPC
+  /// (`bot_relay.roster.sync`) with no remote roster read or merge contract.
+  /// Pushing a pairwise roster on mobile would overwrite rows written by other
+  /// clients or healthy peers on both recipients.
   Future<PeerRosterSyncResult> syncPeerRosters({
     required WorkspaceTarget homeTarget,
     required SavedConnection peerConnection,
   }) async {
     _checkNotSameGateway(peerConnection);
     homeTarget.checkCurrent();
-    final peerEpoch = ConnectionMutationBarrier.capture(peerConnection.id);
-    final session = _openPeerSession(peerConnection);
-    try {
-      final peerTarget = await session.bindTarget();
-      homeTarget.checkCurrent();
-      if (!ConnectionMutationBarrier.isCurrent(peerConnection.id, peerEpoch)) {
-        throw const WorkspaceException(WorkspaceFailure.stale);
-      }
-
-      List<Map<String, dynamic>> homeRows;
-      try {
-        final homeRoster = await homeTarget.botRoster(includeSessions: false);
-        homeRows = _rosterRowsFor(homeConnection, homeRoster.profiles);
-        _rosterCache[homeConnection.id] = homeRows;
-      } catch (_) {
-        homeRows = _rosterCache[homeConnection.id] ?? const [];
-      }
-
-      List<Map<String, dynamic>> peerRows;
-      try {
-        final peerRoster = await peerTarget.botRoster(includeSessions: false);
-        peerRows = _rosterRowsFor(peerConnection, peerRoster.profiles);
-        _rosterCache[peerConnection.id] = peerRows;
-      } catch (_) {
-        peerRows = _rosterCache[peerConnection.id] ?? const [];
-      }
-
-      homeTarget.checkCurrent();
-      if (!ConnectionMutationBarrier.isCurrent(peerConnection.id, peerEpoch)) {
-        throw const WorkspaceException(WorkspaceFailure.stale);
-      }
-
-      // Push peer's agents to home, and home's agents to peer — never self.
-      final homeCount = await homeTarget.botRelayRosterSync(peerRows);
-      final peerCount = await peerTarget.botRelayRosterSync(homeRows);
-      return PeerRosterSyncResult(
-        homeAcceptedCount: homeCount,
-        peerAcceptedCount: peerCount,
-        homeAgentCount: homeRows.length,
-        peerAgentCount: peerRows.length,
-      );
-    } finally {
-      session.close();
+    if (!peerConnection.isSnapshotCurrent) {
+      throw const WorkspaceException(WorkspaceFailure.stale);
     }
+    throw const WorkspaceException(WorkspaceFailure.unsupported);
   }
 
   /// Runs one bounded outbox drain pass on [homeTarget]
@@ -1389,6 +1430,11 @@ final class CrossGatewayBotRelayService {
       for (final p in selectedPeers)
         if (p.id != homeConnection.id) p.id: p,
     };
+    for (final peer in peersById.values) {
+      if (!peer.isSnapshotCurrent) {
+        throw const WorkspaceException(WorkspaceFailure.stale);
+      }
+    }
 
     final drained = await homeTarget.botRelayOutboxDrain();
     homeTarget.checkCurrent();
@@ -1412,6 +1458,9 @@ final class CrossGatewayBotRelayService {
     final futures = <Future<void>>[];
 
     for (final env in batch) {
+      // Retain envelopes targeting unselected connections untouched without
+      // posting a terminal reply or consuming offline retry budget.
+      if (!peersById.containsKey(env.targetConnection)) continue;
       final laneKey = '${env.targetConnection}::${env.targetProfile}';
       final prev = _targetLanes[laneKey] ?? Future<void>.value();
       late Future<void> next;
@@ -1476,21 +1525,18 @@ final class CrossGatewayBotRelayService {
 
     final targetPeer = peersById[envelope.targetConnection];
     if (targetPeer == null) {
-      final acked = await postReply(
-        error:
-            "connection '${envelope.targetConnection}' is not selected for relay right now",
-        reason: 'runtime_offline',
-      );
+      return null;
+    }
+    if (!targetPeer.isSnapshotCurrent) {
       return OutboxRelayItemResult(
         envelope: envelope,
-        outcome: CrossGatewayDmOutcome.failed,
-        repliedToSender: acked,
-        reasonCode: 'runtime_offline',
-        detail: envelope.targetConnection,
+        outcome: CrossGatewayDmOutcome.unknownOutcome,
+        repliedToSender: false,
+        reasonCode: 'stale',
       );
     }
 
-    final peerEpoch = ConnectionMutationBarrier.capture(targetPeer.id);
+    final peerEpoch = targetPeer.snapshotEpoch;
     final session = _openPeerSession(targetPeer);
     var deliverDispatched = false;
     try {

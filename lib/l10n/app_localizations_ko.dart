@@ -19248,4 +19248,12 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get ng_h1xm_relay_no_peers =>
       '게이트웨이 간 방과 봇 릴레이를 사용하려면 로그인된 다른 게이트웨이 연결을 추가하세요.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      '저장된 피어 연결이 변경되었습니다. 새로 고침된 피어를 다시 선택하고 확인하세요.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      '게이트웨이가 동기화 시 전체 원격 명단을 교체하여 다른 피어가 사라질 수 있으므로 1:1 명단 동기화가 비활성화되었습니다.';
 }

@@ -9576,5 +9576,7 @@
   "ng_h1xm_relay_drain_empty": "寄件匣中沒有待處理的跨閘道器信封。",
   "ng_h1xm_relay_drain_summary": "已處理 {count} 個寄件匣信封。",
   "@ng_h1xm_relay_drain_summary": {"placeholders": {"count": {"type": "String"}}},
-  "ng_h1xm_relay_no_peers": "請先新增另一個已登入的閘道器連線，以使用跨閘道器房間與機器人中繼。"
+  "ng_h1xm_relay_no_peers": "請先新增另一個已登入的閘道器連線，以使用跨閘道器房間與機器人中繼。",
+  "ng_h1xm_peer_changed_refresh": "已儲存的對等連線已變更。請重新選擇並確認重新整理後的對等節點。",
+  "ng_h1xm_relay_sync_unavailable": "已停用成對名冊同步，因為閘道器在同步時會取代整個遠端名冊，導致遺失其他對等節點。"
 }

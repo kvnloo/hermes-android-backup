@@ -20085,4 +20085,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1xm_relay_no_peers =>
       'Füge eine weitere angemeldete Gateway-Verbindung hinzu, um gateway-übergreifende Räume und Relay zu nutzen.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'Gespeicherte Peer-Verbindungen haben sich geändert. Aktualisierten Peer erneut auswählen und bestätigen.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'Die paarweise Roster-Synchronisierung ist deaktiviert, da Gateways bei der Synchronisierung die gesamte Remote-Liste ersetzen und dadurch andere Peers entfernen würden.';
 }
