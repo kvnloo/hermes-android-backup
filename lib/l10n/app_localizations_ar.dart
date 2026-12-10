@@ -18696,4 +18696,94 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1ev_restore_history_failed => 'تعذّرت استعادة سجل المحادثة.';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'ربط WhatsApp عبر رمز QR';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle =>
+      'إقران WhatsApp برمز QR على هذا الملف الشخصي';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'وضع WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => 'بوت مخصص';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'المحادثة الذاتية';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label =>
+      'أرقام الهواتف المسموح بها (اختياري، مفصولة بفواصل)';
+
+  @override
+  String get ng_h1mg_wa_reset_session => 'استبدال جلسة WhatsApp الحالية';
+
+  @override
+  String get ng_h1mg_wa_start => 'بدء الإقران برمز QR';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'إلغاء الإقران';
+
+  @override
+  String get ng_h1mg_wa_starting => 'جارٍ بدء إقران WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'جارٍ تثبيت جسر WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'افتح WhatsApp على هاتفك، واضغط على الأجهزة المرتبطة، وامسح هذا الرمز.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'رمز QR لإقران WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_connected => 'تم ربط WhatsApp';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return 'الحساب المرتبط: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'حفظ وتفعيل WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'انتهت صلاحية رمز QR لـ WhatsApp. ابدأ إقراناً جديداً للمحاولة مرة أخرى.';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'البدء من جديد';
+
+  @override
+  String get ng_h1mg_wa_busy =>
+      'هناك إعداد WhatsApp آخر نشط أو أن WhatsApp قيد الاستخدام حالياً.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'لا يزال WhatsApp يُنهي الإقران. انتظر لحظة وحاول الحفظ مجدداً.';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'فشل إقران WhatsApp. ابدأ إقراناً جديداً للمحاولة مرة أخرى.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'تم حفظ WhatsApp وتفعيله. طُلب إعادة تشغيل البوابة.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'تم حفظ WhatsApp وتفعيله. لا تزال إعادة تشغيل البوابة مطلوبة.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'تم إلغاء إقران WhatsApp.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying =>
+      'لا يزال بانتظار WhatsApp. جارٍ إعادة المحاولة…';
+
+  @override
+  String get ng_h1mg_wa_close => 'إغلاق';
 }

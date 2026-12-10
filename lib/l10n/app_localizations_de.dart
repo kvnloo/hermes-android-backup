@@ -18968,4 +18968,94 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Chatverlauf konnte nicht wiederhergestellt werden.';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'WhatsApp per QR-Code verknüpfen';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle =>
+      'WhatsApp per QR-Code mit diesem Profil koppeln';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp-Modus';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => 'Eigener Bot';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'Selbst-Chat';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label =>
+      'Erlaubte Telefonnummern (optional, kommagetrennt)';
+
+  @override
+  String get ng_h1mg_wa_reset_session => 'Bestehende WhatsApp-Sitzung ersetzen';
+
+  @override
+  String get ng_h1mg_wa_start => 'QR-Kopplung starten';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'Kopplung abbrechen';
+
+  @override
+  String get ng_h1mg_wa_starting => 'WhatsApp-Kopplung wird gestartet…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'WhatsApp-Bridge wird installiert…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'Öffne WhatsApp auf deinem Telefon, tippe auf Verknüpfte Geräte und scanne diesen Code.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp-Kopplungs-QR-Code';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp verknüpft';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return 'Verknüpftes Konto: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'WhatsApp speichern und aktivieren';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'Dieser WhatsApp-QR-Code ist abgelaufen. Starte eine neue Kopplung, um es erneut zu versuchen.';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'Neu starten';
+
+  @override
+  String get ng_h1mg_wa_busy =>
+      'Eine andere WhatsApp-Einrichtung ist aktiv oder WhatsApp wird gerade verwendet.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'WhatsApp schließt die Kopplung noch ab. Warte kurz und speichere erneut.';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'WhatsApp-Kopplung fehlgeschlagen. Starte eine neue Kopplung, um es erneut zu versuchen.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsApp gespeichert und aktiviert. Neustart des Gateways angefordert.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsApp gespeichert und aktiviert. Ein Neustart des Gateways ist noch erforderlich.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'WhatsApp-Kopplung abgebrochen.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying =>
+      'Warte weiter auf WhatsApp. Erneuter Versuch…';
+
+  @override
+  String get ng_h1mg_wa_close => 'Schließen';
 }

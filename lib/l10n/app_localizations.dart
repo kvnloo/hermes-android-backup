@@ -30621,6 +30621,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t restore chat history.'**
   String get ng_h1ev_restore_history_failed;
+
+  /// No description provided for @ng_h1mg_wa_setup_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Link WhatsApp by QR'**
+  String get ng_h1mg_wa_setup_title;
+
+  /// No description provided for @ng_h1mg_wa_setup_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair WhatsApp with a QR code on this profile'**
+  String get ng_h1mg_wa_setup_subtitle;
+
+  /// No description provided for @ng_h1mg_wa_mode_label.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp mode'**
+  String get ng_h1mg_wa_mode_label;
+
+  /// No description provided for @ng_h1mg_wa_mode_bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated bot'**
+  String get ng_h1mg_wa_mode_bot;
+
+  /// No description provided for @ng_h1mg_wa_mode_self_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-chat'**
+  String get ng_h1mg_wa_mode_self_chat;
+
+  /// No description provided for @ng_h1mg_wa_allowed_users_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed phone numbers (optional, comma-separated)'**
+  String get ng_h1mg_wa_allowed_users_label;
+
+  /// No description provided for @ng_h1mg_wa_reset_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace existing WhatsApp session'**
+  String get ng_h1mg_wa_reset_session;
+
+  /// No description provided for @ng_h1mg_wa_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start QR pairing'**
+  String get ng_h1mg_wa_start;
+
+  /// No description provided for @ng_h1mg_wa_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel pairing'**
+  String get ng_h1mg_wa_cancel;
+
+  /// No description provided for @ng_h1mg_wa_starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting WhatsApp pairing…'**
+  String get ng_h1mg_wa_starting;
+
+  /// No description provided for @ng_h1mg_wa_installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing WhatsApp bridge…'**
+  String get ng_h1mg_wa_installing;
+
+  /// No description provided for @ng_h1mg_wa_scan_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open WhatsApp on your phone, tap Linked Devices, and scan this code.'**
+  String get ng_h1mg_wa_scan_hint;
+
+  /// No description provided for @ng_h1mg_wa_qr_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp pairing QR code'**
+  String get ng_h1mg_wa_qr_semantics;
+
+  /// No description provided for @ng_h1mg_wa_connected.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp linked'**
+  String get ng_h1mg_wa_connected;
+
+  /// No description provided for @ng_h1mg_wa_linked_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked account: {account}'**
+  String ng_h1mg_wa_linked_account(String account);
+
+  /// No description provided for @ng_h1mg_wa_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and enable WhatsApp'**
+  String get ng_h1mg_wa_apply;
+
+  /// No description provided for @ng_h1mg_wa_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'This WhatsApp QR code expired. Start a new pairing to try again.'**
+  String get ng_h1mg_wa_expired;
+
+  /// No description provided for @ng_h1mg_wa_start_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get ng_h1mg_wa_start_again;
+
+  /// No description provided for @ng_h1mg_wa_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another WhatsApp setup is active or WhatsApp is currently in use.'**
+  String get ng_h1mg_wa_busy;
+
+  /// No description provided for @ng_h1mg_wa_not_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp is still finishing pairing. Wait a moment and try saving again.'**
+  String get ng_h1mg_wa_not_ready;
+
+  /// No description provided for @ng_h1mg_wa_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp pairing failed. Start a new pairing to try again.'**
+  String get ng_h1mg_wa_failed;
+
+  /// No description provided for @ng_h1mg_wa_saved_restarting.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp saved and enabled. Gateway restart requested.'**
+  String get ng_h1mg_wa_saved_restarting;
+
+  /// No description provided for @ng_h1mg_wa_saved_restart_required.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp saved and enabled. A gateway restart is still required.'**
+  String get ng_h1mg_wa_saved_restart_required;
+
+  /// No description provided for @ng_h1mg_wa_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp pairing cancelled.'**
+  String get ng_h1mg_wa_cancelled;
+
+  /// No description provided for @ng_h1mg_wa_poll_retrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Still waiting for WhatsApp. Retrying…'**
+  String get ng_h1mg_wa_poll_retrying;
+
+  /// No description provided for @ng_h1mg_wa_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get ng_h1mg_wa_close;
 }
 
 class _AppLocalizationsDelegate

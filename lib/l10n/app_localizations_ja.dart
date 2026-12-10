@@ -18173,4 +18173,89 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1ev_restore_history_failed => 'チャット履歴を復元できませんでした。';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'QRコードでWhatsAppを連携';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle => 'このプロファイルでQRコードを使ってWhatsAppをペアリングします';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsAppモード';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => '専用ボット';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'セルフチャット';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label => '許可する電話番号（任意、カンマ区切り）';
+
+  @override
+  String get ng_h1mg_wa_reset_session => '既存のWhatsAppセッションを置き換える';
+
+  @override
+  String get ng_h1mg_wa_start => 'QRペアリングを開始';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'ペアリングをキャンセル';
+
+  @override
+  String get ng_h1mg_wa_starting => 'WhatsAppのペアリングを開始しています…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'WhatsAppブリッジをインストールしています…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'スマートフォンのWhatsAppを開き、「リンク済みのデバイス」をタップしてこのコードをスキャンしてください。';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsAppペアリング用QRコード';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsAppを連携しました';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return '連携済みアカウント: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'WhatsAppを保存して有効化';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'このWhatsApp QRコードは期限切れです。もう一度ペアリングを開始してください。';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'やり直す';
+
+  @override
+  String get ng_h1mg_wa_busy => '別のWhatsApp設定が進行中か、WhatsAppが現在使用中です。';
+
+  @override
+  String get ng_h1mg_wa_not_ready => 'WhatsAppのペアリング完了処理中です。少し待ってから再度保存してください。';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'WhatsAppのペアリングに失敗しました。新しいペアリングを開始して再試行してください。';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsAppを保存して有効化しました。ゲートウェイの再起動を要求しました。';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsAppを保存して有効化しました。ゲートウェイの再起動が必要です。';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'WhatsAppのペアリングをキャンセルしました。';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => 'WhatsAppを待機しています。再試行中…';
+
+  @override
+  String get ng_h1mg_wa_close => '閉じる';
 }

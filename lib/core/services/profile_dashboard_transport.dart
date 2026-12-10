@@ -20,6 +20,10 @@ enum ProfileDashboardOp {
   telegramStatus('GET', 'messaging/telegram/onboarding/#'),
   telegramApply('POST', 'messaging/telegram/onboarding/#/apply'),
   telegramCancel('DELETE', 'messaging/telegram/onboarding/#'),
+  whatsappStart('POST', 'messaging/whatsapp/onboarding/start'),
+  whatsappStatus('GET', 'messaging/whatsapp/onboarding/#'),
+  whatsappApply('POST', 'messaging/whatsapp/onboarding/#/apply'),
+  whatsappCancel('DELETE', 'messaging/whatsapp/onboarding/#'),
   hooks('GET', 'webhooks'),
   enableHooks('POST', 'webhooks/enable'),
   createHook('POST', 'webhooks'),
@@ -137,6 +141,8 @@ extension ProfileDashboardTransport on DashboardClient {
       ProfileDashboardOp.approve,
       ProfileDashboardOp.revoke,
       ProfileDashboardOp.telegramApply,
+      ProfileDashboardOp.whatsappStart,
+      ProfileDashboardOp.whatsappApply,
     }.contains(op);
     return _workspaceExchange(
       [

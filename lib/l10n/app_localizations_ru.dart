@@ -18940,4 +18940,95 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Не удалось восстановить историю чата.';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'Привязать WhatsApp по QR-коду';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle =>
+      'Привяжите WhatsApp с помощью QR-кода в этом профиле';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'Режим WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => 'Отдельный бот';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'Чат с собой';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label =>
+      'Разрешённые номера телефонов (необязательно, через запятую)';
+
+  @override
+  String get ng_h1mg_wa_reset_session =>
+      'Заменить существующую сессию WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_start => 'Начать привязку по QR';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'Отменить привязку';
+
+  @override
+  String get ng_h1mg_wa_starting => 'Запуск привязки WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'Установка моста WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'Откройте WhatsApp на телефоне, нажмите «Связанные устройства» и отсканируйте этот код.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'QR-код привязки WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp привязан';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return 'Привязанный аккаунт: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'Сохранить и включить WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'Срок действия этого QR-кода WhatsApp истёк. Начните новую привязку, чтобы повторить попытку.';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'Начать снова';
+
+  @override
+  String get ng_h1mg_wa_busy =>
+      'Другая настройка WhatsApp уже активна или WhatsApp сейчас используется.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'WhatsApp ещё завершает привязку. Подождите немного и попробуйте сохранить снова.';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'Не удалось привязать WhatsApp. Начните новую привязку, чтобы повторить попытку.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsApp сохранён и включён. Запрошен перезапуск шлюза.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsApp сохранён и включён. Всё ещё требуется перезапуск шлюза.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'Привязка WhatsApp отменена.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying =>
+      'Всё ещё ожидаем WhatsApp. Повторная попытка…';
+
+  @override
+  String get ng_h1mg_wa_close => 'Закрыть';
 }

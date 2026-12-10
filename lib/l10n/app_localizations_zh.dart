@@ -17807,6 +17807,86 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1ev_restore_history_failed => '无法恢复聊天记录。';
+
+  @override
+  String get ng_h1mg_wa_setup_title => '通过二维码关联 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle => '在此配置文件中使用二维码配对 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp 模式';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => '专用机器人';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => '自聊模式';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label => '允许的电话号码（可选，用逗号分隔）';
+
+  @override
+  String get ng_h1mg_wa_reset_session => '替换现有 WhatsApp 会话';
+
+  @override
+  String get ng_h1mg_wa_start => '开始二维码配对';
+
+  @override
+  String get ng_h1mg_wa_cancel => '取消配对';
+
+  @override
+  String get ng_h1mg_wa_starting => '正在启动 WhatsApp 配对…';
+
+  @override
+  String get ng_h1mg_wa_installing => '正在安装 WhatsApp 桥接组件…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint => '在手机上打开 WhatsApp，轻点“已关联的设备”，然后扫描此二维码。';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp 配对二维码';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp 已关联';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return '已关联账号：$account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => '保存并启用 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired => '此 WhatsApp 二维码已过期。请重新开始配对。';
+
+  @override
+  String get ng_h1mg_wa_start_again => '重新开始';
+
+  @override
+  String get ng_h1mg_wa_busy => '另一个 WhatsApp 设置正在进行中，或 WhatsApp 当前正在使用。';
+
+  @override
+  String get ng_h1mg_wa_not_ready => 'WhatsApp 仍在完成配对。请稍等片刻后重试保存。';
+
+  @override
+  String get ng_h1mg_wa_failed => 'WhatsApp 配对失败。请重新开始配对。';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting => 'WhatsApp 已保存并启用。已请求重启网关。';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required => 'WhatsApp 已保存并启用。仍需重启网关。';
+
+  @override
+  String get ng_h1mg_wa_cancelled => '已取消 WhatsApp 配对。';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => '仍在等待 WhatsApp。正在重试…';
+
+  @override
+  String get ng_h1mg_wa_close => '关闭';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35612,6 +35692,86 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1ev_restore_history_failed => '无法恢复聊天记录。';
+
+  @override
+  String get ng_h1mg_wa_setup_title => '通过二维码关联 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle => '在此配置文件中使用二维码配对 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp 模式';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => '专用机器人';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => '自聊模式';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label => '允许的电话号码（可选，用逗号分隔）';
+
+  @override
+  String get ng_h1mg_wa_reset_session => '替换现有 WhatsApp 会话';
+
+  @override
+  String get ng_h1mg_wa_start => '开始二维码配对';
+
+  @override
+  String get ng_h1mg_wa_cancel => '取消配对';
+
+  @override
+  String get ng_h1mg_wa_starting => '正在启动 WhatsApp 配对…';
+
+  @override
+  String get ng_h1mg_wa_installing => '正在安装 WhatsApp 桥接组件…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint => '在手机上打开 WhatsApp，轻点“已关联的设备”，然后扫描此二维码。';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp 配对二维码';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp 已关联';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return '已关联账号：$account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => '保存并启用 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired => '此 WhatsApp 二维码已过期。请重新开始配对。';
+
+  @override
+  String get ng_h1mg_wa_start_again => '重新开始';
+
+  @override
+  String get ng_h1mg_wa_busy => '另一个 WhatsApp 设置正在进行中，或 WhatsApp 当前正在使用。';
+
+  @override
+  String get ng_h1mg_wa_not_ready => 'WhatsApp 仍在完成配对。请稍等片刻后重试保存。';
+
+  @override
+  String get ng_h1mg_wa_failed => 'WhatsApp 配对失败。请重新开始配对。';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting => 'WhatsApp 已保存并启用。已请求重启网关。';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required => 'WhatsApp 已保存并启用。仍需重启网关。';
+
+  @override
+  String get ng_h1mg_wa_cancelled => '已取消 WhatsApp 配对。';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => '仍在等待 WhatsApp。正在重试…';
+
+  @override
+  String get ng_h1mg_wa_close => '关闭';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53426,4 +53586,84 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1ev_restore_history_failed => '無法還原聊天記錄。';
+
+  @override
+  String get ng_h1mg_wa_setup_title => '透過 QR 碼連結 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle => '在此設定檔中使用 QR 碼配對 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp 模式';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => '專用機器人';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => '自我對話';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label => '允許的電話號碼（選填，以逗號分隔）';
+
+  @override
+  String get ng_h1mg_wa_reset_session => '取代現有的 WhatsApp 工作階段';
+
+  @override
+  String get ng_h1mg_wa_start => '開始 QR 配對';
+
+  @override
+  String get ng_h1mg_wa_cancel => '取消配對';
+
+  @override
+  String get ng_h1mg_wa_starting => '正在啟動 WhatsApp 配對…';
+
+  @override
+  String get ng_h1mg_wa_installing => '正在安裝 WhatsApp 橋接元件…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint => '在手機上開啟 WhatsApp，點選「已連結裝置」，然後掃描此 QR 碼。';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp 配對 QR 碼';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp 已連結';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return '已連結帳號：$account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => '儲存並啟用 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired => '此 WhatsApp QR 碼已過期。請重新開始配對。';
+
+  @override
+  String get ng_h1mg_wa_start_again => '重新開始';
+
+  @override
+  String get ng_h1mg_wa_busy => '另一個 WhatsApp 設定正在進行中，或 WhatsApp 目前正在使用。';
+
+  @override
+  String get ng_h1mg_wa_not_ready => 'WhatsApp 仍在完成配對。請稍候片刻再試著儲存。';
+
+  @override
+  String get ng_h1mg_wa_failed => 'WhatsApp 配對失敗。請重新開始配對。';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting => '已儲存並啟用 WhatsApp。已要求重新啟動閘道。';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required => '已儲存並啟用 WhatsApp。仍需重新啟動閘道。';
+
+  @override
+  String get ng_h1mg_wa_cancelled => '已取消 WhatsApp 配對。';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => '仍在等待 WhatsApp。正在重試…';
+
+  @override
+  String get ng_h1mg_wa_close => '關閉';
 }

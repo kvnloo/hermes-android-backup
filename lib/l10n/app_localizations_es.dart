@@ -18990,4 +18990,95 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'No se pudo restaurar el historial del chat.';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'Vincular WhatsApp por QR';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle =>
+      'Empareja WhatsApp con un código QR en este perfil';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'Modo de WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => 'Bot dedicado';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'Chat propio';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label =>
+      'Números de teléfono permitidos (opcional, separados por comas)';
+
+  @override
+  String get ng_h1mg_wa_reset_session =>
+      'Reemplazar la sesión existente de WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_start => 'Iniciar emparejamiento QR';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'Cancelar emparejamiento';
+
+  @override
+  String get ng_h1mg_wa_starting => 'Iniciando emparejamiento de WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'Instalando el puente de WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'Abre WhatsApp en tu teléfono, toca Dispositivos vinculados y escanea este código.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics =>
+      'Código QR de emparejamiento de WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp vinculado';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return 'Cuenta vinculada: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'Guardar y activar WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'Este código QR de WhatsApp caducó. Inicia un nuevo emparejamiento para intentarlo de nuevo.';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'Empezar de nuevo';
+
+  @override
+  String get ng_h1mg_wa_busy =>
+      'Hay otra configuración de WhatsApp activa o WhatsApp está en uso.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'WhatsApp todavía está terminando el emparejamiento. Espera un momento e intenta guardar de nuevo.';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'Falló el emparejamiento de WhatsApp. Inicia un nuevo emparejamiento para intentarlo de nuevo.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsApp guardado y activado. Se solicitó el reinicio de la pasarela.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsApp guardado y activado. Todavía se requiere reiniciar la pasarela.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'Emparejamiento de WhatsApp cancelado.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => 'Esperando a WhatsApp. Reintentando…';
+
+  @override
+  String get ng_h1mg_wa_close => 'Cerrar';
 }

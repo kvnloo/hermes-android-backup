@@ -18174,4 +18174,89 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1ev_restore_history_failed => '채팅 기록을 복원하지 못했습니다.';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'QR 코드로 WhatsApp 연결';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle => '이 프로필에서 QR 코드로 WhatsApp을 페어링합니다';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp 모드';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => '전용 봇';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => '셀프 채팅';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label => '허용된 전화번호(선택 사항, 쉼표로 구분)';
+
+  @override
+  String get ng_h1mg_wa_reset_session => '기존 WhatsApp 세션 교체';
+
+  @override
+  String get ng_h1mg_wa_start => 'QR 페어링 시작';
+
+  @override
+  String get ng_h1mg_wa_cancel => '페어링 취소';
+
+  @override
+  String get ng_h1mg_wa_starting => 'WhatsApp 페어링을 시작하는 중…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'WhatsApp 브리지를 설치하는 중…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      '휴대전화에서 WhatsApp을 열고 연결된 기기를 탭한 뒤 이 코드를 스캔하세요.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp 페어링 QR 코드';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp 연결됨';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return '연결된 계정: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'WhatsApp 저장 및 활성화';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      '이 WhatsApp QR 코드가 만료되었습니다. 새 페어링을 시작해 다시 시도하세요.';
+
+  @override
+  String get ng_h1mg_wa_start_again => '다시 시작';
+
+  @override
+  String get ng_h1mg_wa_busy => '다른 WhatsApp 설정이 진행 중이거나 WhatsApp이 현재 사용 중입니다.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'WhatsApp이 페어링을 마무리하는 중입니다. 잠시 후 다시 저장해 보세요.';
+
+  @override
+  String get ng_h1mg_wa_failed => 'WhatsApp 페어링에 실패했습니다. 새 페어링을 시작해 다시 시도하세요.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsApp이 저장되고 활성화되었습니다. 게이트웨이 재시작을 요청했습니다.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsApp이 저장되고 활성화되었습니다. 게이트웨이 재시작이 여전히 필요합니다.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'WhatsApp 페어링이 취소되었습니다.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => 'WhatsApp을 계속 기다리는 중입니다. 다시 시도 중…';
+
+  @override
+  String get ng_h1mg_wa_close => '닫기';
 }

@@ -155,6 +155,67 @@ final class TelegramSetup {
   final DateTime expires;
 }
 
+/// Lifecycle states returned by `hermes_cli/web_routers/messaging.py` for
+/// WhatsApp QR onboarding (`/api/messaging/whatsapp/onboarding/*`).
+enum WhatsAppOnboardingState {
+  starting,
+  installing,
+  waiting,
+  connected,
+  expired,
+  error,
+  cancelled,
+}
+
+enum WhatsAppOnboardingFailure { busy, notReady }
+
+final class WhatsAppOnboardingException extends WorkspaceException {
+  const WhatsAppOnboardingException(this.detail)
+    : super(WorkspaceFailure.unavailable);
+
+  final WhatsAppOnboardingFailure detail;
+}
+
+/// One WhatsApp QR pairing snapshot bound to the [RemoteProfileAdmin] that
+/// started it. [qrPayload] is a sensitive Baileys pairing credential and is
+/// omitted from [toString] so it cannot leak into logs or error reports.
+final class WhatsAppSetup {
+  WhatsAppSetup._(
+    this._owner, {
+    required this.id,
+    required this.status,
+    required this.mode,
+    required this.allowedUsers,
+    required this.expires,
+    this.qrPayload,
+    this.accountId,
+    this.accountName,
+    this.accountPhone,
+    this.error,
+  });
+
+  final RemoteProfileAdmin _owner;
+  final String id;
+  final WhatsAppOnboardingState status;
+  final String mode;
+  final String allowedUsers;
+  final DateTime expires;
+  final String? qrPayload;
+  final String? accountId;
+  final String? accountName;
+  final String? accountPhone;
+  final String? error;
+
+  bool get isTerminal =>
+      status == WhatsAppOnboardingState.connected ||
+      status == WhatsAppOnboardingState.expired ||
+      status == WhatsAppOnboardingState.error ||
+      status == WhatsAppOnboardingState.cancelled;
+
+  @override
+  String toString() => 'WhatsAppSetup(id: $id, status: ${status.name})';
+}
+
 final class ProfileBackup {
   ProfileBackup._(this._owner, this.pid, this.archive);
   final RemoteProfileAdmin _owner;
@@ -645,6 +706,205 @@ class RemoteProfileAdmin {
   Future<void> cancelTelegram(TelegramSetup setup) {
     if (setup._owner != this) _fail(WorkspaceFailure.mismatch);
     return _ok(ProfileDashboardOp.telegramCancel, key: setup.id);
+  }
+
+  static WhatsAppOnboardingState _parseWhatsAppState(Object? raw) =>
+      switch (raw) {
+        'starting' => WhatsAppOnboardingState.starting,
+        'installing' => WhatsAppOnboardingState.installing,
+        'waiting' => WhatsAppOnboardingState.waiting,
+        'connected' => WhatsAppOnboardingState.connected,
+        'expired' => WhatsAppOnboardingState.expired,
+        'error' => WhatsAppOnboardingState.error,
+        'cancelled' => WhatsAppOnboardingState.cancelled,
+        _ => _fail(WorkspaceFailure.invalid),
+      };
+
+  static String _normalizeWhatsAppMode(String mode) {
+    final normalized = mode.trim().toLowerCase();
+    if (normalized != 'bot' && normalized != 'self-chat') {
+      _fail(WorkspaceFailure.invalid);
+    }
+    return normalized;
+  }
+
+  static String _normalizeWhatsAppAllowedUsers(String raw) => raw
+      .split(',')
+      .map((part) => part.replaceAll(' ', '').trim())
+      .where((part) => part.isNotEmpty)
+      .join(',');
+
+  WhatsAppSetup _parseWhatsAppSetup(Map r) {
+    final pairingId = r['pairing_id'];
+    final expiresRaw = r['expires_at'];
+    final modeRaw = r['mode'];
+    if (pairingId is! String ||
+        pairingId.isEmpty ||
+        expiresRaw is! String ||
+        modeRaw is! String) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final expires = DateTime.tryParse(expiresRaw);
+    if (expires == null) _fail(WorkspaceFailure.invalid);
+    final mode = _normalizeWhatsAppMode(modeRaw);
+    final status = _parseWhatsAppState(r['status']);
+    final qrRaw = r['qr_payload'];
+    String? qrPayload;
+    if (qrRaw != null) {
+      if (qrRaw is! String || qrRaw.length > 2048) {
+        _fail(WorkspaceFailure.invalid);
+      }
+      final trimmed = qrRaw.trim();
+      if (trimmed.isNotEmpty) qrPayload = trimmed;
+    }
+    String? optStr(String key) {
+      final v = r[key];
+      if (v == null) return null;
+      if (v is! String) _fail(WorkspaceFailure.invalid);
+      final trimmed = v.trim();
+      return trimmed.isEmpty ? null : trimmed;
+    }
+
+    return WhatsAppSetup._(
+      this,
+      id: pairingId,
+      status: status,
+      mode: mode,
+      allowedUsers: r['allowed_users'] is String
+          ? (r['allowed_users'] as String).trim()
+          : '',
+      expires: expires,
+      qrPayload: qrPayload,
+      accountId: optStr('account_id'),
+      accountName: optStr('account_name'),
+      accountPhone: optStr('account_phone'),
+      error: optStr('error'),
+    );
+  }
+
+  /// Starts WhatsApp QR onboarding on the target profile
+  /// (`POST /api/messaging/whatsapp/onboarding/start`).
+  ///
+  /// Throws [WorkspaceException] with [WorkspaceFailure.unsupported] when an
+  /// older gateway lacks the route (HTTP 404), or
+  /// [WhatsAppOnboardingException] when another setup holds the session lock
+  /// (HTTP 409).
+  Future<WhatsAppSetup> startWhatsApp({
+    String mode = 'bot',
+    String allowedUsers = '',
+    bool resetSession = false,
+  }) async {
+    final validMode = _normalizeWhatsAppMode(mode);
+    final normalizedAllowed = _normalizeWhatsAppAllowedUsers(allowedUsers);
+    return _guard(check, () async {
+      try {
+        final response = await _target._owner._dashboard.profileOperation(
+          ProfileDashboardOp.whatsappStart,
+          check: check,
+          fields: {
+            'mode': validMode,
+            'allowed_users': normalizedAllowed,
+            'reset_session': resetSession,
+          },
+        );
+        if (response is! Map) _fail(WorkspaceFailure.invalid);
+        return _parseWhatsAppSetup(response);
+      } on DashboardHttpException catch (e) {
+        if (e.statusCode == 409) {
+          throw const WhatsAppOnboardingException(
+            WhatsAppOnboardingFailure.busy,
+          );
+        }
+        rethrow;
+      }
+    });
+  }
+
+  /// Polls WhatsApp QR onboarding status
+  /// (`GET /api/messaging/whatsapp/onboarding/{pairing_id}`).
+  ///
+  /// HTTP 410 (or 404 after a session was already started) is returned as a
+  /// terminal [WhatsAppOnboardingState.expired] snapshot so callers stop
+  /// polling cleanly.
+  Future<WhatsAppSetup> whatsappStatus(WhatsAppSetup setup) async {
+    if (setup._owner != this) _fail(WorkspaceFailure.mismatch);
+    return _guard(check, () async {
+      try {
+        final response = await _target._owner._dashboard.profileOperation(
+          ProfileDashboardOp.whatsappStatus,
+          check: check,
+          key: setup.id,
+        );
+        if (response is! Map) _fail(WorkspaceFailure.invalid);
+        return _parseWhatsAppSetup(response);
+      } on DashboardHttpException catch (e) {
+        if (e.statusCode == 410 || e.statusCode == 404) {
+          return WhatsAppSetup._(
+            this,
+            id: setup.id,
+            status: WhatsAppOnboardingState.expired,
+            mode: setup.mode,
+            allowedUsers: setup.allowedUsers,
+            expires: setup.expires,
+          );
+        }
+        rethrow;
+      }
+    });
+  }
+
+  /// Persists a connected WhatsApp pairing
+  /// (`POST /api/messaging/whatsapp/onboarding/{pairing_id}/apply`) and reads
+  /// back the profile's messaging channels to verify WhatsApp is enabled.
+  Future<({bool needsRestart, List<ProfileChannel> channels})> applyWhatsApp(
+    WhatsAppSetup setup, {
+    String? mode,
+    String? allowedUsers,
+  }) async {
+    if (setup._owner != this ||
+        setup.status != WhatsAppOnboardingState.connected) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final validMode = mode == null ? null : _normalizeWhatsAppMode(mode);
+    final normalizedAllowed = allowedUsers == null
+        ? null
+        : _normalizeWhatsAppAllowedUsers(allowedUsers);
+    final r = await _guard(check, () async {
+      try {
+        final response = await _target._owner._dashboard.profileOperation(
+          ProfileDashboardOp.whatsappApply,
+          check: check,
+          key: setup.id,
+          fields: {'mode': ?validMode, 'allowed_users': ?normalizedAllowed},
+        );
+        if (response is! Map) _fail(WorkspaceFailure.invalid);
+        return response;
+      } on DashboardHttpException catch (e) {
+        if (e.statusCode == 409) {
+          throw const WhatsAppOnboardingException(
+            WhatsAppOnboardingFailure.notReady,
+          );
+        }
+        rethrow;
+      }
+    });
+    final updatedChannels = await channels();
+    if (r['ok'] != true ||
+        r['platform'] != 'whatsapp' ||
+        !updatedChannels.any((c) => c.id == 'whatsapp' && c.enabled)) {
+      _fail(WorkspaceFailure.mismatch);
+    }
+    return (
+      needsRestart: r['needs_restart'] == true,
+      channels: updatedChannels,
+    );
+  }
+
+  /// Cancels an active WhatsApp QR pairing session
+  /// (`DELETE /api/messaging/whatsapp/onboarding/{pairing_id}`).
+  Future<void> cancelWhatsApp(WhatsAppSetup setup) {
+    if (setup._owner != this) _fail(WorkspaceFailure.mismatch);
+    return _ok(ProfileDashboardOp.whatsappCancel, key: setup.id);
   }
 
   Future<Uint8List> backupBytes(ProfileBackup receipt) async {

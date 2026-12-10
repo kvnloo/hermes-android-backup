@@ -18929,4 +18929,94 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Не вдалося відновити історію чату.';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'Прив’язати WhatsApp за QR-кодом';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle =>
+      'Прив’яжіть WhatsApp за допомогою QR-коду в цьому профілі';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'Режим WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => 'Окремий бот';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'Чат із собою';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label =>
+      'Дозволені номери телефонів (необов’язково, через кому)';
+
+  @override
+  String get ng_h1mg_wa_reset_session => 'Замінити наявну сесію WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_start => 'Почати прив’язку за QR';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'Скасувати прив’язку';
+
+  @override
+  String get ng_h1mg_wa_starting => 'Запуск прив’язки WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'Встановлення мосту WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'Відкрийте WhatsApp на телефоні, торкніться «Пов’язані пристрої» й відскануйте цей код.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'QR-код прив’язки WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp прив’язано';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return 'Прив’язаний обліковий запис: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'Зберегти й увімкнути WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'Термін дії цього QR-коду WhatsApp закінчився. Почніть нову прив’язку, щоб спробувати ще раз.';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'Почати знову';
+
+  @override
+  String get ng_h1mg_wa_busy =>
+      'Інше налаштування WhatsApp уже активне або WhatsApp зараз використовується.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'WhatsApp ще завершує прив’язку. Зачекайте мить і спробуйте зберегти ще раз.';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'Помилка прив’язки WhatsApp. Почніть нову прив’язку, щоб спробувати ще раз.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsApp збережено й увімкнено. Запитано перезапуск шлюзу.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsApp збережено й увімкнено. Перезапуск шлюзу все ще потрібен.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'Прив’язку WhatsApp скасовано.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying =>
+      'Досі очікуємо WhatsApp. Повторна спроба…';
+
+  @override
+  String get ng_h1mg_wa_close => 'Закрити';
 }

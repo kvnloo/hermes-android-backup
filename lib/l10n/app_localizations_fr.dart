@@ -19047,4 +19047,95 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Impossible de restaurer l’historique de la discussion.';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'Associer WhatsApp par QR';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle =>
+      'Associer WhatsApp avec un code QR sur ce profil';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'Mode WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => 'Bot dédié';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'Discussion avec soi-même';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label =>
+      'Numéros de téléphone autorisés (facultatif, séparés par des virgules)';
+
+  @override
+  String get ng_h1mg_wa_reset_session =>
+      'Remplacer la session WhatsApp existante';
+
+  @override
+  String get ng_h1mg_wa_start => 'Démarrer l’association QR';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'Annuler l’association';
+
+  @override
+  String get ng_h1mg_wa_starting => 'Démarrage de l’association WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'Installation du pont WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'Ouvrez WhatsApp sur votre téléphone, touchez Appareils connectés et scannez ce code.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'Code QR d’association WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp associé';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return 'Compte associé : $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'Enregistrer et activer WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'Ce code QR WhatsApp a expiré. Lancez une nouvelle association pour réessayer.';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'Recommencer';
+
+  @override
+  String get ng_h1mg_wa_busy =>
+      'Une autre configuration WhatsApp est en cours ou WhatsApp est déjà utilisé.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'WhatsApp termine encore l’association. Patientez un instant puis réessayez.';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'Échec de l’association WhatsApp. Lancez une nouvelle association pour réessayer.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsApp enregistré et activé. Redémarrage de la passerelle demandé.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsApp enregistré et activé. Un redémarrage de la passerelle reste nécessaire.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'Association WhatsApp annulée.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying =>
+      'Toujours en attente de WhatsApp. Nouvelle tentative…';
+
+  @override
+  String get ng_h1mg_wa_close => 'Fermer';
 }

@@ -8,6 +8,7 @@ import '../services/remote_workspace.dart';
 import '../models/connection.dart';
 import 'profile_transfer_screen.dart';
 import 'profile_bundle_screen.dart';
+import 'whatsapp_qr_section.dart';
 
 /// English default preserves the caller outside this owned screen group.
 String profileError(Object e, [AppLocalizations? strings]) {
@@ -695,6 +696,19 @@ class _ProfileAdminPanelState extends State<ProfileAdminPanel>
               qr = null;
             }),
           ],
+          WhatsAppQrSection(
+            admin: a,
+            enabled: !busy,
+            onApplied: (updatedChannels, needsRestart) {
+              if (!mounted) return;
+              setState(() {
+                channels = updatedChannels;
+                message = needsRestart
+                    ? l.ng_h1mg_wa_saved_restart_required
+                    : l.ng_h1mg_wa_saved_restarting;
+              });
+            },
+          ),
           const Divider(),
           action(l.rel_admin_inbound_webhooks, () async {
             hooks = await a.hooks();

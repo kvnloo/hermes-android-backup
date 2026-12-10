@@ -18713,4 +18713,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Couldn\'t restore chat history.';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'Link WhatsApp by QR';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle =>
+      'Pair WhatsApp with a QR code on this profile';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp mode';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => 'Dedicated bot';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'Self-chat';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label =>
+      'Allowed phone numbers (optional, comma-separated)';
+
+  @override
+  String get ng_h1mg_wa_reset_session => 'Replace existing WhatsApp session';
+
+  @override
+  String get ng_h1mg_wa_start => 'Start QR pairing';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'Cancel pairing';
+
+  @override
+  String get ng_h1mg_wa_starting => 'Starting WhatsApp pairing…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'Installing WhatsApp bridge…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'Open WhatsApp on your phone, tap Linked Devices, and scan this code.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp pairing QR code';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp linked';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return 'Linked account: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'Save and enable WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'This WhatsApp QR code expired. Start a new pairing to try again.';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'Start again';
+
+  @override
+  String get ng_h1mg_wa_busy =>
+      'Another WhatsApp setup is active or WhatsApp is currently in use.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'WhatsApp is still finishing pairing. Wait a moment and try saving again.';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'WhatsApp pairing failed. Start a new pairing to try again.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsApp saved and enabled. Gateway restart requested.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsApp saved and enabled. A gateway restart is still required.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'WhatsApp pairing cancelled.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying =>
+      'Still waiting for WhatsApp. Retrying…';
+
+  @override
+  String get ng_h1mg_wa_close => 'Close';
 }
