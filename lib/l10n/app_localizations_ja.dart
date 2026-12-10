@@ -18942,4 +18942,307 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1cp_billing_recheck_status => '状態を更新';
+
+  @override
+  String get ng_h1xm_peer_bots_section => '他ゲートウェイのボット';
+
+  @override
+  String get ng_h1xm_peer_bots_hint =>
+      '保存済みゲートウェイを選択して、このルームに参加できるピアボットを検索します。現在のチャット接続は維持されます。';
+
+  @override
+  String get ng_h1xm_peer_gateway_label => 'ピアゲートウェイ';
+
+  @override
+  String get ng_h1xm_peer_discover_action => 'ピアボットを検索';
+
+  @override
+  String get ng_h1xm_peer_discovering => 'ピアゲートウェイの機能を確認中…';
+
+  @override
+  String ng_h1xm_peer_discover_failed(String gateway, String reason) {
+    return '$gateway を確認できませんでした: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_no_bots(String gateway) {
+    return '$gateway にボットが見つかりません。';
+  }
+
+  @override
+  String get ng_h1xm_peer_ready_badge => '準備完了';
+
+  @override
+  String ng_h1xm_peer_setup_needed(String gateway, String reason) {
+    return '$gateway はまだこのボットを貸し出せません: $reason';
+  }
+
+  @override
+  String get ng_h1xm_peer_setup_api_server =>
+      'API サーバー（gateway.platforms.api_server）を有効にし、そちらの Hermes を再起動してください。';
+
+  @override
+  String get ng_h1xm_peer_setup_run_storage =>
+      'そちらのコンピューターで実行記録を永続保存できることを確認し、Hermes を再起動してください。';
+
+  @override
+  String get ng_h1xm_peer_setup_room_key =>
+      'そちらのコンピューターで RoomLink 認可キーを作成できることを確認してください。';
+
+  @override
+  String get ng_h1xm_peer_setup_approvals =>
+      'そちらのコンピューターで手動またはスマート承認（approvals.mode）を有効にしてください。';
+
+  @override
+  String get ng_h1xm_peer_setup_address =>
+      'そちらのコンピューターで到達可能な HTTPS またはループバックの gateway.room_link_url を設定してください。';
+
+  @override
+  String get ng_h1xm_peer_setup_background =>
+      'そちらで常駐ゲートウェイ（hermes gateway run またはサービス）を実行してください。';
+
+  @override
+  String get ng_h1xm_peer_setup_update => 'そちらのコンピューターの Hermes を更新して再確認してください。';
+
+  @override
+  String get ng_h1xm_peer_setup_generic =>
+      'そちらの Hermes を更新し、gateway.room_link_url 付きで API サーバーを有効にし、承認をオンにしてください。';
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_title => 'マシン横断ルーム認可を発行しますか？';
+
+  @override
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets) {
+    return '選択したピアゲートウェイでルーム限定の RoomLink 認可を発行し、$home に登録します: $targets';
+  }
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_action => '認可して参加させる';
+
+  @override
+  String ng_h1xm_peer_created_unjoined(String names) {
+    return 'ルームを作成しましたが、$names はまだ参加を完了していません。ルーム内で再参加を実行してください。';
+  }
+
+  @override
+  String ng_h1xm_room_authority_line(String gateway, String epoch) {
+    return '管理元: $gateway · エポック $epoch';
+  }
+
+  @override
+  String get ng_h1xm_peer_badge_ready => '接続済み';
+
+  @override
+  String get ng_h1xm_peer_badge_missing => '未参加';
+
+  @override
+  String get ng_h1xm_peer_badge_reauth => '期限切れ';
+
+  @override
+  String get ng_h1xm_peer_badge_offline => 'オフライン';
+
+  @override
+  String get ng_h1xm_peer_join_section => '他マシンのメンバー';
+
+  @override
+  String ng_h1xm_peer_status_missing(String name) {
+    return '$name はまだこのルームに参加していません。';
+  }
+
+  @override
+  String ng_h1xm_peer_status_reauth(String name) {
+    return '$name のアクセス権が期限切れです。ゲートウェイを選択し、確認して新しい認可を発行してください。';
+  }
+
+  @override
+  String ng_h1xm_peer_status_offline(String name) {
+    return '$name のゲートウェイに接続できませんでした。次のメッセージで再試行するか、再接続できます。';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_action => 'ピアを再参加';
+
+  @override
+  String ng_h1xm_peer_rejoin_select_gateway(String name) {
+    return '$name の保存済みゲートウェイを選択';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_no_saved =>
+      '先にこのメンバーのゲートウェイを追加してサインインし、再試行してください。';
+
+  @override
+  String ng_h1xm_peer_rejoin_failed(String name, String reason) {
+    return '$name を参加させられませんでした: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_rejoin_success(String name) {
+    return '$name がルームに参加しました。';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_action(String name) {
+    return '$name なしで新しいルームを開始';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_confirm_title(String name) {
+    return '$name なしで新しいルームを開始しますか？';
+  }
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_body =>
+      '残りのメンバーで新しいルームを作成します。元のルームは、残りの全ピアが参加し停止と認可取消が確認された後にのみ解散されます。過去のメッセージはコピーされません。';
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_button => '新しいルームを開始';
+
+  @override
+  String get ng_h1xm_peer_start_without_kept =>
+      '新しいルームを作成しましたが、一部メンバーの移行が完了しなかったため元のルームは保持されました。';
+
+  @override
+  String get ng_h1xm_room_authority_lost => 'ルームの管理元が変更されました';
+
+  @override
+  String get ng_h1xm_room_authority_claimed => 'ルームの管理権が引き継がれました';
+
+  @override
+  String get ng_h1xm_bots_relay_action => 'ゲートウェイ連携・配送状況';
+
+  @override
+  String get ng_h1xm_relay_sheet_title => 'ゲートウェイ連携・配送状況';
+
+  @override
+  String get ng_h1xm_waits_title => 'チームメイトの応答待ち';
+
+  @override
+  String get ng_h1xm_waits_empty => '未完了のチームメイト配送はありません。';
+
+  @override
+  String get ng_h1xm_waits_queued => '待機中';
+
+  @override
+  String get ng_h1xm_waits_claimed => '受付済み';
+
+  @override
+  String get ng_h1xm_waits_working => '作業中';
+
+  @override
+  String get ng_h1xm_waits_approval => 'あなたの承認待ち — 承認または拒否';
+
+  @override
+  String get ng_h1xm_waits_clarify => 'あなたの回答待ち — 質問に答えてください';
+
+  @override
+  String ng_h1xm_waits_failed(String reason) {
+    return '失敗: $reason';
+  }
+
+  @override
+  String get ng_h1xm_waits_unknown_outcome => '結果不明';
+
+  @override
+  String get ng_h1xm_waits_never_resent =>
+      'ここにある依頼は自動で再送されません。結果不明の場合、相手がすでに実行した可能性があります。再依頼前にチャットを確認してください。';
+
+  @override
+  String get ng_h1xm_waits_stale => '更新できませんでした — 最後に確認した状態を表示しています。';
+
+  @override
+  String get ng_h1xm_waits_open => '開く';
+
+  @override
+  String get ng_h1xm_waits_dismiss => '閉じる';
+
+  @override
+  String get ng_h1xm_waits_unsupported => 'このゲートウェイはチームメイト配送状況に対応していません。';
+
+  @override
+  String get ng_h1xm_dm_section => 'ゲートウェイ横断ボット DM';
+
+  @override
+  String get ng_h1xm_dm_target_bot => '送信先ボット';
+
+  @override
+  String get ng_h1xm_dm_message_label => 'メッセージ';
+
+  @override
+  String ng_h1xm_dm_message_hint(String sender) {
+    return '@$sender から選択したピアゲートウェイのボットへ直接送信';
+  }
+
+  @override
+  String get ng_h1xm_dm_send_action => '横断 DM を送信';
+
+  @override
+  String get ng_h1xm_dm_confirm_title => 'ゲートウェイ横断ボット DM を送信しますか？';
+
+  @override
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  ) {
+    return '@$sender（$home）から $peer の @$target へこのメッセージを配送しますか？';
+  }
+
+  @override
+  String ng_h1xm_dm_settled(String target, String reply) {
+    return '@$target に配送されました: $reply';
+  }
+
+  @override
+  String ng_h1xm_dm_in_progress(String target, String status) {
+    return '@$target で受け付けられました（$status）。返信はチャットで確認してください。';
+  }
+
+  @override
+  String ng_h1xm_dm_failed(String target, String reason) {
+    return '@$target への配送に失敗しました: $reason';
+  }
+
+  @override
+  String ng_h1xm_dm_unknown(String target) {
+    return '@$target への配送結果が不明です。自動で再送せず、先に相手のチャットを確認してください。';
+  }
+
+  @override
+  String get ng_h1xm_relay_ops_section => 'ピア名簿同期・送信箱リレー';
+
+  @override
+  String get ng_h1xm_relay_sync_action => 'ピア名簿を同期';
+
+  @override
+  String get ng_h1xm_relay_sync_confirm_title => 'ゲートウェイ間でエージェント名簿を同期しますか？';
+
+  @override
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer) {
+    return '$home と $peer の間でエージェントのハンドルと名前を共有し、ボット同士がゲートウェイ越しに連絡できるようにしますか？';
+  }
+
+  @override
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount) {
+    return 'ローカル $homeCount 件、ピア $peerCount 件のエージェントを同期しました。';
+  }
+
+  @override
+  String get ng_h1xm_relay_drain_action => '保留中の送信箱をリレー';
+
+  @override
+  String get ng_h1xm_relay_outbox_pending_badge => '送信待ちあり';
+
+  @override
+  String get ng_h1xm_relay_drain_empty => '送信箱に保留中の横断メッセージはありません。';
+
+  @override
+  String ng_h1xm_relay_drain_summary(String count) {
+    return '$count 件の送信箱メッセージを処理しました。';
+  }
+
+  @override
+  String get ng_h1xm_relay_no_peers =>
+      'ゲートウェイ横断ルームやボットリレーを使うには、別のサインイン済みゲートウェイを追加してください。';
 }

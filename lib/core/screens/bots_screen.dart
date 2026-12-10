@@ -21,6 +21,7 @@ import '../services/connection_manager.dart';
 import '../services/connection_mutation_barrier.dart';
 import '../services/bot_desktop_session.dart';
 import '../services/bot_sections.dart';
+import '../services/cross_machine_rooms.dart';
 import '../services/live_change_refresher.dart';
 import '../services/profile_file_save.dart';
 import '../services/remote_workspace.dart';
@@ -35,8 +36,10 @@ import '../../nextgen/ui/model_sheet.dart' show showNgModelWheelPicker;
 import '../../nextgen/ui/nextgen_scope.dart';
 import '../../nextgen/ui/widgets.dart' show ngAgo;
 import 'bot_profile_forms.dart';
+import 'bot_relay_widgets.dart';
 import 'bot_room_widgets.dart';
 import 'bots_roster_widgets.dart';
+import 'cross_machine_room_widgets.dart';
 import 'room_settings_screen.dart';
 
 /// Native Bot Mode workspace (`F11`): the bot roster, canonical bot chats,
@@ -54,12 +57,24 @@ class BotsScreen extends StatefulWidget {
     this.openBotChat,
     this.pickAvatarImage,
     this.chatGatewayFactory,
+    this.peerConnectionsLoader,
+    this.openPeerSession,
   });
 
   /// Builds the gateway of a chat opened beside the roster. Tests supply
   /// one; production lets the chat build its own.
   @visibleForTesting
   final NextGenGateway Function(SavedConnection connection)? chatGatewayFactory;
+
+  /// Loads other saved gateway connections for cross-machine rooms / bot relay.
+  /// Production reads them from [NgScope.connManager]; tests inject fakes.
+  @visibleForTesting
+  final PeerConnectionsLoader? peerConnectionsLoader;
+
+  /// Opens an isolated short-lived peer gateway client. Production uses
+  /// [DesktopPeerGatewaySession]; tests inject loopback or fake clients.
+  @visibleForTesting
+  final PeerGatewaySessionOpener? openPeerSession;
 
   final RemoteWorkspaceOwner owner;
   final WorkspaceRoute route;
@@ -134,6 +149,15 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
   RoomCapabilities? _roomsCaps;
   List<RoomSummary> _rooms = const [];
   bool _roomsLoading = false;
+  final _peerCreateIntent = CrossMachineRoomCreationIntent();
+
+  Future<List<SavedConnection>> _loadPeerConnections() async {
+    final override = widget.peerConnectionsLoader;
+    if (override != null) return override();
+    final manager = mounted ? NgScope.maybeOf(context)?.connManager : null;
+    if (manager == null) return const [];
+    return loadEligiblePeerConnections(manager, widget.connection);
+  }
 
   // Screen
   String? _screenProfile; // null = current row in roster
@@ -2499,7 +2523,39 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
             label: Text(l10n.ng_bots_desktop),
             onPressed: () => _showScreenOf(bot),
           ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('bots-cross-gateway-relay'),
+            icon: const Icon(Icons.hub_outlined),
+            label: Text(l10n.ng_h1xm_bots_relay_action),
+            onPressed: () => _openCrossGatewayRelaySheet(bot),
+          ),
         ],
+      ),
+    );
+  }
+
+  void _openCrossGatewayRelaySheet(BotRosterProfile bot) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: NgColors.of(context).sheet,
+      builder: (_) => CrossGatewayBotRelaySheet(
+        homeOwner: widget.owner,
+        homeRoute: widget.route,
+        homeConnection: widget.connection,
+        senderBot: bot,
+        peerConnectionsLoader: _loadPeerConnections,
+        openPeerSession: widget.openPeerSession,
+        onOpenLocalTeammate: (targetProfile) {
+          final match = _roster
+              .where((b) => b.name == targetProfile)
+              .firstOrNull;
+          if (match != null) {
+            Navigator.of(context).pop();
+            _openCanonicalChat(match);
+          }
+        },
       ),
     );
   }
@@ -2538,6 +2594,10 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
         onOpenScreen: () {
           Navigator.of(sheetContext).pop();
           _showScreenOf(bot);
+        },
+        onOpenCrossGatewayRelay: () {
+          Navigator.of(sheetContext).pop();
+          _openCrossGatewayRelaySheet(bot);
         },
       ),
     );
@@ -2667,6 +2727,9 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
         avatarOf: _avatarOf,
         localPantheon: _localPantheon,
         pickAvatarImage: widget.pickAvatarImage,
+        homeConnection: widget.connection,
+        peerConnectionsLoader: _loadPeerConnections,
+        openPeerSession: widget.openPeerSession,
         onCreate: _createRoom,
       ),
     );
@@ -2679,12 +2742,29 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
       return l10n.ng_bots_room_refused(WorkspaceFailure.stale.name);
     }
     RoomSummary created;
+    var unjoinedPeers = const <UnjoinedPeerFailure>[];
     try {
-      created = await target.roomCreate(
-        roomId: draft.roomId,
-        name: draft.name,
-        members: draft.members,
-      );
+      if (draft.peerBots.isNotEmpty) {
+        final coordinator = CrossMachineRoomCoordinator(
+          homeConnection: widget.connection,
+          openPeerSession: widget.openPeerSession,
+        );
+        final res = await coordinator.createRoomWithPeers(
+          homeTarget: target,
+          name: draft.name,
+          localMembers: draft.members,
+          peerBots: draft.peerBots,
+          intent: _peerCreateIntent,
+        );
+        created = res.room;
+        unjoinedPeers = res.unjoined;
+      } else {
+        created = await target.roomCreate(
+          roomId: draft.roomId,
+          name: draft.name,
+          members: draft.members,
+        );
+      }
     } on RoomRefusal catch (e) {
       if (!_owns(target)) return null;
       return e.message;
@@ -2739,8 +2819,16 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
     }
 
     unawaited(_loadRooms(target, quiet: true));
-    if (contextError != null) {
-      final banner = l10n.ng_room_context_create_failed(contextError);
+    final unjoinedBanner = unjoinedPeers.isEmpty
+        ? null
+        : l10n.ng_h1xm_peer_created_unjoined(
+            unjoinedPeers.map((u) => u.member.title).join(', '),
+          );
+    final banner = [
+      ?unjoinedBanner,
+      if (contextError != null) l10n.ng_room_context_create_failed(contextError),
+    ].join(' ');
+    if (banner.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !_owns(target)) return;
         _openRoom(created, initialBanner: banner);
@@ -2791,6 +2879,8 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
         avatars: _avatars,
         localPantheon: _localPantheon,
         pickAvatarImage: widget.pickAvatarImage,
+        peerConnectionsLoader: _loadPeerConnections,
+        openPeerSession: widget.openPeerSession,
         initialBanner: initialBanner,
       ).then((disbanded) {
         if (!mounted) return;
@@ -3413,6 +3503,7 @@ class _RosterDetailSheet extends StatelessWidget {
     required this.onOpenChat,
     required this.onOpenRoutines,
     required this.onOpenScreen,
+    required this.onOpenCrossGatewayRelay,
   });
 
   final BotRosterProfile bot;
@@ -3424,6 +3515,7 @@ class _RosterDetailSheet extends StatelessWidget {
   final VoidCallback onOpenChat;
   final VoidCallback onOpenRoutines;
   final VoidCallback onOpenScreen;
+  final VoidCallback onOpenCrossGatewayRelay;
 
   @override
   Widget build(BuildContext context) {
@@ -3480,6 +3572,12 @@ class _RosterDetailSheet extends StatelessWidget {
                       icon: const Icon(Icons.desktop_windows_outlined),
                       label: Text(l10n.ng_bots_desktop),
                       onPressed: onOpenScreen,
+                    ),
+                    OutlinedButton.icon(
+                      key: const Key('bots-cross-gateway-relay'),
+                      icon: const Icon(Icons.hub_outlined),
+                      label: Text(l10n.ng_h1xm_bots_relay_action),
+                      onPressed: onOpenCrossGatewayRelay,
                     ),
                   ],
                 ),
@@ -4031,6 +4129,8 @@ Future<bool?> openBotRoom({
   Map<String, String> avatars = const {},
   Map<String, PantheonLook> localPantheon = const {},
   Future<String?> Function()? pickAvatarImage,
+  PeerConnectionsLoader? peerConnectionsLoader,
+  PeerGatewaySessionOpener? openPeerSession,
   String? initialBanner,
 }) => Navigator.of(context).push<bool>(
   MaterialPageRoute<bool>(
@@ -4043,6 +4143,8 @@ Future<bool?> openBotRoom({
       avatars: avatars,
       localPantheon: localPantheon,
       pickAvatarImage: pickAvatarImage,
+      peerConnectionsLoader: peerConnectionsLoader,
+      openPeerSession: openPeerSession,
       initialBanner: initialBanner,
     ),
   ),
@@ -4206,7 +4308,17 @@ class _BotChatPageState extends State<BotChatPage> {
             ),
           )
         : nextGen == null
-        ? NgChatView(key: ObjectKey(chat), chat: chat, agent: agent)
+        ? Column(
+            children: [
+              LiveTeammateWaitsBanner(
+                owner: gateway.workspace,
+                profile: widget.profile,
+              ),
+              Expanded(
+                child: NgChatView(key: ObjectKey(chat), chat: chat, agent: agent),
+              ),
+            ],
+          )
         // The chat view reads its gateway from the scope: give it the
         // bot's, so nothing in it reaches the connection's own profile.
         : NgScope(
@@ -4218,7 +4330,21 @@ class _BotChatPageState extends State<BotChatPage> {
             signOut: nextGen.signOut,
             reload: nextGen.reload,
             signInAgain: nextGen.signInAgain,
-            child: NgChatView(key: ObjectKey(chat), chat: chat, agent: agent),
+            child: Column(
+              children: [
+                LiveTeammateWaitsBanner(
+                  owner: gateway.workspace,
+                  profile: widget.profile,
+                ),
+                Expanded(
+                  child: NgChatView(
+                    key: ObjectKey(chat),
+                    chat: chat,
+                    agent: agent,
+                  ),
+                ),
+              ],
+            ),
           );
     // The chat's own bar shows the agent: no second header above it.
     if (ready && agent != null) return body;
@@ -4258,6 +4384,8 @@ class BotRoomScreen extends StatefulWidget {
     this.pickAvatarImage,
     this.pickRoomAttachment,
     this.saveRoomAttachment,
+    this.peerConnectionsLoader,
+    this.openPeerSession,
     this.initialBanner,
   });
 
@@ -4277,6 +4405,10 @@ class BotRoomScreen extends StatefulWidget {
     required Uint8List bytes,
   })?
   saveRoomAttachment;
+  @visibleForTesting
+  final PeerConnectionsLoader? peerConnectionsLoader;
+  @visibleForTesting
+  final PeerGatewaySessionOpener? openPeerSession;
   final String? initialBanner;
 
   @override
@@ -4313,6 +4445,171 @@ class _BotRoomScreenState extends State<BotRoomScreen>
   bool _downloading = false;
   List<RoomAttachment> _stagedAttachments = const [];
   String? _actionError;
+  final Map<String, String> _peerErrors = {};
+
+  Future<List<SavedConnection>> _loadPeerConnections() async {
+    final override = widget.peerConnectionsLoader;
+    if (override != null) return override();
+    final manager = mounted ? NgScope.maybeOf(context)?.connManager : null;
+    if (manager == null) return const [];
+    return loadEligiblePeerConnections(manager, widget.connection);
+  }
+
+  Future<void> _rejoinPeer(RoomMember member, String status) async {
+    if (_acting || _sending) return;
+    final target = _target;
+    if (target == null || !_owns(target)) return;
+    final l = context.sharedL10n;
+    final peers = await _loadPeerConnections();
+    if (!mounted || !_owns(target)) return;
+    final chosen = await showSelectPeerGatewayDialog(
+      context,
+      member: member,
+      peerConnections: peers,
+    );
+    if (chosen == null || !mounted || !_owns(target)) return;
+    final confirmed = await showPeerGrantConfirmationDialog(
+      context,
+      homeLabel: widget.connection.label,
+      targets: ['@${member.handle} (${chosen.label})'],
+    );
+    if (!confirmed || !mounted || !_owns(target)) return;
+
+    setState(() {
+      _acting = true;
+      _actionError = null;
+      _peerErrors.remove(member.memberId);
+    });
+    try {
+      final coordinator = CrossMachineRoomCoordinator(
+        homeConnection: widget.connection,
+        openPeerSession: widget.openPeerSession,
+      );
+      await coordinator.seatPeerMember(
+        homeTarget: target,
+        room: _room,
+        member: member,
+        peerConnection: chosen,
+        alreadyJoined: status != 'missing',
+      );
+      if (!mounted || !_owns(target)) return;
+      _showSnack(l.ng_h1xm_peer_rejoin_success(member.title));
+      await _load();
+    } on PeerJoinException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _peerErrors[member.memberId] = l.ng_h1xm_peer_rejoin_failed(
+          member.title,
+          peerSetupGuidanceText(l, e.reason),
+        );
+      });
+    } on RoomRefusal catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _peerErrors[member.memberId] = l.ng_h1xm_peer_rejoin_failed(
+          member.title,
+          e.message,
+        );
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _peerErrors[member.memberId] = l.ng_h1xm_peer_rejoin_failed(
+          member.title,
+          '$e',
+        );
+      });
+    } finally {
+      if (mounted) setState(() => _acting = false);
+    }
+  }
+
+  Future<void> _confirmAndStartWithoutPeer(RoomMember member) async {
+    if (_acting || _sending) return;
+    final target = _target;
+    if (target == null || !_owns(target)) return;
+    final l = context.sharedL10n;
+    final c = NgColors.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const Key('room-peer-without-confirm-dialog'),
+        title: Text(l.ng_h1xm_peer_start_without_confirm_title(member.title)),
+        content: Text(l.ng_h1xm_peer_start_without_confirm_body),
+        actions: [
+          TextButton(
+            key: const Key('room-peer-without-cancel'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            key: const Key('room-peer-without-confirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: c.danger,
+              foregroundColor: c.onAccent,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l.ng_h1xm_peer_start_without_confirm_button),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted || !_owns(target)) return;
+
+    setState(() {
+      _acting = true;
+      _actionError = null;
+    });
+    try {
+      final coordinator = CrossMachineRoomCoordinator(
+        homeConnection: widget.connection,
+        openPeerSession: widget.openPeerSession,
+      );
+      final res = await coordinator.startAgainWithoutPeer(
+        homeTarget: target,
+        room: _room,
+        removedMemberId: member.memberId,
+        peerConnectionsByInstallation: const {},
+      );
+      if (!mounted || !_owns(target)) return;
+      final bannerParts = <String>[
+        if (res.unjoined.isNotEmpty)
+          l.ng_h1xm_peer_created_unjoined(
+            res.unjoined.map((u) => u.member.title).join(', '),
+          ),
+        if (!res.originalDisbanded) l.ng_h1xm_peer_start_without_kept,
+      ];
+      final nextBanner = bannerParts.isEmpty ? null : bannerParts.join(' ');
+      if (mounted) setState(() => _acting = false);
+      unawaited(
+        Navigator.of(context).pushReplacement<bool, void>(
+          MaterialPageRoute<bool>(
+            builder: (_) => BotRoomScreen(
+              owner: widget.owner,
+              route: widget.route,
+              connection: widget.connection,
+              room: res.replacementRoom,
+              roster: _roster,
+              avatars: _avatars,
+              localPantheon: _localPantheon,
+              pickAvatarImage: widget.pickAvatarImage,
+              pickRoomAttachment: widget.pickRoomAttachment,
+              saveRoomAttachment: widget.saveRoomAttachment,
+              peerConnectionsLoader: widget.peerConnectionsLoader,
+              openPeerSession: widget.openPeerSession,
+              initialBanner: nextBanner,
+            ),
+          ),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() => _actionError = l.ng_h1mg_room_action_failed('$e'));
+      }
+    } finally {
+      if (mounted) setState(() => _acting = false);
+    }
+  }
 
   @override
   void initState() {
@@ -4944,7 +5241,28 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                 ],
                 _roomHeaderCard(room, driver),
                 const SizedBox(height: 12),
-                _membersCard(room),
+                _membersCard(room, driver),
+                if (!room.disbanded &&
+                    _caps?.supports('groups.peer.register') == true &&
+                    room.members.any((m) => m.isPeer)) ...[
+                  const SizedBox(height: 12),
+                  RoomPeerJoinSection(
+                    peerViews: peerMemberStates(
+                      room.members,
+                      driver?.peerRoutes ?? const [],
+                    ),
+                    peerErrors: _peerErrors,
+                    busy: _acting || _sending,
+                    canStartWithout:
+                        room.members.length > roomMinMembers &&
+                        _caps?.supports('groups.create') == true &&
+                        _caps?.supports('groups.disband') == true,
+                    onRejoin: (member, status) =>
+                        unawaited(_rejoinPeer(member, status)),
+                    onStartWithout: (member) =>
+                        unawaited(_confirmAndStartWithoutPeer(member)),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 _contextCard(),
                 if (pendingActions.isNotEmpty) ...[
@@ -5077,7 +5395,17 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                             : Icons.circle_outlined,
                         size: 18,
                       ),
-                      title: Text(ev.text.isNotEmpty ? ev.text : ev.kind),
+                      title: Text(
+                        ev.text.isNotEmpty
+                            ? ev.text
+                            : switch (ev.kind) {
+                                'authority.lost' =>
+                                  l.ng_h1xm_room_authority_lost,
+                                'authority.claimed' =>
+                                  l.ng_h1xm_room_authority_claimed,
+                                _ => ev.kind,
+                              },
+                      ),
                       subtitle: Text(
                         '#${ev.seq} · ${ev.actorDisplayName.isNotEmpty ? ev.actorDisplayName : ev.actor}',
                       ),
@@ -5133,6 +5461,12 @@ class _BotRoomScreenState extends State<BotRoomScreen>
         subtitle: Text(
           [
             context.sharedL10n.ng_bots_revision('${room.revision}'),
+            if (room.members.any((m) => m.isPeer) &&
+                room.authorityGatewayId.isNotEmpty)
+              context.sharedL10n.ng_h1xm_room_authority_line(
+                room.authorityGatewayId,
+                '${room.authorityEpoch}',
+              ),
             if (driver != null && driver.counts.isNotEmpty)
               driver.counts.entries
                   .map((e) => '${e.key}: ${e.value}')
@@ -5146,7 +5480,15 @@ class _BotRoomScreenState extends State<BotRoomScreen>
     );
   }
 
-  Widget _membersCard(RoomSummary room) {
+  Widget _membersCard(RoomSummary room, RoomDriverStatus? driver) {
+    final l = context.sharedL10n;
+    final peerStatuses = <String, String>{
+      for (final view in peerMemberStates(
+        room.members,
+        driver?.peerRoutes ?? const [],
+      ))
+        view.member.memberId: view.status,
+    };
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -5154,7 +5496,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              context.sharedL10n.ng_bots_members,
+              l.ng_bots_members,
               style: Theme.of(context).textTheme.titleSmall,
             ),
             const SizedBox(height: 8),
@@ -5164,8 +5506,16 @@ class _BotRoomScreenState extends State<BotRoomScreen>
               children: [
                 for (final m in room.members)
                   Chip(
-                    avatar: const Icon(Icons.person, size: 16),
-                    label: Text(m.handle.isNotEmpty ? '@${m.handle}' : m.title),
+                    key: Key('room-member-chip-view-${m.memberId}'),
+                    avatar: Icon(
+                      m.isPeer ? Icons.hub_outlined : Icons.person,
+                      size: 16,
+                    ),
+                    label: Text(
+                      m.isPeer
+                          ? '${m.handle.isNotEmpty ? '@${m.handle}' : m.title} · ${peerStatusBadgeText(l, peerStatuses[m.memberId] ?? 'missing')}'
+                          : (m.handle.isNotEmpty ? '@${m.handle}' : m.title),
+                    ),
                   ),
               ],
             ),

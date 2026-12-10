@@ -19506,4 +19506,313 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ng_h1cp_billing_recheck_status => 'Refresh status';
+
+  @override
+  String get ng_h1xm_peer_bots_section => 'Bots on other gateways';
+
+  @override
+  String get ng_h1xm_peer_bots_hint =>
+      'Pick a saved gateway to discover peer bots for this room. Your active chat connection stays untouched.';
+
+  @override
+  String get ng_h1xm_peer_gateway_label => 'Peer gateway';
+
+  @override
+  String get ng_h1xm_peer_discover_action => 'Discover peer bots';
+
+  @override
+  String get ng_h1xm_peer_discovering => 'Checking peer gateway capabilities…';
+
+  @override
+  String ng_h1xm_peer_discover_failed(String gateway, String reason) {
+    return 'Could not check $gateway: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_no_bots(String gateway) {
+    return 'No bots found on $gateway.';
+  }
+
+  @override
+  String get ng_h1xm_peer_ready_badge => 'Ready';
+
+  @override
+  String ng_h1xm_peer_setup_needed(String gateway, String reason) {
+    return '$gateway cannot lend this bot yet: $reason';
+  }
+
+  @override
+  String get ng_h1xm_peer_setup_api_server =>
+      'Turn on its API server (gateway.platforms.api_server) and restart Hermes there.';
+
+  @override
+  String get ng_h1xm_peer_setup_run_storage =>
+      'Ensure Hermes can write durable run records on that computer and restart it.';
+
+  @override
+  String get ng_h1xm_peer_setup_room_key =>
+      'Ensure Hermes can create its RoomLink grant key on that computer.';
+
+  @override
+  String get ng_h1xm_peer_setup_approvals =>
+      'Enable manual or smart command approvals (approvals.mode) on that computer.';
+
+  @override
+  String get ng_h1xm_peer_setup_address =>
+      'Set a reachable HTTPS or loopback gateway.room_link_url on that computer.';
+
+  @override
+  String get ng_h1xm_peer_setup_background =>
+      'Run a persistent gateway there (hermes gateway run or service).';
+
+  @override
+  String get ng_h1xm_peer_setup_update =>
+      'Update Hermes on that computer and check again.';
+
+  @override
+  String get ng_h1xm_peer_setup_generic =>
+      'Update Hermes there, enable its API server with gateway.room_link_url, and keep approvals on.';
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_title =>
+      'Authorize cross-machine room grant?';
+
+  @override
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets) {
+    return 'Mint room-scoped RoomLink grants on the selected peer gateways and register them on $home: $targets';
+  }
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_action => 'Authorize & seat';
+
+  @override
+  String ng_h1xm_peer_created_unjoined(String names) {
+    return 'Room created, but $names did not finish joining yet. Use Rejoin in the room.';
+  }
+
+  @override
+  String ng_h1xm_room_authority_line(String gateway, String epoch) {
+    return 'Authority: $gateway · epoch $epoch';
+  }
+
+  @override
+  String get ng_h1xm_peer_badge_ready => 'connected';
+
+  @override
+  String get ng_h1xm_peer_badge_missing => 'not joined';
+
+  @override
+  String get ng_h1xm_peer_badge_reauth => 'access expired';
+
+  @override
+  String get ng_h1xm_peer_badge_offline => 'offline';
+
+  @override
+  String get ng_h1xm_peer_join_section => 'Cross-machine members';
+
+  @override
+  String ng_h1xm_peer_status_missing(String name) {
+    return '$name has not joined this room yet.';
+  }
+
+  @override
+  String ng_h1xm_peer_status_reauth(String name) {
+    return '$name’s access expired. Select its gateway and confirm to issue a fresh room grant.';
+  }
+
+  @override
+  String ng_h1xm_peer_status_offline(String name) {
+    return '$name’s gateway could not be reached. The next message will try again, or you can re-seat it.';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_action => 'Rejoin peer';
+
+  @override
+  String ng_h1xm_peer_rejoin_select_gateway(String name) {
+    return 'Select saved gateway for $name';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_no_saved =>
+      'Add and sign in to this member’s gateway first, then retry.';
+
+  @override
+  String ng_h1xm_peer_rejoin_failed(String name, String reason) {
+    return 'Could not seat $name: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_rejoin_success(String name) {
+    return '$name joined the room.';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_action(String name) {
+    return 'Start new room without $name';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_confirm_title(String name) {
+    return 'Start new room without $name?';
+  }
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_body =>
+      'Creates a new room with the remaining members. The original room is disbanded only after every remaining peer joins and confirms stop and revocation. Earlier messages are not copied.';
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_button => 'Start new room';
+
+  @override
+  String get ng_h1xm_peer_start_without_kept =>
+      'New room created, but the original room was kept because some members could not finish migrating.';
+
+  @override
+  String get ng_h1xm_room_authority_lost => 'Room ownership changed';
+
+  @override
+  String get ng_h1xm_room_authority_claimed => 'Room ownership claimed';
+
+  @override
+  String get ng_h1xm_bots_relay_action => 'Cross-gateway & deliveries';
+
+  @override
+  String get ng_h1xm_relay_sheet_title => 'Cross-gateway & deliveries';
+
+  @override
+  String get ng_h1xm_waits_title => 'Waiting on teammates';
+
+  @override
+  String get ng_h1xm_waits_empty => 'No unsettled teammate deliveries.';
+
+  @override
+  String get ng_h1xm_waits_queued => 'Queued';
+
+  @override
+  String get ng_h1xm_waits_claimed => 'Picked up';
+
+  @override
+  String get ng_h1xm_waits_working => 'Working on it';
+
+  @override
+  String get ng_h1xm_waits_approval => 'Waiting on you — approve or deny';
+
+  @override
+  String get ng_h1xm_waits_clarify => 'Waiting on you — answer its question';
+
+  @override
+  String ng_h1xm_waits_failed(String reason) {
+    return 'Failed: $reason';
+  }
+
+  @override
+  String get ng_h1xm_waits_unknown_outcome => 'Outcome unknown';
+
+  @override
+  String get ng_h1xm_waits_never_resent =>
+      'Nothing here is ever resent automatically. An unknown outcome means the teammate may already have acted — open its chat before asking again.';
+
+  @override
+  String get ng_h1xm_waits_stale =>
+      'Could not refresh — showing the last known state.';
+
+  @override
+  String get ng_h1xm_waits_open => 'Open';
+
+  @override
+  String get ng_h1xm_waits_dismiss => 'Dismiss';
+
+  @override
+  String get ng_h1xm_waits_unsupported =>
+      'This gateway does not expose teammate delivery status.';
+
+  @override
+  String get ng_h1xm_dm_section => 'Cross-gateway bot DM';
+
+  @override
+  String get ng_h1xm_dm_target_bot => 'Target bot';
+
+  @override
+  String get ng_h1xm_dm_message_label => 'Message';
+
+  @override
+  String ng_h1xm_dm_message_hint(String sender) {
+    return 'Send a direct message from @$sender to a bot on the selected peer gateway';
+  }
+
+  @override
+  String get ng_h1xm_dm_send_action => 'Send cross-gateway DM';
+
+  @override
+  String get ng_h1xm_dm_confirm_title => 'Send cross-gateway bot DM?';
+
+  @override
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  ) {
+    return 'Deliver this message from @$sender ($home) to @$target on $peer?';
+  }
+
+  @override
+  String ng_h1xm_dm_settled(String target, String reply) {
+    return 'Delivered to @$target: $reply';
+  }
+
+  @override
+  String ng_h1xm_dm_in_progress(String target, String status) {
+    return 'Admitted on @$target ($status). Check its chat for the reply.';
+  }
+
+  @override
+  String ng_h1xm_dm_failed(String target, String reason) {
+    return 'Delivery to @$target failed: $reason';
+  }
+
+  @override
+  String ng_h1xm_dm_unknown(String target) {
+    return 'Delivery outcome to @$target is unknown. Do not resend automatically — check the target bot’s chat first.';
+  }
+
+  @override
+  String get ng_h1xm_relay_ops_section => 'Peer roster & outbox relay';
+
+  @override
+  String get ng_h1xm_relay_sync_action => 'Sync peer rosters';
+
+  @override
+  String get ng_h1xm_relay_sync_confirm_title =>
+      'Sync agent rosters across gateways?';
+
+  @override
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer) {
+    return 'Share agent handles and titles between $home and $peer so bots can address each other across gateways?';
+  }
+
+  @override
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount) {
+    return 'Synced $homeCount local and $peerCount peer agents.';
+  }
+
+  @override
+  String get ng_h1xm_relay_drain_action => 'Relay pending outbox';
+
+  @override
+  String get ng_h1xm_relay_outbox_pending_badge => 'Outbox mail pending';
+
+  @override
+  String get ng_h1xm_relay_drain_empty =>
+      'No pending cross-gateway envelopes in outbox.';
+
+  @override
+  String ng_h1xm_relay_drain_summary(String count) {
+    return 'Processed $count outbox envelopes.';
+  }
+
+  @override
+  String get ng_h1xm_relay_no_peers =>
+      'Add another signed-in gateway connection to use cross-gateway rooms and bot relay.';
 }

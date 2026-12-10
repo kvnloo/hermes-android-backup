@@ -31880,6 +31880,485 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh status'**
   String get ng_h1cp_billing_recheck_status;
+
+  /// No description provided for @ng_h1xm_peer_bots_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Bots on other gateways'**
+  String get ng_h1xm_peer_bots_section;
+
+  /// No description provided for @ng_h1xm_peer_bots_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a saved gateway to discover peer bots for this room. Your active chat connection stays untouched.'**
+  String get ng_h1xm_peer_bots_hint;
+
+  /// No description provided for @ng_h1xm_peer_gateway_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Peer gateway'**
+  String get ng_h1xm_peer_gateway_label;
+
+  /// No description provided for @ng_h1xm_peer_discover_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover peer bots'**
+  String get ng_h1xm_peer_discover_action;
+
+  /// No description provided for @ng_h1xm_peer_discovering.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking peer gateway capabilities…'**
+  String get ng_h1xm_peer_discovering;
+
+  /// No description provided for @ng_h1xm_peer_discover_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check {gateway}: {reason}'**
+  String ng_h1xm_peer_discover_failed(String gateway, String reason);
+
+  /// No description provided for @ng_h1xm_peer_no_bots.
+  ///
+  /// In en, this message translates to:
+  /// **'No bots found on {gateway}.'**
+  String ng_h1xm_peer_no_bots(String gateway);
+
+  /// No description provided for @ng_h1xm_peer_ready_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get ng_h1xm_peer_ready_badge;
+
+  /// No description provided for @ng_h1xm_peer_setup_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'{gateway} cannot lend this bot yet: {reason}'**
+  String ng_h1xm_peer_setup_needed(String gateway, String reason);
+
+  /// No description provided for @ng_h1xm_peer_setup_api_server.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on its API server (gateway.platforms.api_server) and restart Hermes there.'**
+  String get ng_h1xm_peer_setup_api_server;
+
+  /// No description provided for @ng_h1xm_peer_setup_run_storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Ensure Hermes can write durable run records on that computer and restart it.'**
+  String get ng_h1xm_peer_setup_run_storage;
+
+  /// No description provided for @ng_h1xm_peer_setup_room_key.
+  ///
+  /// In en, this message translates to:
+  /// **'Ensure Hermes can create its RoomLink grant key on that computer.'**
+  String get ng_h1xm_peer_setup_room_key;
+
+  /// No description provided for @ng_h1xm_peer_setup_approvals.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable manual or smart command approvals (approvals.mode) on that computer.'**
+  String get ng_h1xm_peer_setup_approvals;
+
+  /// No description provided for @ng_h1xm_peer_setup_address.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a reachable HTTPS or loopback gateway.room_link_url on that computer.'**
+  String get ng_h1xm_peer_setup_address;
+
+  /// No description provided for @ng_h1xm_peer_setup_background.
+  ///
+  /// In en, this message translates to:
+  /// **'Run a persistent gateway there (hermes gateway run or service).'**
+  String get ng_h1xm_peer_setup_background;
+
+  /// No description provided for @ng_h1xm_peer_setup_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Hermes on that computer and check again.'**
+  String get ng_h1xm_peer_setup_update;
+
+  /// No description provided for @ng_h1xm_peer_setup_generic.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Hermes there, enable its API server with gateway.room_link_url, and keep approvals on.'**
+  String get ng_h1xm_peer_setup_generic;
+
+  /// No description provided for @ng_h1xm_peer_grant_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorize cross-machine room grant?'**
+  String get ng_h1xm_peer_grant_confirm_title;
+
+  /// No description provided for @ng_h1xm_peer_grant_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint room-scoped RoomLink grants on the selected peer gateways and register them on {home}: {targets}'**
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets);
+
+  /// No description provided for @ng_h1xm_peer_grant_confirm_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Authorize & seat'**
+  String get ng_h1xm_peer_grant_confirm_action;
+
+  /// No description provided for @ng_h1xm_peer_created_unjoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Room created, but {names} did not finish joining yet. Use Rejoin in the room.'**
+  String ng_h1xm_peer_created_unjoined(String names);
+
+  /// No description provided for @ng_h1xm_room_authority_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Authority: {gateway} · epoch {epoch}'**
+  String ng_h1xm_room_authority_line(String gateway, String epoch);
+
+  /// No description provided for @ng_h1xm_peer_badge_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'connected'**
+  String get ng_h1xm_peer_badge_ready;
+
+  /// No description provided for @ng_h1xm_peer_badge_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'not joined'**
+  String get ng_h1xm_peer_badge_missing;
+
+  /// No description provided for @ng_h1xm_peer_badge_reauth.
+  ///
+  /// In en, this message translates to:
+  /// **'access expired'**
+  String get ng_h1xm_peer_badge_reauth;
+
+  /// No description provided for @ng_h1xm_peer_badge_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'offline'**
+  String get ng_h1xm_peer_badge_offline;
+
+  /// No description provided for @ng_h1xm_peer_join_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-machine members'**
+  String get ng_h1xm_peer_join_section;
+
+  /// No description provided for @ng_h1xm_peer_status_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has not joined this room yet.'**
+  String ng_h1xm_peer_status_missing(String name);
+
+  /// No description provided for @ng_h1xm_peer_status_reauth.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s access expired. Select its gateway and confirm to issue a fresh room grant.'**
+  String ng_h1xm_peer_status_reauth(String name);
+
+  /// No description provided for @ng_h1xm_peer_status_offline.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s gateway could not be reached. The next message will try again, or you can re-seat it.'**
+  String ng_h1xm_peer_status_offline(String name);
+
+  /// No description provided for @ng_h1xm_peer_rejoin_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin peer'**
+  String get ng_h1xm_peer_rejoin_action;
+
+  /// No description provided for @ng_h1xm_peer_rejoin_select_gateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Select saved gateway for {name}'**
+  String ng_h1xm_peer_rejoin_select_gateway(String name);
+
+  /// No description provided for @ng_h1xm_peer_rejoin_no_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and sign in to this member’s gateway first, then retry.'**
+  String get ng_h1xm_peer_rejoin_no_saved;
+
+  /// No description provided for @ng_h1xm_peer_rejoin_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not seat {name}: {reason}'**
+  String ng_h1xm_peer_rejoin_failed(String name, String reason);
+
+  /// No description provided for @ng_h1xm_peer_rejoin_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined the room.'**
+  String ng_h1xm_peer_rejoin_success(String name);
+
+  /// No description provided for @ng_h1xm_peer_start_without_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new room without {name}'**
+  String ng_h1xm_peer_start_without_action(String name);
+
+  /// No description provided for @ng_h1xm_peer_start_without_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new room without {name}?'**
+  String ng_h1xm_peer_start_without_confirm_title(String name);
+
+  /// No description provided for @ng_h1xm_peer_start_without_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a new room with the remaining members. The original room is disbanded only after every remaining peer joins and confirms stop and revocation. Earlier messages are not copied.'**
+  String get ng_h1xm_peer_start_without_confirm_body;
+
+  /// No description provided for @ng_h1xm_peer_start_without_confirm_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new room'**
+  String get ng_h1xm_peer_start_without_confirm_button;
+
+  /// No description provided for @ng_h1xm_peer_start_without_kept.
+  ///
+  /// In en, this message translates to:
+  /// **'New room created, but the original room was kept because some members could not finish migrating.'**
+  String get ng_h1xm_peer_start_without_kept;
+
+  /// No description provided for @ng_h1xm_room_authority_lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Room ownership changed'**
+  String get ng_h1xm_room_authority_lost;
+
+  /// No description provided for @ng_h1xm_room_authority_claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Room ownership claimed'**
+  String get ng_h1xm_room_authority_claimed;
+
+  /// No description provided for @ng_h1xm_bots_relay_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-gateway & deliveries'**
+  String get ng_h1xm_bots_relay_action;
+
+  /// No description provided for @ng_h1xm_relay_sheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-gateway & deliveries'**
+  String get ng_h1xm_relay_sheet_title;
+
+  /// No description provided for @ng_h1xm_waits_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on teammates'**
+  String get ng_h1xm_waits_title;
+
+  /// No description provided for @ng_h1xm_waits_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No unsettled teammate deliveries.'**
+  String get ng_h1xm_waits_empty;
+
+  /// No description provided for @ng_h1xm_waits_queued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get ng_h1xm_waits_queued;
+
+  /// No description provided for @ng_h1xm_waits_claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get ng_h1xm_waits_claimed;
+
+  /// No description provided for @ng_h1xm_waits_working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on it'**
+  String get ng_h1xm_waits_working;
+
+  /// No description provided for @ng_h1xm_waits_approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on you — approve or deny'**
+  String get ng_h1xm_waits_approval;
+
+  /// No description provided for @ng_h1xm_waits_clarify.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on you — answer its question'**
+  String get ng_h1xm_waits_clarify;
+
+  /// No description provided for @ng_h1xm_waits_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {reason}'**
+  String ng_h1xm_waits_failed(String reason);
+
+  /// No description provided for @ng_h1xm_waits_unknown_outcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome unknown'**
+  String get ng_h1xm_waits_unknown_outcome;
+
+  /// No description provided for @ng_h1xm_waits_never_resent.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here is ever resent automatically. An unknown outcome means the teammate may already have acted — open its chat before asking again.'**
+  String get ng_h1xm_waits_never_resent;
+
+  /// No description provided for @ng_h1xm_waits_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh — showing the last known state.'**
+  String get ng_h1xm_waits_stale;
+
+  /// No description provided for @ng_h1xm_waits_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get ng_h1xm_waits_open;
+
+  /// No description provided for @ng_h1xm_waits_dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get ng_h1xm_waits_dismiss;
+
+  /// No description provided for @ng_h1xm_waits_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway does not expose teammate delivery status.'**
+  String get ng_h1xm_waits_unsupported;
+
+  /// No description provided for @ng_h1xm_dm_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-gateway bot DM'**
+  String get ng_h1xm_dm_section;
+
+  /// No description provided for @ng_h1xm_dm_target_bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Target bot'**
+  String get ng_h1xm_dm_target_bot;
+
+  /// No description provided for @ng_h1xm_dm_message_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get ng_h1xm_dm_message_label;
+
+  /// No description provided for @ng_h1xm_dm_message_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a direct message from @{sender} to a bot on the selected peer gateway'**
+  String ng_h1xm_dm_message_hint(String sender);
+
+  /// No description provided for @ng_h1xm_dm_send_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Send cross-gateway DM'**
+  String get ng_h1xm_dm_send_action;
+
+  /// No description provided for @ng_h1xm_dm_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Send cross-gateway bot DM?'**
+  String get ng_h1xm_dm_confirm_title;
+
+  /// No description provided for @ng_h1xm_dm_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliver this message from @{sender} ({home}) to @{target} on {peer}?'**
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  );
+
+  /// No description provided for @ng_h1xm_dm_settled.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered to @{target}: {reply}'**
+  String ng_h1xm_dm_settled(String target, String reply);
+
+  /// No description provided for @ng_h1xm_dm_in_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Admitted on @{target} ({status}). Check its chat for the reply.'**
+  String ng_h1xm_dm_in_progress(String target, String status);
+
+  /// No description provided for @ng_h1xm_dm_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery to @{target} failed: {reason}'**
+  String ng_h1xm_dm_failed(String target, String reason);
+
+  /// No description provided for @ng_h1xm_dm_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery outcome to @{target} is unknown. Do not resend automatically — check the target bot’s chat first.'**
+  String ng_h1xm_dm_unknown(String target);
+
+  /// No description provided for @ng_h1xm_relay_ops_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Peer roster & outbox relay'**
+  String get ng_h1xm_relay_ops_section;
+
+  /// No description provided for @ng_h1xm_relay_sync_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync peer rosters'**
+  String get ng_h1xm_relay_sync_action;
+
+  /// No description provided for @ng_h1xm_relay_sync_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync agent rosters across gateways?'**
+  String get ng_h1xm_relay_sync_confirm_title;
+
+  /// No description provided for @ng_h1xm_relay_sync_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Share agent handles and titles between {home} and {peer} so bots can address each other across gateways?'**
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer);
+
+  /// No description provided for @ng_h1xm_relay_sync_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {homeCount} local and {peerCount} peer agents.'**
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount);
+
+  /// No description provided for @ng_h1xm_relay_drain_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay pending outbox'**
+  String get ng_h1xm_relay_drain_action;
+
+  /// No description provided for @ng_h1xm_relay_outbox_pending_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbox mail pending'**
+  String get ng_h1xm_relay_outbox_pending_badge;
+
+  /// No description provided for @ng_h1xm_relay_drain_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending cross-gateway envelopes in outbox.'**
+  String get ng_h1xm_relay_drain_empty;
+
+  /// No description provided for @ng_h1xm_relay_drain_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed {count} outbox envelopes.'**
+  String ng_h1xm_relay_drain_summary(String count);
+
+  /// No description provided for @ng_h1xm_relay_no_peers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another signed-in gateway connection to use cross-gateway rooms and bot relay.'**
+  String get ng_h1xm_relay_no_peers;
 }
 
 class _AppLocalizationsDelegate
