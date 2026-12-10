@@ -18557,4 +18557,92 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       'No se pueden guardar valores de credenciales ocultos. Sustitúyelos por el secreto real o por una referencia de variable de entorno.';
+
+  @override
+  String get ng_h1ad_skill_new => 'Nueva habilidad';
+
+  @override
+  String get ng_h1ad_skill_create_title => 'Nueva habilidad';
+
+  @override
+  String get ng_h1ad_skill_create_hint =>
+      'Crea un archivo SKILL.md local para este perfil.';
+
+  @override
+  String get ng_h1ad_skill_name_label => 'Nombre';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'Categoría (opcional)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => 'Descripción';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      'Frase breve de activación (límite predeterminado de 60 caracteres en el índice, hasta 1024 caracteres).';
+
+  @override
+  String get ng_h1ad_skill_body_label => 'Instrucciones (cuerpo de SKILL.md)';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'Crear habilidad';
+
+  @override
+  String get ng_h1ad_skill_creating => 'Creando...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '¿Descartar la nueva habilidad?';
+
+  @override
+  String get ng_h1ad_skill_discard_body =>
+      'No se ha creado tu borrador de habilidad.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required =>
+      'El nombre de la habilidad es obligatorio.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'El nombre de la habilidad debe tener como máximo $max caracteres.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      'Usa letras minúsculas, números, guiones, puntos y guiones bajos, empezando por una letra o un número.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'La categoría debe tener como máximo $max caracteres.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'La categoría debe ser un único nombre con letras minúsculas, números, guiones, puntos y guiones bajos.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required =>
+      'La descripción es obligatoria.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return 'La descripción debe tener como máximo $max caracteres.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required =>
+      'Las instrucciones de la habilidad son obligatorias.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'El contenido de SKILL.md supera los $max caracteres.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => 'No se creó la habilidad.';
 }

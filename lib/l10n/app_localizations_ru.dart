@@ -18510,4 +18510,89 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       'Нельзя сохранить скрытые учётные данные. Замените их реальным секретом или ссылкой на переменную окружения.';
+
+  @override
+  String get ng_h1ad_skill_new => 'Новый навык';
+
+  @override
+  String get ng_h1ad_skill_create_title => 'Новый навык';
+
+  @override
+  String get ng_h1ad_skill_create_hint =>
+      'Создаёт локальный файл SKILL.md для этого профиля.';
+
+  @override
+  String get ng_h1ad_skill_name_label => 'Имя';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'Категория (необязательно)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => 'Описание';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      'Короткая фраза-триггер (лимит индекса по умолчанию 60 символов, максимум 1024 символа).';
+
+  @override
+  String get ng_h1ad_skill_body_label => 'Инструкции (содержимое SKILL.md)';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'Создать навык';
+
+  @override
+  String get ng_h1ad_skill_creating => 'Создание...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => 'Отменить создание навыка?';
+
+  @override
+  String get ng_h1ad_skill_discard_body => 'Черновик навыка ещё не создан.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => 'Укажите имя навыка.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'Имя навыка не должно превышать $max символов.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      'Используйте строчные латинские буквы, цифры, дефисы, точки и подчёркивания; имя должно начинаться с буквы или цифры.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'Категория не должна превышать $max символов.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'Категория должна быть одним именем из строчных букв, цифр, дефисов, точек и подчёркиваний.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => 'Укажите описание.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return 'Описание не должно превышать $max символов.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required =>
+      'Введите инструкции для навыка.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'Содержимое SKILL.md превышает $max символов.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => 'Навык не был создан.';
 }

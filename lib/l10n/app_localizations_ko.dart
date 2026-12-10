@@ -17762,4 +17762,87 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       '가려진 자격 증명 값은 저장할 수 없습니다. 실제 시크릿이나 환경 변수 참조로 교체하세요.';
+
+  @override
+  String get ng_h1ad_skill_new => '새 스킬';
+
+  @override
+  String get ng_h1ad_skill_create_title => '새 스킬';
+
+  @override
+  String get ng_h1ad_skill_create_hint => '이 프로필에 로컬 SKILL.md를 생성합니다.';
+
+  @override
+  String get ng_h1ad_skill_name_label => '이름';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => '카테고리(선택 사항)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => '설명';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      '짧은 트리거 문장(기본 인덱스 한도 60자, 최대 1024자).';
+
+  @override
+  String get ng_h1ad_skill_body_label => '지침(SKILL.md 본문)';
+
+  @override
+  String get ng_h1ad_skill_create_button => '스킬 생성';
+
+  @override
+  String get ng_h1ad_skill_creating => '생성 중...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '새 스킬을 버릴까요?';
+
+  @override
+  String get ng_h1ad_skill_discard_body => '작성 중인 스킬이 아직 생성되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => '스킬 이름은 필수입니다.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return '스킬 이름은 최대 $max자까지 입력할 수 있습니다.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      '소문자, 숫자, 하이픈, 마침표, 밑줄만 사용하고 문자나 숫자로 시작하세요.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return '카테고리는 최대 $max자까지 입력할 수 있습니다.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      '카테고리는 소문자, 숫자, 하이픈, 마침표, 밑줄로 이루어진 단일 이름이어야 합니다.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => '설명은 필수입니다.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return '설명은 최대 $max자까지 입력할 수 있습니다.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => '스킬 지침은 필수입니다.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md 내용이 $max자를 초과했습니다.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => '스킬을 생성하지 못했습니다.';
 }

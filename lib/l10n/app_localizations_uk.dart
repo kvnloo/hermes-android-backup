@@ -18499,4 +18499,89 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       'Неможливо зберегти приховані облікові дані. Замініть їх реальним секретом або посиланням на змінну середовища.';
+
+  @override
+  String get ng_h1ad_skill_new => 'Нова навичка';
+
+  @override
+  String get ng_h1ad_skill_create_title => 'Нова навичка';
+
+  @override
+  String get ng_h1ad_skill_create_hint =>
+      'Створює локальний файл SKILL.md для цього профілю.';
+
+  @override
+  String get ng_h1ad_skill_name_label => 'Назва';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'Категорія (необов\'язково)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => 'Опис';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      'Коротке речення-тригер (типовий ліміт індексу 60 символів, максимум 1024 символи).';
+
+  @override
+  String get ng_h1ad_skill_body_label => 'Інструкції (тіло SKILL.md)';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'Створити навичку';
+
+  @override
+  String get ng_h1ad_skill_creating => 'Створення...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => 'Відхилити нову навичку?';
+
+  @override
+  String get ng_h1ad_skill_discard_body => 'Чернетку навички не створено.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => 'Назва навички обов\'язкова.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'Назва навички має містити не більше $max символів.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      'Використовуйте малі латинські літери, цифри, дефіси, крапки й підкреслення, починаючи з літери або цифри.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'Категорія має містити не більше $max символів.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'Категорія має бути однією назвою з малих літер, цифр, дефісів, крапок і підкреслень.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => 'Опис обов\'язковий.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return 'Опис має містити не більше $max символів.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required =>
+      'Інструкції навички обов\'язкові.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'Вміст SKILL.md перевищує $max символів.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => 'Навичку не створено.';
 }

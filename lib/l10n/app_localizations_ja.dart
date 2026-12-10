@@ -17760,4 +17760,87 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       '伏せ字化された認証情報は保存できません。実際のシークレットまたは環境変数参照に置き換えてください。';
+
+  @override
+  String get ng_h1ad_skill_new => '新しいスキル';
+
+  @override
+  String get ng_h1ad_skill_create_title => '新しいスキル';
+
+  @override
+  String get ng_h1ad_skill_create_hint => 'このプロファイル用にローカルの SKILL.md を作成します。';
+
+  @override
+  String get ng_h1ad_skill_name_label => '名前';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'カテゴリ（任意）';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => '説明';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      '短いトリガー文（既定のインデックス上限は 60 文字、最大 1024 文字）。';
+
+  @override
+  String get ng_h1ad_skill_body_label => '手順（SKILL.md 本文）';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'スキルを作成';
+
+  @override
+  String get ng_h1ad_skill_creating => '作成中...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '新しいスキルを破棄しますか？';
+
+  @override
+  String get ng_h1ad_skill_discard_body => '作成中のスキルは保存されていません。';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => 'スキル名は必須です。';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'スキル名は $max 文字以内にしてください。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      '英小文字・数字・ハイフン・ドット・アンダースコアのみを使用し、先頭は英小文字または数字にしてください。';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'カテゴリは $max 文字以内にしてください。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'カテゴリは英小文字・数字・ハイフン・ドット・アンダースコアのみの単一の名前で指定してください。';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => '説明は必須です。';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return '説明は $max 文字以内にしてください。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => 'スキルの手順は必須です。';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md の内容が $max 文字を超えています。';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => 'スキルを作成できませんでした。';
 }

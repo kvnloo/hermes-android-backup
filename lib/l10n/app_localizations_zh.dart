@@ -17398,6 +17398,89 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       '无法保存脱敏的凭据值。请将其替换为真实密钥或环境变量引用。';
+
+  @override
+  String get ng_h1ad_skill_new => '新建技能';
+
+  @override
+  String get ng_h1ad_skill_create_title => '新建技能';
+
+  @override
+  String get ng_h1ad_skill_create_hint => '为此配置文件创建本地 SKILL.md。';
+
+  @override
+  String get ng_h1ad_skill_name_label => '名称';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => '分类（可选）';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => '描述';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      '简短的触发说明（默认索引限制 60 个字符，最多 1024 个字符）。';
+
+  @override
+  String get ng_h1ad_skill_body_label => '说明（SKILL.md 正文）';
+
+  @override
+  String get ng_h1ad_skill_create_button => '创建技能';
+
+  @override
+  String get ng_h1ad_skill_creating => '正在创建...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '放弃新建技能？';
+
+  @override
+  String get ng_h1ad_skill_discard_body => '你的技能草稿尚未创建。';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => '请输入技能名称。';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return '技能名称最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      '请使用小写字母、数字、连字符、点号和下划线，并以字母或数字开头。';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return '分类最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      '分类必须是由小写字母、数字、连字符、点号和下划线组成的单个名称。';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => '请输入描述。';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return '描述最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => '请输入技能说明。';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md 内容超过 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => '未能创建技能。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34794,6 +34877,89 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       '无法保存脱敏的凭据值。请将其替换为真实密钥或环境变量引用。';
+
+  @override
+  String get ng_h1ad_skill_new => '新建技能';
+
+  @override
+  String get ng_h1ad_skill_create_title => '新建技能';
+
+  @override
+  String get ng_h1ad_skill_create_hint => '为此配置文件创建本地 SKILL.md。';
+
+  @override
+  String get ng_h1ad_skill_name_label => '名称';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => '分类（可选）';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => '描述';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      '简短的触发说明（默认索引限制 60 个字符，最多 1024 个字符）。';
+
+  @override
+  String get ng_h1ad_skill_body_label => '说明（SKILL.md 正文）';
+
+  @override
+  String get ng_h1ad_skill_create_button => '创建技能';
+
+  @override
+  String get ng_h1ad_skill_creating => '正在创建...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '放弃新建技能？';
+
+  @override
+  String get ng_h1ad_skill_discard_body => '你的技能草稿尚未创建。';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => '请输入技能名称。';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return '技能名称最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      '请使用小写字母、数字、连字符、点号和下划线，并以字母或数字开头。';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return '分类最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      '分类必须是由小写字母、数字、连字符、点号和下划线组成的单个名称。';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => '请输入描述。';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return '描述最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => '请输入技能说明。';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md 内容超过 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => '未能创建技能。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -52199,4 +52365,87 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       '無法儲存已遮罩的憑證值。請替換為真實金鑰或環境變數參照。';
+
+  @override
+  String get ng_h1ad_skill_new => '新增技能';
+
+  @override
+  String get ng_h1ad_skill_create_title => '新增技能';
+
+  @override
+  String get ng_h1ad_skill_create_hint => '為此設定檔建立本機 SKILL.md。';
+
+  @override
+  String get ng_h1ad_skill_name_label => '名稱';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => '分類（選填）';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => '描述';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      '簡短的觸發說明（預設索引上限 60 個字元，最多 1024 個字元）。';
+
+  @override
+  String get ng_h1ad_skill_body_label => '指示（SKILL.md 內容）';
+
+  @override
+  String get ng_h1ad_skill_create_button => '建立技能';
+
+  @override
+  String get ng_h1ad_skill_creating => '正在建立...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '捨棄新技能？';
+
+  @override
+  String get ng_h1ad_skill_discard_body => '你的技能草稿尚未建立。';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => '必須填寫技能名稱。';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return '技能名稱最多 $max 個字元。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      '請使用小寫字母、數字、連字號、點號和底線，並以字母或數字開頭。';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return '分類最多 $max 個字元。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      '分類必須是由小寫字母、數字、連字號、點號和底線組成的單一名稱。';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => '必須填寫描述。';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return '描述最多 $max 個字元。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => '必須填寫技能指示。';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md 內容超過 $max 個字元。';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => '無法建立技能。';
 }

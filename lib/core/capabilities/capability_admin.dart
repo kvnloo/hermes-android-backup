@@ -81,6 +81,16 @@ enum CapabilityFailure {
   theSkillPreviewWasNotReturned,
   theMcpConfigWasNotSaved,
   redactedMcpCredentials,
+  skillNameRequired,
+  skillNameTooLong,
+  skillNameInvalid,
+  skillCategoryTooLong,
+  skillCategoryInvalid,
+  skillDescriptionRequired,
+  skillDescriptionTooLong,
+  skillBodyRequired,
+  skillContentTooLong,
+  theSkillWasNotCreated,
 }
 
 String _failureEnglish(
@@ -163,6 +173,22 @@ String _failureEnglish(
     'The MCP configuration was not saved.',
   CapabilityFailure.redactedMcpCredentials =>
     'Cannot save redacted credential values. Replace them with the real secret or an environment variable reference.',
+  CapabilityFailure.skillNameRequired => 'Skill name is required.',
+  CapabilityFailure.skillNameTooLong =>
+    'Skill name must be at most $skillMaxNameLength characters.',
+  CapabilityFailure.skillNameInvalid =>
+    'Use lowercase letters, numbers, hyphens, dots and underscores, starting with a letter or number.',
+  CapabilityFailure.skillCategoryTooLong =>
+    'Category must be at most $skillMaxNameLength characters.',
+  CapabilityFailure.skillCategoryInvalid =>
+    'Category must be a single name using lowercase letters, numbers, hyphens, dots and underscores.',
+  CapabilityFailure.skillDescriptionRequired => 'Description is required.',
+  CapabilityFailure.skillDescriptionTooLong =>
+    'Description must be at most $skillMaxDescriptionLength characters.',
+  CapabilityFailure.skillBodyRequired => 'Skill instructions are required.',
+  CapabilityFailure.skillContentTooLong =>
+    'SKILL.md content exceeds $skillMaxContentChars characters.',
+  CapabilityFailure.theSkillWasNotCreated => 'The skill was not created.',
 };
 
 class CapabilityException implements Exception {
@@ -278,6 +304,131 @@ class SkillRecord {
   final String provenance;
 
   bool get editable => skillIsEditable(provenance);
+}
+
+/// Skill authoring limits mirrored from `tools/skill_manager_tool.py:106-110`
+/// and `agent/skill_utils.py:846`.
+const int skillMaxNameLength = 64;
+const int skillMaxDescriptionLength = 1024;
+const int skillDefaultDescriptionBudget = 60;
+const int skillMaxContentChars = 100000;
+final RegExp validSkillNamePattern = RegExp(r'^[a-z0-9][a-z0-9._-]*$');
+
+/// Result from `POST /api/skills` (`hermes_cli/web_routers/skills.py:480-492`,
+/// `tools/skill_manager_tool.py:501-509`).
+class SkillCreateResult {
+  const SkillCreateResult({
+    required this.name,
+    required this.path,
+    this.message = '',
+    this.category,
+  });
+
+  final String name;
+  final String path;
+  final String message;
+  final String? category;
+}
+
+enum SkillFormField { name, category, description, body, general }
+
+/// Validates a skill name using the exact rules in
+/// `tools/skill_manager_tool.py:106,110,118-129`.
+CapabilityFailure? validateSkillName(String raw) {
+  final value = raw.trim();
+  if (value.isEmpty) return CapabilityFailure.skillNameRequired;
+  if (value.length > skillMaxNameLength) {
+    return CapabilityFailure.skillNameTooLong;
+  }
+  if (!validSkillNamePattern.hasMatch(value)) {
+    return CapabilityFailure.skillNameInvalid;
+  }
+  return null;
+}
+
+/// Validates an optional skill category using the exact rules in
+/// `tools/skill_manager_tool.py:131-141`.
+CapabilityFailure? validateSkillCategory(String? raw) {
+  final value = raw?.trim() ?? '';
+  if (value.isEmpty) return null;
+  if (value.contains('/') || value.contains(r'\')) {
+    return CapabilityFailure.skillCategoryInvalid;
+  }
+  if (value.length > skillMaxNameLength) {
+    return CapabilityFailure.skillCategoryTooLong;
+  }
+  if (!validSkillNamePattern.hasMatch(value)) {
+    return CapabilityFailure.skillCategoryInvalid;
+  }
+  return null;
+}
+
+/// Normalises a single-line frontmatter description and validates it against
+/// `tools/skill_manager_tool.py:107,160-165`.
+CapabilityFailure? validateSkillDescription(String raw) {
+  final normalized = _normalizeSkillDescription(raw);
+  if (normalized.isEmpty) return CapabilityFailure.skillDescriptionRequired;
+  if (normalized.length > skillMaxDescriptionLength) {
+    return CapabilityFailure.skillDescriptionTooLong;
+  }
+  return null;
+}
+
+/// Validates the markdown body and total `SKILL.md` size against
+/// `tools/skill_manager_tool.py:108,166-168,186-192`.
+CapabilityFailure? validateSkillBody(
+  String rawBody, {
+  required String builtContent,
+}) {
+  if (rawBody.trim().isEmpty) return CapabilityFailure.skillBodyRequired;
+  if (builtContent.length > skillMaxContentChars) {
+    return CapabilityFailure.skillContentTooLong;
+  }
+  return null;
+}
+
+String _normalizeSkillDescription(String raw) =>
+    raw.replaceAll(RegExp(r'\s*\r?\n\s*'), ' ').trim();
+
+/// Builds a valid `SKILL.md` document (YAML frontmatter + markdown body) for
+/// `POST /api/skills` (`tools/skill_manager_tool.py:144-168`).
+///
+/// Description is JSON-quoted (valid YAML scalar syntax) so colons, quotes and
+/// `#` characters cannot break frontmatter parsing.
+String buildSkillMarkdown({
+  required String name,
+  required String description,
+  required String body,
+}) {
+  final cleanName = name.trim();
+  final cleanDescription = _normalizeSkillDescription(description);
+  final cleanBody = body.trim();
+  return '---\n'
+      'name: $cleanName\n'
+      'description: ${jsonEncode(cleanDescription)}\n'
+      '---\n'
+      '\n'
+      '$cleanBody\n';
+}
+
+/// Maps a server refusal message from `POST /api/skills`
+/// (`tools/skill_manager_tool.py:118-192,471-498`) to the matching form field.
+SkillFormField classifySkillServerError(String message) {
+  final lower = message.toLowerCase();
+  if (lower.contains('category')) return SkillFormField.category;
+  if (lower.contains('description')) return SkillFormField.description;
+  if (lower.contains('skill name') ||
+      lower.contains('already exists') ||
+      lower.contains('cannot create skill') ||
+      lower.contains("'name' field")) {
+    return SkillFormField.name;
+  }
+  if (lower.contains('skill.md') ||
+      lower.contains('frontmatter') ||
+      lower.contains('content')) {
+    return SkillFormField.body;
+  }
+  return SkillFormField.general;
 }
 
 class SkillScan {
@@ -1425,6 +1576,58 @@ class CapabilityAdmin {
         'name': _name(name, CapabilityFailure.chooseASkill),
         'locked': locked,
       },
+    );
+  }
+
+  /// Creates a new local skill via `POST /api/skills`
+  /// (`hermes_cli/web_routers/skills.py:480-492`, request model `SkillCreate`
+  /// in `hermes_cli/web_models.py:559-563`).
+  ///
+  /// Enforces the backend's name, category, description and size rules on the
+  /// device before sending (`tools/skill_manager_tool.py:106-192`).
+  Future<SkillCreateResult> createSkill({
+    required String name,
+    required String description,
+    required String body,
+    String? category,
+  }) async {
+    final nameErr = validateSkillName(name);
+    if (nameErr != null) throw CapabilityException.reason(nameErr);
+    final categoryErr = validateSkillCategory(category);
+    if (categoryErr != null) throw CapabilityException.reason(categoryErr);
+    final descErr = validateSkillDescription(description);
+    if (descErr != null) throw CapabilityException.reason(descErr);
+
+    final cleanName = name.trim();
+    final cleanCategory = _clean(category);
+    final content = buildSkillMarkdown(
+      name: cleanName,
+      description: description,
+      body: body,
+    );
+    final bodyErr = validateSkillBody(body, builtContent: content);
+    if (bodyErr != null) throw CapabilityException.reason(bodyErr);
+
+    final decoded = await _send(
+      'POST',
+      'skills',
+      body: {'name': cleanName, 'content': content, 'category': ?cleanCategory},
+    );
+    if (decoded is Map && decoded['success'] == false) {
+      final err = decoded['error'] ?? decoded['detail'];
+      if (err is String && err.trim().isNotEmpty) {
+        throw CapabilityException(redactLogText(err.trim()));
+      }
+      throw const CapabilityException.reason(
+        CapabilityFailure.theSkillWasNotCreated,
+      );
+    }
+    final map = decoded is Map ? decoded : const {};
+    return SkillCreateResult(
+      name: cleanName,
+      path: _clean(map['path']?.toString()) ?? cleanName,
+      message: '${map['message'] ?? ''}',
+      category: _clean(map['category']?.toString()) ?? cleanCategory,
     );
   }
 

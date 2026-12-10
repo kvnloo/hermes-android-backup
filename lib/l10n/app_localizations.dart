@@ -29925,6 +29925,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cannot save redacted credential values. Replace them with the real secret or an environment variable reference.'**
   String get ng_h1ad_mcp_error_redacted_credentials;
+
+  /// No description provided for @ng_h1ad_skill_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New skill'**
+  String get ng_h1ad_skill_new;
+
+  /// No description provided for @ng_h1ad_skill_create_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New skill'**
+  String get ng_h1ad_skill_create_title;
+
+  /// No description provided for @ng_h1ad_skill_create_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a local SKILL.md for this profile.'**
+  String get ng_h1ad_skill_create_hint;
+
+  /// No description provided for @ng_h1ad_skill_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get ng_h1ad_skill_name_label;
+
+  /// No description provided for @ng_h1ad_skill_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'my-skill'**
+  String get ng_h1ad_skill_name_hint;
+
+  /// No description provided for @ng_h1ad_skill_category_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Category (optional)'**
+  String get ng_h1ad_skill_category_label;
+
+  /// No description provided for @ng_h1ad_skill_category_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'devops'**
+  String get ng_h1ad_skill_category_hint;
+
+  /// No description provided for @ng_h1ad_skill_description_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get ng_h1ad_skill_description_label;
+
+  /// No description provided for @ng_h1ad_skill_description_helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Short trigger sentence (60-character default index budget, up to 1024 characters).'**
+  String get ng_h1ad_skill_description_helper;
+
+  /// No description provided for @ng_h1ad_skill_body_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions (SKILL.md body)'**
+  String get ng_h1ad_skill_body_label;
+
+  /// No description provided for @ng_h1ad_skill_create_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create skill'**
+  String get ng_h1ad_skill_create_button;
+
+  /// No description provided for @ng_h1ad_skill_creating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating...'**
+  String get ng_h1ad_skill_creating;
+
+  /// No description provided for @ng_h1ad_skill_discard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard new skill?'**
+  String get ng_h1ad_skill_discard_title;
+
+  /// No description provided for @ng_h1ad_skill_discard_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your draft skill has not been created.'**
+  String get ng_h1ad_skill_discard_body;
+
+  /// No description provided for @ng_h1ad_skill_err_name_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill name is required.'**
+  String get ng_h1ad_skill_err_name_required;
+
+  /// No description provided for @ng_h1ad_skill_err_name_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill name must be at most {max} characters.'**
+  String ng_h1ad_skill_err_name_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_err_name_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use lowercase letters, numbers, hyphens, dots and underscores, starting with a letter or number.'**
+  String get ng_h1ad_skill_err_name_invalid;
+
+  /// No description provided for @ng_h1ad_skill_err_category_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Category must be at most {max} characters.'**
+  String ng_h1ad_skill_err_category_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_err_category_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Category must be a single name using lowercase letters, numbers, hyphens, dots and underscores.'**
+  String get ng_h1ad_skill_err_category_invalid;
+
+  /// No description provided for @ng_h1ad_skill_err_description_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Description is required.'**
+  String get ng_h1ad_skill_err_description_required;
+
+  /// No description provided for @ng_h1ad_skill_err_description_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Description must be at most {max} characters.'**
+  String ng_h1ad_skill_err_description_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_err_body_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill instructions are required.'**
+  String get ng_h1ad_skill_err_body_required;
+
+  /// No description provided for @ng_h1ad_skill_err_content_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'SKILL.md content exceeds {max} characters.'**
+  String ng_h1ad_skill_err_content_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_error_not_created.
+  ///
+  /// In en, this message translates to:
+  /// **'The skill was not created.'**
+  String get ng_h1ad_skill_error_not_created;
 }
 
 class _AppLocalizationsDelegate

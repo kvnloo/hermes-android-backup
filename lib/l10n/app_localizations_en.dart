@@ -18285,4 +18285,91 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       'Cannot save redacted credential values. Replace them with the real secret or an environment variable reference.';
+
+  @override
+  String get ng_h1ad_skill_new => 'New skill';
+
+  @override
+  String get ng_h1ad_skill_create_title => 'New skill';
+
+  @override
+  String get ng_h1ad_skill_create_hint =>
+      'Creates a local SKILL.md for this profile.';
+
+  @override
+  String get ng_h1ad_skill_name_label => 'Name';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'Category (optional)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => 'Description';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      'Short trigger sentence (60-character default index budget, up to 1024 characters).';
+
+  @override
+  String get ng_h1ad_skill_body_label => 'Instructions (SKILL.md body)';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'Create skill';
+
+  @override
+  String get ng_h1ad_skill_creating => 'Creating...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => 'Discard new skill?';
+
+  @override
+  String get ng_h1ad_skill_discard_body =>
+      'Your draft skill has not been created.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => 'Skill name is required.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'Skill name must be at most $max characters.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      'Use lowercase letters, numbers, hyphens, dots and underscores, starting with a letter or number.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'Category must be at most $max characters.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'Category must be a single name using lowercase letters, numbers, hyphens, dots and underscores.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required =>
+      'Description is required.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return 'Description must be at most $max characters.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required =>
+      'Skill instructions are required.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md content exceeds $max characters.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => 'The skill was not created.';
 }

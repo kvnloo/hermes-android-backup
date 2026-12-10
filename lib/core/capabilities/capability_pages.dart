@@ -133,6 +133,7 @@ class _SkillsTabState extends State<_SkillsTab> {
   bool _searchSupported = true;
   bool _previewSupported = true;
   bool _updatesSupported = true;
+  bool _createSupported = true;
   String? _error;
   bool _loading = true;
 
@@ -288,6 +289,22 @@ class _SkillsTabState extends State<_SkillsTab> {
         _searching = false;
         _error = _capabilityError(context, error);
       });
+    }
+  }
+
+  Future<void> _createSkill() async {
+    final outcome = await Navigator.of(context).push<_SkillCreateOutcome>(
+      MaterialPageRoute<_SkillCreateOutcome>(
+        builder: (context) => _CreateSkillPage(admin: widget.admin),
+      ),
+    );
+    if (!mounted || outcome == null) return;
+    if (outcome == _SkillCreateOutcome.unsupported) {
+      setState(() => _createSupported = false);
+      return;
+    }
+    if (outcome == _SkillCreateOutcome.created) {
+      await _load();
     }
   }
 
@@ -736,6 +753,12 @@ class _SkillsTabState extends State<_SkillsTab> {
         Wrap(
           spacing: 8,
           children: [
+            if (_createSupported)
+              TextButton(
+                key: const Key('skill-create-open'),
+                onPressed: _createSkill,
+                child: Text(l10n.ng_h1ad_skill_new),
+              ),
             TextButton(
               key: const Key('hub-install'),
               onPressed: () => _install(force: false),
@@ -840,6 +863,370 @@ class _SkillsTabState extends State<_SkillsTab> {
 }
 
 enum _SkillPreviewOutcome { close, install, unsupported }
+
+enum _SkillCreateOutcome { created, cancelled, unsupported }
+
+class _CreateSkillPage extends StatefulWidget {
+  const _CreateSkillPage({required this.admin});
+
+  final CapabilityAdmin admin;
+
+  @override
+  State<_CreateSkillPage> createState() => _CreateSkillPageState();
+}
+
+class _CreateSkillPageState extends State<_CreateSkillPage> {
+  final _name = TextEditingController();
+  final _category = TextEditingController();
+  final _description = TextEditingController();
+  final _body = TextEditingController();
+
+  String? _nameError;
+  String? _categoryError;
+  String? _descriptionError;
+  String? _bodyError;
+  String? _generalError;
+  bool _creating = false;
+
+  bool get _dirty =>
+      _name.text.isNotEmpty ||
+      _category.text.isNotEmpty ||
+      _description.text.isNotEmpty ||
+      _body.text.isNotEmpty;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _category.dispose();
+    _description.dispose();
+    _body.dispose();
+    super.dispose();
+  }
+
+  String _failureMessage(BuildContext context, CapabilityFailure reason) =>
+      _capabilityError(context, CapabilityException.reason(reason));
+
+  Future<void> _submit() async {
+    if (_creating) return;
+    final nameFailure = validateSkillName(_name.text);
+    final categoryFailure = validateSkillCategory(_category.text);
+    final descFailure = validateSkillDescription(_description.text);
+    final builtContent = buildSkillMarkdown(
+      name: _name.text,
+      description: _description.text,
+      body: _body.text,
+    );
+    final bodyFailure = validateSkillBody(
+      _body.text,
+      builtContent: builtContent,
+    );
+
+    if (nameFailure != null ||
+        categoryFailure != null ||
+        descFailure != null ||
+        bodyFailure != null) {
+      setState(() {
+        _nameError = nameFailure == null
+            ? null
+            : _failureMessage(context, nameFailure);
+        _categoryError = categoryFailure == null
+            ? null
+            : _failureMessage(context, categoryFailure);
+        _descriptionError = descFailure == null
+            ? null
+            : _failureMessage(context, descFailure);
+        _bodyError = bodyFailure == null
+            ? null
+            : _failureMessage(context, bodyFailure);
+        _generalError = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _creating = true;
+      _nameError = null;
+      _categoryError = null;
+      _descriptionError = null;
+      _bodyError = null;
+      _generalError = null;
+    });
+
+    try {
+      await widget.admin.createSkill(
+        name: _name.text,
+        category: _category.text,
+        description: _description.text,
+        body: _body.text,
+      );
+      if (!mounted) return;
+      Navigator.pop(context, _SkillCreateOutcome.created);
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        Navigator.pop(context, _SkillCreateOutcome.unsupported);
+        return;
+      }
+      final message = _capabilityError(context, error);
+      final target = classifySkillServerError(message);
+      setState(() {
+        _creating = false;
+        _nameError = target == SkillFormField.name ? message : null;
+        _categoryError = target == SkillFormField.category ? message : null;
+        _descriptionError = target == SkillFormField.description
+            ? message
+            : null;
+        _bodyError = target == SkillFormField.body ? message : null;
+        _generalError = target == SkillFormField.general ? message : null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _creating = false;
+        _generalError = _capabilityError(context, error);
+      });
+    }
+  }
+
+  Future<void> _handleCancel() async {
+    if (_creating) return;
+    if (!_dirty) {
+      Navigator.pop(context, _SkillCreateOutcome.cancelled);
+      return;
+    }
+    await _confirmDiscard();
+  }
+
+  Future<void> _confirmDiscard() async {
+    final l10n = context.sharedL10n;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.ng_h1ad_skill_discard_title),
+        content: SingleChildScrollView(
+          child: Text(l10n.ng_h1ad_skill_discard_body),
+        ),
+        actions: [
+          TextButton(
+            key: const Key('skill-create-keep-editing'),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.ng_h1ad_mcp_config_keep_editing),
+          ),
+          TextButton(
+            key: const Key('skill-create-confirm-discard'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.ng_h1ad_mcp_config_discard),
+          ),
+        ],
+      ),
+    );
+    if (discard == true && mounted) {
+      Navigator.pop(context, _SkillCreateOutcome.cancelled);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    return PopScope(
+      canPop: !_dirty || _creating,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_creating) {
+          _confirmDiscard();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: c.background,
+        resizeToAvoidBottomInset: true,
+        appBar: AppBar(
+          title: Text(
+            l10n.ng_h1ad_skill_create_title,
+            overflow: TextOverflow.ellipsis,
+          ),
+          leading: IconButton(
+            key: const Key('skill-create-back'),
+            icon: const Icon(Icons.arrow_back),
+            onPressed: _creating ? null : _handleCancel,
+          ),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.ng_h1ad_skill_create_hint,
+                            style: NgType.bodySmall.copyWith(color: c.text2),
+                          ),
+                          if (_generalError != null) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              key: const Key('skill-create-error'),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: c.dangerSoft,
+                                borderRadius: BorderRadius.circular(NgRadii.sm),
+                                border: Border.all(color: c.danger),
+                              ),
+                              child: SelectableText(
+                                _generalError!,
+                                style: NgType.bodySmall.copyWith(
+                                  color: c.danger,
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          TextField(
+                            key: const Key('skill-create-name'),
+                            controller: _name,
+                            enabled: !_creating,
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            onChanged: (_) {
+                              if (_nameError != null) {
+                                setState(() => _nameError = null);
+                              }
+                            },
+                            decoration: InputDecoration(
+                              labelText: l10n.ng_h1ad_skill_name_label,
+                              hintText: l10n.ng_h1ad_skill_name_hint,
+                              errorText: _nameError,
+                              errorMaxLines: 4,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            key: const Key('skill-create-category'),
+                            controller: _category,
+                            enabled: !_creating,
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            onChanged: (_) {
+                              if (_categoryError != null) {
+                                setState(() => _categoryError = null);
+                              }
+                            },
+                            decoration: InputDecoration(
+                              labelText: l10n.ng_h1ad_skill_category_label,
+                              hintText: l10n.ng_h1ad_skill_category_hint,
+                              errorText: _categoryError,
+                              errorMaxLines: 4,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            key: const Key('skill-create-description'),
+                            controller: _description,
+                            enabled: !_creating,
+                            maxLines: 2,
+                            minLines: 1,
+                            onChanged: (_) {
+                              if (_descriptionError != null) {
+                                setState(() => _descriptionError = null);
+                              }
+                            },
+                            decoration: InputDecoration(
+                              labelText: l10n.ng_h1ad_skill_description_label,
+                              helperText: l10n.ng_h1ad_skill_description_helper,
+                              helperMaxLines: 3,
+                              errorText: _descriptionError,
+                              errorMaxLines: 4,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            key: const Key('skill-create-body'),
+                            controller: _body,
+                            enabled: !_creating,
+                            keyboardType: TextInputType.multiline,
+                            minLines: 6,
+                            maxLines: null,
+                            autocorrect: false,
+                            enableSuggestions: false,
+                            spellCheckConfiguration:
+                                const SpellCheckConfiguration.disabled(),
+                            style: NgType.code.copyWith(color: c.text),
+                            onChanged: (_) {
+                              if (_bodyError != null) {
+                                setState(() => _bodyError = null);
+                              }
+                            },
+                            decoration: InputDecoration(
+                              labelText: l10n.ng_h1ad_skill_body_label,
+                              alignLabelWithHint: true,
+                              filled: true,
+                              fillColor: c.input,
+                              errorText: _bodyError,
+                              errorMaxLines: 4,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(NgRadii.sm),
+                                borderSide: BorderSide(color: c.stroke),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(NgRadii.sm),
+                                borderSide: BorderSide(color: c.stroke),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(NgRadii.sm),
+                                borderSide: BorderSide(color: c.accent),
+                              ),
+                              contentPadding: const EdgeInsets.all(12),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      border: Border(top: BorderSide(color: c.stroke)),
+                    ),
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        TextButton(
+                          key: const Key('skill-create-cancel'),
+                          onPressed: _creating ? null : _handleCancel,
+                          child: Text(l10n.cancel),
+                        ),
+                        FilledButton(
+                          key: const Key('skill-create-submit'),
+                          onPressed: _creating ? null : _submit,
+                          child: Text(
+                            _creating
+                                ? l10n.ng_h1ad_skill_creating
+                                : l10n.ng_h1ad_skill_create_button,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _SkillHubPreviewDialog extends StatefulWidget {
   const _SkillHubPreviewDialog({
@@ -4010,6 +4397,32 @@ String _capabilityError(BuildContext context, Object error) {
       context.sharedL10n.ng_h1ad_mcp_error_config_not_saved,
     CapabilityFailure.redactedMcpCredentials =>
       context.sharedL10n.ng_h1ad_mcp_error_redacted_credentials,
+    CapabilityFailure.skillNameRequired =>
+      context.sharedL10n.ng_h1ad_skill_err_name_required,
+    CapabilityFailure.skillNameTooLong =>
+      context.sharedL10n.ng_h1ad_skill_err_name_too_long(skillMaxNameLength),
+    CapabilityFailure.skillNameInvalid =>
+      context.sharedL10n.ng_h1ad_skill_err_name_invalid,
+    CapabilityFailure.skillCategoryTooLong =>
+      context.sharedL10n.ng_h1ad_skill_err_category_too_long(
+        skillMaxNameLength,
+      ),
+    CapabilityFailure.skillCategoryInvalid =>
+      context.sharedL10n.ng_h1ad_skill_err_category_invalid,
+    CapabilityFailure.skillDescriptionRequired =>
+      context.sharedL10n.ng_h1ad_skill_err_description_required,
+    CapabilityFailure.skillDescriptionTooLong =>
+      context.sharedL10n.ng_h1ad_skill_err_description_too_long(
+        skillMaxDescriptionLength,
+      ),
+    CapabilityFailure.skillBodyRequired =>
+      context.sharedL10n.ng_h1ad_skill_err_body_required,
+    CapabilityFailure.skillContentTooLong =>
+      context.sharedL10n.ng_h1ad_skill_err_content_too_long(
+        skillMaxContentChars,
+      ),
+    CapabilityFailure.theSkillWasNotCreated =>
+      context.sharedL10n.ng_h1ad_skill_error_not_created,
   };
 }
 

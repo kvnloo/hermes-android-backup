@@ -18532,4 +18532,93 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       'Geschwärzte Zugangsdaten können nicht gespeichert werden. Ersetze sie durch das echte Geheimnis oder eine Umgebungsvariablen-Referenz.';
+
+  @override
+  String get ng_h1ad_skill_new => 'Neuer Skill';
+
+  @override
+  String get ng_h1ad_skill_create_title => 'Neuer Skill';
+
+  @override
+  String get ng_h1ad_skill_create_hint =>
+      'Erstellt eine lokale SKILL.md für dieses Profil.';
+
+  @override
+  String get ng_h1ad_skill_name_label => 'Name';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'Kategorie (optional)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => 'Beschreibung';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      'Kurzer Auslösersatz (Standardbudget im Index 60 Zeichen, maximal 1024 Zeichen).';
+
+  @override
+  String get ng_h1ad_skill_body_label => 'Anweisungen (SKILL.md-Inhalt)';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'Skill erstellen';
+
+  @override
+  String get ng_h1ad_skill_creating => 'Wird erstellt...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => 'Neuen Skill verwerfen?';
+
+  @override
+  String get ng_h1ad_skill_discard_body =>
+      'Dein Skill-Entwurf wurde nicht erstellt.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required =>
+      'Ein Skill-Name ist erforderlich.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'Der Skill-Name darf höchstens $max Zeichen lang sein.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      'Verwende Kleinbuchstaben, Ziffern, Bindestriche, Punkte und Unterstriche und beginne mit einem Buchstaben oder einer Ziffer.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'Die Kategorie darf höchstens $max Zeichen lang sein.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'Die Kategorie muss ein einzelner Name aus Kleinbuchstaben, Ziffern, Bindestrichen, Punkten und Unterstrichen sein.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required =>
+      'Eine Beschreibung ist erforderlich.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return 'Die Beschreibung darf höchstens $max Zeichen lang sein.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required =>
+      'Skill-Anweisungen sind erforderlich.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'Der Inhalt von SKILL.md überschreitet $max Zeichen.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created =>
+      'Der Skill wurde nicht erstellt.';
 }

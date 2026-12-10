@@ -18275,4 +18275,88 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_h1ad_mcp_error_redacted_credentials =>
       'لا يمكن حفظ قيم بيانات اعتماد مخفية. استبدلها بالسر الحقيقي أو بمرجع متغير بيئة.';
+
+  @override
+  String get ng_h1ad_skill_new => 'مهارة جديدة';
+
+  @override
+  String get ng_h1ad_skill_create_title => 'مهارة جديدة';
+
+  @override
+  String get ng_h1ad_skill_create_hint =>
+      'ينشئ ملف SKILL.md محلياً لهذا الملف الشخصي.';
+
+  @override
+  String get ng_h1ad_skill_name_label => 'الاسم';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'الفئة (اختياري)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => 'الوصف';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      'جملة تشغيل قصيرة (الحد الافتراضي للفهرس 60 حرفاً، وبحد أقصى 1024 حرفاً).';
+
+  @override
+  String get ng_h1ad_skill_body_label => 'التعليمات (محتوى SKILL.md)';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'إنشاء مهارة';
+
+  @override
+  String get ng_h1ad_skill_creating => 'جارٍ الإنشاء...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => 'تجاهل المهارة الجديدة؟';
+
+  @override
+  String get ng_h1ad_skill_discard_body => 'لم يتم إنشاء مسودة المهارة.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => 'اسم المهارة مطلوب.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'يجب ألا يتجاوز اسم المهارة $max حرفاً.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      'استخدم أحرفاً صغيرة وأرقاماً وشرطات ونقاطاً وشرطات سفلية، على أن يبدأ بحرف أو رقم.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'يجب ألا تتجاوز الفئة $max حرفاً.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'يجب أن تكون الفئة اسماً واحداً بأحرف صغيرة وأرقام وشرطات ونقاط وشرطات سفلية.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => 'الوصف مطلوب.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return 'يجب ألا يتجاوز الوصف $max حرفاً.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => 'تعليمات المهارة مطلوبة.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'يتجاوز محتوى SKILL.md الحد الأقصى البالغ $max حرف.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => 'لم يتم إنشاء المهارة.';
 }
