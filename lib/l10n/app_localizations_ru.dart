@@ -18916,4 +18916,66 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => 'Навык не был создан.';
+
+  @override
+  String get ng_h1ba_annotate_button => 'Аннотировать';
+
+  @override
+  String get ng_h1ba_annotate_stop => 'Остановить аннотации';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint =>
+      'Нажмите на элемент или выделите область рамкой';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return 'Добавить в чат ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return 'Область ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return 'Удалить метку $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return 'Метка $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => 'Добавьте комментарий для Hermes…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => 'Сохранить';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return 'Достигнут лимит меток ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      'Снимок экрана недоступен на этой платформе';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret =>
+      'Снимок пропущен (конфиденциальное поле)';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed =>
+      'Снимок экрана недоступен';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => 'Добавлено в черновик чата';
+
+  @override
+  String get ng_h1ba_annotate_failed => 'Не удалось запустить режим аннотаций';
+
+  @override
+  String get ng_h1ba_annotate_done => 'Готово';
 }

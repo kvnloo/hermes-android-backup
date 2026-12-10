@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 
+import '../../core/agent_browser/agent_browser_annotate_models.dart';
 import '../../core/agent_browser/agent_browser_platform.dart';
 import '../../core/parked_automotive.dart';
 import '../../core/models/attachment_draft.dart';
@@ -851,6 +852,7 @@ class _NgChatViewState extends State<NgChatView>
       old.chat.removeListener(_onChat);
       old.chat.agentBrowser.removeListener(_onAgentBrowserChanged);
       old.chat.agentBrowser.setViewMounted(false);
+      unawaited(old.chat.agentBrowser.stopAnnotate());
       _checkpoint?.cancel();
       unawaited(_draftWriter.close());
       _hydrating = true;
@@ -2760,9 +2762,45 @@ class _NgChatViewState extends State<NgChatView>
     );
   }
 
+  Future<void> _addAgentBrowserAnnotations(
+    List<AnnotatePin> pins,
+    String pageUrl,
+  ) async {
+    final owner = chat;
+    if (_preparing || owner.running) {
+      throw AttachmentDraftException(
+        context.sharedL10n.release_chat_wait_for_composer,
+      );
+    }
+    await stageAgentBrowserAnnotations(
+      pins: pins,
+      pageUrl: pageUrl,
+      service: owner.attachmentService,
+      existing: List<AttachmentDraft>.of(_drafts),
+      check: () {
+        if (!mounted ||
+            !identical(owner, chat) ||
+            _preparing ||
+            owner.running) {
+          throw AttachmentDraftException(
+            context.sharedL10n.release_chat_wait_for_composer,
+          );
+        }
+      },
+      commit: (prompt, crops) {
+        setState(() {
+          _drafts.addAll(crops);
+          appendPreviewText(_input, prompt);
+        });
+        ngToast(context, ngL.ng_h1ba_annotate_added_to_chat);
+      },
+    );
+  }
+
   Widget _buildScoped(NgColors c, NextGenGateway gateway) {
     return AgentBrowserLayout(
       controller: chat.agentBrowser,
+      onAddAnnotationsToChat: _addAgentBrowserAnnotations,
       chat: _preview.layout(
         chat: _buildChat(c, gateway),
         storedId: chat.storedId,

@@ -18673,4 +18673,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => 'لم يتم إنشاء المهارة.';
+
+  @override
+  String get ng_h1ba_annotate_button => 'تعليق توضيحي';
+
+  @override
+  String get ng_h1ba_annotate_stop => 'إيقاف التعليقات';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint =>
+      'انقر على عنصر أو اسحب مربعاً لتثبيته';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return 'إضافة إلى المحادثة ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return 'منطقة ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return 'إزالة الدبوس $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return 'دبوس $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => 'أضف تعليقاً إلى Hermes…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => 'حفظ';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return 'تم الوصول إلى الحد الأقصى للدبابيس ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      'لا تتوفر لقطة شاشة على هذه المنصة';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret =>
+      'تم تخطي لقطة الشاشة (حقل حساس)';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed => 'لقطة الشاشة غير متوفرة';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => 'تمت الإضافة إلى مسودة المحادثة';
+
+  @override
+  String get ng_h1ba_annotate_failed => 'تعذر بدء وضع التعليقات';
+
+  @override
+  String get ng_h1ba_annotate_done => 'تم';
 }

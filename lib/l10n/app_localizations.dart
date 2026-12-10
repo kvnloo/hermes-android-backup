@@ -30579,6 +30579,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The skill was not created.'**
   String get ng_h1ad_skill_error_not_created;
+
+  /// No description provided for @ng_h1ba_annotate_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Annotate'**
+  String get ng_h1ba_annotate_button;
+
+  /// No description provided for @ng_h1ba_annotate_stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop annotating'**
+  String get ng_h1ba_annotate_stop;
+
+  /// No description provided for @ng_h1ba_annotate_banner_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an element or drag a box to pin it'**
+  String get ng_h1ba_annotate_banner_hint;
+
+  /// No description provided for @ng_h1ba_annotate_add_to_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to chat ({count})'**
+  String ng_h1ba_annotate_add_to_chat(int count);
+
+  /// No description provided for @ng_h1ba_annotate_pin_area.
+  ///
+  /// In en, this message translates to:
+  /// **'Area ({width}×{height})'**
+  String ng_h1ba_annotate_pin_area(int width, int height);
+
+  /// No description provided for @ng_h1ba_annotate_remove_pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove pin {number}'**
+  String ng_h1ba_annotate_remove_pin(int number);
+
+  /// No description provided for @ng_h1ba_annotate_pin_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin {number}'**
+  String ng_h1ba_annotate_pin_dialog_title(int number);
+
+  /// No description provided for @ng_h1ba_annotate_note_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment for Hermes…'**
+  String get ng_h1ba_annotate_note_hint;
+
+  /// No description provided for @ng_h1ba_annotate_save_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get ng_h1ba_annotate_save_note;
+
+  /// No description provided for @ng_h1ba_annotate_cap_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin limit reached ({max})'**
+  String ng_h1ba_annotate_cap_reached(int max);
+
+  /// No description provided for @ng_h1ba_annotate_no_screenshot_platform.
+  ///
+  /// In en, this message translates to:
+  /// **'No screenshot on this platform'**
+  String get ng_h1ba_annotate_no_screenshot_platform;
+
+  /// No description provided for @ng_h1ba_annotate_no_screenshot_secret.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot skipped (sensitive field)'**
+  String get ng_h1ba_annotate_no_screenshot_secret;
+
+  /// No description provided for @ng_h1ba_annotate_no_screenshot_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot unavailable'**
+  String get ng_h1ba_annotate_no_screenshot_failed;
+
+  /// No description provided for @ng_h1ba_annotate_added_to_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to chat draft'**
+  String get ng_h1ba_annotate_added_to_chat;
+
+  /// No description provided for @ng_h1ba_annotate_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start annotate mode'**
+  String get ng_h1ba_annotate_failed;
+
+  /// No description provided for @ng_h1ba_annotate_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get ng_h1ba_annotate_done;
 }
 
 class _AppLocalizationsDelegate

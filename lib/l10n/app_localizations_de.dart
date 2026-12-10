@@ -18944,4 +18944,67 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1ad_skill_error_not_created =>
       'Der Skill wurde nicht erstellt.';
+
+  @override
+  String get ng_h1ba_annotate_button => 'Anmerken';
+
+  @override
+  String get ng_h1ba_annotate_stop => 'Anmerken beenden';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint =>
+      'Element antippen oder Rahmen ziehen, um einen Pin zu setzen';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return 'Zum Chat hinzufügen ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return 'Bereich ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return 'Pin $number entfernen';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return 'Pin $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => 'Kommentar für Hermes hinzufügen…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => 'Speichern';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return 'Pin-Limit erreicht ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      'Auf dieser Plattform kein Screenshot verfügbar';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret =>
+      'Screenshot übersprungen (sensibles Feld)';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed =>
+      'Screenshot nicht verfügbar';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => 'Zum Chat-Entwurf hinzugefügt';
+
+  @override
+  String get ng_h1ba_annotate_failed =>
+      'Anmerkungsmodus konnte nicht gestartet werden';
+
+  @override
+  String get ng_h1ba_annotate_done => 'Fertig';
 }

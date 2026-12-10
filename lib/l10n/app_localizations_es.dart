@@ -18966,4 +18966,66 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => 'No se creó la habilidad.';
+
+  @override
+  String get ng_h1ba_annotate_button => 'Anotar';
+
+  @override
+  String get ng_h1ba_annotate_stop => 'Dejar de anotar';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint =>
+      'Toca un elemento o arrastra un recuadro para fijarlo';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return 'Añadir al chat ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return 'Área ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return 'Quitar marcador $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return 'Marcador $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => 'Añade un comentario para Hermes…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => 'Guardar';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return 'Límite de marcadores alcanzado ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      'Sin captura de pantalla en esta plataforma';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret =>
+      'Captura omitida (campo confidencial)';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed => 'Captura no disponible';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => 'Añadido al borrador del chat';
+
+  @override
+  String get ng_h1ba_annotate_failed =>
+      'No se pudo iniciar el modo de anotación';
+
+  @override
+  String get ng_h1ba_annotate_done => 'Listo';
 }
