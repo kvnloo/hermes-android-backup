@@ -9214,5 +9214,7 @@
   "ng_h1cr_no_matching_sessions": "沒有符合的對話",
   "ng_h1cr_untitled_chat": "未命名對話",
   "ng_h1cr_add_to_chat": "新增至對話",
-  "ng_h1vs_streaming_dictation_live": "即時轉寫"
+  "ng_h1vs_streaming_dictation_live": "即時轉寫",
+  "ng_h1vs_streaming_tts_speaking": "正在即時朗讀",
+  "ng_h1vs_stop_speaking": "停止朗讀"
 }

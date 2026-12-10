@@ -18936,4 +18936,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ng_h1vs_streaming_dictation_live => 'Живая транскрипция';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => 'Озвучивание в реальном времени';
+
+  @override
+  String get ng_h1vs_stop_speaking => 'Остановить озвучивание';
 }

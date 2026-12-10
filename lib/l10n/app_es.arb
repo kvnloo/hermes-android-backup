@@ -8256,5 +8256,7 @@
   "ng_h1cr_no_matching_sessions": "No hay chats que coincidan",
   "ng_h1cr_untitled_chat": "Chat sin título",
   "ng_h1cr_add_to_chat": "Añadir al chat",
-  "ng_h1vs_streaming_dictation_live": "Transcripción en vivo"
+  "ng_h1vs_streaming_dictation_live": "Transcripción en vivo",
+  "ng_h1vs_streaming_tts_speaking": "Hablando en vivo",
+  "ng_h1vs_stop_speaking": "Detener voz"
 }

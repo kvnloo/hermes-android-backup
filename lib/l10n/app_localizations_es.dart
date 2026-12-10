@@ -18986,4 +18986,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ng_h1vs_streaming_dictation_live => 'Transcripción en vivo';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => 'Hablando en vivo';
+
+  @override
+  String get ng_h1vs_stop_speaking => 'Detener voz';
 }

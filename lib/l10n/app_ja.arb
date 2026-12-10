@@ -8256,5 +8256,7 @@
   "ng_h1cr_no_matching_sessions": "一致するチャットはありません",
   "ng_h1cr_untitled_chat": "無題のチャット",
   "ng_h1cr_add_to_chat": "チャットに追加",
-  "ng_h1vs_streaming_dictation_live": "リアルタイム文字起こし"
+  "ng_h1vs_streaming_dictation_live": "リアルタイム文字起こし",
+  "ng_h1vs_streaming_tts_speaking": "リアルタイム読み上げ中",
+  "ng_h1vs_stop_speaking": "読み上げを停止"
 }

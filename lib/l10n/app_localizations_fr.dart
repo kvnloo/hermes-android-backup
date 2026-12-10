@@ -19042,4 +19042,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ng_h1vs_streaming_dictation_live => 'Transcription en direct';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => 'Lecture en direct';
+
+  @override
+  String get ng_h1vs_stop_speaking => 'Arrêter la lecture';
 }

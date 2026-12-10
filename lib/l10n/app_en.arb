@@ -14415,5 +14415,7 @@
   "ng_h1cr_no_matching_sessions": "No matching chats",
   "ng_h1cr_untitled_chat": "Untitled chat",
   "ng_h1cr_add_to_chat": "Add to chat",
-  "ng_h1vs_streaming_dictation_live": "Live transcription"
+  "ng_h1vs_streaming_dictation_live": "Live transcription",
+  "ng_h1vs_streaming_tts_speaking": "Speaking live",
+  "ng_h1vs_stop_speaking": "Stop speaking"
 }

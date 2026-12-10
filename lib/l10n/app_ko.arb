@@ -8256,5 +8256,7 @@
   "ng_h1cr_no_matching_sessions": "일치하는 채팅이 없습니다",
   "ng_h1cr_untitled_chat": "제목 없는 채팅",
   "ng_h1cr_add_to_chat": "채팅에 추가",
-  "ng_h1vs_streaming_dictation_live": "실시간 받아쓰기"
+  "ng_h1vs_streaming_dictation_live": "실시간 받아쓰기",
+  "ng_h1vs_streaming_tts_speaking": "실시간 읽기 중",
+  "ng_h1vs_stop_speaking": "읽기 중지"
 }

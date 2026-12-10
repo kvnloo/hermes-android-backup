@@ -3,9 +3,12 @@
 // Wire contracts (hermes-agent/hermes_cli/web_routers/audio.py):
 // - GET  /api/audio/voice-config       (lines 152-181; stt.streaming from
 //                                       speech/voice/client_config.py:252-259)
+// - POST /api/audio/tts-lease          (lines 355-396; TTSLeaseRequest in
+//                                       hermes_cli/web_models.py:284-289)
 // - POST /api/audio/stt-lease          (lines 492-525; STTLeaseRequest in
 //                                       hermes_cli/web_models.py:290-296)
 // - WS   /api/audio/transcribe-stream  (lines 527-608)
+// - WS   /api/audio/speak-stream       (lines 610-791)
 //
 // Auth mirrors `/api/ws` (NextGenGateway / WsClient): single-use ticket from
 // `POST /api/auth/ws-ticket` sent via subprotocol
@@ -49,6 +52,13 @@ class GatewayAudioCapabilities {
   /// Cached verdict for `POST /api/audio/stt-lease`.
   bool? sttLeaseSupported;
 
+  /// Cached verdict for `WS /api/audio/speak-stream`.
+  /// `null` = unknown, `false` = unsupported on this gateway.
+  bool? ttsStreamSupported;
+
+  /// Cached verdict for `POST /api/audio/tts-lease`.
+  bool? ttsLeaseSupported;
+
   /// Cached `stt.streaming` flag from `GET /api/audio/voice-config`.
   bool? voiceConfigSttStreaming;
   DateTime? voiceConfigFetchedAt;
@@ -56,6 +66,8 @@ class GatewayAudioCapabilities {
   void reset() {
     sttStreamSupported = null;
     sttLeaseSupported = null;
+    ttsStreamSupported = null;
+    ttsLeaseSupported = null;
     voiceConfigSttStreaming = null;
     voiceConfigFetchedAt = null;
   }
@@ -261,6 +273,172 @@ class _LiveTranscribeStreamSession implements GatewayTranscribeStreamSession {
   }
 }
 
+/// Active `/api/audio/speak-stream` session.
+///
+/// Protocol (`hermes_cli/web_routers/audio.py:610-791`):
+///   client -> `{"text": "..."}` (incremental or full),
+///             `{"done": true}` when all text has been sent,
+///             `{"stop": true}` + disconnect for immediate barge-in
+///   server -> `{"type": "start", "sample_rate": N, "channels": 1}`,
+///             binary raw s16le PCM frames,
+///             `{"type": "end"}` or `{"type": "fallback"}`
+///
+/// Audio bytes are never written to logs or disk.
+abstract interface class GatewaySpeakStreamSession {
+  /// Sends an incremental text delta to be chunked and synthesised server-side.
+  void appendText(String delta);
+
+  /// Signals that no more text will arrive (`{"done": true}`).
+  void finish();
+
+  /// Barge-in: sends `{"stop": true}` to cancel server-side synthesis at once
+  /// and closes the WebSocket.
+  Future<void> stop();
+}
+
+class _LiveSpeakStreamSession implements GatewaySpeakStreamSession {
+  _LiveSpeakStreamSession({
+    required this._socket,
+    required this.onStart,
+    required this.onPcm,
+    required this.onEnd,
+    required this.onFallback,
+    this.onDisconnect,
+  }) {
+    _sub = _socket.listen(
+      _onMessage,
+      onError: (_) => _handleDisconnect(),
+      onDone: _handleDisconnect,
+      cancelOnError: true,
+    );
+  }
+
+  /// Upper bound on total outbound text fed to one speech stream (characters).
+  static const maxTotalTextChars = 64 * 1024;
+
+  final WebSocket _socket;
+  final void Function(int sampleRate, int channels) onStart;
+  final void Function(Uint8List pcm) onPcm;
+  final void Function() onEnd;
+  final void Function() onFallback;
+  final void Function()? onDisconnect;
+
+  StreamSubscription<dynamic>? _sub;
+  bool _closed = false;
+  bool _doneSent = false;
+  bool _terminalReceived = false;
+  int _sentChars = 0;
+
+  void _onMessage(dynamic raw) {
+    if (_closed || _terminalReceived) return;
+    if (raw is List<int>) {
+      if (raw.isNotEmpty) {
+        onPcm(raw is Uint8List ? raw : Uint8List.fromList(raw));
+      }
+      return;
+    }
+    if (raw is! String) return;
+    Map<String, dynamic> frame;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return;
+      frame = Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      return;
+    }
+    final type = frame['type'];
+    if (type == 'start') {
+      final rateRaw = frame['sample_rate'];
+      final rate = rateRaw is num && rateRaw > 0 ? rateRaw.toInt() : 24000;
+      final channelsRaw = frame['channels'];
+      final channels = channelsRaw is num && channelsRaw > 0
+          ? channelsRaw.toInt()
+          : 1;
+      onStart(rate.clamp(8000, 96000), channels.clamp(1, 2));
+      return;
+    }
+    if (type == 'end') {
+      _terminalReceived = true;
+      onEnd();
+      unawaited(_closeSocket());
+      return;
+    }
+    if (type == 'fallback') {
+      _terminalReceived = true;
+      onFallback();
+      unawaited(_closeSocket());
+      return;
+    }
+    if (type == 'error') {
+      _terminalReceived = true;
+      onFallback();
+      unawaited(_closeSocket());
+    }
+  }
+
+  void _handleDisconnect() {
+    if (_closed || _terminalReceived) return;
+    _terminalReceived = true;
+    unawaited(_closeSocket());
+    onDisconnect?.call();
+  }
+
+  @override
+  void appendText(String delta) {
+    if (_closed || _doneSent || _terminalReceived || delta.isEmpty) return;
+    if (_socket.readyState != WebSocket.open) return;
+    final remaining = maxTotalTextChars - _sentChars;
+    if (remaining <= 0) return;
+    final clipped = delta.length <= remaining
+        ? delta
+        : delta.substring(0, remaining);
+    _sentChars += clipped.length;
+    try {
+      _socket.add(jsonEncode(<String, dynamic>{'text': clipped}));
+    } catch (_) {
+      _handleDisconnect();
+    }
+  }
+
+  @override
+  void finish() {
+    if (_closed || _doneSent || _terminalReceived) return;
+    _doneSent = true;
+    if (_socket.readyState != WebSocket.open) return;
+    try {
+      _socket.add(jsonEncode(const {'done': true}));
+    } catch (_) {
+      _handleDisconnect();
+    }
+  }
+
+  @override
+  Future<void> stop() async {
+    if (_closed) return;
+    _terminalReceived = true;
+    try {
+      if (_socket.readyState == WebSocket.open) {
+        // Explicit server-side barge-in frame (`audio.py:759-760`).
+        _socket.add(jsonEncode(const {'stop': true}));
+      }
+    } catch (_) {}
+    await _closeSocket();
+  }
+
+  Future<void> _closeSocket() async {
+    if (_closed) return;
+    _closed = true;
+    final sub = _sub;
+    _sub = null;
+    try {
+      await sub?.cancel();
+    } catch (_) {}
+    try {
+      await _socket.close();
+    } catch (_) {}
+  }
+}
+
 /// Shared audio streaming transport for one gateway connection and profile.
 ///
 /// Reuses the owning gateway's [DashboardClient], profile, headers and client
@@ -327,6 +505,7 @@ class GatewayAudioTransport {
   /// Active streaming sessions tracked so [dispose] closes any socket still
   /// open without leaking file descriptors.
   final Set<GatewayTranscribeStreamSession> _activeTranscribeSessions = {};
+  final Set<GatewaySpeakStreamSession> _activeSpeakSessions = {};
 
   bool get _isCurrent =>
       !_disposed &&
@@ -463,6 +642,78 @@ class GatewayAudioTransport {
     unawaited(
       socket.done.whenComplete(() {
         _activeTranscribeSessions.remove(session);
+      }),
+    );
+    return session;
+  }
+
+  /// Best-effort TTS engine warm-up / release (`POST /api/audio/tts-lease`).
+  ///
+  /// Contract: `hermes_cli/web_routers/audio.py:355-396`,
+  /// `hermes_cli/web_models.py:284-289`.
+  /// Never throws; HTTP 404/405 marks the route unsupported on this gateway.
+  Future<void> setTtsLease({
+    required String lease,
+    required bool active,
+  }) async {
+    if (!_isCurrent || capabilities.ttsLeaseSupported == false) return;
+    final trimmed = lease.trim();
+    if (trimmed.isEmpty) return;
+    try {
+      final response = await dashboard.apiRequest(
+        'POST',
+        'audio/tts-lease',
+        body: <String, dynamic>{'lease': trimmed, 'active': active},
+        queryParameters: _profileQuery,
+        timeout: const Duration(seconds: 15),
+      );
+      if (response.statusCode == 404 || response.statusCode == 405) {
+        capabilities.ttsLeaseSupported = false;
+      }
+    } catch (_) {
+      // Warm-up is best-effort; toggling read-aloud must never fail.
+    }
+  }
+
+  /// Opens `WS /api/audio/speak-stream` for incremental or one-shot reply TTS.
+  ///
+  /// Returns `null` when the gateway is older (404/405/refused upgrade) or
+  /// unreachable, caching `capabilities.ttsStreamSupported = false` on route
+  /// refusal so callers silently fall back with no error noise.
+  Future<GatewaySpeakStreamSession?> openSpeakStream({
+    required void Function(int sampleRate, int channels) onStart,
+    required void Function(Uint8List pcm) onPcm,
+    required void Function() onEnd,
+    required void Function() onFallback,
+    void Function()? onDisconnect,
+  }) async {
+    if (!_isCurrent || capabilities.ttsStreamSupported == false) return null;
+
+    final socket = await _dialAudioSocket(
+      routeSegment: 'speak-stream',
+      onRouteUnsupported: () {
+        capabilities.ttsStreamSupported = false;
+      },
+    );
+    if (socket == null) return null;
+    if (!_isCurrent) {
+      unawaited(socket.close().catchError((Object _) {}));
+      return null;
+    }
+
+    late final _LiveSpeakStreamSession session;
+    session = _LiveSpeakStreamSession(
+      socket: socket,
+      onStart: onStart,
+      onPcm: onPcm,
+      onEnd: onEnd,
+      onFallback: onFallback,
+      onDisconnect: onDisconnect,
+    );
+    _activeSpeakSessions.add(session);
+    unawaited(
+      socket.done.whenComplete(() {
+        _activeSpeakSessions.remove(session);
       }),
     );
     return session;
@@ -610,6 +861,11 @@ class GatewayAudioTransport {
     _activeTranscribeSessions.clear();
     for (final session in sessions) {
       unawaited(session.cancel());
+    }
+    final speakSessions = _activeSpeakSessions.toList();
+    _activeSpeakSessions.clear();
+    for (final session in speakSessions) {
+      unawaited(session.stop());
     }
     capabilities.reset();
   }

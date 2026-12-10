@@ -18983,6 +18983,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ng_h1vs_streaming_dictation_live => 'Transcrição ao vivo';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => 'A falar ao vivo';
+
+  @override
+  String get ng_h1vs_stop_speaking => 'Parar de falar';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -37937,4 +37943,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_h1vs_streaming_dictation_live => 'Transcrição ao vivo';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => 'Falando ao vivo';
+
+  @override
+  String get ng_h1vs_stop_speaking => 'Parar de falar';
 }

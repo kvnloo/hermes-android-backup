@@ -17804,6 +17804,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1vs_streaming_dictation_live => '实时转写';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => '正在实时朗读';
+
+  @override
+  String get ng_h1vs_stop_speaking => '停止朗读';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35606,6 +35612,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1vs_streaming_dictation_live => '实时转写';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => '正在实时朗读';
+
+  @override
+  String get ng_h1vs_stop_speaking => '停止朗读';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53417,4 +53429,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1vs_streaming_dictation_live => '即時轉寫';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => '正在即時朗讀';
+
+  @override
+  String get ng_h1vs_stop_speaking => '停止朗讀';
 }
