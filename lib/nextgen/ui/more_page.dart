@@ -26,6 +26,7 @@ import '../../core/screens/skills_screen.dart';
 import '../../core/services/provider_oauth_flow_store.dart';
 import '../../core/capabilities/capability_admin.dart';
 import '../../core/capabilities/capability_pages.dart';
+import '../../core/capabilities/discover_models.dart';
 import '../../core/screens/workspace_profiles_screen.dart';
 import '../../core/services/chat_assets_client.dart';
 import '../../core/screens/workspace_workers_screen.dart';
@@ -39,6 +40,7 @@ import '../../core/services/remote_files_client.dart';
 import '../data/model_capabilities.dart';
 import '../theme/nextgen_theme.dart';
 import 'cli_page.dart';
+import 'discover_page.dart';
 import 'host_browser_page.dart';
 import 'server_plugins_page.dart';
 import 'models_page.dart';
@@ -52,17 +54,8 @@ import 'skate_game.dart';
 import 'widgets.dart';
 import '../nextgen_l10n.dart';
 
-CapabilityAdmin _capabilityAdmin(BuildContext context) {
-  final gateway = NgScope.of(context).gateway;
-  return CapabilityAdmin.fromDashboard(
-    gateway.dashboard,
-    profile: gateway.profile,
-    rpc: (method, params) async {
-      await gateway.connected();
-      return gateway.call(method, params, timeout: const Duration(seconds: 45));
-    },
-  );
-}
+CapabilityAdmin _capabilityAdmin(BuildContext context) =>
+    NgScope.of(context).gateway.capabilityAdmin();
 
 class NgMorePage extends StatelessWidget {
   const NgMorePage({
@@ -300,6 +293,11 @@ class NgMorePage extends StatelessWidget {
                     CapabilityAdminScreen(
                       admin: _capabilityAdmin(context),
                       events: scope.gateway.events,
+                      discoverOwner: DiscoverOwnerSnapshot.fromConnection(
+                        scope.gateway.connection,
+                        gatewayIdentity: scope.gateway,
+                        profileOverride: scope.gateway.profile,
+                      ),
                     ),
                   ),
                 ),
@@ -317,6 +315,13 @@ class NgMorePage extends StatelessWidget {
                   title: ngL.ng_host_browser_title,
                   subtitle: ngL.ng_host_browser_more_subtitle,
                   onTap: () => push(const NgHostBrowserPage()),
+                ),
+                NgRow(
+                  key: const ValueKey('ng-more-discover'),
+                  icon: Icons.explore_outlined,
+                  title: ngL.ng_discover_title,
+                  subtitle: ngL.ng_discover_more_subtitle,
+                  onTap: () => push(const NgDiscoverPage()),
                 ),
                 NgRow(
                   key: const ValueKey('ng-more-server-plugins'),

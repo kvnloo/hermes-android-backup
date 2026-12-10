@@ -19448,4 +19448,353 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_cacheui_setting_animate_disabled_hint =>
       'アイコンをアニメーションするにはプロンプトキャッシュ状態をオンにしてください';
+
+  @override
+  String get ng_discover_title => '見つける';
+
+  @override
+  String get ng_discover_more_subtitle => 'スキルとプラグインを閲覧してインストール';
+
+  @override
+  String get ng_discover_skills_tab => 'スキル';
+
+  @override
+  String get ng_discover_plugins_tab => 'プラグイン';
+
+  @override
+  String get ng_discover_filter_all => 'すべて';
+
+  @override
+  String get ng_discover_filter_available => '利用可能';
+
+  @override
+  String get ng_discover_filter_installed => 'インストール済み';
+
+  @override
+  String get ng_discover_search_skills_hint => 'スキルを検索';
+
+  @override
+  String get ng_discover_search_plugins_hint => 'プラグインを検索';
+
+  @override
+  String get ng_discover_source_filter_label => 'ソース';
+
+  @override
+  String get ng_discover_source_all => 'すべてのソース';
+
+  @override
+  String get ng_discover_tier_filter_label => 'ティア';
+
+  @override
+  String get ng_discover_tier_all => 'すべてのティア';
+
+  @override
+  String get ng_discover_category_filter_label => 'カテゴリ';
+
+  @override
+  String get ng_discover_category_all => 'すべてのカテゴリ';
+
+  @override
+  String get ng_discover_status_installed => 'インストール済み';
+
+  @override
+  String get ng_discover_status_enabled => '有効';
+
+  @override
+  String get ng_discover_status_disabled => '無効';
+
+  @override
+  String get ng_discover_status_needs_setup => '設定が必要';
+
+  @override
+  String get ng_discover_status_restart_required => '再起動が必要';
+
+  @override
+  String get ng_discover_status_update_available => '更新あり';
+
+  @override
+  String get ng_discover_badge_featured => '注目';
+
+  @override
+  String get ng_discover_source_gateway => 'ゲートウェイカタログ';
+
+  @override
+  String get ng_discover_source_public_feed => '公式 Hermes カタログ';
+
+  @override
+  String get ng_discover_check_updates => '更新を確認';
+
+  @override
+  String get ng_discover_checking_updates => '更新を確認中…';
+
+  @override
+  String get ng_discover_no_updates => 'すべて最新です。';
+
+  @override
+  String ng_discover_updates_found(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の更新が利用可能',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ng_discover_update_check_failed(String error) {
+    return '更新の確認に失敗しました: $error';
+  }
+
+  @override
+  String get ng_discover_empty_title => 'まだ項目がありません';
+
+  @override
+  String get ng_discover_empty_filtered => '現在の検索またはフィルターに一致する項目はありません。';
+
+  @override
+  String get ng_discover_clear_filters => 'フィルターをクリア';
+
+  @override
+  String get ng_discover_error_title => 'カタログを読み込めませんでした';
+
+  @override
+  String get ng_discover_permission_denied_title => 'アクセスが拒否されました';
+
+  @override
+  String get ng_discover_permission_denied_body =>
+      'このゲートウェイはカタログへのアクセスを拒否しました。アカウントの権限を確認して再試行してください。';
+
+  @override
+  String get ng_discover_unsupported_skills =>
+      'このゲートウェイはスキル検索ハブに対応していません。インストール済みスキルは引き続き利用できます。';
+
+  @override
+  String ng_discover_unsupported_plugins(String detail) {
+    return 'このゲートウェイからも公式プラグインフィードからも読み込めませんでした ($detail)。確認済み Git リポジトリからのインストールやインストール済みプラグインの管理は引き続き可能です。';
+  }
+
+  @override
+  String get ng_discover_retry => '再試行';
+
+  @override
+  String get ng_discover_refresh => '更新';
+
+  @override
+  String get ng_discover_details => '詳細';
+
+  @override
+  String get ng_discover_install => 'インストール';
+
+  @override
+  String get ng_discover_installing => 'インストール中…';
+
+  @override
+  String get ng_discover_enable => '有効化';
+
+  @override
+  String get ng_discover_disable => '無効化';
+
+  @override
+  String get ng_discover_update => '更新';
+
+  @override
+  String get ng_discover_remove => '削除';
+
+  @override
+  String get ng_discover_install_from_git => 'Git からインストール';
+
+  @override
+  String get ng_discover_git_source_label => 'リポジトリまたは owner/repo';
+
+  @override
+  String get ng_discover_git_source_hint =>
+      'https://github.com/owner/repo または owner/repo#subdir';
+
+  @override
+  String get ng_discover_git_ref_label => '固定コミット SHA（任意・40桁16進数）';
+
+  @override
+  String get ng_discover_git_ref_hint => '空欄にすると先に正確なコミットを解決します。ブランチ名は指定できません。';
+
+  @override
+  String get ng_discover_git_ref_invalid =>
+      'コミット参照は 40 文字の 16 進数 SHA である必要があります。ブランチ名は指定できません。';
+
+  @override
+  String get ng_discover_inspect_action => 'ソースを検査';
+
+  @override
+  String get ng_discover_inspecting => 'ソースを検査中…';
+
+  @override
+  String get ng_discover_insecure_scheme_warning =>
+      'この URL は暗号化されていないかローカルのスキームを使用しています。https:// または git@ を推奨します。';
+
+  @override
+  String get ng_discover_detail_origin => '取得元';
+
+  @override
+  String get ng_discover_detail_version => 'バージョン';
+
+  @override
+  String get ng_discover_detail_commit_ref => '固定コミット';
+
+  @override
+  String get ng_discover_detail_installed_ref => 'インストール済みコミット';
+
+  @override
+  String get ng_discover_detail_platforms => 'プラットフォーム';
+
+  @override
+  String get ng_discover_detail_requires_hermes => '必要な Hermes';
+
+  @override
+  String get ng_discover_detail_permissions => '機能と権限';
+
+  @override
+  String get ng_discover_detail_setup_env => '設定が必要（環境変数）';
+
+  @override
+  String get ng_discover_detail_known_issues => '設定と既知の注意点';
+
+  @override
+  String get ng_discover_detail_instructions => 'スキル手順（読み取り専用プレビュー）';
+
+  @override
+  String ng_discover_detail_files(int count) {
+    return 'ファイル ($count)';
+  }
+
+  @override
+  String get ng_discover_detail_docs => 'ドキュメントを開く';
+
+  @override
+  String get ng_discover_detail_components => '検出されたコンポーネント';
+
+  @override
+  String get ng_discover_detail_component_agent => 'エージェントプラグイン';
+
+  @override
+  String get ng_discover_detail_component_desktop =>
+      'デスクトップ UI 部分（モバイルでは実行されません）';
+
+  @override
+  String get ng_discover_plugin_code_warning =>
+      'プラグインはゲートウェイホスト上でコードを実行し、有効化に手動でのゲートウェイ再起動が必要になる場合があります。';
+
+  @override
+  String get ng_discover_not_running_note =>
+      'インストール済みであっても、有効化と必要なゲートウェイ再起動が完了するまでは稼働していません。';
+
+  @override
+  String ng_discover_confirm_install_title(String name) {
+    return '$name をインストールしますか？';
+  }
+
+  @override
+  String ng_discover_confirm_install_body(String target, String source) {
+    return '対象ゲートウェイ: $target\nソース: $source';
+  }
+
+  @override
+  String ng_discover_confirm_install_commit(String sha) {
+    return '固定コミット: $sha';
+  }
+
+  @override
+  String ng_discover_confirm_remove_title(String name) {
+    return '$name を削除しますか？';
+  }
+
+  @override
+  String ng_discover_confirm_remove_body(String name, String target) {
+    return '$target から $name を削除します。ゲートウェイ上のインストール済みファイルや設定が削除または無効化される場合があります。';
+  }
+
+  @override
+  String get ng_discover_install_outcome_unknown =>
+      'インストールの結果が不明です（接続が切れたかタイムアウトしました）。再試行する前にインベントリを更新してください。';
+
+  @override
+  String ng_discover_install_spawned(String target) {
+    return '$target でインストールを開始しました。更新して完了を確認してください。';
+  }
+
+  @override
+  String ng_discover_install_success(String name, String target) {
+    return '$name を $target にインストールしました。';
+  }
+
+  @override
+  String get ng_discover_restart_banner =>
+      '変更を有効にするにはゲートウェイの再起動が必要です。準備ができたらホスト操作から手動で再起動してください。';
+
+  @override
+  String ng_discover_setup_banner(String name, String items) {
+    return '$name の設定が必要です: $items を設定してください。';
+  }
+
+  @override
+  String ng_discover_removed_blocked(String reason) {
+    return 'カタログからブロックされています: $reason';
+  }
+
+  @override
+  String get ng_discover_owner_changed =>
+      '選択中のゲートウェイまたはアカウントが変更されました。保留中の詳細は閉じられました。';
+
+  @override
+  String ng_discover_skill_scan_caution_title(String name) {
+    return '$name のセキュリティ警告';
+  }
+
+  @override
+  String ng_discover_skill_scan_caution_body(String target, String findings) {
+    return '対象ゲートウェイ: $target\n検出内容: $findings\n\nそれでもインストールしますか？';
+  }
+
+  @override
+  String get ng_discover_pending_install => '保留中…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => '結果不明';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return '$target でインストールを実行中です。更新して完了を確認してください。';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return 'インストールに失敗しました: $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return 'このゲートウェイでは警告付き強制インストールは利用できません（--yes は --force を渡しません）。\n\nホストで内容を確認し、信頼できる場合のみ手動で実行してください:\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '$name を設定で無効化しましたが、手動でゲートウェイを再起動するまで実行中のハンドラーは停止しません。';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      '設定では無効ですが、手動でゲートウェイを再起動するまでハンドラーは動作し続けます。';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name はディスク上にありますが、不足している依存関係のため手動でのゲートウェイ再起動が必要です: $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name をディスク上で更新しました。有効化するには手動でゲートウェイを再起動してください。';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return '送信前に $name のカタログソースが変更されました。更新して再確認してください。';
+  }
 }

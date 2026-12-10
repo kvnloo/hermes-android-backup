@@ -9,6 +9,8 @@ import '../widgets/markdown_file_preview.dart';
 import '../services/live_change_refresher.dart';
 import '../services/ws_client.dart';
 import 'capability_admin.dart';
+import 'discover_models.dart';
+import 'discover_view.dart';
 
 typedef ExternalUrlLauncher = Future<bool> Function(Uri uri);
 
@@ -43,6 +45,10 @@ class CapabilityAdminScreen extends StatefulWidget {
     this.events,
     this.launchExternalUrl,
     this.oauthPollInterval = const Duration(seconds: 1),
+    this.initialTabIndex = 0,
+    this.discoverOwner,
+    this.discoverPublicPluginFeedFetcher,
+    this.onOpenHost,
     super.key,
   });
 
@@ -50,6 +56,10 @@ class CapabilityAdminScreen extends StatefulWidget {
   final Stream<StreamEvent>? events;
   final ExternalUrlLauncher? launchExternalUrl;
   final Duration oauthPollInterval;
+  final int initialTabIndex;
+  final DiscoverOwnerSnapshot? discoverOwner;
+  final DiscoverPublicPluginFeedFetcher? discoverPublicPluginFeedFetcher;
+  final VoidCallback? onOpenHost;
 
   @override
   State<CapabilityAdminScreen> createState() => _CapabilityAdminScreenState();
@@ -59,7 +69,8 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 4,
+      length: 5,
+      initialIndex: widget.initialTabIndex.clamp(0, 4),
       child: Scaffold(
         appBar: AppBar(
           title: Text(context.sharedL10n.rel_ops_cap_capabilities),
@@ -70,6 +81,10 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
               Tab(text: context.sharedL10n.rel_ops_cap_plugins),
               Tab(text: context.sharedL10n.rel_ops_cap_connectors),
               Tab(text: context.sharedL10n.rel_ops_cap_backends),
+              Tab(
+                key: const Key('cap-tab-discover'),
+                text: context.sharedL10n.ng_discover_title,
+              ),
             ],
           ),
         ),
@@ -84,6 +99,12 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
               oauthPollInterval: widget.oauthPollInterval,
             ),
             _BackendsTab(admin: widget.admin),
+            DiscoverCatalogueView(
+              admin: widget.admin,
+              owner: widget.discoverOwner,
+              publicPluginFeedFetcher: widget.discoverPublicPluginFeedFetcher,
+              onOpenHost: widget.onOpenHost,
+            ),
           ],
         ),
       ),
@@ -366,7 +387,7 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
       return;
     }
     if (outcome == _SkillPreviewOutcome.install) {
-      await _install(force: false, identifier: identifier);
+      await _install(identifier: identifier);
     }
   }
 
@@ -407,15 +428,10 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
     }
   }
 
-  String? _cautionFor;
-
-  Future<void> _install({required bool force, String? identifier}) async {
+  Future<void> _install({String? identifier}) async {
     final requested = (identifier ?? _identifier.text).trim();
     try {
-      final result = await widget.admin.installHubSkill(
-        requested,
-        force: force,
-      );
+      final result = await widget.admin.installHubSkill(requested);
       if (!mounted) return;
       if (!result.installed) {
         final verdict = _capabilityValue(context, result.scan.verdict);
@@ -424,18 +440,18 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
           _identifier.text = requested;
         }
         setState(() {
-          _cautionFor = result.scan.caution ? requested : null;
           _error = result.scan.blocked
               ? context.sharedL10n.rel_ops_cap_install_blocked(verdict, detail)
               : result.scan.caution
-              ? context.sharedL10n.rel_ops_cap_scan_confirm(verdict, requested)
+              ? context.sharedL10n.ng_discover_skill_caution_unavailable(
+                  'hermes skills install $requested --force',
+                )
               : context.sharedL10n.rel_ops_cap_install_unconfirmed(requested);
         });
         return;
       }
       _identifier.clear();
       setState(() {
-        _cautionFor = null;
         _error = null;
       });
       await _load();
@@ -580,8 +596,7 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
               else
                 TextButton(
                   key: Key('hub-install-${entry.identifier}'),
-                  onPressed: () =>
-                      _install(force: false, identifier: entry.identifier),
+                  onPressed: () => _install(identifier: entry.identifier),
                   child: Text(l10n.rel_ops_cap_install),
                 ),
             ],
@@ -801,7 +816,7 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
               ),
             TextButton(
               key: const Key('hub-install'),
-              onPressed: () => _install(force: false),
+              onPressed: () => _install(),
               child: Text(l10n.rel_ops_cap_install),
             ),
             if (_previewSupported && _identifier.text.trim().isNotEmpty)
@@ -812,12 +827,6 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
                   alreadyInstalled: false,
                 ),
                 child: Text(l10n.ng_h1ad_hub_preview),
-              ),
-            if (_cautionFor != null && _identifier.text.trim() == _cautionFor)
-              TextButton(
-                key: const Key('hub-force'),
-                onPressed: () => _install(force: true, identifier: _cautionFor),
-                child: Text(l10n.rel_ops_cap_install_anyway(_cautionFor!)),
               ),
             if (_updatesSupported)
               TextButton(
@@ -833,6 +842,12 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
               key: const Key('skill-update-all'),
               onPressed: () => _run(widget.admin.updateHubSkills()),
               child: Text(l10n.rel_ops_cap_update_all),
+            ),
+            TextButton.icon(
+              key: const Key('skills-open-discover'),
+              onPressed: () => DefaultTabController.maybeOf(context)?.animateTo(4),
+              icon: const Icon(Icons.explore_outlined, size: 16),
+              label: Text(l10n.ng_discover_title),
             ),
           ],
         ),
@@ -1567,6 +1582,12 @@ class _PluginsTabState extends State<_PluginsTab> {
                 await _show(await widget.admin.updateAllPlugins(), '');
               }),
               child: Text(context.sharedL10n.rel_ops_cap_update_plugins),
+            ),
+            TextButton.icon(
+              key: const Key('plugins-open-discover'),
+              onPressed: () => DefaultTabController.maybeOf(context)?.animateTo(4),
+              icon: const Icon(Icons.explore_outlined, size: 16),
+              label: Text(context.sharedL10n.ng_discover_title),
             ),
             if (_pendingName != null)
               TextButton(
@@ -4463,6 +4484,8 @@ String _capabilityError(BuildContext context, Object error) {
       ),
     CapabilityFailure.theSkillWasNotCreated =>
       context.sharedL10n.ng_h1ad_skill_error_not_created,
+    CapabilityFailure.pluginRefMustBeFullSha =>
+      context.sharedL10n.ng_discover_git_ref_invalid,
   };
 }
 

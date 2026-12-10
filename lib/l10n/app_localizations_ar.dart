@@ -20002,4 +20002,363 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_cacheui_setting_animate_disabled_hint =>
       'شغّل حالة ذاكرة التخزين المؤقت للمطالبة لتحريك الأيقونة';
+
+  @override
+  String get ng_discover_title => 'استكشاف';
+
+  @override
+  String get ng_discover_more_subtitle => 'تصفح المهارات والإضافات وتثبيتها';
+
+  @override
+  String get ng_discover_skills_tab => 'المهارات';
+
+  @override
+  String get ng_discover_plugins_tab => 'الإضافات';
+
+  @override
+  String get ng_discover_filter_all => 'الكل';
+
+  @override
+  String get ng_discover_filter_available => 'المتاح';
+
+  @override
+  String get ng_discover_filter_installed => 'المثبت';
+
+  @override
+  String get ng_discover_search_skills_hint => 'ابحث عن المهارات';
+
+  @override
+  String get ng_discover_search_plugins_hint => 'ابحث عن الإضافات';
+
+  @override
+  String get ng_discover_source_filter_label => 'المصدر';
+
+  @override
+  String get ng_discover_source_all => 'كل المصادر';
+
+  @override
+  String get ng_discover_tier_filter_label => 'الفئة';
+
+  @override
+  String get ng_discover_tier_all => 'كل الفئات';
+
+  @override
+  String get ng_discover_category_filter_label => 'التصنيف';
+
+  @override
+  String get ng_discover_category_all => 'كل التصنيفات';
+
+  @override
+  String get ng_discover_status_installed => 'مثبت';
+
+  @override
+  String get ng_discover_status_enabled => 'مفعل';
+
+  @override
+  String get ng_discover_status_disabled => 'معطل';
+
+  @override
+  String get ng_discover_status_needs_setup => 'يتطلب إعدادًا';
+
+  @override
+  String get ng_discover_status_restart_required => 'يلزم إعادة التشغيل';
+
+  @override
+  String get ng_discover_status_update_available => 'يتوفر تحديث';
+
+  @override
+  String get ng_discover_badge_featured => 'مميز';
+
+  @override
+  String get ng_discover_source_gateway => 'دليل البوابة';
+
+  @override
+  String get ng_discover_source_public_feed => 'دليل Hermes الرسمي';
+
+  @override
+  String get ng_discover_check_updates => 'التحقق من التحديثات';
+
+  @override
+  String get ng_discover_checking_updates => 'جارٍ التحقق من التحديثات…';
+
+  @override
+  String get ng_discover_no_updates => 'كل شيء محدّث.';
+
+  @override
+  String ng_discover_updates_found(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تحديث متاح',
+      many: '$count تحديثًا متاحًا',
+      few: '$count تحديثات متاحة',
+      two: 'تحديثان متاحان',
+      one: 'تحديث واحد متاح',
+      zero: 'لا توجد تحديثات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ng_discover_update_check_failed(String error) {
+    return 'فشل التحقق من التحديثات: $error';
+  }
+
+  @override
+  String get ng_discover_empty_title => 'لا يوجد شيء هنا بعد';
+
+  @override
+  String get ng_discover_empty_filtered =>
+      'لا توجد عناصر تطابق البحث أو عوامل التصفية الحالية.';
+
+  @override
+  String get ng_discover_clear_filters => 'مسح عوامل التصفية';
+
+  @override
+  String get ng_discover_error_title => 'تعذر تحميل الدليل';
+
+  @override
+  String get ng_discover_permission_denied_title => 'تم رفض الإذن';
+
+  @override
+  String get ng_discover_permission_denied_body =>
+      'رفضت هذه البوابة الوصول إلى الدليل. تحقق من أذونات حسابك وأعد المحاولة.';
+
+  @override
+  String get ng_discover_unsupported_skills =>
+      'لا تدعم هذه البوابة مركز استكشاف المهارات. تظل المهارات المثبتة متاحة.';
+
+  @override
+  String ng_discover_unsupported_plugins(String detail) {
+    return 'تعذر تحميل دليل البوابة أو خلاصة الإضافات الرسمية ($detail). لا يزال بإمكانك التثبيت من مستودع Git موثوق أو إدارة الإضافات المثبتة أدناه.';
+  }
+
+  @override
+  String get ng_discover_retry => 'إعادة المحاولة';
+
+  @override
+  String get ng_discover_refresh => 'تحديث';
+
+  @override
+  String get ng_discover_details => 'التفاصيل';
+
+  @override
+  String get ng_discover_install => 'تثبيت';
+
+  @override
+  String get ng_discover_installing => 'جارٍ التثبيت…';
+
+  @override
+  String get ng_discover_enable => 'تفعيل';
+
+  @override
+  String get ng_discover_disable => 'تعطيل';
+
+  @override
+  String get ng_discover_update => 'تحديث';
+
+  @override
+  String get ng_discover_remove => 'إزالة';
+
+  @override
+  String get ng_discover_install_from_git => 'التثبيت من Git';
+
+  @override
+  String get ng_discover_git_source_label => 'المستودع أو owner/repo';
+
+  @override
+  String get ng_discover_git_source_hint =>
+      'https://github.com/owner/repo أو owner/repo#subdir';
+
+  @override
+  String get ng_discover_git_ref_label =>
+      'تجزئة الالتزام المثبتة (40 محرفًا ست عشريًا اختياريًا)';
+
+  @override
+  String get ng_discover_git_ref_hint =>
+      'اتركه فارغًا لحل الالتزام الدقيق أولًا. أسماء الفروع غير مسموح بها.';
+
+  @override
+  String get ng_discover_git_ref_invalid =>
+      'يجب أن يكون مرجع الالتزام SHA سداسي عشري كاملًا من 40 محرفًا. أسماء الفروع غير مسموح بها.';
+
+  @override
+  String get ng_discover_inspect_action => 'فحص المصدر';
+
+  @override
+  String get ng_discover_inspecting => 'جارٍ فحص المصدر…';
+
+  @override
+  String get ng_discover_insecure_scheme_warning =>
+      'يستخدم هذا الرابط مخططًا غير مشفر أو محليًا. يُفضّل استخدام https:// أو git@.';
+
+  @override
+  String get ng_discover_detail_origin => 'أصل المصدر';
+
+  @override
+  String get ng_discover_detail_version => 'الإصدار';
+
+  @override
+  String get ng_discover_detail_commit_ref => 'الالتزام المثبت';
+
+  @override
+  String get ng_discover_detail_installed_ref => 'الالتزام المثبت حاليًا';
+
+  @override
+  String get ng_discover_detail_platforms => 'المنصات';
+
+  @override
+  String get ng_discover_detail_requires_hermes => 'يتطلب Hermes';
+
+  @override
+  String get ng_discover_detail_permissions => 'القدرات والأذونات';
+
+  @override
+  String get ng_discover_detail_setup_env => 'الإعداد مطلوب (متغيرات البيئة)';
+
+  @override
+  String get ng_discover_detail_known_issues =>
+      'ملاحظات الإعداد والقيود المعروفة';
+
+  @override
+  String get ng_discover_detail_instructions =>
+      'تعليمات المهارة (معاينة للقراءة فقط)';
+
+  @override
+  String ng_discover_detail_files(int count) {
+    return 'الملفات ($count)';
+  }
+
+  @override
+  String get ng_discover_detail_docs => 'فتح التوثيق';
+
+  @override
+  String get ng_discover_detail_components => 'المكونات المكتشفة';
+
+  @override
+  String get ng_discover_detail_component_agent => 'إضافة الوكيل';
+
+  @override
+  String get ng_discover_detail_component_desktop =>
+      'نصف واجهة سطح المكتب (لا يعمل على الجوال)';
+
+  @override
+  String get ng_discover_plugin_code_warning =>
+      'تقوم الإضافات بتشغيل تعليمات برمجية على مضيف البوابة وقد تتطلب إعادة تشغيل البوابة يدويًا للتفعيل.';
+
+  @override
+  String get ng_discover_not_running_note =>
+      'التثبيت لا يعني أن الإضافة نشطة حتى يتم تفعيلها وإكمال أي إعادة تشغيل مطلوبة للبوابة.';
+
+  @override
+  String ng_discover_confirm_install_title(String name) {
+    return 'تثبيت $name؟';
+  }
+
+  @override
+  String ng_discover_confirm_install_body(String target, String source) {
+    return 'البوابة المستهدفة: $target\nالمصدر: $source';
+  }
+
+  @override
+  String ng_discover_confirm_install_commit(String sha) {
+    return 'الالتزام المثبت: $sha';
+  }
+
+  @override
+  String ng_discover_confirm_remove_title(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String ng_discover_confirm_remove_body(String name, String target) {
+    return 'سيؤدي هذا إلى إزالة $name من $target. قد يتم حذف أو تعطيل الملفات والإعدادات المثبتة لهذا العنصر على البوابة.';
+  }
+
+  @override
+  String get ng_discover_install_outcome_unknown =>
+      'نتيجة التثبيت غير معروفة (فُقد الاتصال أو انتهت المهلة). حدّث القائمة أولًا قبل المحاولة مجددًا.';
+
+  @override
+  String ng_discover_install_spawned(String target) {
+    return 'بدأ التثبيت على $target. حدّث لتأكيد الاكتمال.';
+  }
+
+  @override
+  String ng_discover_install_success(String name, String target) {
+    return 'تم تثبيت $name على $target.';
+  }
+
+  @override
+  String get ng_discover_restart_banner =>
+      'يلزم إعادة تشغيل البوابة لتفعيل التغييرات. أعد تشغيل البوابة يدويًا من عمليات المضيف عندما تكون جاهزًا.';
+
+  @override
+  String ng_discover_setup_banner(String name, String items) {
+    return 'يلزم إعداد $name: قم بتكوين $items.';
+  }
+
+  @override
+  String ng_discover_removed_blocked(String reason) {
+    return 'محظور من الدليل: $reason';
+  }
+
+  @override
+  String get ng_discover_owner_changed =>
+      'تغيرت البوابة أو الحساب المحدد. تم إغلاق التفاصيل المعلقة.';
+
+  @override
+  String ng_discover_skill_scan_caution_title(String name) {
+    return 'تنبيه أمني للمهارة $name';
+  }
+
+  @override
+  String ng_discover_skill_scan_caution_body(String target, String findings) {
+    return 'البوابة المستهدفة: $target\nالنتائج: $findings\n\nهل تريد التثبيت على أي حال؟';
+  }
+
+  @override
+  String get ng_discover_pending_install => 'قيد الانتظار…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => 'النتيجة غير معروفة';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return 'التثبيت قيد التشغيل على $target. حدّث للتحقق من الاكتمال.';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return 'فشل التثبيت: $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return 'التثبيت مع التحذير غير متاح عبر هذه البوابة (التثبيت عن بُعد يمرر --yes بدون --force).\n\nراجع النتائج وشغّل الأمر يدويًا على المضيف إذا كنت تثق به:\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return 'تم تعطيل $name في الإعدادات؛ تستمر المعالجات النشطة بالعمل حتى تعيد تشغيل البوابة يدويًا.';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      'معطّل في الإعدادات؛ المعالجات النشطة لا تزال تعمل حتى إعادة تشغيل البوابة يدويًا.';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return 'المكوّن $name على القرص، لكن التبعيات المفقودة تتطلب إعادة تشغيل البوابة يدويًا: $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return 'تم تحديث $name على القرص. أعد تشغيل البوابة يدويًا لتفعيله.';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return 'تغيّر مصدر الفهرس للمكوّن $name قبل الإرسال. حدّث وأكّد المصدر الجديد.';
+  }
 }

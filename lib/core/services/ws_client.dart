@@ -1955,7 +1955,27 @@ class WsClient {
     Duration timeout = const Duration(seconds: 30),
     void Function()? onSent,
     bool includeProfile = true,
+  }) => sendGuarded(
+    method,
+    params,
+    timeout: timeout,
+    onSent: onSent,
+    includeProfile: includeProfile,
+  );
+
+  /// Sends [method] while enforcing [maySend] both before and after any
+  /// in-flight resume handshake await immediately prior to wire dispatch.
+  Future<Map<String, dynamic>> sendGuarded(
+    String method,
+    Map<String, dynamic> params, {
+    Duration timeout = const Duration(seconds: 30),
+    void Function()? onSent,
+    bool includeProfile = true,
+    bool Function()? maySend,
   }) {
+    if (maySend != null && !maySend()) {
+      return Future.error(StateError('Request superseded'));
+    }
     if (resumedHandshake &&
         _handshakeInFlight &&
         method != 'client.hello' &&
@@ -1966,6 +1986,7 @@ class WsClient {
         timeout: timeout,
         onSent: onSent,
         includeProfile: includeProfile,
+        maySend: maySend,
       );
     }
     return _sendNow(
@@ -1974,6 +1995,7 @@ class WsClient {
       timeout: timeout,
       onSent: onSent,
       includeProfile: includeProfile,
+      maySend: maySend,
     );
   }
 
@@ -1983,11 +2005,15 @@ class WsClient {
     required Duration timeout,
     required void Function()? onSent,
     required bool includeProfile,
+    bool Function()? maySend,
   }) async {
     final generation = _connectionGeneration;
     final flight = _handshakeFlight;
     if (flight != null) {
       await flight;
+    }
+    if (maySend != null && !maySend()) {
+      throw StateError('Request superseded');
     }
     if (_connectionGeneration != generation || !_connected) {
       throw Exception('Not connected');
@@ -1998,6 +2024,7 @@ class WsClient {
       timeout: timeout,
       onSent: onSent,
       includeProfile: includeProfile,
+      maySend: maySend,
     );
   }
 
@@ -2007,7 +2034,11 @@ class WsClient {
     required Duration timeout,
     required void Function()? onSent,
     required bool includeProfile,
+    bool Function()? maySend,
   }) {
+    if (maySend != null && !maySend()) {
+      return Future.error(StateError('Request superseded'));
+    }
     if (!sessionAuthority) {
       return _sendRequest(
         method,
@@ -2045,6 +2076,7 @@ class WsClient {
       timeout: timeout,
       onSent: onSent,
       includeProfile: includeProfile,
+      maySend: maySend,
     );
   }
 
@@ -2054,6 +2086,7 @@ class WsClient {
     required Duration timeout,
     required void Function()? onSent,
     required bool includeProfile,
+    bool Function()? maySend,
   }) {
     if (!_connected || _channel == null) {
       return Future.error(Exception('Not connected'));
@@ -2064,13 +2097,18 @@ class WsClient {
       params,
       // The caller's own request reports when it was written; a read the
       // guard adds first (the session's fences) does not.
-      wire: (wireMethod, wireParams, {required bool own}) => _sendRequest(
-        wireMethod,
-        wireParams,
-        timeout: timeout,
-        onSent: own ? onSent : null,
-        includeProfile: includeProfile,
-      ),
+      wire: (wireMethod, wireParams, {required bool own}) {
+        if (maySend != null && !maySend()) {
+          return Future.error(StateError('Request superseded'));
+        }
+        return _sendRequest(
+          wireMethod,
+          wireParams,
+          timeout: timeout,
+          onSent: own ? onSent : null,
+          includeProfile: includeProfile,
+        );
+      },
       noteGeneration: _noteExecutionGeneration,
       // A replaced socket starts with no canonical state: an answer from
       // the old one is passed through untouched.

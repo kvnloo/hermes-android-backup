@@ -20298,4 +20298,361 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_cacheui_setting_animate_disabled_hint =>
       'Prompt-Cache-Status aktivieren, um das Symbol zu animieren';
+
+  @override
+  String get ng_discover_title => 'Entdecken';
+
+  @override
+  String get ng_discover_more_subtitle =>
+      'Skills und Plugins durchsuchen und installieren';
+
+  @override
+  String get ng_discover_skills_tab => 'Skills';
+
+  @override
+  String get ng_discover_plugins_tab => 'Plugins';
+
+  @override
+  String get ng_discover_filter_all => 'Alle';
+
+  @override
+  String get ng_discover_filter_available => 'Verfügbar';
+
+  @override
+  String get ng_discover_filter_installed => 'Installiert';
+
+  @override
+  String get ng_discover_search_skills_hint => 'Skills suchen';
+
+  @override
+  String get ng_discover_search_plugins_hint => 'Plugins suchen';
+
+  @override
+  String get ng_discover_source_filter_label => 'Quelle';
+
+  @override
+  String get ng_discover_source_all => 'Alle Quellen';
+
+  @override
+  String get ng_discover_tier_filter_label => 'Stufe';
+
+  @override
+  String get ng_discover_tier_all => 'Alle Stufen';
+
+  @override
+  String get ng_discover_category_filter_label => 'Kategorie';
+
+  @override
+  String get ng_discover_category_all => 'Alle Kategorien';
+
+  @override
+  String get ng_discover_status_installed => 'Installiert';
+
+  @override
+  String get ng_discover_status_enabled => 'Aktiviert';
+
+  @override
+  String get ng_discover_status_disabled => 'Deaktiviert';
+
+  @override
+  String get ng_discover_status_needs_setup => 'Einrichtung erforderlich';
+
+  @override
+  String get ng_discover_status_restart_required => 'Neustart erforderlich';
+
+  @override
+  String get ng_discover_status_update_available => 'Update verfügbar';
+
+  @override
+  String get ng_discover_badge_featured => 'Empfohlen';
+
+  @override
+  String get ng_discover_source_gateway => 'Gateway-Katalog';
+
+  @override
+  String get ng_discover_source_public_feed => 'Offizieller Hermes-Katalog';
+
+  @override
+  String get ng_discover_check_updates => 'Auf Updates prüfen';
+
+  @override
+  String get ng_discover_checking_updates => 'Suche nach Updates…';
+
+  @override
+  String get ng_discover_no_updates => 'Alles ist auf dem neuesten Stand.';
+
+  @override
+  String ng_discover_updates_found(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Updates verfügbar',
+      one: '1 Update verfügbar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ng_discover_update_check_failed(String error) {
+    return 'Update-Prüfung fehlgeschlagen: $error';
+  }
+
+  @override
+  String get ng_discover_empty_title => 'Hier ist noch nichts';
+
+  @override
+  String get ng_discover_empty_filtered =>
+      'Keine Einträge entsprechen der aktuellen Suche oder den Filtern.';
+
+  @override
+  String get ng_discover_clear_filters => 'Filter zurücksetzen';
+
+  @override
+  String get ng_discover_error_title => 'Katalog konnte nicht geladen werden';
+
+  @override
+  String get ng_discover_permission_denied_title => 'Zugriff verweigert';
+
+  @override
+  String get ng_discover_permission_denied_body =>
+      'Dieses Gateway hat den Zugriff auf den Katalog verweigert. Prüfen Sie Ihre Kontoberechtigungen und versuchen Sie es erneut.';
+
+  @override
+  String get ng_discover_unsupported_skills =>
+      'Dieses Gateway unterstützt den Skills-Discovery-Hub nicht. Installierte Skills bleiben verfügbar.';
+
+  @override
+  String ng_discover_unsupported_plugins(String detail) {
+    return 'Weder dieses Gateway noch der offizielle Plugin-Feed konnte geladen werden ($detail). Sie können weiterhin aus einem geprüften Git-Repository installieren oder installierte Plugins unten verwalten.';
+  }
+
+  @override
+  String get ng_discover_retry => 'Erneut versuchen';
+
+  @override
+  String get ng_discover_refresh => 'Aktualisieren';
+
+  @override
+  String get ng_discover_details => 'Details';
+
+  @override
+  String get ng_discover_install => 'Installieren';
+
+  @override
+  String get ng_discover_installing => 'Wird installiert…';
+
+  @override
+  String get ng_discover_enable => 'Aktivieren';
+
+  @override
+  String get ng_discover_disable => 'Deaktivieren';
+
+  @override
+  String get ng_discover_update => 'Aktualisieren';
+
+  @override
+  String get ng_discover_remove => 'Entfernen';
+
+  @override
+  String get ng_discover_install_from_git => 'Aus Git installieren';
+
+  @override
+  String get ng_discover_git_source_label => 'Repository oder owner/repo';
+
+  @override
+  String get ng_discover_git_source_hint =>
+      'https://github.com/owner/repo oder owner/repo#subdir';
+
+  @override
+  String get ng_discover_git_ref_label =>
+      'Fixierter Commit-SHA (optional, 40-stellig hex)';
+
+  @override
+  String get ng_discover_git_ref_hint =>
+      'Leer lassen, um zuerst den genauen Commit aufzulösen. Branchnamen sind nicht erlaubt.';
+
+  @override
+  String get ng_discover_git_ref_invalid =>
+      'Commit-Ref muss ein vollständiger 40-stelliger Hex-SHA sein. Branchnamen sind nicht erlaubt.';
+
+  @override
+  String get ng_discover_inspect_action => 'Quelle prüfen';
+
+  @override
+  String get ng_discover_inspecting => 'Quelle wird geprüft…';
+
+  @override
+  String get ng_discover_insecure_scheme_warning =>
+      'Diese URL verwendet ein unverschlüsseltes oder lokales Schema. Bevorzugen Sie https:// oder git@.';
+
+  @override
+  String get ng_discover_detail_origin => 'Herkunft';
+
+  @override
+  String get ng_discover_detail_version => 'Version';
+
+  @override
+  String get ng_discover_detail_commit_ref => 'Fixierter Commit';
+
+  @override
+  String get ng_discover_detail_installed_ref => 'Installierter Commit';
+
+  @override
+  String get ng_discover_detail_platforms => 'Plattformen';
+
+  @override
+  String get ng_discover_detail_requires_hermes => 'Erfordert Hermes';
+
+  @override
+  String get ng_discover_detail_permissions => 'Fähigkeiten & Berechtigungen';
+
+  @override
+  String get ng_discover_detail_setup_env =>
+      'Einrichtung erforderlich (Umgebungsvariablen)';
+
+  @override
+  String get ng_discover_detail_known_issues =>
+      'Einrichtung & bekannte Hinweise';
+
+  @override
+  String get ng_discover_detail_instructions =>
+      'Skill-Anweisungen (schreibgeschützte Vorschau)';
+
+  @override
+  String ng_discover_detail_files(int count) {
+    return 'Dateien ($count)';
+  }
+
+  @override
+  String get ng_discover_detail_docs => 'Dokumentation öffnen';
+
+  @override
+  String get ng_discover_detail_components => 'Erkannte Komponenten';
+
+  @override
+  String get ng_discover_detail_component_agent => 'Agent-Plugin';
+
+  @override
+  String get ng_discover_detail_component_desktop =>
+      'Desktop-UI-Teil (läuft nicht mobil)';
+
+  @override
+  String get ng_discover_plugin_code_warning =>
+      'Plugins führen Code auf dem Gateway-Host aus und erfordern möglicherweise einen manuellen Gateway-Neustart zur Aktivierung.';
+
+  @override
+  String get ng_discover_not_running_note =>
+      'Installiert bedeutet noch nicht aktiv, bis es aktiviert und ein etwaiger Neustart durchgeführt wurde.';
+
+  @override
+  String ng_discover_confirm_install_title(String name) {
+    return '$name installieren?';
+  }
+
+  @override
+  String ng_discover_confirm_install_body(String target, String source) {
+    return 'Ziel-Gateway: $target\nQuelle: $source';
+  }
+
+  @override
+  String ng_discover_confirm_install_commit(String sha) {
+    return 'Fixierter Commit: $sha';
+  }
+
+  @override
+  String ng_discover_confirm_remove_title(String name) {
+    return '$name entfernen?';
+  }
+
+  @override
+  String ng_discover_confirm_remove_body(String name, String target) {
+    return 'Dadurch wird $name von $target entfernt. Installierte Dateien und Konfigurationen auf dem Gateway können gelöscht oder deaktiviert werden.';
+  }
+
+  @override
+  String get ng_discover_install_outcome_unknown =>
+      'Installationsausgang unbekannt (Verbindung verloren oder Zeitüberschreitung). Aktualisieren Sie zuerst die Liste, bevor Sie es erneut versuchen.';
+
+  @override
+  String ng_discover_install_spawned(String target) {
+    return 'Installation auf $target gestartet. Aktualisieren Sie, um den Abschluss zu bestätigen.';
+  }
+
+  @override
+  String ng_discover_install_success(String name, String target) {
+    return '$name auf $target installiert.';
+  }
+
+  @override
+  String get ng_discover_restart_banner =>
+      'Ein Gateway-Neustart ist erforderlich, um Änderungen zu aktivieren. Starten Sie das Gateway bei Bedarf manuell unter Host-Vorgänge neu.';
+
+  @override
+  String ng_discover_setup_banner(String name, String items) {
+    return 'Einrichtung für $name erforderlich: $items konfigurieren.';
+  }
+
+  @override
+  String ng_discover_removed_blocked(String reason) {
+    return 'Im Katalog gesperrt: $reason';
+  }
+
+  @override
+  String get ng_discover_owner_changed =>
+      'Ausgewähltes Gateway oder Konto wurde geändert. Ausstehende Details wurden geschlossen.';
+
+  @override
+  String ng_discover_skill_scan_caution_title(String name) {
+    return 'Sicherheitshinweis für $name';
+  }
+
+  @override
+  String ng_discover_skill_scan_caution_body(String target, String findings) {
+    return 'Ziel-Gateway: $target\nBefunde: $findings\n\nTrotzdem installieren?';
+  }
+
+  @override
+  String get ng_discover_pending_install => 'Ausstehend…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => 'Ergebnis unbekannt';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return 'Installation läuft auf $target. Zum Prüfen aktualisieren.';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return 'Installation fehlgeschlagen: $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return 'Installation trotz Warnhinweis ist über dieses Gateway nicht verfügbar (--yes setzt kein --force).\n\nPrüfen Sie die Befunde auf dem Host und führen Sie bei Vertrauen manuell aus:\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '$name in der Konfiguration deaktiviert; laufende Handler bleiben bis zum manuellen Gateway-Neustart aktiv.';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      'In Konfiguration deaktiviert; aktive Handler laufen bis zum manuellen Neustart weiter.';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name liegt auf dem Datenträger, aber fehlende Abhängigkeiten erfordern einen manuellen Gateway-Neustart: $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name auf Datenträger aktualisiert. Starten Sie das Gateway manuell neu, um es zu aktivieren.';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return 'Die Katalogquelle für $name hat sich vor dem Versand geändert. Aktualisieren und erneut bestätigen.';
+  }
 }
