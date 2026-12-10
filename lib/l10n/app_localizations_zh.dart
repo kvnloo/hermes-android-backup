@@ -17084,6 +17084,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1pa_search_hint => '搜索命令或粘贴会话 ID';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return '提示词缓存有效：剩余 $time';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => '提示词缓存已失效';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return '本轮耗时：$time';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34166,6 +34179,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1pa_search_hint => '搜索命令或粘贴会话 ID';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return '提示词缓存有效：剩余 $time';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => '提示词缓存已失效';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return '本轮耗时：$time';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51257,4 +51283,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1pa_search_hint => '搜尋指令或貼上工作階段 ID';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return '提示詞快取有效：剩餘 $time';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => '提示詞快取已失效';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return '本輪耗時：$time';
+  }
 }

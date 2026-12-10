@@ -17446,4 +17446,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1pa_search_hint => '명령을 검색하거나 세션 ID를 붙여넣으세요';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return '프롬프트 캐시 유효: $time 남음';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => '프롬프트 캐시 만료';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return '턴 경과 시간: $time';
+  }
 }

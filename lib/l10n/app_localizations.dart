@@ -29385,6 +29385,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search commands or paste a session ID'**
   String get ng_h1pa_search_hint;
+
+  /// No description provided for @ng_h1pa_cache_warm.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt cache warm: {time}'**
+  String ng_h1pa_cache_warm(String time);
+
+  /// No description provided for @ng_h1pa_cache_cold.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt cache cold'**
+  String get ng_h1pa_cache_cold;
+
+  /// No description provided for @ng_h1pa_turn_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn: {time}'**
+  String ng_h1pa_turn_time(String time);
 }
 
 class _AppLocalizationsDelegate

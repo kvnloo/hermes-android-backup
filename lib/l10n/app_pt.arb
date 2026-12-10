@@ -8002,5 +8002,10 @@
   "ng_room_disbanded": "Sala dissolvida.",
   "ng_room_options": "Opções para {name}",
   "ng_room_no_server_settings": "Este servidor Hermes não suporta alterar as definições da sala a partir do Ares.",
-  "ng_h1pa_search_hint": "Pesquisar comandos ou colar um ID de sessão"
+  "ng_h1pa_search_hint": "Pesquisar comandos ou colar um ID de sessão",
+  "ng_h1pa_cache_warm": "Cache do prompt válida por mais {time}",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "Cache do prompt expirada",
+  "ng_h1pa_turn_time": "Tempo da interação: {time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

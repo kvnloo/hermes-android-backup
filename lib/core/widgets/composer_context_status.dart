@@ -233,6 +233,7 @@ class ComposerContextStatus extends StatefulWidget {
     this.sessionSinceMs,
     this.nowMs,
     this.compact = false,
+    this.meterDetail,
     this.showMenu = true,
     this.maxHeight = double.infinity,
   });
@@ -247,6 +248,7 @@ class ComposerContextStatus extends StatefulWidget {
   final int? nowMs;
   final ValueChanged<StatusBarLayout> onLayout;
   final bool compact;
+  final Widget? meterDetail;
   final bool showMenu;
   final double maxHeight;
 
@@ -605,6 +607,7 @@ class _ComposerContextStatusState extends State<ComposerContextStatus> {
             ),
           ),
         ),
+        ?widget.meterDetail,
         if (chips.isNotEmpty || widget.showMenu)
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,

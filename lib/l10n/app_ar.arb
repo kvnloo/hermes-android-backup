@@ -8948,5 +8948,10 @@
   "ng_room_disbanded": "تم حلّ الغرفة.",
   "ng_room_options": "خيارات {name}",
   "ng_room_no_server_settings": "لا يدعم خادم Hermes هذا تغيير إعدادات الغرفة من Ares.",
-  "ng_h1pa_search_hint": "ابحث عن أمر أو الصق معرّف جلسة"
+  "ng_h1pa_search_hint": "ابحث عن أمر أو الصق معرّف جلسة",
+  "ng_h1pa_cache_warm": "ذاكرة تخزين المطالبة جاهزة لمدة {time}",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "انتهت صلاحية ذاكرة تخزين المطالبة",
+  "ng_h1pa_turn_time": "مدة الدور: {time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

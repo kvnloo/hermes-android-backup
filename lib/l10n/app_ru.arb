@@ -8002,5 +8002,10 @@
   "ng_room_disbanded": "Комната распущена.",
   "ng_room_options": "Параметры для «{name}»",
   "ng_room_no_server_settings": "Этот сервер Hermes не поддерживает изменение настроек комнаты из Ares.",
-  "ng_h1pa_search_hint": "Найдите команду или вставьте идентификатор сеанса"
+  "ng_h1pa_search_hint": "Найдите команду или вставьте идентификатор сеанса",
+  "ng_h1pa_cache_warm": "Кеш запроса активен ещё {time}",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "Кеш запроса устарел",
+  "ng_h1pa_turn_time": "Время хода: {time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

@@ -8002,5 +8002,10 @@
   "ng_room_disbanded": "룸이 해산되었습니다.",
   "ng_room_options": "{name} 옵션",
   "ng_room_no_server_settings": "이 Hermes 서버는 Ares에서 룸 설정 변경을 지원하지 않습니다.",
-  "ng_h1pa_search_hint": "명령을 검색하거나 세션 ID를 붙여넣으세요"
+  "ng_h1pa_search_hint": "명령을 검색하거나 세션 ID를 붙여넣으세요",
+  "ng_h1pa_cache_warm": "프롬프트 캐시 유효: {time} 남음",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "프롬프트 캐시 만료",
+  "ng_h1pa_turn_time": "턴 경과 시간: {time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

@@ -8002,5 +8002,10 @@
   "ng_room_disbanded": "群聊已解散。",
   "ng_room_options": "{name} 的选项",
   "ng_room_no_server_settings": "此 Hermes 服务器不支持从 Ares 修改群聊设置。",
-  "ng_h1pa_search_hint": "搜索命令或粘贴会话 ID"
+  "ng_h1pa_search_hint": "搜索命令或粘贴会话 ID",
+  "ng_h1pa_cache_warm": "提示词缓存有效：剩余 {time}",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "提示词缓存已失效",
+  "ng_h1pa_turn_time": "本轮耗时：{time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

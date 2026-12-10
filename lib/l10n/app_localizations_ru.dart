@@ -18180,4 +18180,17 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1pa_search_hint =>
       'Найдите команду или вставьте идентификатор сеанса';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return 'Кеш запроса активен ещё $time';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => 'Кеш запроса устарел';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return 'Время хода: $time';
+  }
 }

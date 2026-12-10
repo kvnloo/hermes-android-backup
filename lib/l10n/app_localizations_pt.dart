@@ -18216,6 +18216,19 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_h1pa_search_hint =>
       'Pesquisar comandos ou colar um ID de sessão';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return 'Cache do prompt válida por mais $time';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => 'Cache do prompt expirada';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return 'Tempo da interação: $time';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36404,4 +36417,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_h1pa_search_hint => 'Pesquise comandos ou cole um ID de sessão';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return 'Cache do prompt ativo por mais $time';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => 'Cache do prompt expirado';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return 'Tempo do turno: $time';
+  }
 }

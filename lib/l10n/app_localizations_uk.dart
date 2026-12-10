@@ -18169,4 +18169,17 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1pa_search_hint =>
       'Знайдіть команду або вставте ідентифікатор сеансу';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return 'Кеш запиту активний ще $time';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => 'Кеш запиту застарів';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return 'Час ходу: $time';
+  }
 }

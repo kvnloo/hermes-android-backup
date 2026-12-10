@@ -8002,5 +8002,10 @@
   "ng_room_disbanded": "Raum aufgelöst.",
   "ng_room_options": "Optionen für {name}",
   "ng_room_no_server_settings": "Dieser Hermes-Server unterstützt das Ändern von Raumeinstellungen aus Ares nicht.",
-  "ng_h1pa_search_hint": "Befehle suchen oder Sitzungs-ID einfügen"
+  "ng_h1pa_search_hint": "Befehle suchen oder Sitzungs-ID einfügen",
+  "ng_h1pa_cache_warm": "Prompt-Cache noch {time} warm",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "Prompt-Cache kalt",
+  "ng_h1pa_turn_time": "Dauer der Runde: {time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

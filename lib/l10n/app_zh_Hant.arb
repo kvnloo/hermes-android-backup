@@ -8960,5 +8960,10 @@
   "ng_room_disbanded": "群組已解散。",
   "ng_room_options": "{name} 的選項",
   "ng_room_no_server_settings": "此 Hermes 伺服器不支援從 Ares 變更群組設定。",
-  "ng_h1pa_search_hint": "搜尋指令或貼上工作階段 ID"
+  "ng_h1pa_search_hint": "搜尋指令或貼上工作階段 ID",
+  "ng_h1pa_cache_warm": "提示詞快取有效：剩餘 {time}",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "提示詞快取已失效",
+  "ng_h1pa_turn_time": "本輪耗時：{time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }
