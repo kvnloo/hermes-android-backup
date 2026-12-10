@@ -17479,4 +17479,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1tt_timeline_jump_failed => '履歴のその部分を読み込めませんでした';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'プロンプトへ移動: $preview';
+  }
 }

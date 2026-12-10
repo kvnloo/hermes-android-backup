@@ -18215,4 +18215,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1tt_timeline_jump_failed =>
       'Не удалось загрузить эту часть переписки';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'Перейти к запросу: $preview';
+  }
 }

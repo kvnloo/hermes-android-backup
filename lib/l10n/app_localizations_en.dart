@@ -17991,4 +17991,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1tt_timeline_jump_failed =>
       'Could not load that part of the transcript';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'Jump to prompt: $preview';
+  }
 }

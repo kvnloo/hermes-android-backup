@@ -18306,4 +18306,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_h1tt_timeline_jump_failed =>
       'Impossible de charger cette partie de la transcription';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'Aller à la requête : $preview';
+  }
 }

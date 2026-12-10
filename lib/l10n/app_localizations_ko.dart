@@ -17480,4 +17480,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1tt_timeline_jump_failed => '대화 기록의 해당 부분을 불러올 수 없습니다';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return '프롬프트로 이동: $preview';
+  }
 }

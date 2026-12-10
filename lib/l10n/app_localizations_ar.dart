@@ -17982,4 +17982,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1tt_timeline_jump_failed => 'تعذّر تحميل هذا الجزء من النص';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'الانتقال إلى المطالبة: $preview';
+  }
 }

@@ -17118,6 +17118,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1tt_timeline_jump_failed => '无法加载该段对话记录';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return '跳转至提问：$preview';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34234,6 +34239,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1tt_timeline_jump_failed => '无法加载该段对话记录';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return '跳转至提问：$preview';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51359,4 +51369,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1tt_timeline_jump_failed => '無法載入該段對話紀錄';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return '跳轉至提問：$preview';
+  }
 }

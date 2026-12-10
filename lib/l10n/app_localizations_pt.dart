@@ -18251,6 +18251,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_h1tt_timeline_jump_failed =>
       'Não foi possível carregar essa parte da transcrição';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'Ir para o pedido: $preview';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36475,4 +36480,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_h1tt_timeline_jump_failed =>
       'Não foi possível carregar essa parte da transcrição';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'Ir para o prompt: $preview';
+  }
 }

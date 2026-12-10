@@ -29445,6 +29445,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load that part of the transcript'**
   String get ng_h1tt_timeline_jump_failed;
+
+  /// No description provided for @ng_h1tt_sticky_prompt_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to prompt: {preview}'**
+  String ng_h1tt_sticky_prompt_label(String preview);
 }
 
 class _AppLocalizationsDelegate

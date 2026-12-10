@@ -18233,4 +18233,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1tt_timeline_jump_failed =>
       'Dieser Teil des Verlaufs konnte nicht geladen werden';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'Zur Eingabe springen: $preview';
+  }
 }

@@ -115,6 +115,7 @@ import 'slash_command_info.dart';
 import 'brand.dart';
 import 'slash_suggestions.dart';
 import 'agent_browser_pane.dart';
+import 'sticky_prompt_header.dart';
 import 'transcript_history_banner.dart';
 import 'widgets.dart';
 import '../nextgen_l10n.dart';
@@ -3813,35 +3814,41 @@ class _NgChatViewState extends State<NgChatView>
               onJumpToLatest: () => unawaited(chat.returnToLatest()),
             ),
           Expanded(
-            child: ListView.builder(
-              key: const ValueKey('ng-transcript'),
-              controller: _scroll,
-              reverse: true,
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-              itemCount: items.length + lead + older,
-              findChildIndexCallback: (key) => indexOf[key],
-              itemBuilder: (context, index) {
-                if (chat.running && index == 0) return _statusLine(c);
-                if (older == 1 && index == items.length + lead) {
-                  return const Padding(
-                    key: ValueKey('ng-loading-older'),
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Center(
-                      child: SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+            child: NgStickyPromptOverlay(
+              scroll: _scroll,
+              items: items,
+              running: chat.running,
+              onJumpToPrompt: (key) => _reader.currentState?.jumpToEntry(key),
+              child: ListView.builder(
+                key: const ValueKey('ng-transcript'),
+                controller: _scroll,
+                reverse: true,
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                itemCount: items.length + lead + older,
+                findChildIndexCallback: (key) => indexOf[key],
+                itemBuilder: (context, index) {
+                  if (chat.running && index == 0) return _statusLine(c);
+                  if (older == 1 && index == items.length + lead) {
+                    return const Padding(
+                      key: ValueKey('ng-loading-older'),
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Center(
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
                       ),
-                    ),
+                    );
+                  }
+                  final i = items.length - 1 - (index - lead);
+                  final item = items[i];
+                  return KeyedSubtree(
+                    key: ValueKey(item.key),
+                    child: _row(c, item, i, lastUserIndex),
                   );
-                }
-                final i = items.length - 1 - (index - lead);
-                final item = items[i];
-                return KeyedSubtree(
-                  key: ValueKey(item.key),
-                  child: _row(c, item, i, lastUserIndex),
-                );
-              },
+                },
+              ),
             ),
           ),
         ],

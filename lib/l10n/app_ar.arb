@@ -8960,5 +8960,7 @@
   "ng_h1tt_timeline_count": "{loaded} من {total} مطالبة",
   "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
   "ng_h1tt_timeline_loading_page": "جارٍ الانتقال إلى المطالبة…",
-  "ng_h1tt_timeline_jump_failed": "تعذّر تحميل هذا الجزء من النص"
+  "ng_h1tt_timeline_jump_failed": "تعذّر تحميل هذا الجزء من النص",
+  "ng_h1tt_sticky_prompt_label": "الانتقال إلى المطالبة: {preview}",
+  "@ng_h1tt_sticky_prompt_label": {"placeholders": {"preview": {"type": "String"}}}
 }
