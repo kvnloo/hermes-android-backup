@@ -53,6 +53,7 @@ import 'core/services/text_size_preference.dart';
 import 'core/services/theme_preference.dart';
 import 'core/services/turn_notification_service.dart';
 import 'core/theme/hermes_theme.dart';
+import 'core/utils/adaptive_layout.dart';
 import 'core/whats_new/whats_new_gate.dart';
 import 'core/widgets/desktop_shortcuts.dart';
 import 'core/widgets/hermes_system_ui.dart';
@@ -1132,10 +1133,12 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
               ),
               child: FleetScope(
                 fleet: _fleet,
-                child: DesktopShortcuts(
-                  store: _shortcutsStore,
-                  child: ServiceStringsScope(
-                    child: NgLocalizationScope(child: child!),
+                child: ExpandedWindowSideInsets(
+                  child: DesktopShortcuts(
+                    store: _shortcutsStore,
+                    child: ServiceStringsScope(
+                      child: NgLocalizationScope(child: child!),
+                    ),
                   ),
                 ),
               ),
