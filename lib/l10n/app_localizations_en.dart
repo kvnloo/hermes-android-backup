@@ -18713,4 +18713,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Couldn\'t restore chat history.';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => 'Live transcription';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => 'Speaking live';
+
+  @override
+  String get ng_h1vs_stop_speaking => 'Stop speaking';
 }

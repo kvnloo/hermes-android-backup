@@ -8257,5 +8257,8 @@
   "ng_h1cr_untitled_chat": "未命名对话",
   "ng_h1cr_add_to_chat": "添加到对话",
   "ng_h1ev_restoring_history": "正在恢复聊天记录…",
-  "ng_h1ev_restore_history_failed": "无法恢复聊天记录。"
+  "ng_h1ev_restore_history_failed": "无法恢复聊天记录。",
+  "ng_h1vs_streaming_dictation_live": "实时转写",
+  "ng_h1vs_streaming_tts_speaking": "正在实时朗读",
+  "ng_h1vs_stop_speaking": "停止朗读"
 }

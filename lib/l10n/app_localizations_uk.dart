@@ -18929,4 +18929,13 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Не вдалося відновити історію чату.';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => 'Жива транскрипція';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => 'Озвучування в реальному часі';
+
+  @override
+  String get ng_h1vs_stop_speaking => 'Зупинити озвучування';
 }

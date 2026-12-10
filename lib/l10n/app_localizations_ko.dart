@@ -18174,4 +18174,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1ev_restore_history_failed => '채팅 기록을 복원하지 못했습니다.';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => '실시간 받아쓰기';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => '실시간 읽기 중';
+
+  @override
+  String get ng_h1vs_stop_speaking => '읽기 중지';
 }

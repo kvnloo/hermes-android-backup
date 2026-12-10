@@ -18173,4 +18173,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1ev_restore_history_failed => 'チャット履歴を復元できませんでした。';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => 'リアルタイム文字起こし';
+
+  @override
+  String get ng_h1vs_streaming_tts_speaking => 'リアルタイム読み上げ中';
+
+  @override
+  String get ng_h1vs_stop_speaking => '読み上げを停止';
 }

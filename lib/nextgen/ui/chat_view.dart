@@ -78,9 +78,12 @@ import '../../core/widgets/git_review_pane.dart';
 import '../../core/models/turn_changed_files.dart';
 import '../../core/controllers/voice_composer_controller.dart';
 import '../../core/services/android_voice_composer_adapter.dart';
+import '../../core/services/streaming_stt_voice_adapter.dart';
 import '../../core/services/auto_speak_replies.dart';
 import '../../core/services/client_direct_voice.dart';
 import '../../core/services/client_direct_voice_speaker.dart';
+import '../../core/services/in_memory_audio_player.dart';
+import '../../core/services/streaming_tts_speaker.dart';
 import '../../core/services/connection_mutation_barrier.dart';
 import '../../core/services/gateway_wake_word.dart';
 import '../../core/services/gpt_live_conversation.dart';
@@ -176,6 +179,9 @@ class NgChatView extends StatefulWidget {
     this.voiceModeController,
     this.voiceLiveEngineFactory,
     this.voiceComposerAdapter,
+    this.fallbackVoiceComposerAdapter,
+    this.pcmMicSource,
+    this.streamingAudioSink,
     this.screenCapture,
     this.initialSharedPayload,
   });
@@ -225,6 +231,18 @@ class NgChatView extends StatefulWidget {
   /// Test hook: overrides the per-chat manual dictation adapter.
   @visibleForTesting
   final VoiceComposerAdapter? voiceComposerAdapter;
+
+  /// Test hook: overrides the fallback dictation adapter behind streaming STT.
+  @visibleForTesting
+  final VoiceComposerAdapter? fallbackVoiceComposerAdapter;
+
+  /// Test hook: overrides the PCM microphone source used by streaming STT.
+  @visibleForTesting
+  final PcmMicSource? pcmMicSource;
+
+  /// Test hook: overrides the in-memory audio sink used by streaming TTS.
+  @visibleForTesting
+  final InMemoryAudioSegmentSink? streamingAudioSink;
 
   /// Desktop screen capture; tests pass a fake-channel controller.
   final ScreenCaptureController? screenCapture;
@@ -524,6 +542,7 @@ class _NgChatViewState extends State<NgChatView>
   bool _voiceComposerBound = false;
   bool _startingDictation = false;
   bool _wasDictating = false;
+  bool _streamingDictation = false;
   int _dictationIntent = 0;
   bool get _listening => _voiceComposerBound && _voiceComposer.listening;
 
@@ -729,7 +748,23 @@ class _NgChatViewState extends State<NgChatView>
     _openDraft();
     _voiceComposer = VoiceComposerController(
       textController: _input,
-      adapter: widget.voiceComposerAdapter ?? createVoiceComposerAdapter(),
+      adapter:
+          widget.voiceComposerAdapter ??
+          StreamingSttVoiceComposerAdapter(
+            fallback:
+                widget.fallbackVoiceComposerAdapter ??
+                createVoiceComposerAdapter(),
+            transportProvider: () => chat.gateway.audioTransport,
+            pcmSource: widget.pcmMicSource ?? const RecordPcmMicSource(),
+            onStreamingChanged: (active) {
+              if (!mounted ||
+                  !_voiceComposerBound ||
+                  _streamingDictation == active) {
+                return;
+              }
+              setState(() => _streamingDictation = active);
+            },
+          ),
     )..addListener(_onVoiceComposerChanged);
     _voiceComposerBound = true;
     _input.addListener(_onDraftEdit);
@@ -773,11 +808,18 @@ class _NgChatViewState extends State<NgChatView>
                 profile: gateway.profile,
               ),
               scopeKey: scopeKey,
-              fallback: fallback,
+              fallback: GatewayStreamingTtsSpeaker(
+                transportProvider: () => chat.gateway.audioTransport,
+                fallback: fallback,
+                sink: widget.streamingAudioSink,
+              ),
+              ownsFallback: true,
             ),
           );
         })();
     _readAloud.addListener(_onReadAloud);
+    autoSpeakRepliesEnabled.addListener(_onAutoSpeakChanged);
+    _syncTtsLease();
     _bindWake();
     _readAloud.onUnavailable = () {
       if (mounted) {
@@ -863,6 +905,7 @@ class _NgChatViewState extends State<NgChatView>
     if (!isCurrent) {
       _teardownLiveVoice('routeChanged');
       _cancelDictation();
+      unawaited(_readAloud.stop());
     }
   }
 
@@ -920,6 +963,9 @@ class _NgChatViewState extends State<NgChatView>
       unawaited(_readAloud.stop());
       // Switching to a chat never reads the reply already at its bottom.
       _autoReadServed.clear();
+      _autoStreamAttempted.clear();
+      _autoStreamKey = null;
+      _autoStreamCursor = 0;
       _autoReadTurnSeen = chat.running;
       _markBottomReplySpoken();
       _bindWake();
@@ -1341,6 +1387,54 @@ class _NgChatViewState extends State<NgChatView>
   /// when the chat was opened or switched to. Item keys restart in every
   /// chat controller, so a switch starts a fresh set.
   final Set<String> _autoReadServed = <String>{};
+  final Set<String> _autoStreamAttempted = <String>{};
+  String? _autoStreamKey;
+  int _autoStreamCursor = 0;
+  bool _ttsLeaseHeld = false;
+
+  void _onAutoSpeakChanged() {
+    if (!mounted) return;
+    _syncTtsLease();
+  }
+
+  void _syncTtsLease() {
+    if (isParkedAutomotive) return;
+    final want = autoSpeakRepliesEnabled.value;
+    if (want == _ttsLeaseHeld) return;
+    _ttsLeaseHeld = want;
+    unawaited(
+      chat.gateway.audioTransport.setTtsLease(
+        lease: 'ares:read-aloud',
+        active: want,
+      ),
+    );
+  }
+
+  Future<void> _startAutoSpeakStream(String key) async {
+    final started = await _readAloud.beginStream(key);
+    if (!mounted || !started) return;
+    NgAssistantItem? item;
+    for (final candidate in chat.items.reversed) {
+      if (candidate is NgAssistantItem && candidate.key == key) {
+        item = candidate;
+        break;
+      }
+    }
+    if (item == null || item.text.isEmpty) {
+      unawaited(_readAloud.stop());
+      return;
+    }
+    _autoStreamKey = key;
+    _autoStreamCursor = item.text.length;
+    _readAloud.appendStream(key, item.text);
+    if (!chat.running) {
+      _autoStreamKey = null;
+      _autoStreamCursor = 0;
+      _autoReadTurnSeen = false;
+      _autoReadServed.add(key);
+      _readAloud.finishStream(key, fallbackText: item.text.trim());
+    }
+  }
 
   /// A turn of this chat was seen running while it was open. Only the reply
   /// that ends such a turn is read: as Desktop (use-auto-speak-replies), a
@@ -1355,15 +1449,63 @@ class _NgChatViewState extends State<NgChatView>
   }
 
   /// Auto-reads the reply that completes a turn while this chat is open,
-  /// once.
+  /// once. When the gateway supports `/api/audio/speak-stream`, feeds text
+  /// deltas incrementally while the reply streams so speech overlaps
+  /// generation; otherwise reads once the reply finishes.
   void _maybeAutoReadReply() {
     if (chat.running) {
       _autoReadTurnSeen = true;
+      if (!autoSpeakRepliesEnabled.value || _liveEngine?.active == true) {
+        return;
+      }
+      if (chat.items.isEmpty) return;
+      final last = chat.items.last;
+      if (last is! NgAssistantItem || last.isEmpty) return;
+      if (_autoReadServed.contains(last.key)) return;
+      final text = last.text;
+      if (_autoStreamKey != last.key) {
+        if (_autoStreamAttempted.contains(last.key)) return;
+        _autoStreamAttempted.add(last.key);
+        unawaited(_startAutoSpeakStream(last.key));
+      } else if (text.length > _autoStreamCursor) {
+        final delta = text.substring(_autoStreamCursor);
+        _autoStreamCursor = text.length;
+        _readAloud.appendStream(last.key, delta);
+      }
       return;
     }
-    if (chat.items.isEmpty) return;
+    if (chat.items.isEmpty) {
+      _autoStreamKey = null;
+      _autoStreamCursor = 0;
+      return;
+    }
     final last = chat.items.last;
-    if (last is! NgAssistantItem || last.isEmpty) return;
+    if (last is! NgAssistantItem || last.isEmpty) {
+      _autoStreamKey = null;
+      _autoStreamCursor = 0;
+      return;
+    }
+    if (_autoStreamKey == last.key) {
+      if (last.text.length > _autoStreamCursor) {
+        _readAloud.appendStream(
+          last.key,
+          last.text.substring(_autoStreamCursor),
+        );
+      }
+      _autoStreamKey = null;
+      _autoStreamCursor = 0;
+      _autoReadTurnSeen = false;
+      _autoReadServed.add(last.key);
+      _readAloud.finishStream(last.key, fallbackText: last.text.trim());
+      return;
+    }
+    // If a stream open is still in flight for this reply, let it finish and
+    // either flush or fall back once open completes.
+    if (_readAloud.isStreaming && _readAloud.readingKey == last.key) {
+      return;
+    }
+    _autoStreamKey = null;
+    _autoStreamCursor = 0;
     final completedHere = _autoReadTurnSeen;
     _autoReadTurnSeen = false;
     if (!completedHere) {
@@ -1508,6 +1650,16 @@ class _NgChatViewState extends State<NgChatView>
     chat.agentBrowser.setViewMounted(false);
     _checkpoint?.cancel();
     unawaited(_draftWriter.close());
+    autoSpeakRepliesEnabled.removeListener(_onAutoSpeakChanged);
+    if (_ttsLeaseHeld) {
+      _ttsLeaseHeld = false;
+      unawaited(
+        chat.gateway.audioTransport.setTtsLease(
+          lease: 'ares:read-aloud',
+          active: false,
+        ),
+      );
+    }
     _readAloud.removeListener(_onReadAloud);
     _readAloud.dispose();
     _breakdownPollTimer?.cancel();
@@ -1553,6 +1705,7 @@ class _NgChatViewState extends State<NgChatView>
       // the session it is granting is still starting.
       _teardownLiveVoice('background');
       _cancelDictation();
+      unawaited(_readAloud.stop());
       if (chat.running) _companionLeftDuringTurn = true;
     } else if (state == AppLifecycleState.resumed &&
         _companionLeftDuringTurn &&
@@ -2695,6 +2848,11 @@ class _NgChatViewState extends State<NgChatView>
     }
     final intent = ++_dictationIntent;
     final owner = chat;
+    // Barge-in: starting dictation immediately cuts any spoken reply and
+    // cancels server-side TTS streaming.
+    if (_readAloud.readingKey != null) {
+      unawaited(_readAloud.stop());
+    }
     setState(() => _startingDictation = true);
     _syncWakeVoicePause();
     try {
@@ -4337,13 +4495,56 @@ class _NgChatViewState extends State<NgChatView>
                       ),
                     ),
                   ),
-                  if (!isParkedAutomotive && _voiceComposer.listening)
+                  if (!isParkedAutomotive && _voiceComposer.listening) ...[
+                    if (_streamingDictation)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(6, 0, 6, 4),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            key: const ValueKey('ng-streaming-stt-badge'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: NgColors.of(context).accentSoft,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: NgColors.of(context).stroke,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.graphic_eq_rounded,
+                                  size: 14,
+                                  color: NgColors.of(context).accentText,
+                                ),
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: Text(
+                                    ngL.ng_h1vs_streaming_dictation_live,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: NgType.caption.copyWith(
+                                      color: NgColors.of(context).accentText,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     VoiceComposerIndicator(
                       controller: _voiceComposer,
                       onStop: () => unawaited(_voiceComposer.stop()),
                       onCancel: () => unawaited(_voiceComposer.cancel()),
-                    )
-                  else if (!isParkedAutomotive &&
+                    ),
+                  ] else if (!isParkedAutomotive &&
                       _voiceComposer.paused &&
                       _liveEngine?.active != true)
                     VoiceComposerPausedIndicator(
@@ -5518,6 +5719,29 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                 loading: item.loadingFull,
                 error: item.fullLoadError,
               ),
+            if (item.open && reading && !isParkedAutomotive)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  children: [
+                    _ActionIcon(
+                      key: const ValueKey('ng-streaming-tts-stop'),
+                      icon: Icons.stop_circle_outlined,
+                      tooltip: ngL.ng_h1vs_stop_speaking,
+                      onTap: () => unawaited(widget.readAloud.stop()),
+                    ),
+                    Text(
+                      ngL.ng_h1vs_streaming_tts_speaking,
+                      style: NgType.caption.copyWith(
+                        color: c.accentText,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (!item.open && item.text.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -5591,6 +5815,7 @@ class _AssistantBlockState extends State<_AssistantBlock> {
 
 class _ActionIcon extends StatelessWidget {
   const _ActionIcon({
+    super.key,
     required this.icon,
     required this.tooltip,
     required this.onTap,

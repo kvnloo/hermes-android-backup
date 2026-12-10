@@ -8257,5 +8257,8 @@
   "ng_h1cr_untitled_chat": "無題のチャット",
   "ng_h1cr_add_to_chat": "チャットに追加",
   "ng_h1ev_restoring_history": "チャット履歴を復元しています…",
-  "ng_h1ev_restore_history_failed": "チャット履歴を復元できませんでした。"
+  "ng_h1ev_restore_history_failed": "チャット履歴を復元できませんでした。",
+  "ng_h1vs_streaming_dictation_live": "リアルタイム文字起こし",
+  "ng_h1vs_streaming_tts_speaking": "リアルタイム読み上げ中",
+  "ng_h1vs_stop_speaking": "読み上げを停止"
 }

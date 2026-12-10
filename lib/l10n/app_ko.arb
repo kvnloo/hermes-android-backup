@@ -8257,5 +8257,8 @@
   "ng_h1cr_untitled_chat": "제목 없는 채팅",
   "ng_h1cr_add_to_chat": "채팅에 추가",
   "ng_h1ev_restoring_history": "채팅 기록을 복원하는 중…",
-  "ng_h1ev_restore_history_failed": "채팅 기록을 복원하지 못했습니다."
+  "ng_h1ev_restore_history_failed": "채팅 기록을 복원하지 못했습니다.",
+  "ng_h1vs_streaming_dictation_live": "실시간 받아쓰기",
+  "ng_h1vs_streaming_tts_speaking": "실시간 읽기 중",
+  "ng_h1vs_stop_speaking": "읽기 중지"
 }

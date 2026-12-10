@@ -8257,5 +8257,8 @@
   "ng_h1cr_untitled_chat": "Chat sem título",
   "ng_h1cr_add_to_chat": "Adicionar ao chat",
   "ng_h1ev_restoring_history": "Restaurando o histórico da conversa…",
-  "ng_h1ev_restore_history_failed": "Não foi possível restaurar o histórico da conversa."
+  "ng_h1ev_restore_history_failed": "Não foi possível restaurar o histórico da conversa.",
+  "ng_h1vs_streaming_dictation_live": "Transcrição ao vivo",
+  "ng_h1vs_streaming_tts_speaking": "Falando ao vivo",
+  "ng_h1vs_stop_speaking": "Parar de falar"
 }

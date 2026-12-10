@@ -9203,5 +9203,8 @@
   "ng_h1cr_untitled_chat": "محادثة بدون عنوان",
   "ng_h1cr_add_to_chat": "إضافة للمحادثة",
   "ng_h1ev_restoring_history": "جارٍ استعادة سجل المحادثة…",
-  "ng_h1ev_restore_history_failed": "تعذّرت استعادة سجل المحادثة."
+  "ng_h1ev_restore_history_failed": "تعذّرت استعادة سجل المحادثة.",
+  "ng_h1vs_streaming_dictation_live": "النسخ المباشر",
+  "ng_h1vs_streaming_tts_speaking": "يتحدث مباشرة",
+  "ng_h1vs_stop_speaking": "إيقاف التحدث"
 }

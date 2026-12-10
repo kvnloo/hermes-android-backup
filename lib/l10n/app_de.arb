@@ -8257,5 +8257,8 @@
   "ng_h1cr_untitled_chat": "Unbenannter Chat",
   "ng_h1cr_add_to_chat": "Zum Chat hinzufügen",
   "ng_h1ev_restoring_history": "Chatverlauf wird wiederhergestellt…",
-  "ng_h1ev_restore_history_failed": "Chatverlauf konnte nicht wiederhergestellt werden."
+  "ng_h1ev_restore_history_failed": "Chatverlauf konnte nicht wiederhergestellt werden.",
+  "ng_h1vs_streaming_dictation_live": "Live-Transkription",
+  "ng_h1vs_streaming_tts_speaking": "Spricht live",
+  "ng_h1vs_stop_speaking": "Vorlesen stoppen"
 }

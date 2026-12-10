@@ -30621,6 +30621,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t restore chat history.'**
   String get ng_h1ev_restore_history_failed;
+
+  /// No description provided for @ng_h1vs_streaming_dictation_live.
+  ///
+  /// In en, this message translates to:
+  /// **'Live transcription'**
+  String get ng_h1vs_streaming_dictation_live;
+
+  /// No description provided for @ng_h1vs_streaming_tts_speaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking live'**
+  String get ng_h1vs_streaming_tts_speaking;
+
+  /// No description provided for @ng_h1vs_stop_speaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop speaking'**
+  String get ng_h1vs_stop_speaking;
 }
 
 class _AppLocalizationsDelegate

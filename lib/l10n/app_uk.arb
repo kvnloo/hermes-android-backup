@@ -8373,5 +8373,8 @@
   "ng_h1cr_untitled_chat": "Чат без назви",
   "ng_h1cr_add_to_chat": "Додати до чату",
   "ng_h1ev_restoring_history": "Відновлення історії чату…",
-  "ng_h1ev_restore_history_failed": "Не вдалося відновити історію чату."
+  "ng_h1ev_restore_history_failed": "Не вдалося відновити історію чату.",
+  "ng_h1vs_streaming_dictation_live": "Жива транскрипція",
+  "ng_h1vs_streaming_tts_speaking": "Озвучування в реальному часі",
+  "ng_h1vs_stop_speaking": "Зупинити озвучування"
 }
