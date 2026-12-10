@@ -19486,4 +19486,319 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1cp_billing_recheck_status => 'تحديث الحالة';
+
+  @override
+  String get ng_h1xm_peer_bots_section => 'روبوتات على بوابات أخرى';
+
+  @override
+  String get ng_h1xm_peer_bots_hint =>
+      'اختر بوابة محفوظة لاكتشاف الروبوتات النظيرة لهذه الغرفة. يبقى اتصال الدردشة النشط دون تغيير.';
+
+  @override
+  String get ng_h1xm_peer_gateway_label => 'البوابة النظيرة';
+
+  @override
+  String get ng_h1xm_peer_discover_action => 'اكتشاف الروبوتات النظيرة';
+
+  @override
+  String get ng_h1xm_peer_discovering => 'جارٍ فحص قدرات البوابة النظيرة…';
+
+  @override
+  String ng_h1xm_peer_discover_failed(String gateway, String reason) {
+    return 'تعذر فحص $gateway: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_no_bots(String gateway) {
+    return 'لم يتم العثور على روبوتات على $gateway.';
+  }
+
+  @override
+  String get ng_h1xm_peer_ready_badge => 'جاهز';
+
+  @override
+  String ng_h1xm_peer_setup_needed(String gateway, String reason) {
+    return 'لا يمكن لـ $gateway إقراض هذا الروبوت بعد: $reason';
+  }
+
+  @override
+  String get ng_h1xm_peer_setup_api_server =>
+      'فعّل خادم API هناك (gateway.platforms.api_server) وأعد تشغيل Hermes.';
+
+  @override
+  String get ng_h1xm_peer_setup_run_storage =>
+      'تأكد من أن Hermes يستطيع كتابة سجلات التشغيل الدائمة هناك ثم أعد تشغيله.';
+
+  @override
+  String get ng_h1xm_peer_setup_room_key =>
+      'تأكد من أن Hermes يستطيع إنشاء مفتاح RoomLink هناك.';
+
+  @override
+  String get ng_h1xm_peer_setup_approvals =>
+      'فعّل موافقات الأوامر اليدوية أو الذكية (approvals.mode) على ذلك الجهاز.';
+
+  @override
+  String get ng_h1xm_peer_setup_address =>
+      'اضبط عنوان HTTPS أو عنوان محلي قابل للوصول في gateway.room_link_url هناك.';
+
+  @override
+  String get ng_h1xm_peer_setup_background =>
+      'شغّل بوابة مستمرة هناك (hermes gateway run أو كخدمة).';
+
+  @override
+  String get ng_h1xm_peer_setup_update =>
+      'حدّث Hermes على ذلك الجهاز وحاول مرة أخرى.';
+
+  @override
+  String get ng_h1xm_peer_setup_generic =>
+      'حدّث Hermes هناك، وفعّل خادم API مع gateway.room_link_url، وأبقِ الموافقات مفعّلة.';
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_title => 'تفويض منحة غرفة عبر الأجهزة؟';
+
+  @override
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets) {
+    return 'إصدار منح RoomLink محددة النطاق على البوابات النظيرة المختارة وتسجيلها على $home: $targets';
+  }
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_action => 'تفويض وإضافة';
+
+  @override
+  String ng_h1xm_peer_created_unjoined(String names) {
+    return 'تم إنشاء الغرفة، لكن $names لم ينضم بعد. استخدم إعادة الانضمام داخل الغرفة.';
+  }
+
+  @override
+  String ng_h1xm_room_authority_line(String gateway, String epoch) {
+    return 'الجهة المالكة: $gateway · الحقبة $epoch';
+  }
+
+  @override
+  String get ng_h1xm_peer_badge_ready => 'متصل';
+
+  @override
+  String get ng_h1xm_peer_badge_missing => 'لم ينضم';
+
+  @override
+  String get ng_h1xm_peer_badge_reauth => 'انتهت الصلاحية';
+
+  @override
+  String get ng_h1xm_peer_badge_offline => 'غير متصل';
+
+  @override
+  String get ng_h1xm_peer_join_section => 'أعضاء عبر الأجهزة';
+
+  @override
+  String ng_h1xm_peer_status_missing(String name) {
+    return 'لم ينضم $name إلى هذه الغرفة بعد.';
+  }
+
+  @override
+  String ng_h1xm_peer_status_reauth(String name) {
+    return 'انتهت صلاحية وصول $name. اختر بوابته وأكّد لإصدار منحة جديدة.';
+  }
+
+  @override
+  String ng_h1xm_peer_status_offline(String name) {
+    return 'تعذر الوصول إلى بوابة $name. ستتم المحاولة مجدداً في الرسالة التالية أو يمكنك إعادة ربطه.';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_action => 'إعادة ضم النظير';
+
+  @override
+  String ng_h1xm_peer_rejoin_select_gateway(String name) {
+    return 'اختر البوابة المحفوظة لـ $name';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_no_saved =>
+      'أضف بوابة هذا العضو وسجّل الدخول إليها أولاً ثم أعد المحاولة.';
+
+  @override
+  String ng_h1xm_peer_rejoin_failed(String name, String reason) {
+    return 'تعذر ضم $name: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_rejoin_success(String name) {
+    return 'انضم $name إلى الغرفة.';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_action(String name) {
+    return 'بدء غرفة جديدة بدون $name';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_confirm_title(String name) {
+    return 'بدء غرفة جديدة بدون $name؟';
+  }
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_body =>
+      'تُنشئ غرفة جديدة ببقية الأعضاء. لا تُحل الغرفة الأصلية إلا بعد انضمام جميع النظراء المتبقين وتأكيد الإيقاف والإلغاء. لا تُنسخ الرسائل السابقة.';
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_button => 'بدء غرفة جديدة';
+
+  @override
+  String get ng_h1xm_peer_start_without_kept =>
+      'تم إنشاء الغرفة الجديدة، لكن تم الإبقاء على الأصلية لأن بعض الأعضاء لم يكملوا النقل.';
+
+  @override
+  String get ng_h1xm_room_authority_lost => 'تغيّرت ملكية الغرفة';
+
+  @override
+  String get ng_h1xm_room_authority_claimed => 'تمت المطالبة بملكية الغرفة';
+
+  @override
+  String get ng_h1xm_bots_relay_action => 'عبر البوابات والتسليمات';
+
+  @override
+  String get ng_h1xm_relay_sheet_title => 'عبر البوابات والتسليمات';
+
+  @override
+  String get ng_h1xm_waits_title => 'بانتظار الزملاء';
+
+  @override
+  String get ng_h1xm_waits_empty => 'لا توجد تسليمات معلّقة للزملاء.';
+
+  @override
+  String get ng_h1xm_waits_queued => 'في الانتظار';
+
+  @override
+  String get ng_h1xm_waits_claimed => 'تم الاستلام';
+
+  @override
+  String get ng_h1xm_waits_working => 'قيد المعالجة';
+
+  @override
+  String get ng_h1xm_waits_approval => 'بانتظارك — وافق أو ارفض';
+
+  @override
+  String get ng_h1xm_waits_clarify => 'بانتظارك — أجب عن سؤاله';
+
+  @override
+  String ng_h1xm_waits_failed(String reason) {
+    return 'فشل: $reason';
+  }
+
+  @override
+  String get ng_h1xm_waits_unknown_outcome => 'النتيجة غير معروفة';
+
+  @override
+  String get ng_h1xm_waits_never_resent =>
+      'لا يُعاد إرسال أي شيء هنا تلقائياً. النتيجة غير المعروفة تعني أن الزميل ربما نفّذ الطلب بالفعل — افتح محادثته قبل الطلب مجدداً.';
+
+  @override
+  String get ng_h1xm_waits_stale => 'تعذر التحديث — يتم عرض آخر حالة معروفة.';
+
+  @override
+  String get ng_h1xm_waits_open => 'فتح';
+
+  @override
+  String get ng_h1xm_waits_dismiss => 'تجاهل';
+
+  @override
+  String get ng_h1xm_waits_unsupported =>
+      'لا تعرض هذه البوابة حالة تسليمات الزملاء.';
+
+  @override
+  String get ng_h1xm_dm_section => 'رسالة مباشرة عبر البوابات';
+
+  @override
+  String get ng_h1xm_dm_target_bot => 'الروبوت المستهدف';
+
+  @override
+  String get ng_h1xm_dm_message_label => 'الرسالة';
+
+  @override
+  String ng_h1xm_dm_message_hint(String sender) {
+    return 'أرسل رسالة مباشرة من @$sender إلى روبوت على البوابة النظيرة المختارة';
+  }
+
+  @override
+  String get ng_h1xm_dm_send_action => 'إرسال رسالة عبر البوابة';
+
+  @override
+  String get ng_h1xm_dm_confirm_title => 'إرسال رسالة مباشرة عبر البوابات؟';
+
+  @override
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  ) {
+    return 'تسليم هذه الرسالة من @$sender ($home) إلى @$target على $peer؟';
+  }
+
+  @override
+  String ng_h1xm_dm_settled(String target, String reply) {
+    return 'تم التسليم إلى @$target: $reply';
+  }
+
+  @override
+  String ng_h1xm_dm_in_progress(String target, String status) {
+    return 'تم القبول لدى @$target ($status). راجع محادثته للرد.';
+  }
+
+  @override
+  String ng_h1xm_dm_failed(String target, String reason) {
+    return 'فشل التسليم إلى @$target: $reason';
+  }
+
+  @override
+  String ng_h1xm_dm_unknown(String target) {
+    return 'نتيجة التسليم إلى @$target غير معروفة. لا تُعد الإرسال تلقائياً — راجع محادثة الروبوت المستهدف أولاً.';
+  }
+
+  @override
+  String get ng_h1xm_relay_ops_section => 'مزامنة القوائم وترحيل الصادر';
+
+  @override
+  String get ng_h1xm_relay_sync_action => 'مزامنة قوائم النظراء';
+
+  @override
+  String get ng_h1xm_relay_sync_confirm_title =>
+      'مزامنة قوائم الوكلاء عبر البوابات؟';
+
+  @override
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer) {
+    return 'مشاركة معرّفات وعناوين الوكلاء بين $home و$peer ليتمكن الروبوتات من مخاطبة بعضهم عبر البوابات؟';
+  }
+
+  @override
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount) {
+    return 'تمت مزامنة $homeCount وكيل محلي و$peerCount وكيل نظير.';
+  }
+
+  @override
+  String get ng_h1xm_relay_drain_action => 'ترحيل الصادر المعلّق';
+
+  @override
+  String get ng_h1xm_relay_outbox_pending_badge => 'رسائل صادرة معلّقة';
+
+  @override
+  String get ng_h1xm_relay_drain_empty =>
+      'لا توجد رسائل معلّقة عبر البوابات في الصادر.';
+
+  @override
+  String ng_h1xm_relay_drain_summary(String count) {
+    return 'تمت معالجة $count رسائل صادرة.';
+  }
+
+  @override
+  String get ng_h1xm_relay_no_peers =>
+      'أضف اتصال بوابة آخر مسجّل الدخول لاستخدام الغرف والترحيل عبر البوابات.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'تغيّرت اتصالات الأقران المحفوظة. اختر القرين المحدَّث وأكّده مجددًا.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'مزامنة قوائم الأقران الثنائية معطّلة لأن البوابات تستبدل القائمة البعيدة كاملةً عند المزامنة، مما قد يحذف أقرانًا آخرين.';
 }

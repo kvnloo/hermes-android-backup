@@ -787,7 +787,7 @@ class ConnectionManager {
         connections: current,
         previousConnections: previousConnections,
       );
-      saved = base;
+      saved = _rebindSavedSnapshot(base);
     });
     return saved;
   }
@@ -855,7 +855,7 @@ class ConnectionManager {
         previousConnections: previousConnections,
         isCurrent: isCurrent,
       );
-      saved = next;
+      saved = _rebindSavedSnapshot(next);
     });
     return saved;
   }
@@ -1220,6 +1220,32 @@ class ConnectionManager {
       }
     }
   });
+
+  static SavedConnection _rebindSavedSnapshot(SavedConnection c) =>
+      SavedConnection(
+        id: c.id,
+        label: c.label,
+        host: c.host,
+        port: c.port,
+        apiKey: c.apiKey,
+        useHttps: c.useHttps,
+        gatewayPrefix: c.gatewayPrefix,
+        dashboardPrefix: c.dashboardPrefix,
+        dashboardProxied: c.dashboardProxied,
+        desktopGatewayUrl: c.desktopGatewayUrl,
+        dashboardPortOverride: c.dashboardPortOverride,
+        dashboardUsername: c.dashboardUsername,
+        dashboardPassword: c.dashboardPassword,
+        gatewayProfile: c.gatewayProfile,
+        clientCertificate: c.clientCertificate,
+        singleLogin: c.singleLogin,
+        signInMethod: c.signInMethod,
+        fleetKind: c.fleetKind,
+        fleetReconnect: c.fleetReconnect,
+        tailnetEnabled: c.tailnetEnabled,
+        customHeaders: c.customHeaders,
+        deploymentToken: c.deploymentToken,
+      );
 
   Future<T> _withSavedListTransaction<T>(
     Iterable<String> pendingIds,

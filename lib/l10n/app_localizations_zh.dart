@@ -18553,6 +18553,310 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1cp_billing_recheck_status => '刷新状态';
+
+  @override
+  String get ng_h1xm_peer_bots_section => '其他网关上的机器人';
+
+  @override
+  String get ng_h1xm_peer_bots_hint =>
+      '选择一个已保存的网关以发现可加入此房间的对端机器人。当前活动聊天连接不会被切换。';
+
+  @override
+  String get ng_h1xm_peer_gateway_label => '对端网关';
+
+  @override
+  String get ng_h1xm_peer_discover_action => '发现对端机器人';
+
+  @override
+  String get ng_h1xm_peer_discovering => '正在检查对端网关能力…';
+
+  @override
+  String ng_h1xm_peer_discover_failed(String gateway, String reason) {
+    return '无法检查 $gateway：$reason';
+  }
+
+  @override
+  String ng_h1xm_peer_no_bots(String gateway) {
+    return '在 $gateway 上未找到机器人。';
+  }
+
+  @override
+  String get ng_h1xm_peer_ready_badge => '就绪';
+
+  @override
+  String ng_h1xm_peer_setup_needed(String gateway, String reason) {
+    return '$gateway 尚不能借出此机器人：$reason';
+  }
+
+  @override
+  String get ng_h1xm_peer_setup_api_server =>
+      '请在该主机启用 API 服务器（gateway.platforms.api_server）并重启 Hermes。';
+
+  @override
+  String get ng_h1xm_peer_setup_run_storage => '请确保 Hermes 可在该主机写入持久化运行记录并重启。';
+
+  @override
+  String get ng_h1xm_peer_setup_room_key => '请确保 Hermes 可在该主机创建 RoomLink 授权密钥。';
+
+  @override
+  String get ng_h1xm_peer_setup_approvals => '请在该主机启用手动或智能审批（approvals.mode）。';
+
+  @override
+  String get ng_h1xm_peer_setup_address =>
+      '请在该主机配置可访问的 HTTPS 或回环地址 gateway.room_link_url。';
+
+  @override
+  String get ng_h1xm_peer_setup_background =>
+      '请在该主机运行常驻网关（hermes gateway run 或系统服务）。';
+
+  @override
+  String get ng_h1xm_peer_setup_update => '请更新该主机上的 Hermes 后重新检查。';
+
+  @override
+  String get ng_h1xm_peer_setup_generic =>
+      '请更新该主机上的 Hermes，启用带 gateway.room_link_url 的 API 服务器，并保持审批开启。';
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_title => '授权跨机房间访问？';
+
+  @override
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets) {
+    return '在所选对端网关上签发房间级 RoomLink 授权并注册到 $home：$targets';
+  }
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_action => '授权并加入';
+
+  @override
+  String ng_h1xm_peer_created_unjoined(String names) {
+    return '房间已创建，但 $names 尚未完成加入。请在房间内使用“重新加入对端”。';
+  }
+
+  @override
+  String ng_h1xm_room_authority_line(String gateway, String epoch) {
+    return '主控网关：$gateway · 纪元 $epoch';
+  }
+
+  @override
+  String get ng_h1xm_peer_badge_ready => '已连接';
+
+  @override
+  String get ng_h1xm_peer_badge_missing => '未加入';
+
+  @override
+  String get ng_h1xm_peer_badge_reauth => '授权已过期';
+
+  @override
+  String get ng_h1xm_peer_badge_offline => '离线';
+
+  @override
+  String get ng_h1xm_peer_join_section => '跨机成员';
+
+  @override
+  String ng_h1xm_peer_status_missing(String name) {
+    return '$name 尚未加入此房间。';
+  }
+
+  @override
+  String ng_h1xm_peer_status_reauth(String name) {
+    return '$name 的访问授权已过期。请选择其网关并确认以签发新授权。';
+  }
+
+  @override
+  String ng_h1xm_peer_status_offline(String name) {
+    return '无法连接到 $name 的网关。下一条消息会自动重试，你也可以手动重新加入。';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_action => '重新加入对端';
+
+  @override
+  String ng_h1xm_peer_rejoin_select_gateway(String name) {
+    return '为 $name 选择已保存的网关';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_no_saved => '请先添加并登录此成员所在的网关，然后重试。';
+
+  @override
+  String ng_h1xm_peer_rejoin_failed(String name, String reason) {
+    return '无法加入 $name：$reason';
+  }
+
+  @override
+  String ng_h1xm_peer_rejoin_success(String name) {
+    return '$name 已加入房间。';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_action(String name) {
+    return '新建不含 $name 的房间';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_confirm_title(String name) {
+    return '新建不含 $name 的房间？';
+  }
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_body =>
+      '将使用其余成员创建新房间。只有在所有剩余对端成员加入并确认停止与撤销授权后，原房间才会被解散。历史消息不会被复制。';
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_button => '创建新房间';
+
+  @override
+  String get ng_h1xm_peer_start_without_kept => '已创建新房间，但因部分成员未能完成迁移，原房间已保留。';
+
+  @override
+  String get ng_h1xm_room_authority_lost => '房间主控权已变更';
+
+  @override
+  String get ng_h1xm_room_authority_claimed => '已接管房间主控权';
+
+  @override
+  String get ng_h1xm_bots_relay_action => '跨网关中继与投递';
+
+  @override
+  String get ng_h1xm_relay_sheet_title => '跨网关中继与投递';
+
+  @override
+  String get ng_h1xm_waits_title => '等待队友';
+
+  @override
+  String get ng_h1xm_waits_empty => '暂无未完成的队友投递。';
+
+  @override
+  String get ng_h1xm_waits_queued => '排队中';
+
+  @override
+  String get ng_h1xm_waits_claimed => '已接收';
+
+  @override
+  String get ng_h1xm_waits_working => '处理中';
+
+  @override
+  String get ng_h1xm_waits_approval => '等待你 — 请批准或拒绝';
+
+  @override
+  String get ng_h1xm_waits_clarify => '等待你 — 请回答它的问题';
+
+  @override
+  String ng_h1xm_waits_failed(String reason) {
+    return '失败：$reason';
+  }
+
+  @override
+  String get ng_h1xm_waits_unknown_outcome => '结果未知';
+
+  @override
+  String get ng_h1xm_waits_never_resent =>
+      '这里的请求永远不会自动重发。结果未知表示队友可能已经执行——再次请求前请先打开它的聊天查看。';
+
+  @override
+  String get ng_h1xm_waits_stale => '无法刷新——显示的是上次已知的状态。';
+
+  @override
+  String get ng_h1xm_waits_open => '打开';
+
+  @override
+  String get ng_h1xm_waits_dismiss => '忽略';
+
+  @override
+  String get ng_h1xm_waits_unsupported => '此网关不支持队友投递状态查询。';
+
+  @override
+  String get ng_h1xm_dm_section => '跨网关机器人私信';
+
+  @override
+  String get ng_h1xm_dm_target_bot => '目标机器人';
+
+  @override
+  String get ng_h1xm_dm_message_label => '消息';
+
+  @override
+  String ng_h1xm_dm_message_hint(String sender) {
+    return '从 @$sender 向所选对端网关上的机器人发送私信';
+  }
+
+  @override
+  String get ng_h1xm_dm_send_action => '发送跨网关私信';
+
+  @override
+  String get ng_h1xm_dm_confirm_title => '发送跨网关机器人私信？';
+
+  @override
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  ) {
+    return '确认将此消息从 @$sender（$home）投递到 $peer 上的 @$target？';
+  }
+
+  @override
+  String ng_h1xm_dm_settled(String target, String reply) {
+    return '已投递给 @$target：$reply';
+  }
+
+  @override
+  String ng_h1xm_dm_in_progress(String target, String status) {
+    return '@$target 已接收（$status）。请在其聊天中查看回复。';
+  }
+
+  @override
+  String ng_h1xm_dm_failed(String target, String reason) {
+    return '投递给 @$target 失败：$reason';
+  }
+
+  @override
+  String ng_h1xm_dm_unknown(String target) {
+    return '投递给 @$target 的结果未知。请勿自动重发，先检查目标机器人的聊天记录。';
+  }
+
+  @override
+  String get ng_h1xm_relay_ops_section => '对端名册同步与发件箱中继';
+
+  @override
+  String get ng_h1xm_relay_sync_action => '同步对端名册';
+
+  @override
+  String get ng_h1xm_relay_sync_confirm_title => '在网关间同步代理名册？';
+
+  @override
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer) {
+    return '在 $home 与 $peer 之间共享代理标识与名称，使机器人可以跨网关互相通信？';
+  }
+
+  @override
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount) {
+    return '已同步 $homeCount 个本地代理与 $peerCount 个对端代理。';
+  }
+
+  @override
+  String get ng_h1xm_relay_drain_action => '中继待发信箱';
+
+  @override
+  String get ng_h1xm_relay_outbox_pending_badge => '有待发消息';
+
+  @override
+  String get ng_h1xm_relay_drain_empty => '发件箱中没有待处理的跨网关信封。';
+
+  @override
+  String ng_h1xm_relay_drain_summary(String count) {
+    return '已处理 $count 个发件箱信封。';
+  }
+
+  @override
+  String get ng_h1xm_relay_no_peers => '请先添加另一个已登录的网关连接，以使用跨网关房间和机器人中继。';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh => '已保存的对等连接已更改。请重新选择并确认刷新后的对等节点。';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      '已禁用成对名册同步，因为网关在同步时会替换整个远程名册，导致丢失其他对等节点。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -37104,6 +37408,310 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1cp_billing_recheck_status => '刷新状态';
+
+  @override
+  String get ng_h1xm_peer_bots_section => '其他网关上的机器人';
+
+  @override
+  String get ng_h1xm_peer_bots_hint =>
+      '选择一个已保存的网关以发现可加入此房间的对端机器人。当前活动聊天连接不会被切换。';
+
+  @override
+  String get ng_h1xm_peer_gateway_label => '对端网关';
+
+  @override
+  String get ng_h1xm_peer_discover_action => '发现对端机器人';
+
+  @override
+  String get ng_h1xm_peer_discovering => '正在检查对端网关能力…';
+
+  @override
+  String ng_h1xm_peer_discover_failed(String gateway, String reason) {
+    return '无法检查 $gateway：$reason';
+  }
+
+  @override
+  String ng_h1xm_peer_no_bots(String gateway) {
+    return '在 $gateway 上未找到机器人。';
+  }
+
+  @override
+  String get ng_h1xm_peer_ready_badge => '就绪';
+
+  @override
+  String ng_h1xm_peer_setup_needed(String gateway, String reason) {
+    return '$gateway 尚不能借出此机器人：$reason';
+  }
+
+  @override
+  String get ng_h1xm_peer_setup_api_server =>
+      '请在该主机启用 API 服务器（gateway.platforms.api_server）并重启 Hermes。';
+
+  @override
+  String get ng_h1xm_peer_setup_run_storage => '请确保 Hermes 可在该主机写入持久化运行记录并重启。';
+
+  @override
+  String get ng_h1xm_peer_setup_room_key => '请确保 Hermes 可在该主机创建 RoomLink 授权密钥。';
+
+  @override
+  String get ng_h1xm_peer_setup_approvals => '请在该主机启用手动或智能审批（approvals.mode）。';
+
+  @override
+  String get ng_h1xm_peer_setup_address =>
+      '请在该主机配置可访问的 HTTPS 或回环地址 gateway.room_link_url。';
+
+  @override
+  String get ng_h1xm_peer_setup_background =>
+      '请在该主机运行常驻网关（hermes gateway run 或系统服务）。';
+
+  @override
+  String get ng_h1xm_peer_setup_update => '请更新该主机上的 Hermes 后重新检查。';
+
+  @override
+  String get ng_h1xm_peer_setup_generic =>
+      '请更新该主机上的 Hermes，启用带 gateway.room_link_url 的 API 服务器，并保持审批开启。';
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_title => '授权跨机房间访问？';
+
+  @override
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets) {
+    return '在所选对端网关上签发房间级 RoomLink 授权并注册到 $home：$targets';
+  }
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_action => '授权并加入';
+
+  @override
+  String ng_h1xm_peer_created_unjoined(String names) {
+    return '房间已创建，但 $names 尚未完成加入。请在房间内使用“重新加入对端”。';
+  }
+
+  @override
+  String ng_h1xm_room_authority_line(String gateway, String epoch) {
+    return '主控网关：$gateway · 纪元 $epoch';
+  }
+
+  @override
+  String get ng_h1xm_peer_badge_ready => '已连接';
+
+  @override
+  String get ng_h1xm_peer_badge_missing => '未加入';
+
+  @override
+  String get ng_h1xm_peer_badge_reauth => '授权已过期';
+
+  @override
+  String get ng_h1xm_peer_badge_offline => '离线';
+
+  @override
+  String get ng_h1xm_peer_join_section => '跨机成员';
+
+  @override
+  String ng_h1xm_peer_status_missing(String name) {
+    return '$name 尚未加入此房间。';
+  }
+
+  @override
+  String ng_h1xm_peer_status_reauth(String name) {
+    return '$name 的访问授权已过期。请选择其网关并确认以签发新授权。';
+  }
+
+  @override
+  String ng_h1xm_peer_status_offline(String name) {
+    return '无法连接到 $name 的网关。下一条消息会自动重试，你也可以手动重新加入。';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_action => '重新加入对端';
+
+  @override
+  String ng_h1xm_peer_rejoin_select_gateway(String name) {
+    return '为 $name 选择已保存的网关';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_no_saved => '请先添加并登录此成员所在的网关，然后重试。';
+
+  @override
+  String ng_h1xm_peer_rejoin_failed(String name, String reason) {
+    return '无法加入 $name：$reason';
+  }
+
+  @override
+  String ng_h1xm_peer_rejoin_success(String name) {
+    return '$name 已加入房间。';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_action(String name) {
+    return '新建不含 $name 的房间';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_confirm_title(String name) {
+    return '新建不含 $name 的房间？';
+  }
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_body =>
+      '将使用其余成员创建新房间。只有在所有剩余对端成员加入并确认停止与撤销授权后，原房间才会被解散。历史消息不会被复制。';
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_button => '创建新房间';
+
+  @override
+  String get ng_h1xm_peer_start_without_kept => '已创建新房间，但因部分成员未能完成迁移，原房间已保留。';
+
+  @override
+  String get ng_h1xm_room_authority_lost => '房间主控权已变更';
+
+  @override
+  String get ng_h1xm_room_authority_claimed => '已接管房间主控权';
+
+  @override
+  String get ng_h1xm_bots_relay_action => '跨网关中继与投递';
+
+  @override
+  String get ng_h1xm_relay_sheet_title => '跨网关中继与投递';
+
+  @override
+  String get ng_h1xm_waits_title => '等待队友';
+
+  @override
+  String get ng_h1xm_waits_empty => '暂无未完成的队友投递。';
+
+  @override
+  String get ng_h1xm_waits_queued => '排队中';
+
+  @override
+  String get ng_h1xm_waits_claimed => '已接收';
+
+  @override
+  String get ng_h1xm_waits_working => '处理中';
+
+  @override
+  String get ng_h1xm_waits_approval => '等待你 — 请批准或拒绝';
+
+  @override
+  String get ng_h1xm_waits_clarify => '等待你 — 请回答它的问题';
+
+  @override
+  String ng_h1xm_waits_failed(String reason) {
+    return '失败：$reason';
+  }
+
+  @override
+  String get ng_h1xm_waits_unknown_outcome => '结果未知';
+
+  @override
+  String get ng_h1xm_waits_never_resent =>
+      '这里的请求永远不会自动重发。结果未知表示队友可能已经执行——再次请求前请先打开它的聊天查看。';
+
+  @override
+  String get ng_h1xm_waits_stale => '无法刷新——显示的是上次已知的状态。';
+
+  @override
+  String get ng_h1xm_waits_open => '打开';
+
+  @override
+  String get ng_h1xm_waits_dismiss => '忽略';
+
+  @override
+  String get ng_h1xm_waits_unsupported => '此网关不支持队友投递状态查询。';
+
+  @override
+  String get ng_h1xm_dm_section => '跨网关机器人私信';
+
+  @override
+  String get ng_h1xm_dm_target_bot => '目标机器人';
+
+  @override
+  String get ng_h1xm_dm_message_label => '消息';
+
+  @override
+  String ng_h1xm_dm_message_hint(String sender) {
+    return '从 @$sender 向所选对端网关上的机器人发送私信';
+  }
+
+  @override
+  String get ng_h1xm_dm_send_action => '发送跨网关私信';
+
+  @override
+  String get ng_h1xm_dm_confirm_title => '发送跨网关机器人私信？';
+
+  @override
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  ) {
+    return '确认将此消息从 @$sender（$home）投递到 $peer 上的 @$target？';
+  }
+
+  @override
+  String ng_h1xm_dm_settled(String target, String reply) {
+    return '已投递给 @$target：$reply';
+  }
+
+  @override
+  String ng_h1xm_dm_in_progress(String target, String status) {
+    return '@$target 已接收（$status）。请在其聊天中查看回复。';
+  }
+
+  @override
+  String ng_h1xm_dm_failed(String target, String reason) {
+    return '投递给 @$target 失败：$reason';
+  }
+
+  @override
+  String ng_h1xm_dm_unknown(String target) {
+    return '投递给 @$target 的结果未知。请勿自动重发，先检查目标机器人的聊天记录。';
+  }
+
+  @override
+  String get ng_h1xm_relay_ops_section => '对端名册同步与发件箱中继';
+
+  @override
+  String get ng_h1xm_relay_sync_action => '同步对端名册';
+
+  @override
+  String get ng_h1xm_relay_sync_confirm_title => '在网关间同步代理名册？';
+
+  @override
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer) {
+    return '在 $home 与 $peer 之间共享代理标识与名称，使机器人可以跨网关互相通信？';
+  }
+
+  @override
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount) {
+    return '已同步 $homeCount 个本地代理与 $peerCount 个对端代理。';
+  }
+
+  @override
+  String get ng_h1xm_relay_drain_action => '中继待发信箱';
+
+  @override
+  String get ng_h1xm_relay_outbox_pending_badge => '有待发消息';
+
+  @override
+  String get ng_h1xm_relay_drain_empty => '发件箱中没有待处理的跨网关信封。';
+
+  @override
+  String ng_h1xm_relay_drain_summary(String count) {
+    return '已处理 $count 个发件箱信封。';
+  }
+
+  @override
+  String get ng_h1xm_relay_no_peers => '请先添加另一个已登录的网关连接，以使用跨网关房间和机器人中继。';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh => '已保存的对等连接已更改。请重新选择并确认刷新后的对等节点。';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      '已禁用成对名册同步，因为网关在同步时会替换整个远程名册，导致丢失其他对等节点。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -55664,4 +56272,309 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1cp_billing_recheck_status => '重新整理狀態';
+
+  @override
+  String get ng_h1xm_peer_bots_section => '其他閘道器上的機器人';
+
+  @override
+  String get ng_h1xm_peer_bots_hint =>
+      '選擇已儲存的閘道器以探索可加入此房間的對端機器人。目前作用中的聊天連線不會被切換。';
+
+  @override
+  String get ng_h1xm_peer_gateway_label => '對端閘道器';
+
+  @override
+  String get ng_h1xm_peer_discover_action => '探索對端機器人';
+
+  @override
+  String get ng_h1xm_peer_discovering => '正在檢查對端閘道器能力…';
+
+  @override
+  String ng_h1xm_peer_discover_failed(String gateway, String reason) {
+    return '無法檢查 $gateway：$reason';
+  }
+
+  @override
+  String ng_h1xm_peer_no_bots(String gateway) {
+    return '在 $gateway 上找不到機器人。';
+  }
+
+  @override
+  String get ng_h1xm_peer_ready_badge => '就緒';
+
+  @override
+  String ng_h1xm_peer_setup_needed(String gateway, String reason) {
+    return '$gateway 尚無法借出此機器人：$reason';
+  }
+
+  @override
+  String get ng_h1xm_peer_setup_api_server =>
+      '請在該主機啟用 API 伺服器（gateway.platforms.api_server）並重新啟動 Hermes。';
+
+  @override
+  String get ng_h1xm_peer_setup_run_storage =>
+      '請確保 Hermes 可在該主機寫入持久化執行紀錄並重新啟動。';
+
+  @override
+  String get ng_h1xm_peer_setup_room_key => '請確保 Hermes 可在該主機建立 RoomLink 授權金鑰。';
+
+  @override
+  String get ng_h1xm_peer_setup_approvals => '請在該主機啟用手動或智慧核准（approvals.mode）。';
+
+  @override
+  String get ng_h1xm_peer_setup_address =>
+      '請在該主機設定可連線的 HTTPS 或迴路位址 gateway.room_link_url。';
+
+  @override
+  String get ng_h1xm_peer_setup_background =>
+      '請在該主機執行常駐閘道器（hermes gateway run 或系統服務）。';
+
+  @override
+  String get ng_h1xm_peer_setup_update => '請更新該主機上的 Hermes 後重新檢查。';
+
+  @override
+  String get ng_h1xm_peer_setup_generic =>
+      '請更新該主機上的 Hermes，啟用附帶 gateway.room_link_url 的 API 伺服器，並保持核准開啟。';
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_title => '授權跨機房間存取？';
+
+  @override
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets) {
+    return '在所選對端閘道器上核發房間限定 RoomLink 授權並註冊至 $home：$targets';
+  }
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_action => '授權並加入';
+
+  @override
+  String ng_h1xm_peer_created_unjoined(String names) {
+    return '房間已建立，但 $names 尚未完成加入。請在房間內使用「重新加入對端」。';
+  }
+
+  @override
+  String ng_h1xm_room_authority_line(String gateway, String epoch) {
+    return '主控閘道器：$gateway · 紀元 $epoch';
+  }
+
+  @override
+  String get ng_h1xm_peer_badge_ready => '已連線';
+
+  @override
+  String get ng_h1xm_peer_badge_missing => '未加入';
+
+  @override
+  String get ng_h1xm_peer_badge_reauth => '授權已過期';
+
+  @override
+  String get ng_h1xm_peer_badge_offline => '離線';
+
+  @override
+  String get ng_h1xm_peer_join_section => '跨機成員';
+
+  @override
+  String ng_h1xm_peer_status_missing(String name) {
+    return '$name 尚未加入此房間。';
+  }
+
+  @override
+  String ng_h1xm_peer_status_reauth(String name) {
+    return '$name 的存取授權已過期。請選擇其閘道器並確認以核發新授權。';
+  }
+
+  @override
+  String ng_h1xm_peer_status_offline(String name) {
+    return '無法連線到 $name 的閘道器。下一則訊息會自動重試，您也可以手動重新加入。';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_action => '重新加入對端';
+
+  @override
+  String ng_h1xm_peer_rejoin_select_gateway(String name) {
+    return '為 $name 選擇已儲存的閘道器';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_no_saved => '請先新增並登入此成員所在的閘道器，然後重試。';
+
+  @override
+  String ng_h1xm_peer_rejoin_failed(String name, String reason) {
+    return '無法加入 $name：$reason';
+  }
+
+  @override
+  String ng_h1xm_peer_rejoin_success(String name) {
+    return '$name 已加入房間。';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_action(String name) {
+    return '建立不含 $name 的新房間';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_confirm_title(String name) {
+    return '建立不含 $name 的新房間？';
+  }
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_body =>
+      '將使用其餘成員建立新房間。只有在所有剩餘對端成員加入並確認停止與撤銷授權後，原房間才會解散。歷史訊息不會被複製。';
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_button => '建立新房間';
+
+  @override
+  String get ng_h1xm_peer_start_without_kept => '已建立新房間，但因部分成員未能完成遷移，原房間已保留。';
+
+  @override
+  String get ng_h1xm_room_authority_lost => '房間主控權已變更';
+
+  @override
+  String get ng_h1xm_room_authority_claimed => '已接管房間主控權';
+
+  @override
+  String get ng_h1xm_bots_relay_action => '跨閘道器中繼與投遞';
+
+  @override
+  String get ng_h1xm_relay_sheet_title => '跨閘道器中繼與投遞';
+
+  @override
+  String get ng_h1xm_waits_title => '等待隊友';
+
+  @override
+  String get ng_h1xm_waits_empty => '目前沒有未完成的隊友投遞。';
+
+  @override
+  String get ng_h1xm_waits_queued => '排隊中';
+
+  @override
+  String get ng_h1xm_waits_claimed => '已接收';
+
+  @override
+  String get ng_h1xm_waits_working => '處理中';
+
+  @override
+  String get ng_h1xm_waits_approval => '等待你 — 請核准或拒絕';
+
+  @override
+  String get ng_h1xm_waits_clarify => '等待你 — 請回答它的問題';
+
+  @override
+  String ng_h1xm_waits_failed(String reason) {
+    return '失敗：$reason';
+  }
+
+  @override
+  String get ng_h1xm_waits_unknown_outcome => '結果未知';
+
+  @override
+  String get ng_h1xm_waits_never_resent =>
+      '這裡的請求永遠不會自動重送。結果未知表示隊友可能已經執行——再次請求前請先開啟它的聊天查看。';
+
+  @override
+  String get ng_h1xm_waits_stale => '無法重新整理——顯示的是上次已知的狀態。';
+
+  @override
+  String get ng_h1xm_waits_open => '開啟';
+
+  @override
+  String get ng_h1xm_waits_dismiss => '忽略';
+
+  @override
+  String get ng_h1xm_waits_unsupported => '此閘道器不支援隊友投遞狀態查詢。';
+
+  @override
+  String get ng_h1xm_dm_section => '跨閘道器機器人私訊';
+
+  @override
+  String get ng_h1xm_dm_target_bot => '目標機器人';
+
+  @override
+  String get ng_h1xm_dm_message_label => '訊息';
+
+  @override
+  String ng_h1xm_dm_message_hint(String sender) {
+    return '從 @$sender 向所選對端閘道器上的機器人發送私訊';
+  }
+
+  @override
+  String get ng_h1xm_dm_send_action => '發送跨閘道器私訊';
+
+  @override
+  String get ng_h1xm_dm_confirm_title => '發送跨閘道器機器人私訊？';
+
+  @override
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  ) {
+    return '確認將此訊息從 @$sender（$home）投遞至 $peer 上的 @$target？';
+  }
+
+  @override
+  String ng_h1xm_dm_settled(String target, String reply) {
+    return '已投遞給 @$target：$reply';
+  }
+
+  @override
+  String ng_h1xm_dm_in_progress(String target, String status) {
+    return '@$target 已接收（$status）。請在其聊天中查看回覆。';
+  }
+
+  @override
+  String ng_h1xm_dm_failed(String target, String reason) {
+    return '投遞給 @$target 失敗：$reason';
+  }
+
+  @override
+  String ng_h1xm_dm_unknown(String target) {
+    return '投遞給 @$target 的結果未知。請勿自動重送，先檢查目標機器人的聊天紀錄。';
+  }
+
+  @override
+  String get ng_h1xm_relay_ops_section => '對端名冊同步與寄件匣中繼';
+
+  @override
+  String get ng_h1xm_relay_sync_action => '同步對端名冊';
+
+  @override
+  String get ng_h1xm_relay_sync_confirm_title => '在閘道器間同步代理名冊？';
+
+  @override
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer) {
+    return '在 $home 與 $peer 之間共享代理識別與名稱，讓機器人可跨閘道器互相通訊？';
+  }
+
+  @override
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount) {
+    return '已同步 $homeCount 個本機代理與 $peerCount 個對端代理。';
+  }
+
+  @override
+  String get ng_h1xm_relay_drain_action => '中繼待寄信箱';
+
+  @override
+  String get ng_h1xm_relay_outbox_pending_badge => '有待寄訊息';
+
+  @override
+  String get ng_h1xm_relay_drain_empty => '寄件匣中沒有待處理的跨閘道器信封。';
+
+  @override
+  String ng_h1xm_relay_drain_summary(String count) {
+    return '已處理 $count 個寄件匣信封。';
+  }
+
+  @override
+  String get ng_h1xm_relay_no_peers => '請先新增另一個已登入的閘道器連線，以使用跨閘道器房間與機器人中繼。';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh => '已儲存的對等連線已變更。請重新選擇並確認重新整理後的對等節點。';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      '已停用成對名冊同步，因為閘道器在同步時會取代整個遠端名冊，導致遺失其他對等節點。';
 }

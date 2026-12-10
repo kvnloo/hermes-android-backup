@@ -18945,4 +18945,315 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1cp_billing_recheck_status => '상태 새로고침';
+
+  @override
+  String get ng_h1xm_peer_bots_section => '다른 게이트웨이의 봇';
+
+  @override
+  String get ng_h1xm_peer_bots_hint =>
+      '저장된 게이트웨이를 선택해 이 방에 참여할 피어 봇을 검색하세요. 활성 채팅 연결은 유지됩니다.';
+
+  @override
+  String get ng_h1xm_peer_gateway_label => '피어 게이트웨이';
+
+  @override
+  String get ng_h1xm_peer_discover_action => '피어 봇 검색';
+
+  @override
+  String get ng_h1xm_peer_discovering => '피어 게이트웨이 기능 확인 중…';
+
+  @override
+  String ng_h1xm_peer_discover_failed(String gateway, String reason) {
+    return '$gateway 확인 실패: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_no_bots(String gateway) {
+    return '$gateway에서 봇을 찾지 못했습니다.';
+  }
+
+  @override
+  String get ng_h1xm_peer_ready_badge => '준비됨';
+
+  @override
+  String ng_h1xm_peer_setup_needed(String gateway, String reason) {
+    return '$gateway에서 아직 이 봇을 제공할 수 없습니다: $reason';
+  }
+
+  @override
+  String get ng_h1xm_peer_setup_api_server =>
+      'API 서버(gateway.platforms.api_server)를 켜고 해당 기기의 Hermes를 재시작하세요.';
+
+  @override
+  String get ng_h1xm_peer_setup_run_storage =>
+      '해당 기기에서 실행 기록을 영구 저장할 수 있는지 확인하고 재시작하세요.';
+
+  @override
+  String get ng_h1xm_peer_setup_room_key =>
+      '해당 기기에서 RoomLink 권한 키를 생성할 수 있는지 확인하세요.';
+
+  @override
+  String get ng_h1xm_peer_setup_approvals =>
+      '해당 기기에서 수동 또는 스마트 승인(approvals.mode)을 활성화하세요.';
+
+  @override
+  String get ng_h1xm_peer_setup_address =>
+      '해당 기기에서 도달 가능한 HTTPS 또는 루프백 gateway.room_link_url을 설정하세요.';
+
+  @override
+  String get ng_h1xm_peer_setup_background =>
+      '해당 기기에서 상주 게이트웨이(hermes gateway run 또는 서비스)를 실행하세요.';
+
+  @override
+  String get ng_h1xm_peer_setup_update => '해당 기기의 Hermes를 업데이트하고 다시 확인하세요.';
+
+  @override
+  String get ng_h1xm_peer_setup_generic =>
+      '해당 기기의 Hermes를 업데이트하고 gateway.room_link_url과 API 서버 및 승인을 활성화하세요.';
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_title => '기기 간 방 권한을 승인할까요?';
+
+  @override
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets) {
+    return '선택한 피어 게이트웨이에서 방 범위 RoomLink 권한을 발급하고 $home에 등록합니다: $targets';
+  }
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_action => '승인 및 참여';
+
+  @override
+  String ng_h1xm_peer_created_unjoined(String names) {
+    return '방이 생성되었지만 $names이(가) 아직 참여하지 못했습니다. 방에서 다시 참여를 사용하세요.';
+  }
+
+  @override
+  String ng_h1xm_room_authority_line(String gateway, String epoch) {
+    return '권한 호스트: $gateway · 에포크 $epoch';
+  }
+
+  @override
+  String get ng_h1xm_peer_badge_ready => '연결됨';
+
+  @override
+  String get ng_h1xm_peer_badge_missing => '미참여';
+
+  @override
+  String get ng_h1xm_peer_badge_reauth => '권한 만료';
+
+  @override
+  String get ng_h1xm_peer_badge_offline => '오프라인';
+
+  @override
+  String get ng_h1xm_peer_join_section => '원격 기기 멤버';
+
+  @override
+  String ng_h1xm_peer_status_missing(String name) {
+    return '$name이(가) 아직 이 방에 참여하지 않았습니다.';
+  }
+
+  @override
+  String ng_h1xm_peer_status_reauth(String name) {
+    return '$name의 접근 권한이 만료되었습니다. 게이트웨이를 선택하고 확인해 새 권한을 발급하세요.';
+  }
+
+  @override
+  String ng_h1xm_peer_status_offline(String name) {
+    return '$name의 게이트웨이에 연결할 수 없습니다. 다음 메시지에서 다시 시도하거나 재연결할 수 있습니다.';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_action => '피어 다시 참여';
+
+  @override
+  String ng_h1xm_peer_rejoin_select_gateway(String name) {
+    return '$name의 저장된 게이트웨이 선택';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_no_saved =>
+      '먼저 이 멤버의 게이트웨이를 추가하고 로그인한 뒤 다시 시도하세요.';
+
+  @override
+  String ng_h1xm_peer_rejoin_failed(String name, String reason) {
+    return '$name 참여 실패: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_rejoin_success(String name) {
+    return '$name이(가) 방에 참여했습니다.';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_action(String name) {
+    return '$name 없이 새 방 시작';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_confirm_title(String name) {
+    return '$name 없이 새 방을 시작할까요?';
+  }
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_body =>
+      '남은 멤버로 새 방을 만듭니다. 기존 방은 남은 피어가 모두 참여하고 중지 및 권한 철회를 확인한 뒤에만 해산됩니다. 이전 메시지는 복사되지 않습니다.';
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_button => '새 방 시작';
+
+  @override
+  String get ng_h1xm_peer_start_without_kept =>
+      '새 방을 만들었지만 일부 멤버 이전을 완료하지 못해 기존 방을 유지했습니다.';
+
+  @override
+  String get ng_h1xm_room_authority_lost => '방 소유권이 변경되었습니다';
+
+  @override
+  String get ng_h1xm_room_authority_claimed => '방 소유권을 인수했습니다';
+
+  @override
+  String get ng_h1xm_bots_relay_action => '게이트웨이 릴레이 및 전달';
+
+  @override
+  String get ng_h1xm_relay_sheet_title => '게이트웨이 릴레이 및 전달';
+
+  @override
+  String get ng_h1xm_waits_title => '팀원 응답 대기 중';
+
+  @override
+  String get ng_h1xm_waits_empty => '미완료 팀원 전달 항목이 없습니다.';
+
+  @override
+  String get ng_h1xm_waits_queued => '대기열';
+
+  @override
+  String get ng_h1xm_waits_claimed => '접수됨';
+
+  @override
+  String get ng_h1xm_waits_working => '처리 중';
+
+  @override
+  String get ng_h1xm_waits_approval => '승인 대기 중 — 허용 또는 거부';
+
+  @override
+  String get ng_h1xm_waits_clarify => '답변 대기 중 — 질문에 답하세요';
+
+  @override
+  String ng_h1xm_waits_failed(String reason) {
+    return '실패: $reason';
+  }
+
+  @override
+  String get ng_h1xm_waits_unknown_outcome => '결과 알 수 없음';
+
+  @override
+  String get ng_h1xm_waits_never_resent =>
+      '여기 항목은 자동으로 재전송되지 않습니다. 결과가 불명확하면 상대가 이미 실행했을 수 있으니 다시 요청하기 전에 채팅을 확인하세요.';
+
+  @override
+  String get ng_h1xm_waits_stale => '새로고침하지 못했습니다 — 마지막 확인 상태를 표시합니다.';
+
+  @override
+  String get ng_h1xm_waits_open => '열기';
+
+  @override
+  String get ng_h1xm_waits_dismiss => '닫기';
+
+  @override
+  String get ng_h1xm_waits_unsupported => '이 게이트웨이는 팀원 전달 상태를 지원하지 않습니다.';
+
+  @override
+  String get ng_h1xm_dm_section => '게이트웨이 간 봇 DM';
+
+  @override
+  String get ng_h1xm_dm_target_bot => '대상 봇';
+
+  @override
+  String get ng_h1xm_dm_message_label => '메시지';
+
+  @override
+  String ng_h1xm_dm_message_hint(String sender) {
+    return '@$sender에서 선택한 피어 게이트웨이의 봇으로 직접 메시지 보내기';
+  }
+
+  @override
+  String get ng_h1xm_dm_send_action => '피어 DM 보내기';
+
+  @override
+  String get ng_h1xm_dm_confirm_title => '게이트웨이 간 봇 DM을 보낼까요?';
+
+  @override
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  ) {
+    return '@$sender($home)에서 $peer의 @$target에게 이 메시지를 전달할까요?';
+  }
+
+  @override
+  String ng_h1xm_dm_settled(String target, String reply) {
+    return '@$target에게 전달됨: $reply';
+  }
+
+  @override
+  String ng_h1xm_dm_in_progress(String target, String status) {
+    return '@$target에 접수됨($status). 응답은 해당 채팅에서 확인하세요.';
+  }
+
+  @override
+  String ng_h1xm_dm_failed(String target, String reason) {
+    return '@$target 전달 실패: $reason';
+  }
+
+  @override
+  String ng_h1xm_dm_unknown(String target) {
+    return '@$target 전달 결과를 알 수 없습니다. 자동으로 재전송하지 말고 대상 봇 채팅을 먼저 확인하세요.';
+  }
+
+  @override
+  String get ng_h1xm_relay_ops_section => '피어 명단 동기화 및 발신함 릴레이';
+
+  @override
+  String get ng_h1xm_relay_sync_action => '피어 명단 동기화';
+
+  @override
+  String get ng_h1xm_relay_sync_confirm_title => '게이트웨이 간 에이전트 명단을 동기화할까요?';
+
+  @override
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer) {
+    return '$home과(와) $peer 사이에 에이전트 핸들과 이름을 공유해 봇들이 게이트웨이 간에 대화할 수 있게 할까요?';
+  }
+
+  @override
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount) {
+    return '로컬 $homeCount개, 피어 $peerCount개 에이전트를 동기화했습니다.';
+  }
+
+  @override
+  String get ng_h1xm_relay_drain_action => '대기 발신함 릴레이';
+
+  @override
+  String get ng_h1xm_relay_outbox_pending_badge => '발신 대기 있음';
+
+  @override
+  String get ng_h1xm_relay_drain_empty => '발신함에 대기 중인 게이트웨이 간 메시지가 없습니다.';
+
+  @override
+  String ng_h1xm_relay_drain_summary(String count) {
+    return '발신함 메시지 $count건을 처리했습니다.';
+  }
+
+  @override
+  String get ng_h1xm_relay_no_peers =>
+      '게이트웨이 간 방과 봇 릴레이를 사용하려면 로그인된 다른 게이트웨이 연결을 추가하세요.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      '저장된 피어 연결이 변경되었습니다. 새로 고침된 피어를 다시 선택하고 확인하세요.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      '게이트웨이가 동기화 시 전체 원격 명단을 교체하여 다른 피어가 사라질 수 있으므로 1:1 명단 동기화가 비활성화되었습니다.';
 }

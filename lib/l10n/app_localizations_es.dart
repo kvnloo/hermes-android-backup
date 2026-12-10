@@ -19796,4 +19796,324 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ng_h1cp_billing_recheck_status => 'Actualizar estado';
+
+  @override
+  String get ng_h1xm_peer_bots_section => 'Bots en otras pasarelas';
+
+  @override
+  String get ng_h1xm_peer_bots_hint =>
+      'Elige una pasarela guardada para descubrir bots pares para esta sala. Tu conexión de chat activa permanece intacta.';
+
+  @override
+  String get ng_h1xm_peer_gateway_label => 'Pasarela par';
+
+  @override
+  String get ng_h1xm_peer_discover_action => 'Descubrir bots pares';
+
+  @override
+  String get ng_h1xm_peer_discovering =>
+      'Comprobando capacidades de la pasarela par…';
+
+  @override
+  String ng_h1xm_peer_discover_failed(String gateway, String reason) {
+    return 'No se pudo comprobar $gateway: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_no_bots(String gateway) {
+    return 'No se encontraron bots en $gateway.';
+  }
+
+  @override
+  String get ng_h1xm_peer_ready_badge => 'Listo';
+
+  @override
+  String ng_h1xm_peer_setup_needed(String gateway, String reason) {
+    return '$gateway aún no puede prestar este bot: $reason';
+  }
+
+  @override
+  String get ng_h1xm_peer_setup_api_server =>
+      'Activa su servidor API (gateway.platforms.api_server) y reinicia Hermes allí.';
+
+  @override
+  String get ng_h1xm_peer_setup_run_storage =>
+      'Asegúrate de que Hermes pueda escribir registros duraderos allí y reinícialo.';
+
+  @override
+  String get ng_h1xm_peer_setup_room_key =>
+      'Asegúrate de que Hermes pueda crear su clave RoomLink en ese equipo.';
+
+  @override
+  String get ng_h1xm_peer_setup_approvals =>
+      'Activa las aprobaciones manuales o inteligentes (approvals.mode) en ese equipo.';
+
+  @override
+  String get ng_h1xm_peer_setup_address =>
+      'Configura una URL HTTPS o loopback accesible en gateway.room_link_url en ese equipo.';
+
+  @override
+  String get ng_h1xm_peer_setup_background =>
+      'Ejecuta una pasarela persistente allí (hermes gateway run o servicio).';
+
+  @override
+  String get ng_h1xm_peer_setup_update =>
+      'Actualiza Hermes en ese equipo y vuelve a comprobar.';
+
+  @override
+  String get ng_h1xm_peer_setup_generic =>
+      'Actualiza Hermes allí, activa su servidor API con gateway.room_link_url y mantén las aprobaciones activas.';
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_title =>
+      '¿Autorizar concesión de sala entre equipos?';
+
+  @override
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets) {
+    return 'Emitir concesiones RoomLink limitadas a esta sala en las pasarelas pares elegidas y registrarlas en $home: $targets';
+  }
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_action => 'Autorizar e incorporar';
+
+  @override
+  String ng_h1xm_peer_created_unjoined(String names) {
+    return 'Sala creada, pero $names aún no terminó de unirse. Usa Reunir par en la sala.';
+  }
+
+  @override
+  String ng_h1xm_room_authority_line(String gateway, String epoch) {
+    return 'Autoridad: $gateway · época $epoch';
+  }
+
+  @override
+  String get ng_h1xm_peer_badge_ready => 'conectado';
+
+  @override
+  String get ng_h1xm_peer_badge_missing => 'sin unirse';
+
+  @override
+  String get ng_h1xm_peer_badge_reauth => 'acceso vencido';
+
+  @override
+  String get ng_h1xm_peer_badge_offline => 'sin conexión';
+
+  @override
+  String get ng_h1xm_peer_join_section => 'Miembros entre equipos';
+
+  @override
+  String ng_h1xm_peer_status_missing(String name) {
+    return '$name aún no se ha unido a esta sala.';
+  }
+
+  @override
+  String ng_h1xm_peer_status_reauth(String name) {
+    return 'El acceso de $name venció. Selecciona su pasarela y confirma para emitir una nueva concesión.';
+  }
+
+  @override
+  String ng_h1xm_peer_status_offline(String name) {
+    return 'No se pudo alcanzar la pasarela de $name. El próximo mensaje volverá a intentarlo o puedes reconectarlo.';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_action => 'Reunir par';
+
+  @override
+  String ng_h1xm_peer_rejoin_select_gateway(String name) {
+    return 'Seleccionar pasarela guardada para $name';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_no_saved =>
+      'Agrega e inicia sesión primero en la pasarela de este miembro y vuelve a intentarlo.';
+
+  @override
+  String ng_h1xm_peer_rejoin_failed(String name, String reason) {
+    return 'No se pudo incorporar a $name: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_rejoin_success(String name) {
+    return '$name se unió a la sala.';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_action(String name) {
+    return 'Iniciar nueva sala sin $name';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_confirm_title(String name) {
+    return '¿Iniciar nueva sala sin $name?';
+  }
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_body =>
+      'Crea una nueva sala con los miembros restantes. La sala original solo se disuelve cuando todos los pares restantes se unen y confirman la detención y revocación. Los mensajes anteriores no se copian.';
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_button => 'Iniciar nueva sala';
+
+  @override
+  String get ng_h1xm_peer_start_without_kept =>
+      'Se creó la nueva sala, pero se conservó la original porque algunos miembros no pudieron completar la migración.';
+
+  @override
+  String get ng_h1xm_room_authority_lost => 'Cambió la propiedad de la sala';
+
+  @override
+  String get ng_h1xm_room_authority_claimed =>
+      'Se reclamó la propiedad de la sala';
+
+  @override
+  String get ng_h1xm_bots_relay_action => 'Entre pasarelas y entregas';
+
+  @override
+  String get ng_h1xm_relay_sheet_title => 'Entre pasarelas y entregas';
+
+  @override
+  String get ng_h1xm_waits_title => 'Esperando a compañeros';
+
+  @override
+  String get ng_h1xm_waits_empty => 'No hay entregas pendientes a compañeros.';
+
+  @override
+  String get ng_h1xm_waits_queued => 'En cola';
+
+  @override
+  String get ng_h1xm_waits_claimed => 'Recibido';
+
+  @override
+  String get ng_h1xm_waits_working => 'Trabajando en ello';
+
+  @override
+  String get ng_h1xm_waits_approval => 'Esperándote — aprueba o rechaza';
+
+  @override
+  String get ng_h1xm_waits_clarify => 'Esperándote — responde su pregunta';
+
+  @override
+  String ng_h1xm_waits_failed(String reason) {
+    return 'Error: $reason';
+  }
+
+  @override
+  String get ng_h1xm_waits_unknown_outcome => 'Resultado desconocido';
+
+  @override
+  String get ng_h1xm_waits_never_resent =>
+      'Nada aquí se reenvía automáticamente. Un resultado desconocido significa que el compañero pudo haber actuado ya — abre su chat antes de volver a pedirlo.';
+
+  @override
+  String get ng_h1xm_waits_stale =>
+      'No se pudo actualizar — se muestra el último estado conocido.';
+
+  @override
+  String get ng_h1xm_waits_open => 'Abrir';
+
+  @override
+  String get ng_h1xm_waits_dismiss => 'Descartar';
+
+  @override
+  String get ng_h1xm_waits_unsupported =>
+      'Esta pasarela no expone el estado de entregas a compañeros.';
+
+  @override
+  String get ng_h1xm_dm_section => 'DM de bot entre pasarelas';
+
+  @override
+  String get ng_h1xm_dm_target_bot => 'Bot destino';
+
+  @override
+  String get ng_h1xm_dm_message_label => 'Mensaje';
+
+  @override
+  String ng_h1xm_dm_message_hint(String sender) {
+    return 'Envía un mensaje directo desde @$sender a un bot en la pasarela par seleccionada';
+  }
+
+  @override
+  String get ng_h1xm_dm_send_action => 'Enviar DM entre pasarelas';
+
+  @override
+  String get ng_h1xm_dm_confirm_title => '¿Enviar DM de bot entre pasarelas?';
+
+  @override
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  ) {
+    return '¿Entregar este mensaje de @$sender ($home) a @$target en $peer?';
+  }
+
+  @override
+  String ng_h1xm_dm_settled(String target, String reply) {
+    return 'Entregado a @$target: $reply';
+  }
+
+  @override
+  String ng_h1xm_dm_in_progress(String target, String status) {
+    return 'Admitido en @$target ($status). Revisa su chat para ver la respuesta.';
+  }
+
+  @override
+  String ng_h1xm_dm_failed(String target, String reason) {
+    return 'Falló la entrega a @$target: $reason';
+  }
+
+  @override
+  String ng_h1xm_dm_unknown(String target) {
+    return 'Se desconoce el resultado de la entrega a @$target. No reenvíes automáticamente — revisa primero el chat del bot destino.';
+  }
+
+  @override
+  String get ng_h1xm_relay_ops_section => 'Lista par y retransmisión de salida';
+
+  @override
+  String get ng_h1xm_relay_sync_action => 'Sincronizar listas pares';
+
+  @override
+  String get ng_h1xm_relay_sync_confirm_title =>
+      '¿Sincronizar listas de agentes entre pasarelas?';
+
+  @override
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer) {
+    return '¿Compartir alias y títulos de agentes entre $home y $peer para que los bots puedan comunicarse entre pasarelas?';
+  }
+
+  @override
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount) {
+    return 'Se sincronizaron $homeCount agentes locales y $peerCount pares.';
+  }
+
+  @override
+  String get ng_h1xm_relay_drain_action => 'Retransmitir bandeja de salida';
+
+  @override
+  String get ng_h1xm_relay_outbox_pending_badge =>
+      'Mensajes pendientes en salida';
+
+  @override
+  String get ng_h1xm_relay_drain_empty =>
+      'No hay sobres pendientes entre pasarelas.';
+
+  @override
+  String ng_h1xm_relay_drain_summary(String count) {
+    return 'Se procesaron $count sobres de salida.';
+  }
+
+  @override
+  String get ng_h1xm_relay_no_peers =>
+      'Añade otra conexión de pasarela con sesión iniciada para usar salas y retransmisión entre pasarelas.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'Las conexiones entre pares guardadas cambiaron. Vuelve a seleccionar y confirmar el par actualizado.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'La sincronización de listas entre pares está desactivada porque las pasarelas reemplazan toda la lista remota al sincronizar, lo que eliminaría a otros pares.';
 }

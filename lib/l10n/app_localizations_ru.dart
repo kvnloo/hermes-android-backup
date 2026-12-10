@@ -19743,4 +19743,323 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ng_h1cp_billing_recheck_status => 'Обновить статус';
+
+  @override
+  String get ng_h1xm_peer_bots_section => 'Боты на других шлюзах';
+
+  @override
+  String get ng_h1xm_peer_bots_hint =>
+      'Выберите сохранённый шлюз, чтобы найти ботов-участников для этой комнаты. Активное соединение чата не изменится.';
+
+  @override
+  String get ng_h1xm_peer_gateway_label => 'Парный шлюз';
+
+  @override
+  String get ng_h1xm_peer_discover_action => 'Найти ботов на шлюзе';
+
+  @override
+  String get ng_h1xm_peer_discovering => 'Проверка возможностей парного шлюза…';
+
+  @override
+  String ng_h1xm_peer_discover_failed(String gateway, String reason) {
+    return 'Не удалось проверить $gateway: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_no_bots(String gateway) {
+    return 'На $gateway не найдено ботов.';
+  }
+
+  @override
+  String get ng_h1xm_peer_ready_badge => 'Готов';
+
+  @override
+  String ng_h1xm_peer_setup_needed(String gateway, String reason) {
+    return '$gateway пока не может предоставить этого бота: $reason';
+  }
+
+  @override
+  String get ng_h1xm_peer_setup_api_server =>
+      'Включите API-сервер (gateway.platforms.api_server) и перезапустите Hermes там.';
+
+  @override
+  String get ng_h1xm_peer_setup_run_storage =>
+      'Убедитесь, что Hermes может сохранять журналы запусков на том компьютере, и перезапустите его.';
+
+  @override
+  String get ng_h1xm_peer_setup_room_key =>
+      'Убедитесь, что Hermes может создать ключ RoomLink на том компьютере.';
+
+  @override
+  String get ng_h1xm_peer_setup_approvals =>
+      'Включите ручные или умные подтверждения команд (approvals.mode) на том компьютере.';
+
+  @override
+  String get ng_h1xm_peer_setup_address =>
+      'Укажите доступный HTTPS или локальный gateway.room_link_url на том компьютере.';
+
+  @override
+  String get ng_h1xm_peer_setup_background =>
+      'Запустите постоянный шлюз там (hermes gateway run или как службу).';
+
+  @override
+  String get ng_h1xm_peer_setup_update =>
+      'Обновите Hermes на том компьютере и проверьте снова.';
+
+  @override
+  String get ng_h1xm_peer_setup_generic =>
+      'Обновите Hermes там, включите API-сервер с gateway.room_link_url и оставьте подтверждения включёнными.';
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_title =>
+      'Авторизовать межмашинный доступ к комнате?';
+
+  @override
+  String ng_h1xm_peer_grant_confirm_body(String home, String targets) {
+    return 'Выпустить ограниченные комнатой гранты RoomLink на выбранных парных шлюзах и зарегистрировать их на $home: $targets';
+  }
+
+  @override
+  String get ng_h1xm_peer_grant_confirm_action => 'Авторизовать и добавить';
+
+  @override
+  String ng_h1xm_peer_created_unjoined(String names) {
+    return 'Комната создана, но $names ещё не присоединился. Используйте повторное подключение в комнате.';
+  }
+
+  @override
+  String ng_h1xm_room_authority_line(String gateway, String epoch) {
+    return 'Владелец: $gateway · эпоха $epoch';
+  }
+
+  @override
+  String get ng_h1xm_peer_badge_ready => 'подключён';
+
+  @override
+  String get ng_h1xm_peer_badge_missing => 'не подключён';
+
+  @override
+  String get ng_h1xm_peer_badge_reauth => 'доступ истёк';
+
+  @override
+  String get ng_h1xm_peer_badge_offline => 'офлайн';
+
+  @override
+  String get ng_h1xm_peer_join_section => 'Участники с других машин';
+
+  @override
+  String ng_h1xm_peer_status_missing(String name) {
+    return '$name ещё не присоединился к этой комнате.';
+  }
+
+  @override
+  String ng_h1xm_peer_status_reauth(String name) {
+    return 'Срок доступа $name истёк. Выберите его шлюз и подтвердите выпуск нового гранта.';
+  }
+
+  @override
+  String ng_h1xm_peer_status_offline(String name) {
+    return 'Шлюз $name недоступен. Следующее сообщение попробует снова, либо можно переподключить его вручную.';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_action => 'Переподключить участника';
+
+  @override
+  String ng_h1xm_peer_rejoin_select_gateway(String name) {
+    return 'Выберите сохранённый шлюз для $name';
+  }
+
+  @override
+  String get ng_h1xm_peer_rejoin_no_saved =>
+      'Сначала добавьте шлюз этого участника и войдите в него, затем повторите.';
+
+  @override
+  String ng_h1xm_peer_rejoin_failed(String name, String reason) {
+    return 'Не удалось подключить $name: $reason';
+  }
+
+  @override
+  String ng_h1xm_peer_rejoin_success(String name) {
+    return '$name присоединился к комнате.';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_action(String name) {
+    return 'Создать новую комнату без $name';
+  }
+
+  @override
+  String ng_h1xm_peer_start_without_confirm_title(String name) {
+    return 'Создать новую комнату без $name?';
+  }
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_body =>
+      'Создаст новую комнату с оставшимися участниками. Исходная комната будет распущена только после того, как все оставшиеся участники подключатся и подтвердят остановку и отзыв доступа. Прежние сообщения не копируются.';
+
+  @override
+  String get ng_h1xm_peer_start_without_confirm_button =>
+      'Создать новую комнату';
+
+  @override
+  String get ng_h1xm_peer_start_without_kept =>
+      'Новая комната создана, но исходная сохранена, так как не все участники завершили перенос.';
+
+  @override
+  String get ng_h1xm_room_authority_lost => 'Владелец комнаты изменился';
+
+  @override
+  String get ng_h1xm_room_authority_claimed => 'Владение комнатой принято';
+
+  @override
+  String get ng_h1xm_bots_relay_action => 'Межшлюзовой обмен и доставки';
+
+  @override
+  String get ng_h1xm_relay_sheet_title => 'Межшлюзовой обмен и доставки';
+
+  @override
+  String get ng_h1xm_waits_title => 'Ожидание коллег';
+
+  @override
+  String get ng_h1xm_waits_empty => 'Нет незавершённых доставок коллегам.';
+
+  @override
+  String get ng_h1xm_waits_queued => 'В очереди';
+
+  @override
+  String get ng_h1xm_waits_claimed => 'Принято';
+
+  @override
+  String get ng_h1xm_waits_working => 'В работе';
+
+  @override
+  String get ng_h1xm_waits_approval => 'Ждёт вас — одобрите или отклоните';
+
+  @override
+  String get ng_h1xm_waits_clarify => 'Ждёт вас — ответьте на вопрос';
+
+  @override
+  String ng_h1xm_waits_failed(String reason) {
+    return 'Ошибка: $reason';
+  }
+
+  @override
+  String get ng_h1xm_waits_unknown_outcome => 'Исход неизвестен';
+
+  @override
+  String get ng_h1xm_waits_never_resent =>
+      'Ничто отсюда не пересылается автоматически. Неизвестный исход означает, что коллега уже мог выполнить запрос — откройте его чат перед повторной просьбой.';
+
+  @override
+  String get ng_h1xm_waits_stale =>
+      'Не удалось обновить — показано последнее известное состояние.';
+
+  @override
+  String get ng_h1xm_waits_open => 'Открыть';
+
+  @override
+  String get ng_h1xm_waits_dismiss => 'Скрыть';
+
+  @override
+  String get ng_h1xm_waits_unsupported =>
+      'Этот шлюз не предоставляет статус доставок коллегам.';
+
+  @override
+  String get ng_h1xm_dm_section => 'Межшлюзовое ЛС боту';
+
+  @override
+  String get ng_h1xm_dm_target_bot => 'Целевой бот';
+
+  @override
+  String get ng_h1xm_dm_message_label => 'Сообщение';
+
+  @override
+  String ng_h1xm_dm_message_hint(String sender) {
+    return 'Отправить прямое сообщение от @$sender боту на выбранном парном шлюзе';
+  }
+
+  @override
+  String get ng_h1xm_dm_send_action => 'Отправить межшлюзовое ЛС';
+
+  @override
+  String get ng_h1xm_dm_confirm_title => 'Отправить межшлюзовое ЛС боту?';
+
+  @override
+  String ng_h1xm_dm_confirm_body(
+    String sender,
+    String home,
+    String target,
+    String peer,
+  ) {
+    return 'Доставить это сообщение от @$sender ($home) боту @$target на $peer?';
+  }
+
+  @override
+  String ng_h1xm_dm_settled(String target, String reply) {
+    return 'Доставлено @$target: $reply';
+  }
+
+  @override
+  String ng_h1xm_dm_in_progress(String target, String status) {
+    return 'Принято @$target ($status). Проверьте его чат для ответа.';
+  }
+
+  @override
+  String ng_h1xm_dm_failed(String target, String reason) {
+    return 'Доставка @$target не удалась: $reason';
+  }
+
+  @override
+  String ng_h1xm_dm_unknown(String target) {
+    return 'Исход доставки @$target неизвестен. Не отправляйте повторно автоматически — сначала проверьте чат целевого бота.';
+  }
+
+  @override
+  String get ng_h1xm_relay_ops_section =>
+      'Синхронизация списков и ретрансляция исходящих';
+
+  @override
+  String get ng_h1xm_relay_sync_action => 'Синхронизировать списки';
+
+  @override
+  String get ng_h1xm_relay_sync_confirm_title =>
+      'Синхронизировать списки агентов между шлюзами?';
+
+  @override
+  String ng_h1xm_relay_sync_confirm_body(String home, String peer) {
+    return 'Обменяться хэндлами и именами агентов между $home и $peer, чтобы боты могли обращаться друг к другу через шлюзы?';
+  }
+
+  @override
+  String ng_h1xm_relay_sync_done(String homeCount, String peerCount) {
+    return 'Синхронизировано локальных агентов: $homeCount, парных: $peerCount.';
+  }
+
+  @override
+  String get ng_h1xm_relay_drain_action => 'Переслать исходящие';
+
+  @override
+  String get ng_h1xm_relay_outbox_pending_badge => 'Есть исходящие сообщения';
+
+  @override
+  String get ng_h1xm_relay_drain_empty =>
+      'В исходящих нет ожидающих межшлюзовых конвертов.';
+
+  @override
+  String ng_h1xm_relay_drain_summary(String count) {
+    return 'Обработано исходящих конвертов: $count.';
+  }
+
+  @override
+  String get ng_h1xm_relay_no_peers =>
+      'Добавьте ещё одно авторизованное подключение шлюза, чтобы использовать межшлюзовые комнаты и ретрансляцию.';
+
+  @override
+  String get ng_h1xm_peer_changed_refresh =>
+      'Сохранённые пир-подключения изменились. Выберите и подтвердите обновлённый пир снова.';
+
+  @override
+  String get ng_h1xm_relay_sync_unavailable =>
+      'Попарная синхронизация списков отключена, так как при синхронизации шлюзы полностью перезаписывают удалённый список и удаляют других пиров.';
 }

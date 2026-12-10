@@ -420,18 +420,34 @@ final class BotProfileRefusal extends WorkspaceException {
 /// and optional structured `data.reason` (such as `room_membership_conflict`
 /// or `room_membership_busy`).
 final class RoomRefusal extends WorkspaceException {
-  const RoomRefusal(this.code, this.message, {this.reasonCode})
-    : super(WorkspaceFailure.unavailable);
+  const RoomRefusal(
+    this.code,
+    this.message, {
+    this.reasonCode,
+    this.detail,
+  }) : super(WorkspaceFailure.unavailable);
 
   final int code;
   final String message;
   final String? reasonCode;
+  final String? detail;
 
   /// True when the gateway refused because the room's revision changed behind
   /// our back (`RoomMembershipConflictError`).
   bool get isRevisionConflict =>
       reasonCode == 'room_membership_conflict' ||
       reasonCode == 'revision_conflict';
+}
+
+/// A `bot_relay.*` / `bot_delivery.*` RPC refusal preserving the gateway's
+/// typed `data.reason` (from `bots/failure_reasons.py` / `methods_bot_relay.py`).
+final class BotRelayRefusal extends WorkspaceException {
+  const BotRelayRefusal(this.code, this.message, {this.reasonCode})
+    : super(WorkspaceFailure.unavailable);
+
+  final int code;
+  final String message;
+  final String? reasonCode;
 }
 
 /// `profiles.create`'s reply.
@@ -679,6 +695,26 @@ final class RoomMember {
   final String displayName;
   final Map<String, dynamic>? target;
 
+  bool get isPeer => target?['kind'] == 'peer';
+
+  String? get peerInstallationId {
+    if (!isPeer) return null;
+    final value = target?['installation_id'];
+    return value is String && value.isNotEmpty ? value : null;
+  }
+
+  String? get peerCapabilityDigest {
+    if (!isPeer) return null;
+    final value = target?['capability_digest'];
+    return value is String && value.isNotEmpty ? value : null;
+  }
+
+  String? get peerProfile {
+    if (!isPeer) return null;
+    final value = target?['profile'];
+    return value is String && value.isNotEmpty ? value : profile;
+  }
+
   String get title => displayName.isNotEmpty
       ? displayName
       : (handle.isNotEmpty ? handle : profile);
@@ -731,6 +767,16 @@ final class RoomCapabilities {
 
   bool supports(String method) => methods.contains(method);
 
+  /// Mirrors Desktop's `groupSeatsPeers` (`canonical-group-capabilities.ts:253`).
+  /// Owning a cross-machine room requires a persistent driver that advertises
+  /// `groups.peer.register`.
+  bool get seatsPeers =>
+      driver && persistentProcess && supports('groups.peer.register');
+
+  /// Whether this gateway advertises the 30-day peer grant renewal horizon.
+  bool get supportsPeerRenewalHorizon =>
+      features.contains('peer_renewal_horizon');
+
   factory RoomCapabilities.fromJson(Map raw) {
     if (raw['protocol_version'] is! int) _fail(WorkspaceFailure.invalid);
     return RoomCapabilities(
@@ -761,6 +807,7 @@ final class RoomSummary {
     required this.name,
     this.members = const [],
     this.authorityGatewayId = '',
+    this.authorityEpoch = 1,
     this.revision = 0,
     this.createdAt,
     this.updatedAt,
@@ -773,6 +820,7 @@ final class RoomSummary {
   final String name;
   final List<RoomMember> members;
   final String authorityGatewayId;
+  final int authorityEpoch;
   final int revision;
   final double? createdAt;
   final double? updatedAt;
@@ -795,6 +843,7 @@ final class RoomSummary {
             ]
           : const [],
       authorityGatewayId: raw['authority_gateway_id'] as String? ?? '',
+      authorityEpoch: (raw['authority_epoch'] as num?)?.toInt() ?? 1,
       revision: (raw['revision'] as num?)?.toInt() ?? 0,
       createdAt: (raw['created_at'] as num?)?.toDouble(),
       updatedAt: (raw['updated_at'] as num?)?.toDouble(),
@@ -1150,6 +1199,26 @@ Map<int, PausedRoomDiscussion> pausedRoomDiscussions(
   return Map.unmodifiable(result);
 }
 
+/// One peer route row in `RoomDriverStatus.peer_routes`
+/// (`tui_gateway/contracts/groups_bot_relay.py:222-226`).
+final class PeerRouteStatus {
+  const PeerRouteStatus({
+    required this.roomId,
+    required this.memberId,
+    required this.status,
+  });
+
+  final String roomId;
+  final String memberId;
+  final String status;
+
+  factory PeerRouteStatus.fromJson(Map raw) => PeerRouteStatus(
+    roomId: raw['room_id'] as String? ?? '',
+    memberId: raw['member_id'] as String? ?? '',
+    status: raw['status'] as String? ?? '',
+  );
+}
+
 final class RoomDriverStatus {
   const RoomDriverStatus({
     this.running = false,
@@ -1158,6 +1227,7 @@ final class RoomDriverStatus {
     this.counts = const {},
     this.pendingActions = const [],
     this.memberActivity = const [],
+    this.peerRoutes = const [],
     this.lastError,
     this.maxRounds,
     this.maxContinues,
@@ -1170,6 +1240,7 @@ final class RoomDriverStatus {
   final Map<String, int> counts;
   final List<RoomPendingAction> pendingActions;
   final List<RoomMemberActivity> memberActivity;
+  final List<PeerRouteStatus> peerRoutes;
   final String? lastError;
   final int? maxRounds;
   final int? maxContinues;
@@ -1203,6 +1274,12 @@ final class RoomDriverStatus {
           ? List<RoomMemberActivity>.unmodifiable([
               for (final item in raw['member_activity'] as List)
                 if (item is Map) RoomMemberActivity.fromJson(item),
+            ])
+          : const [],
+      peerRoutes: raw['peer_routes'] is List
+          ? List<PeerRouteStatus>.unmodifiable([
+              for (final item in raw['peer_routes'] as List)
+                if (item is Map) PeerRouteStatus.fromJson(item),
             ])
           : const [],
       lastError: raw['last_error'] as String?,
@@ -1325,6 +1402,7 @@ final class RoomLogEvent {
     this.actorKind = '',
     this.actorDisplayName = '',
     this.actorProfile = '',
+    this.actorConnectionId = '',
     this.payload = const {},
     this.createdAt,
   });
@@ -1336,6 +1414,7 @@ final class RoomLogEvent {
   final String actorKind;
   final String actorDisplayName;
   final String actorProfile;
+  final String actorConnectionId;
   final Map<String, dynamic> payload;
   final double? createdAt;
 
@@ -1395,6 +1474,9 @@ final class RoomLogEvent {
       actorProfile: actorMap != null
           ? actorMap['profile'] as String? ?? ''
           : '',
+      actorConnectionId: actorMap != null
+          ? actorMap['connection_id'] as String? ?? ''
+          : '',
       payload: rawPayload is Map
           ? Map<String, dynamic>.unmodifiable(
               Map<String, dynamic>.from(rawPayload),
@@ -1428,6 +1510,265 @@ final class RoomLog {
       cursor: (raw['cursor'] as num?)?.toInt() ?? 0,
       latestSeq: (raw['latest_seq'] as num?)?.toInt() ?? 0,
       hasMore: raw['has_more'] == true,
+    );
+  }
+}
+
+/// Target-issued RoomLink grant (`groups.peer.invite`,
+/// `tui_gateway/contracts/groups_bot_relay.py:554-563`).
+/// [toString] redacts [grant] so bearer room grants are never logged.
+final class RoomPeerInvitation {
+  const RoomPeerInvitation({
+    required this.grant,
+    required this.targetProfile,
+    required this.catalog,
+    required this.endpointUrl,
+    required this.transportSecurity,
+  });
+
+  final String grant;
+  final String targetProfile;
+  final Map<String, dynamic> catalog;
+  final String endpointUrl;
+  final String transportSecurity;
+
+  @override
+  String toString() =>
+      'RoomPeerInvitation(targetProfile: $targetProfile, endpointUrl: $endpointUrl, grant: [REDACTED])';
+
+  factory RoomPeerInvitation.fromJson(Map raw) {
+    final grant = raw['grant'];
+    final targetProfile = raw['target_profile'];
+    final catalog = raw['catalog'];
+    final endpoint = raw['endpoint'];
+    if (grant is! String ||
+        grant.isEmpty ||
+        targetProfile is! String ||
+        targetProfile.isEmpty ||
+        catalog is! Map ||
+        endpoint is! Map ||
+        endpoint['available'] != true ||
+        endpoint['url'] is! String ||
+        (endpoint['url'] as String).trim().isEmpty) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    return RoomPeerInvitation(
+      grant: grant,
+      targetProfile: targetProfile,
+      catalog: Map<String, dynamic>.unmodifiable(
+        Map<String, dynamic>.from(catalog),
+      ),
+      endpointUrl: (endpoint['url'] as String).trim(),
+      transportSecurity: endpoint['transport_security'] as String? ?? '',
+    );
+  }
+}
+
+/// Home registration receipt (`groups.peer.register`,
+/// `tui_gateway/contracts/groups_bot_relay.py:587-596`).
+final class RoomPeerRegistration {
+  const RoomPeerRegistration({
+    required this.registered,
+    required this.mode,
+    required this.transportSecurity,
+    required this.targetInstallId,
+    required this.targetProfile,
+  });
+
+  final bool registered;
+  final String mode;
+  final String transportSecurity;
+  final String targetInstallId;
+  final String targetProfile;
+
+  factory RoomPeerRegistration.fromJson(Map raw) => RoomPeerRegistration(
+    registered: raw['registered'] == true,
+    mode: raw['mode'] as String? ?? '',
+    transportSecurity: raw['transport_security'] as String? ?? '',
+    targetInstallId: raw['target_install_id'] as String? ?? '',
+    targetProfile: raw['target_profile'] as String? ?? '',
+  );
+}
+
+/// One row of `bot_delivery.list`
+/// (`tui_gateway/contracts/groups_bot_relay.py:713-744`).
+final class BotDeliveryRow {
+  const BotDeliveryRow({
+    required this.deliveryId,
+    required this.target,
+    required this.targetHandle,
+    required this.state,
+    required this.since,
+    required this.preview,
+    this.waitingOn,
+    this.reason,
+    this.error,
+  });
+
+  final String deliveryId;
+  final String target;
+  final String targetHandle;
+  final String state; // queued | claimed | working | waiting_on_you | failed
+  final double since;
+  final String preview;
+  final String? waitingOn;
+  final String? reason;
+  final String? error;
+
+  bool get isFailed => state == 'failed';
+  bool get isUnknownOutcome => isFailed && reason == 'unknown_outcome';
+
+  factory BotDeliveryRow.fromJson(Map raw) {
+    final deliveryId = raw['delivery_id'];
+    final target = raw['target'];
+    final state = raw['state'];
+    if (deliveryId is! String ||
+        deliveryId.isEmpty ||
+        target is! String ||
+        target.isEmpty ||
+        state is! String ||
+        state.isEmpty) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    return BotDeliveryRow(
+      deliveryId: deliveryId,
+      target: target,
+      targetHandle: raw['target_handle'] as String? ?? target,
+      state: state,
+      since: (raw['since'] as num?)?.toDouble() ?? 0.0,
+      preview: raw['preview'] as String? ?? '',
+      waitingOn: raw['waiting_on'] as String?,
+      reason: raw['reason'] as String?,
+      error: raw['error'] as String?,
+    );
+  }
+}
+
+final class BotDeliveryListResult {
+  const BotDeliveryListResult({required this.sender, required this.deliveries});
+
+  final String sender;
+  final List<BotDeliveryRow> deliveries;
+
+  factory BotDeliveryListResult.fromJson(Map raw) {
+    final rawDeliveries = raw['deliveries'];
+    if (rawDeliveries is! List) _fail(WorkspaceFailure.invalid);
+    return BotDeliveryListResult(
+      sender: raw['sender'] as String? ?? '',
+      deliveries: List<BotDeliveryRow>.unmodifiable([
+        for (final item in rawDeliveries)
+          if (item is Map) BotDeliveryRow.fromJson(item),
+      ]),
+    );
+  }
+}
+
+/// One claimed cross-connection DM envelope (`bot_relay.outbox.drain`,
+/// `tui_gateway/contracts/groups_bot_relay.py:632-650`).
+final class BotRelayEnvelope {
+  const BotRelayEnvelope({
+    required this.id,
+    required this.createdAt,
+    required this.fromProfile,
+    required this.fromHandle,
+    required this.targetConnection,
+    required this.targetProfile,
+    required this.targetHandle,
+    required this.message,
+  });
+
+  final String id;
+  final double createdAt;
+  final String fromProfile;
+  final String fromHandle;
+  final String targetConnection;
+  final String targetProfile;
+  final String targetHandle;
+  final String message;
+
+  factory BotRelayEnvelope.fromJson(Map raw) {
+    final id = raw['id'];
+    final targetConnection = raw['target_connection'];
+    final targetProfile = raw['target_profile'];
+    final message = raw['message'];
+    if (id is! String ||
+        id.isEmpty ||
+        targetConnection is! String ||
+        targetConnection.isEmpty ||
+        targetProfile is! String ||
+        targetProfile.isEmpty ||
+        message is! String) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    return BotRelayEnvelope(
+      id: id,
+      createdAt: (raw['created_at'] as num?)?.toDouble() ?? 0.0,
+      fromProfile: raw['from_profile'] as String? ?? '',
+      fromHandle: raw['from_handle'] as String? ?? '',
+      targetConnection: targetConnection,
+      targetProfile: targetProfile,
+      targetHandle: raw['target_handle'] as String? ?? targetProfile,
+      message: message,
+    );
+  }
+}
+
+/// Delivery receipt from `bot_relay.deliver`
+/// (`tui_gateway/contracts/groups_bot_relay.py:664-692`).
+final class BotRelayDeliverReceipt {
+  const BotRelayDeliverReceipt({
+    required this.status,
+    required this.deliveryId,
+    this.profileHome = '',
+    this.sessionId = '',
+    this.admissionId,
+    this.refused = false,
+    this.message = '',
+    this.reply,
+    this.retryAdmissionId,
+    this.error,
+    this.reason,
+    this.targetState,
+  });
+
+  final String status;
+  final String deliveryId;
+  final String profileHome;
+  final String sessionId;
+  final String? admissionId;
+  final bool refused;
+  final String message;
+  final String? reply;
+  final String? retryAdmissionId;
+  final String? error;
+  final String? reason;
+  final String? targetState;
+
+  /// Contract invariant (`groups_bot_relay.py:684-688`): a receipt names its
+  /// admission, or is a terminal `failed` receipt with `refused: true`.
+  bool matchesEnvelope(String expectedDeliveryId) {
+    if (deliveryId != expectedDeliveryId) return false;
+    final hasAdmission = admissionId != null && admissionId!.isNotEmpty;
+    if (refused) return !hasAdmission && status == 'failed';
+    return hasAdmission;
+  }
+
+  factory BotRelayDeliverReceipt.fromJson(Map raw) {
+    final status = raw['status'];
+    if (status is! String || status.isEmpty) _fail(WorkspaceFailure.invalid);
+    return BotRelayDeliverReceipt(
+      status: status,
+      deliveryId: raw['delivery_id'] as String? ?? '',
+      profileHome: raw['profile_home'] as String? ?? '',
+      sessionId: raw['session_id'] as String? ?? '',
+      admissionId: raw['admission_id'] as String?,
+      refused: raw['refused'] == true,
+      message: raw['message'] as String? ?? '',
+      reply: raw['reply'] as String?,
+      retryAdmissionId: raw['retry_admission_id'] as String?,
+      error: raw['error'] as String?,
+      reason: raw['reason'] as String?,
+      targetState: raw['target_state'] as String?,
     );
   }
 }
@@ -2108,8 +2449,48 @@ extension WorkspaceBots on WorkspaceTarget {
       final reasonCode = data is Map && data['reason'] is String
           ? data['reason'] as String
           : null;
+      final detail = data is Map && data['detail'] is String
+          ? data['detail'] as String
+          : null;
       if (code is int && message is String && message.trim().isNotEmpty) {
-        throw RoomRefusal(code, message.trim(), reasonCode: reasonCode);
+        throw RoomRefusal(
+          code,
+          message.trim(),
+          reasonCode: reasonCode,
+          detail: detail,
+        );
+      }
+      _fail(WorkspaceFailure.unavailable);
+    }
+    final result = response['result'];
+    if (result is! Map<String, dynamic>) _fail(WorkspaceFailure.invalid);
+    return result;
+  });
+
+  /// `bot_relay.*` / `bot_delivery.*` RPC preserving typed `data.reason`.
+  Future<Map<String, dynamic>> _rpcRelay(
+    String? profile,
+    String method,
+    Map<String, dynamic> params,
+  ) => _guard(checkCurrent, () async {
+    checkCurrent();
+    final response = await _socket.send(method, {
+      ...params,
+      if (profile != null && profile.isNotEmpty) 'profile': profile,
+    }, includeProfile: false);
+    checkCurrent();
+    final error = response['error'];
+    if (error != null) {
+      final code = error is Map ? error['code'] : null;
+      if (code == -32601) _fail(WorkspaceFailure.unsupported);
+      if (const {401, 403}.contains(code)) _fail(WorkspaceFailure.denied);
+      final message = error is Map ? error['message'] : null;
+      final data = error is Map ? error['data'] : null;
+      final reasonCode = data is Map && data['reason'] is String
+          ? data['reason'] as String
+          : null;
+      if (code is int && message is String && message.trim().isNotEmpty) {
+        throw BotRelayRefusal(code, message.trim(), reasonCode: reasonCode);
       }
       _fail(WorkspaceFailure.unavailable);
     }
@@ -2131,8 +2512,10 @@ extension WorkspaceBots on WorkspaceTarget {
       },
   ];
 
-  Future<RoomCapabilities> roomCapabilities() async {
-    final raw = await _rpcLaunch('groups.capabilities', {});
+  Future<RoomCapabilities> roomCapabilities({String? profile}) async {
+    final raw = await _rpcLaunch('groups.capabilities', {
+      if (profile != null && profile.isNotEmpty) 'profile': profile,
+    });
     return RoomCapabilities.fromJson(raw);
   }
 
@@ -2151,8 +2534,14 @@ extension WorkspaceBots on WorkspaceTarget {
     return List.unmodifiable(rooms.whereType<Map>().map(RoomSummary.fromJson));
   }
 
-  Future<RoomReadResult> roomState(String roomId) async {
-    final raw = await _rpcLaunch('groups.state', {'room_id': roomId});
+  Future<RoomReadResult> roomState(
+    String roomId, {
+    bool includeDisbanded = false,
+  }) async {
+    final raw = await _rpcLaunch('groups.state', {
+      'room_id': roomId,
+      if (includeDisbanded) 'include_disbanded': true,
+    });
     return RoomReadResult.fromJson(raw);
   }
 
@@ -2417,6 +2806,180 @@ extension WorkspaceBots on WorkspaceTarget {
     final tombstone = raw['tombstone'];
     if (tombstone is! Map) _fail(WorkspaceFailure.invalid);
     return RoomTombstone.fromJson(tombstone);
+  }
+
+  // ── Cross-machine peer rooms (RoomLink) ─────────────────────────────────
+
+  /// Mint one target-issued room/profile grant on the PEER gateway
+  /// (`groups.peer.invite`, `tui_gateway/contracts/canonical.py:713-726`).
+  Future<RoomPeerInvitation> roomPeerInvite({
+    required String roomId,
+    required String homeInstallId,
+    required String authorityGatewayId,
+    required int authorityEpoch,
+    required String memberId,
+    String? targetProfile,
+    num ttlSeconds = 86400,
+    num? statusTtlSeconds,
+  }) async {
+    if (roomId.isEmpty ||
+        homeInstallId.isEmpty ||
+        authorityGatewayId.isEmpty ||
+        memberId.isEmpty ||
+        authorityEpoch < 1 ||
+        ttlSeconds < 60 ||
+        ttlSeconds > 86400 ||
+        (statusTtlSeconds != null &&
+            (statusTtlSeconds < ttlSeconds ||
+                statusTtlSeconds > 30 * 86400))) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final raw = await _rpcRoom('groups.peer.invite', {
+      'room_id': roomId,
+      'home_install_id': homeInstallId,
+      'authority_gateway_id': authorityGatewayId,
+      'authority_epoch': authorityEpoch,
+      'member_id': memberId,
+      'ttl_seconds': ttlSeconds,
+      'status_ttl_seconds': ?statusTtlSeconds,
+      if (targetProfile != null && targetProfile.isNotEmpty)
+        'profile': targetProfile,
+    });
+    return RoomPeerInvitation.fromJson(raw);
+  }
+
+  /// Register and probe one scoped peer grant on the HOME gateway
+  /// (`groups.peer.register`, `tui_gateway/contracts/canonical.py:737-747`).
+  Future<RoomPeerRegistration> roomPeerRegister({
+    required String roomId,
+    required String memberId,
+    required String targetUrl,
+    required String targetProfile,
+    required String grant,
+    required Map<String, dynamic> catalog,
+  }) async {
+    if (roomId.isEmpty ||
+        memberId.isEmpty ||
+        targetUrl.isEmpty ||
+        targetProfile.isEmpty ||
+        grant.isEmpty ||
+        catalog.isEmpty) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final raw = await _rpcRoom('groups.peer.register', {
+      'room_id': roomId,
+      'member_id': memberId,
+      'target_url': targetUrl,
+      'target_profile': targetProfile,
+      'grant': grant,
+      'catalog': catalog,
+    });
+    return RoomPeerRegistration.fromJson(raw);
+  }
+
+  /// Revoke one target-issued room grant on the PEER gateway using its exact
+  /// profile scope (`groups.peer.revoke`,
+  /// `tui_gateway/contracts/canonical.py:729-734`).
+  Future<bool> roomPeerRevoke({
+    required String grant,
+    String? targetProfile,
+  }) async {
+    if (grant.isEmpty) _fail(WorkspaceFailure.invalid);
+    final raw = await _rpcRoom('groups.peer.revoke', {
+      'grant': grant,
+      if (targetProfile != null && targetProfile.isNotEmpty)
+        'profile': targetProfile,
+    });
+    return raw['revoked'] == true;
+  }
+
+  // ── Cross-gateway bot relay & teammate deliveries ───────────────────────
+
+  static final _relayDeliveryIdPattern = RegExp(r'^[0-9a-f]{32,64}$');
+
+  /// Read-only list of unsettled `message_agent` deliveries sent by [profile]
+  /// (`bot_delivery.list`, `tui_gateway/contracts/groups_bot_relay.py:709-743`).
+  Future<BotDeliveryListResult> botDeliveryList(String? profile) async {
+    final raw = await _rpcRelay(profile, 'bot_delivery.list', const {});
+    return BotDeliveryListResult.fromJson(raw);
+  }
+
+  /// Replace this gateway's view of agents on OTHER connections
+  /// (`bot_relay.roster.sync`,
+  /// `tui_gateway/contracts/groups_bot_relay.py:616-625`).
+  Future<int> botRelayRosterSync(
+    List<Map<String, dynamic>> agents, {
+    String? profile,
+  }) async {
+    final raw = await _rpcRelay(profile, 'bot_relay.roster.sync', {
+      'agents': agents,
+    });
+    return (raw['count'] as num?)?.toInt() ?? 0;
+  }
+
+  /// Atomically claim every pending cross-connection envelope queued on this
+  /// gateway (`bot_relay.outbox.drain`,
+  /// `tui_gateway/contracts/groups_bot_relay.py:628-650`).
+  Future<List<BotRelayEnvelope>> botRelayOutboxDrain({String? profile}) async {
+    final raw = await _rpcRelay(profile, 'bot_relay.outbox.drain', const {});
+    final envelopes = raw['envelopes'];
+    if (envelopes is! List) _fail(WorkspaceFailure.invalid);
+    return List<BotRelayEnvelope>.unmodifiable([
+      for (final item in envelopes)
+        if (item is Map) BotRelayEnvelope.fromJson(item),
+    ]);
+  }
+
+  /// Forward an identified DM to [targetProfile]'s authority on THIS gateway
+  /// (`bot_relay.deliver`,
+  /// `tui_gateway/contracts/groups_bot_relay.py:653-692`).
+  ///
+  /// On canonical sockets `CanonicalWire` translates `from_*` into the closed
+  /// canonical `author` object and qualifies the sender stamp.
+  Future<BotRelayDeliverReceipt> botRelayDeliver({
+    required String deliveryId,
+    required String targetProfile,
+    required String message,
+    String? fromProfile,
+    String? fromHandle,
+    String? fromConnection,
+  }) async {
+    if (!_relayDeliveryIdPattern.hasMatch(deliveryId) ||
+        targetProfile.trim().isEmpty ||
+        message.trim().isEmpty) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final raw = await _rpcRelay(targetProfile.trim(), 'bot_relay.deliver', {
+      'id': deliveryId,
+      'message': message,
+      if (fromProfile != null && fromProfile.trim().isNotEmpty)
+        'from_profile': fromProfile.trim(),
+      if (fromHandle != null && fromHandle.trim().isNotEmpty)
+        'from_handle': fromHandle.trim(),
+      if (fromConnection != null && fromConnection.trim().isNotEmpty)
+        'from_connection': fromConnection.trim(),
+    });
+    return BotRelayDeliverReceipt.fromJson(raw);
+  }
+
+  /// Write a relayed reply and/or typed error for envelope [deliveryId] on the
+  /// SENDER gateway (`bot_relay.reply`,
+  /// `tui_gateway/contracts/groups_bot_relay.py:695-703`).
+  Future<bool> botRelayReply({
+    required String deliveryId,
+    String? reply,
+    String? error,
+    String? reason,
+    String? profile,
+  }) async {
+    if (deliveryId.trim().isEmpty) _fail(WorkspaceFailure.invalid);
+    final raw = await _rpcRelay(profile, 'bot_relay.reply', {
+      'id': deliveryId.trim(),
+      'reply': ?reply,
+      'error': ?error,
+      if (reason != null && reason.isNotEmpty) 'reason': reason,
+    });
+    return raw['ok'] == true;
   }
 
   // ── Bot Desktop ───────────────────────────────────────────────────────
