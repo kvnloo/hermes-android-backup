@@ -17384,6 +17384,406 @@ class AppLocalizationsZh extends AppLocalizations {
   String ng_h1pa_turn_time(String time) {
     return '本轮耗时：$time';
   }
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return '这将从此配置文件的 MCP 服务器中移除 $name。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => '登录';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return '登录到 $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => '正在启动 OAuth 登录...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting => '请在浏览器中完成登录，然后返回此处。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => '在浏览器中打开';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed => '无法自动打开浏览器。请手动打开此链接：';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return '已登录到 $name。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return '已登录到 $name（可用 $count 个工具）。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return '登录失败：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout => '等待浏览器授权超时。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => '已取消登录。';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => '工具过滤';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return '$name 的工具过滤';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => '过滤模式';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => '全部工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => '仅包含列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => '排除列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label => '工具名称（每行一个或以逗号分隔）';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => '加载服务器工具';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return '包含：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return '排除：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return '插件：$plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => '未能移除服务器。';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => '网关未返回 OAuth 流程。';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url => '网关返回了无效的授权链接。';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => '未能保存工具过滤设置。';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API 密钥';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note => '密钥仅支持写入，绝不会读回到应用中。';
+
+  @override
+  String get ng_h1ad_ts_key_set => '已配置';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => '未设置';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => '输入新值以替换';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => '输入 API 密钥';
+
+  @override
+  String get ng_h1ad_ts_save_keys => '保存 API 密钥';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => '已保存 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_model_section => '模型';
+
+  @override
+  String get ng_h1ad_ts_model_label => '生成模型';
+
+  @override
+  String get ng_h1ad_ts_model_saved => '模型已更新。';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => '请至少输入一个 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => '未能更新工具集。';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => '未能保存 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => '请选择一个模型。';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => '未能保存模型。';
+
+  @override
+  String get ng_h1ad_hub_check_updates => '检查更新';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => '正在检查更新...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '有 $count 个技能更新可用';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => '所有技能中心技能均为最新版本。';
+
+  @override
+  String get ng_h1ad_hub_update_badge => '有可用更新';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => '官方目录';
+
+  @override
+  String get ng_h1ad_hub_tab_search => '搜索技能中心';
+
+  @override
+  String get ng_h1ad_hub_source_label => '来源';
+
+  @override
+  String get ng_h1ad_hub_source_all => '全部来源';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label（受速率限制）';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => '搜索技能';
+
+  @override
+  String get ng_h1ad_hub_search_button => '搜索';
+
+  @override
+  String get ng_h1ad_hub_featured => '精选';
+
+  @override
+  String get ng_h1ad_hub_no_results => '未找到匹配的技能。';
+
+  @override
+  String get ng_h1ad_hub_empty_official => '未找到官方可选技能。';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return '部分来源超时：$sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => '预览';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => '正在加载技能预览...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return '文件（$count）';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md => '此技能没有 SKILL.md 内容。';
+
+  @override
+  String get ng_h1ad_hub_installed => '已安装';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '卸载 $name？';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return '这将从此配置文件中移除技能中心技能 $name。';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => '卸载';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing => '未返回技能预览。';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => '编辑配置';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP 配置';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      '编辑 config.yaml 中的 mcp_servers 部分。插件提供的服务器单独管理。';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => '正在加载配置...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => '保存';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => '正在保存...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => '放弃未保存的更改？';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body => '你对 MCP 配置的更改尚未保存。';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => '继续编辑';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => '放弃';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return '第 $line 行第 $column 列的 JSON 无效：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object => '配置必须是 JSON 对象。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      '请将服务器条目放入 mcpServers 下并指定服务器名称。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers 必须是将服务器名称映射到配置的 JSON 对象。';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty => '每个 MCP 服务器都必须有非空名称。';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return '服务器“$name”必须是 JSON 对象。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return '加载时部分凭据值已脱敏（$fields）。保存前请将每个脱敏值替换为真实密钥或环境变量引用。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return '无法保存脱敏的凭据值（$fields）。请将其替换为真实密钥或环境变量引用。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => 'MCP 配置未能保存。';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      '无法保存脱敏的凭据值。请将其替换为真实密钥或环境变量引用。';
+
+  @override
+  String get ng_h1ad_skill_new => '新建技能';
+
+  @override
+  String get ng_h1ad_skill_create_title => '新建技能';
+
+  @override
+  String get ng_h1ad_skill_create_hint => '为此配置文件创建本地 SKILL.md。';
+
+  @override
+  String get ng_h1ad_skill_name_label => '名称';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => '分类（可选）';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => '描述';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      '简短的触发说明（默认索引限制 60 个字符，最多 1024 个字符）。';
+
+  @override
+  String get ng_h1ad_skill_body_label => '说明（SKILL.md 正文）';
+
+  @override
+  String get ng_h1ad_skill_create_button => '创建技能';
+
+  @override
+  String get ng_h1ad_skill_creating => '正在创建...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '放弃新建技能？';
+
+  @override
+  String get ng_h1ad_skill_discard_body => '你的技能草稿尚未创建。';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => '请输入技能名称。';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return '技能名称最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      '请使用小写字母、数字、连字符、点号和下划线，并以字母或数字开头。';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return '分类最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      '分类必须是由小写字母、数字、连字符、点号和下划线组成的单个名称。';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => '请输入描述。';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return '描述最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => '请输入技能说明。';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md 内容超过 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => '未能创建技能。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34766,6 +35166,406 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String ng_h1pa_turn_time(String time) {
     return '本轮耗时：$time';
   }
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return '这将从此配置文件的 MCP 服务器中移除 $name。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => '登录';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return '登录到 $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => '正在启动 OAuth 登录...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting => '请在浏览器中完成登录，然后返回此处。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => '在浏览器中打开';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed => '无法自动打开浏览器。请手动打开此链接：';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return '已登录到 $name。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return '已登录到 $name（可用 $count 个工具）。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return '登录失败：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout => '等待浏览器授权超时。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => '已取消登录。';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => '工具过滤';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return '$name 的工具过滤';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => '过滤模式';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => '全部工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => '仅包含列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => '排除列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label => '工具名称（每行一个或以逗号分隔）';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => '加载服务器工具';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return '包含：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return '排除：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return '插件：$plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => '未能移除服务器。';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => '网关未返回 OAuth 流程。';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url => '网关返回了无效的授权链接。';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => '未能保存工具过滤设置。';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API 密钥';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note => '密钥仅支持写入，绝不会读回到应用中。';
+
+  @override
+  String get ng_h1ad_ts_key_set => '已配置';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => '未设置';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => '输入新值以替换';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => '输入 API 密钥';
+
+  @override
+  String get ng_h1ad_ts_save_keys => '保存 API 密钥';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => '已保存 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_model_section => '模型';
+
+  @override
+  String get ng_h1ad_ts_model_label => '生成模型';
+
+  @override
+  String get ng_h1ad_ts_model_saved => '模型已更新。';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => '请至少输入一个 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => '未能更新工具集。';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => '未能保存 API 密钥。';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => '请选择一个模型。';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => '未能保存模型。';
+
+  @override
+  String get ng_h1ad_hub_check_updates => '检查更新';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => '正在检查更新...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '有 $count 个技能更新可用';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => '所有技能中心技能均为最新版本。';
+
+  @override
+  String get ng_h1ad_hub_update_badge => '有可用更新';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => '官方目录';
+
+  @override
+  String get ng_h1ad_hub_tab_search => '搜索技能中心';
+
+  @override
+  String get ng_h1ad_hub_source_label => '来源';
+
+  @override
+  String get ng_h1ad_hub_source_all => '全部来源';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label（受速率限制）';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => '搜索技能';
+
+  @override
+  String get ng_h1ad_hub_search_button => '搜索';
+
+  @override
+  String get ng_h1ad_hub_featured => '精选';
+
+  @override
+  String get ng_h1ad_hub_no_results => '未找到匹配的技能。';
+
+  @override
+  String get ng_h1ad_hub_empty_official => '未找到官方可选技能。';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return '部分来源超时：$sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => '预览';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => '正在加载技能预览...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return '文件（$count）';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md => '此技能没有 SKILL.md 内容。';
+
+  @override
+  String get ng_h1ad_hub_installed => '已安装';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '卸载 $name？';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return '这将从此配置文件中移除技能中心技能 $name。';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => '卸载';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing => '未返回技能预览。';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => '编辑配置';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP 配置';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      '编辑 config.yaml 中的 mcp_servers 部分。插件提供的服务器单独管理。';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => '正在加载配置...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => '保存';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => '正在保存...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => '放弃未保存的更改？';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body => '你对 MCP 配置的更改尚未保存。';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => '继续编辑';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => '放弃';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return '第 $line 行第 $column 列的 JSON 无效：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object => '配置必须是 JSON 对象。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      '请将服务器条目放入 mcpServers 下并指定服务器名称。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers 必须是将服务器名称映射到配置的 JSON 对象。';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty => '每个 MCP 服务器都必须有非空名称。';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return '服务器“$name”必须是 JSON 对象。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return '加载时部分凭据值已脱敏（$fields）。保存前请将每个脱敏值替换为真实密钥或环境变量引用。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return '无法保存脱敏的凭据值（$fields）。请将其替换为真实密钥或环境变量引用。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => 'MCP 配置未能保存。';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      '无法保存脱敏的凭据值。请将其替换为真实密钥或环境变量引用。';
+
+  @override
+  String get ng_h1ad_skill_new => '新建技能';
+
+  @override
+  String get ng_h1ad_skill_create_title => '新建技能';
+
+  @override
+  String get ng_h1ad_skill_create_hint => '为此配置文件创建本地 SKILL.md。';
+
+  @override
+  String get ng_h1ad_skill_name_label => '名称';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => '分类（可选）';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => '描述';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      '简短的触发说明（默认索引限制 60 个字符，最多 1024 个字符）。';
+
+  @override
+  String get ng_h1ad_skill_body_label => '说明（SKILL.md 正文）';
+
+  @override
+  String get ng_h1ad_skill_create_button => '创建技能';
+
+  @override
+  String get ng_h1ad_skill_creating => '正在创建...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '放弃新建技能？';
+
+  @override
+  String get ng_h1ad_skill_discard_body => '你的技能草稿尚未创建。';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => '请输入技能名称。';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return '技能名称最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      '请使用小写字母、数字、连字符、点号和下划线，并以字母或数字开头。';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return '分类最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      '分类必须是由小写字母、数字、连字符、点号和下划线组成的单个名称。';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => '请输入描述。';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return '描述最多 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => '请输入技能说明。';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md 内容超过 $max 个字符。';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => '未能创建技能。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -52157,4 +52957,404 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String ng_h1pa_turn_time(String time) {
     return '本輪耗時：$time';
   }
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return '這將從此設定檔的 MCP 伺服器中移除 $name。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => '登入';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return '登入至 $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => '正在啟動 OAuth 登入...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting => '請在瀏覽器中完成登入，然後返回此處。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => '在瀏覽器中開啟';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed => '無法自動開啟瀏覽器。請手動開啟此連結：';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return '已登入至 $name。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return '已登入至 $name（可用 $count 個工具）。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return '登入失敗：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout => '等待瀏覽器授權逾時。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => '已取消登入。';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => '工具篩選';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return '$name 的工具篩選';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => '篩選模式';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => '所有工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => '僅包含列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => '排除列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label => '工具名稱（每行一個或以逗號分隔）';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => '載入伺服器工具';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return '包含：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return '排除：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return '外掛：$plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => '未能移除伺服器。';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => '閘道未傳回 OAuth 流程。';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url => '閘道傳回了無效的授權連結。';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => '未能儲存工具篩選設定。';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API 金鑰';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note => '金鑰僅供寫入，絕不會讀回應用程式中。';
+
+  @override
+  String get ng_h1ad_ts_key_set => '已設定';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => '未設定';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => '輸入新值以取代';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => '輸入 API 金鑰';
+
+  @override
+  String get ng_h1ad_ts_save_keys => '儲存 API 金鑰';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => '已儲存 API 金鑰。';
+
+  @override
+  String get ng_h1ad_ts_model_section => '模型';
+
+  @override
+  String get ng_h1ad_ts_model_label => '生成模型';
+
+  @override
+  String get ng_h1ad_ts_model_saved => '模型已更新。';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => '請至少輸入一個 API 金鑰。';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => '未能更新工具組。';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => '未能儲存 API 金鑰。';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => '請選擇一個模型。';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => '未能儲存模型。';
+
+  @override
+  String get ng_h1ad_hub_check_updates => '檢查更新';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => '正在檢查更新...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '有 $count 個技能更新可用';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => '所有技能中心技能均為最新版本。';
+
+  @override
+  String get ng_h1ad_hub_update_badge => '有可用更新';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => '官方目錄';
+
+  @override
+  String get ng_h1ad_hub_tab_search => '搜尋技能中心';
+
+  @override
+  String get ng_h1ad_hub_source_label => '來源';
+
+  @override
+  String get ng_h1ad_hub_source_all => '所有來源';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label（受速率限制）';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => '搜尋技能';
+
+  @override
+  String get ng_h1ad_hub_search_button => '搜尋';
+
+  @override
+  String get ng_h1ad_hub_featured => '精選';
+
+  @override
+  String get ng_h1ad_hub_no_results => '找不到相符的技能。';
+
+  @override
+  String get ng_h1ad_hub_empty_official => '找不到官方可選技能。';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return '部分來源逾時：$sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => '預覽';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => '正在載入技能預覽...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return '檔案（$count）';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md => '此技能沒有 SKILL.md 內容。';
+
+  @override
+  String get ng_h1ad_hub_installed => '已安裝';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '解除安裝 $name？';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return '這將從此設定檔中移除技能中心技能 $name。';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => '解除安裝';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing => '未傳回技能預覽。';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => '編輯設定';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP 設定';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      '編輯 config.yaml 中的 mcp_servers 區段。外掛提供的伺服器會分開管理。';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => '正在載入設定...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => '儲存';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => '正在儲存...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => '捨棄未儲存的變更？';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body => '你對 MCP 設定的編輯尚未儲存。';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => '繼續編輯';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => '捨棄';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return '第 $line 行第 $column 欄的 JSON 無效：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object => '設定必須是 JSON 物件。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      '請將伺服器項目放入 mcpServers 底下並提供伺服器名稱。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers 必須是將伺服器名稱對應到設定的 JSON 物件。';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty => '每個 MCP 伺服器都必須有非空名稱。';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return '伺服器「$name」必須是 JSON 物件。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return '載入時部分憑證值已遮罩（$fields）。儲存前請將每個遮罩值替換為真實金鑰或環境變數參照。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return '無法儲存已遮罩的憑證值（$fields）。請替換為真實金鑰或環境變數參照。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => '無法儲存 MCP 設定。';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      '無法儲存已遮罩的憑證值。請替換為真實金鑰或環境變數參照。';
+
+  @override
+  String get ng_h1ad_skill_new => '新增技能';
+
+  @override
+  String get ng_h1ad_skill_create_title => '新增技能';
+
+  @override
+  String get ng_h1ad_skill_create_hint => '為此設定檔建立本機 SKILL.md。';
+
+  @override
+  String get ng_h1ad_skill_name_label => '名稱';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => '分類（選填）';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => '描述';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      '簡短的觸發說明（預設索引上限 60 個字元，最多 1024 個字元）。';
+
+  @override
+  String get ng_h1ad_skill_body_label => '指示（SKILL.md 內容）';
+
+  @override
+  String get ng_h1ad_skill_create_button => '建立技能';
+
+  @override
+  String get ng_h1ad_skill_creating => '正在建立...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '捨棄新技能？';
+
+  @override
+  String get ng_h1ad_skill_discard_body => '你的技能草稿尚未建立。';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => '必須填寫技能名稱。';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return '技能名稱最多 $max 個字元。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      '請使用小寫字母、數字、連字號、點號和底線，並以字母或數字開頭。';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return '分類最多 $max 個字元。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      '分類必須是由小寫字母、數字、連字號、點號和底線組成的單一名稱。';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => '必須填寫描述。';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return '描述最多 $max 個字元。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => '必須填寫技能指示。';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md 內容超過 $max 個字元。';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => '無法建立技能。';
 }

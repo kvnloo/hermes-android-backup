@@ -17749,4 +17749,406 @@ class AppLocalizationsKo extends AppLocalizations {
   String ng_h1pa_turn_time(String time) {
     return '턴 경과 시간: $time';
   }
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '$name을(를) 제거할까요?';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return '이 프로필의 MCP 서버 목록에서 $name을(를) 제거합니다.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => '로그인';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return '$name에 로그인';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'OAuth 로그인을 시작하는 중...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting => '브라우저에서 로그인을 완료한 뒤 여기로 돌아오세요.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => '브라우저에서 열기';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      '브라우저를 자동으로 열 수 없습니다. 아래 링크를 직접 여세요:';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return '$name에 로그인되었습니다.';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return '$name에 로그인되었습니다(도구 $count개 사용 가능).';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return '로그인 실패: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout => '브라우저 인증 대기 시간이 초과되었습니다.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => '로그인이 취소되었습니다.';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => '도구 필터';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return '$name의 도구 필터';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => '필터 모드';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => '모든 도구';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => '지정한 도구만 포함';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => '지정한 도구 제외';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label => '도구 이름(줄당 하나 또는 쉼표로 구분)';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => '서버 도구 불러오기';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return '포함: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return '제외: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return '플러그인: $plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => '서버가 제거되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => '게이트웨이에서 OAuth 흐름을 반환하지 않았습니다.';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url => '게이트웨이가 잘못된 인증 URL을 반환했습니다.';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => '도구 필터가 저장되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API 키';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note => '키는 쓰기 전용이며 앱으로 다시 읽혀 오지 않습니다.';
+
+  @override
+  String get ng_h1ad_ts_key_set => '설정됨';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => '설정되지 않음';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => '교체할 새 값 입력';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'API 키 입력';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'API 키 저장';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'API 키가 저장되었습니다.';
+
+  @override
+  String get ng_h1ad_ts_model_section => '모델';
+
+  @override
+  String get ng_h1ad_ts_model_label => '생성 모델';
+
+  @override
+  String get ng_h1ad_ts_model_saved => '모델이 업데이트되었습니다.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => 'API 키를 하나 이상 입력하세요.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => '도구 세트를 업데이트할 수 없습니다.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => 'API 키가 저장되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => '모델을 선택하세요.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => '모델이 저장되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => '업데이트 확인';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => '업데이트를 확인하는 중...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '스킬 업데이트 $count개 사용 가능';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => '모든 허브 스킬이 최신 상태입니다.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => '업데이트 가능';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => '공식 카탈로그';
+
+  @override
+  String get ng_h1ad_hub_tab_search => '허브 검색';
+
+  @override
+  String get ng_h1ad_hub_source_label => '소스';
+
+  @override
+  String get ng_h1ad_hub_source_all => '모든 소스';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (요청 한도 초과)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => '스킬 검색';
+
+  @override
+  String get ng_h1ad_hub_search_button => '검색';
+
+  @override
+  String get ng_h1ad_hub_featured => '추천';
+
+  @override
+  String get ng_h1ad_hub_no_results => '일치하는 스킬을 찾을 수 없습니다.';
+
+  @override
+  String get ng_h1ad_hub_empty_official => '공식 선택 스킬을 찾을 수 없습니다.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return '일부 소스에서 시간이 초과되었습니다: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => '미리보기';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => '스킬 미리보기를 불러오는 중...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return '파일 ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md => '이 스킬에는 SKILL.md 내용이 없습니다.';
+
+  @override
+  String get ng_h1ad_hub_installed => '설치됨';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '$name을(를) 제거할까요?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return '이 프로필에서 허브 스킬 $name을(를) 제거합니다.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => '제거';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing => '스킬 미리보기가 반환되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => '설정 편집';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP 설정';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'config.yaml의 mcp_servers 섹션을 편집합니다. 플러그인에서 제공하는 서버는 별도로 관리됩니다.';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => '설정을 불러오는 중...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => '저장';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => '저장 중...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => '저장하지 않은 변경 사항을 버릴까요?';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body => 'MCP 설정에 대한 변경 사항이 저장되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => '계속 편집';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => '버리기';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return '$line행 $column열의 JSON이 올바르지 않습니다: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object => '설정은 JSON 객체여야 합니다.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      '서버 항목을 서버 이름과 함께 mcpServers 아래에 넣어 주세요.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers는 서버 이름과 설정을 매핑하는 JSON 객체여야 합니다.';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty =>
+      '각 MCP 서버에는 비어 있지 않은 이름이 필요합니다.';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return '서버 \'$name\'은(는) JSON 객체여야 합니다.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return '불러오는 중 일부 자격 증명 값이 가려졌습니다($fields). 저장하기 전에 실제 시크릿이나 환경 변수 참조로 교체하세요.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return '가려진 자격 증명 값은 저장할 수 없습니다($fields). 실제 시크릿이나 환경 변수 참조로 교체하세요.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => 'MCP 설정을 저장하지 못했습니다.';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      '가려진 자격 증명 값은 저장할 수 없습니다. 실제 시크릿이나 환경 변수 참조로 교체하세요.';
+
+  @override
+  String get ng_h1ad_skill_new => '새 스킬';
+
+  @override
+  String get ng_h1ad_skill_create_title => '새 스킬';
+
+  @override
+  String get ng_h1ad_skill_create_hint => '이 프로필에 로컬 SKILL.md를 생성합니다.';
+
+  @override
+  String get ng_h1ad_skill_name_label => '이름';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => '카테고리(선택 사항)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => '설명';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      '짧은 트리거 문장(기본 인덱스 한도 60자, 최대 1024자).';
+
+  @override
+  String get ng_h1ad_skill_body_label => '지침(SKILL.md 본문)';
+
+  @override
+  String get ng_h1ad_skill_create_button => '스킬 생성';
+
+  @override
+  String get ng_h1ad_skill_creating => '생성 중...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '새 스킬을 버릴까요?';
+
+  @override
+  String get ng_h1ad_skill_discard_body => '작성 중인 스킬이 아직 생성되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => '스킬 이름은 필수입니다.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return '스킬 이름은 최대 $max자까지 입력할 수 있습니다.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      '소문자, 숫자, 하이픈, 마침표, 밑줄만 사용하고 문자나 숫자로 시작하세요.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return '카테고리는 최대 $max자까지 입력할 수 있습니다.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      '카테고리는 소문자, 숫자, 하이픈, 마침표, 밑줄로 이루어진 단일 이름이어야 합니다.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => '설명은 필수입니다.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return '설명은 최대 $max자까지 입력할 수 있습니다.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => '스킬 지침은 필수입니다.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md 내용이 $max자를 초과했습니다.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => '스킬을 생성하지 못했습니다.';
 }

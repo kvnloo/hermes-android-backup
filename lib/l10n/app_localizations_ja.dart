@@ -17749,4 +17749,405 @@ class AppLocalizationsJa extends AppLocalizations {
   String ng_h1pa_turn_time(String time) {
     return 'ターンの経過時間：$time';
   }
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '$name を削除しますか？';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return 'このプロファイルの MCP サーバーから $name を削除します。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => 'サインイン';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return '$name にサインイン';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'OAuth サインインを開始しています...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting => 'ブラウザーでサインインを完了してからここに戻ってください。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => 'ブラウザーで開く';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      'ブラウザーを自動で開けませんでした。次のリンクを手動で開いてください：';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return '$name にサインインしました。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return '$name にサインインしました（$count 件のツールが利用可能）。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return 'サインインに失敗しました：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout => 'ブラウザーでの認証待ちがタイムアウトしました。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => 'サインインをキャンセルしました。';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => 'ツールフィルター';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return '$name のツールフィルター';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => 'フィルターモード';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => 'すべてのツール';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => '指定したツールのみを含める';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => '指定したツールを除外する';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label => 'ツール名（1行に1つ、またはカンマ区切り）';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => 'サーバーツールを読み込む';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return '含める：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return '除外：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return 'プラグイン：$plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => 'サーバーを削除できませんでした。';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => 'ゲートウェイから OAuth フローが返されませんでした。';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url => 'ゲートウェイが無効な認証 URL を返しました。';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => 'ツールフィルターを保存できませんでした。';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API キー';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note => 'キーは書き込み専用で、アプリに読み戻されることはありません。';
+
+  @override
+  String get ng_h1ad_ts_key_set => '設定済み';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => '未設定';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => '置き換える新しい値を入力';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'API キーを入力';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'API キーを保存';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'API キーを保存しました。';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'モデル';
+
+  @override
+  String get ng_h1ad_ts_model_label => '生成モデル';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'モデルを更新しました。';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => 'API キーを1つ以上入力してください。';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => 'ツールセットを更新できませんでした。';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => 'API キーを保存できませんでした。';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'モデルを選択してください。';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => 'モデルを保存できませんでした。';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'アップデートを確認';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'アップデートを確認しています...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '$count 件のスキルアップデートがあります';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => 'すべてのハブスキルは最新です。';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'アップデートあり';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => '公式カタログ';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'ハブを検索';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'ソース';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'すべてのソース';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label（レート制限中）';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'スキルを検索';
+
+  @override
+  String get ng_h1ad_hub_search_button => '検索';
+
+  @override
+  String get ng_h1ad_hub_featured => '注目';
+
+  @override
+  String get ng_h1ad_hub_no_results => '一致するスキルが見つかりませんでした。';
+
+  @override
+  String get ng_h1ad_hub_empty_official => '公式のオプションスキルが見つかりませんでした。';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return '一部のソースがタイムアウトしました：$sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'プレビュー';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => 'スキルのプレビューを読み込んでいます...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'ファイル（$count）';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md => 'このスキルには SKILL.md の内容がありません。';
+
+  @override
+  String get ng_h1ad_hub_installed => 'インストール済み';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '$name をアンインストールしますか？';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'このプロファイルからハブスキル $name を削除します。';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'アンインストール';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing => 'スキルのプレビューが返されませんでした。';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => '設定を編集';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'MCP 設定';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'config.yaml の mcp_servers セクションを編集します。プラグイン提供のサーバーは個別に管理されます。';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => '設定を読み込み中...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => '保存';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => '保存中...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => '未保存の変更を破棄しますか？';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body => 'MCP 設定への変更は保存されていません。';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => '編集を続ける';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => '破棄';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return '$line 行目 $column 列目の JSON が無効です: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object => '設定は JSON オブジェクトである必要があります。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      'サーバー項目はサーバー名付きで mcpServers の下に配置してください。';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers はサーバー名と設定の対応を表す JSON オブジェクトである必要があります。';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty => '各 MCP サーバーには空でない名前が必要です。';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return 'サーバー \'$name\' は JSON オブジェクトである必要があります。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return '一部の認証情報が読み込み時に伏せ字化されました ($fields)。保存前に実際のシークレットまたは環境変数参照へ置き換えてください。';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return '伏せ字化された認証情報は保存できません ($fields)。実際のシークレットまたは環境変数参照に置き換えてください。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => 'MCP 設定は保存されませんでした。';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      '伏せ字化された認証情報は保存できません。実際のシークレットまたは環境変数参照に置き換えてください。';
+
+  @override
+  String get ng_h1ad_skill_new => '新しいスキル';
+
+  @override
+  String get ng_h1ad_skill_create_title => '新しいスキル';
+
+  @override
+  String get ng_h1ad_skill_create_hint => 'このプロファイル用にローカルの SKILL.md を作成します。';
+
+  @override
+  String get ng_h1ad_skill_name_label => '名前';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'カテゴリ（任意）';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => '説明';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      '短いトリガー文（既定のインデックス上限は 60 文字、最大 1024 文字）。';
+
+  @override
+  String get ng_h1ad_skill_body_label => '手順（SKILL.md 本文）';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'スキルを作成';
+
+  @override
+  String get ng_h1ad_skill_creating => '作成中...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '新しいスキルを破棄しますか？';
+
+  @override
+  String get ng_h1ad_skill_discard_body => '作成中のスキルは保存されていません。';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => 'スキル名は必須です。';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'スキル名は $max 文字以内にしてください。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      '英小文字・数字・ハイフン・ドット・アンダースコアのみを使用し、先頭は英小文字または数字にしてください。';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'カテゴリは $max 文字以内にしてください。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'カテゴリは英小文字・数字・ハイフン・ドット・アンダースコアのみの単一の名前で指定してください。';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => '説明は必須です。';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return '説明は $max 文字以内にしてください。';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => 'スキルの手順は必須です。';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'SKILL.md の内容が $max 文字を超えています。';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => 'スキルを作成できませんでした。';
 }

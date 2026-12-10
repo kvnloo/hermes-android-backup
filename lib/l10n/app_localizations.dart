@@ -29889,6 +29889,696 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn: {time}'**
   String ng_h1pa_turn_time(String time);
+
+  /// No description provided for @ng_h1ad_mcp_remove_server_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String ng_h1ad_mcp_remove_server_title(String name);
+
+  /// No description provided for @ng_h1ad_mcp_remove_server_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes {name} from this profile\'s MCP servers.'**
+  String ng_h1ad_mcp_remove_server_body(String name);
+
+  /// No description provided for @ng_h1ad_mcp_sign_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get ng_h1ad_mcp_sign_in;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to {name}'**
+  String ng_h1ad_mcp_oauth_title(String name);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting OAuth sign-in...'**
+  String get ng_h1ad_mcp_oauth_starting;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in using your browser, then return here.'**
+  String get ng_h1ad_mcp_oauth_waiting;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_open_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get ng_h1ad_mcp_oauth_open_browser;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_browser_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the browser automatically. Open this link manually:'**
+  String get ng_h1ad_mcp_oauth_browser_failed;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to {name}.'**
+  String ng_h1ad_mcp_oauth_approved(String name);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_approved_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to {name} ({count} tools available).'**
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed: {error}'**
+  String ng_h1ad_mcp_oauth_failed(String error);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_timeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out waiting for browser authorisation.'**
+  String get ng_h1ad_mcp_oauth_timeout;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in cancelled.'**
+  String get ng_h1ad_mcp_oauth_cancelled;
+
+  /// No description provided for @ng_h1ad_mcp_tool_filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool filter'**
+  String get ng_h1ad_mcp_tool_filter;
+
+  /// No description provided for @ng_h1ad_mcp_tool_filter_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool filter for {name}'**
+  String ng_h1ad_mcp_tool_filter_title(String name);
+
+  /// No description provided for @ng_h1ad_mcp_filter_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter mode'**
+  String get ng_h1ad_mcp_filter_mode;
+
+  /// No description provided for @ng_h1ad_mcp_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All tools'**
+  String get ng_h1ad_mcp_filter_all;
+
+  /// No description provided for @ng_h1ad_mcp_filter_include.
+  ///
+  /// In en, this message translates to:
+  /// **'Include only listed tools'**
+  String get ng_h1ad_mcp_filter_include;
+
+  /// No description provided for @ng_h1ad_mcp_filter_exclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude listed tools'**
+  String get ng_h1ad_mcp_filter_exclude;
+
+  /// No description provided for @ng_h1ad_mcp_filter_names_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool names (one per line or comma-separated)'**
+  String get ng_h1ad_mcp_filter_names_label;
+
+  /// No description provided for @ng_h1ad_mcp_filter_load_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Load server tools'**
+  String get ng_h1ad_mcp_filter_load_tools;
+
+  /// No description provided for @ng_h1ad_mcp_filter_summary_include.
+  ///
+  /// In en, this message translates to:
+  /// **'Include: {count}'**
+  String ng_h1ad_mcp_filter_summary_include(int count);
+
+  /// No description provided for @ng_h1ad_mcp_filter_summary_exclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude: {count}'**
+  String ng_h1ad_mcp_filter_summary_exclude(int count);
+
+  /// No description provided for @ng_h1ad_mcp_plugin_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin: {plugin}'**
+  String ng_h1ad_mcp_plugin_badge(String plugin);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'OAuth'**
+  String get ng_h1ad_mcp_oauth_badge;
+
+  /// No description provided for @ng_h1ad_mcp_error_not_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server was not removed.'**
+  String get ng_h1ad_mcp_error_not_removed;
+
+  /// No description provided for @ng_h1ad_mcp_error_oauth_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway did not return an OAuth flow.'**
+  String get ng_h1ad_mcp_error_oauth_missing;
+
+  /// No description provided for @ng_h1ad_mcp_error_invalid_auth_url.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway returned an invalid authorisation URL.'**
+  String get ng_h1ad_mcp_error_invalid_auth_url;
+
+  /// No description provided for @ng_h1ad_mcp_error_filter_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The tool filter was not saved.'**
+  String get ng_h1ad_mcp_error_filter_not_saved;
+
+  /// No description provided for @ng_h1ad_ts_api_keys.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys'**
+  String get ng_h1ad_ts_api_keys;
+
+  /// No description provided for @ng_h1ad_ts_api_keys_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys are write-only and are never read back into the app.'**
+  String get ng_h1ad_ts_api_keys_note;
+
+  /// No description provided for @ng_h1ad_ts_key_set.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get ng_h1ad_ts_key_set;
+
+  /// No description provided for @ng_h1ad_ts_key_not_set.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get ng_h1ad_ts_key_not_set;
+
+  /// No description provided for @ng_h1ad_ts_key_hint_replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter new value to replace'**
+  String get ng_h1ad_ts_key_hint_replace;
+
+  /// No description provided for @ng_h1ad_ts_key_hint_enter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter API key'**
+  String get ng_h1ad_ts_key_hint_enter;
+
+  /// No description provided for @ng_h1ad_ts_save_keys.
+  ///
+  /// In en, this message translates to:
+  /// **'Save API keys'**
+  String get ng_h1ad_ts_save_keys;
+
+  /// No description provided for @ng_h1ad_ts_keys_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys saved.'**
+  String get ng_h1ad_ts_keys_saved;
+
+  /// No description provided for @ng_h1ad_ts_model_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get ng_h1ad_ts_model_section;
+
+  /// No description provided for @ng_h1ad_ts_model_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Generation model'**
+  String get ng_h1ad_ts_model_label;
+
+  /// No description provided for @ng_h1ad_ts_model_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Model updated.'**
+  String get ng_h1ad_ts_model_saved;
+
+  /// No description provided for @ng_h1ad_ts_error_enter_key.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one API key.'**
+  String get ng_h1ad_ts_error_enter_key;
+
+  /// No description provided for @ng_h1ad_ts_error_toggle_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The toolset could not be updated.'**
+  String get ng_h1ad_ts_error_toggle_failed;
+
+  /// No description provided for @ng_h1ad_ts_error_keys_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The API keys were not saved.'**
+  String get ng_h1ad_ts_error_keys_not_saved;
+
+  /// No description provided for @ng_h1ad_ts_error_choose_model.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model.'**
+  String get ng_h1ad_ts_error_choose_model;
+
+  /// No description provided for @ng_h1ad_ts_error_model_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The model was not saved.'**
+  String get ng_h1ad_ts_error_model_not_saved;
+
+  /// No description provided for @ng_h1ad_hub_check_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get ng_h1ad_hub_check_updates;
+
+  /// No description provided for @ng_h1ad_hub_checking_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates...'**
+  String get ng_h1ad_hub_checking_updates;
+
+  /// No description provided for @ng_h1ad_hub_updates_available.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skill updates available'**
+  String ng_h1ad_hub_updates_available(int count);
+
+  /// No description provided for @ng_h1ad_hub_no_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'All hub skills are up to date.'**
+  String get ng_h1ad_hub_no_updates;
+
+  /// No description provided for @ng_h1ad_hub_update_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get ng_h1ad_hub_update_badge;
+
+  /// No description provided for @ng_h1ad_hub_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills Hub'**
+  String get ng_h1ad_hub_section_title;
+
+  /// No description provided for @ng_h1ad_hub_tab_official.
+  ///
+  /// In en, this message translates to:
+  /// **'Official catalogue'**
+  String get ng_h1ad_hub_tab_official;
+
+  /// No description provided for @ng_h1ad_hub_tab_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search hub'**
+  String get ng_h1ad_hub_tab_search;
+
+  /// No description provided for @ng_h1ad_hub_source_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get ng_h1ad_hub_source_label;
+
+  /// No description provided for @ng_h1ad_hub_source_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All sources'**
+  String get ng_h1ad_hub_source_all;
+
+  /// No description provided for @ng_h1ad_hub_source_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (rate limited)'**
+  String ng_h1ad_hub_source_rate_limited(String label);
+
+  /// No description provided for @ng_h1ad_hub_search_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Search skills'**
+  String get ng_h1ad_hub_search_label;
+
+  /// No description provided for @ng_h1ad_hub_search_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get ng_h1ad_hub_search_button;
+
+  /// No description provided for @ng_h1ad_hub_featured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get ng_h1ad_hub_featured;
+
+  /// No description provided for @ng_h1ad_hub_no_results.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching skills found.'**
+  String get ng_h1ad_hub_no_results;
+
+  /// No description provided for @ng_h1ad_hub_empty_official.
+  ///
+  /// In en, this message translates to:
+  /// **'No official optional skills found.'**
+  String get ng_h1ad_hub_empty_official;
+
+  /// No description provided for @ng_h1ad_hub_timed_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Some sources timed out: {sources}'**
+  String ng_h1ad_hub_timed_out(String sources);
+
+  /// No description provided for @ng_h1ad_hub_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get ng_h1ad_hub_preview;
+
+  /// No description provided for @ng_h1ad_hub_preview_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading skill preview...'**
+  String get ng_h1ad_hub_preview_loading;
+
+  /// No description provided for @ng_h1ad_hub_preview_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files ({count})'**
+  String ng_h1ad_hub_preview_files(int count);
+
+  /// No description provided for @ng_h1ad_hub_preview_empty_md.
+  ///
+  /// In en, this message translates to:
+  /// **'This skill has no SKILL.md content.'**
+  String get ng_h1ad_hub_preview_empty_md;
+
+  /// No description provided for @ng_h1ad_hub_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get ng_h1ad_hub_installed;
+
+  /// No description provided for @ng_h1ad_hub_uninstall_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall {name}?'**
+  String ng_h1ad_hub_uninstall_title(String name);
+
+  /// No description provided for @ng_h1ad_hub_uninstall_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the hub skill {name} from this profile.'**
+  String ng_h1ad_hub_uninstall_body(String name);
+
+  /// No description provided for @ng_h1ad_hub_uninstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Uninstall'**
+  String get ng_h1ad_hub_uninstall;
+
+  /// No description provided for @ng_h1ad_hub_error_preview_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'The skill preview was not returned.'**
+  String get ng_h1ad_hub_error_preview_missing;
+
+  /// No description provided for @ng_h1ad_mcp_edit_config.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit configuration'**
+  String get ng_h1ad_mcp_edit_config;
+
+  /// No description provided for @ng_h1ad_mcp_config_title.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP configuration'**
+  String get ng_h1ad_mcp_config_title;
+
+  /// No description provided for @ng_h1ad_mcp_config_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edits the mcp_servers section of config.yaml. Plugin-provided servers are managed separately.'**
+  String get ng_h1ad_mcp_config_hint;
+
+  /// No description provided for @ng_h1ad_mcp_config_loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading configuration...'**
+  String get ng_h1ad_mcp_config_loading;
+
+  /// No description provided for @ng_h1ad_mcp_config_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get ng_h1ad_mcp_config_save;
+
+  /// No description provided for @ng_h1ad_mcp_config_saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get ng_h1ad_mcp_config_saving;
+
+  /// No description provided for @ng_h1ad_mcp_config_discard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard unsaved changes?'**
+  String get ng_h1ad_mcp_config_discard_title;
+
+  /// No description provided for @ng_h1ad_mcp_config_discard_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your edits to the MCP configuration have not been saved.'**
+  String get ng_h1ad_mcp_config_discard_body;
+
+  /// No description provided for @ng_h1ad_mcp_config_keep_editing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get ng_h1ad_mcp_config_keep_editing;
+
+  /// No description provided for @ng_h1ad_mcp_config_discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get ng_h1ad_mcp_config_discard;
+
+  /// No description provided for @ng_h1ad_mcp_config_parse_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid JSON at line {line}, column {column}: {error}'**
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error);
+
+  /// No description provided for @ng_h1ad_mcp_config_root_object.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration must be a JSON object.'**
+  String get ng_h1ad_mcp_config_root_object;
+
+  /// No description provided for @ng_h1ad_mcp_config_wrap_server.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap the server entry under mcpServers with a server name.'**
+  String get ng_h1ad_mcp_config_wrap_server;
+
+  /// No description provided for @ng_h1ad_mcp_config_wrapper_object.
+  ///
+  /// In en, this message translates to:
+  /// **'mcpServers must be a JSON object mapping server names to configurations.'**
+  String get ng_h1ad_mcp_config_wrapper_object;
+
+  /// No description provided for @ng_h1ad_mcp_config_entry_name_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Each MCP server must have a non-empty name.'**
+  String get ng_h1ad_mcp_config_entry_name_empty;
+
+  /// No description provided for @ng_h1ad_mcp_config_entry_object.
+  ///
+  /// In en, this message translates to:
+  /// **'Server \'{name}\' must be a JSON object.'**
+  String ng_h1ad_mcp_config_entry_object(String name);
+
+  /// No description provided for @ng_h1ad_mcp_config_redacted_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Some credential values were redacted on load ({fields}). Replace each redacted value with the real secret or an environment variable reference before saving.'**
+  String ng_h1ad_mcp_config_redacted_notice(String fields);
+
+  /// No description provided for @ng_h1ad_mcp_config_redacted_refuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save redacted credential values ({fields}). Replace them with the real secret or an environment variable reference.'**
+  String ng_h1ad_mcp_config_redacted_refuse(String fields);
+
+  /// No description provided for @ng_h1ad_mcp_error_config_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The MCP configuration was not saved.'**
+  String get ng_h1ad_mcp_error_config_not_saved;
+
+  /// No description provided for @ng_h1ad_mcp_error_redacted_credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save redacted credential values. Replace them with the real secret or an environment variable reference.'**
+  String get ng_h1ad_mcp_error_redacted_credentials;
+
+  /// No description provided for @ng_h1ad_skill_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New skill'**
+  String get ng_h1ad_skill_new;
+
+  /// No description provided for @ng_h1ad_skill_create_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New skill'**
+  String get ng_h1ad_skill_create_title;
+
+  /// No description provided for @ng_h1ad_skill_create_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a local SKILL.md for this profile.'**
+  String get ng_h1ad_skill_create_hint;
+
+  /// No description provided for @ng_h1ad_skill_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get ng_h1ad_skill_name_label;
+
+  /// No description provided for @ng_h1ad_skill_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'my-skill'**
+  String get ng_h1ad_skill_name_hint;
+
+  /// No description provided for @ng_h1ad_skill_category_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Category (optional)'**
+  String get ng_h1ad_skill_category_label;
+
+  /// No description provided for @ng_h1ad_skill_category_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'devops'**
+  String get ng_h1ad_skill_category_hint;
+
+  /// No description provided for @ng_h1ad_skill_description_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get ng_h1ad_skill_description_label;
+
+  /// No description provided for @ng_h1ad_skill_description_helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Short trigger sentence (60-character default index budget, up to 1024 characters).'**
+  String get ng_h1ad_skill_description_helper;
+
+  /// No description provided for @ng_h1ad_skill_body_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions (SKILL.md body)'**
+  String get ng_h1ad_skill_body_label;
+
+  /// No description provided for @ng_h1ad_skill_create_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create skill'**
+  String get ng_h1ad_skill_create_button;
+
+  /// No description provided for @ng_h1ad_skill_creating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating...'**
+  String get ng_h1ad_skill_creating;
+
+  /// No description provided for @ng_h1ad_skill_discard_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard new skill?'**
+  String get ng_h1ad_skill_discard_title;
+
+  /// No description provided for @ng_h1ad_skill_discard_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your draft skill has not been created.'**
+  String get ng_h1ad_skill_discard_body;
+
+  /// No description provided for @ng_h1ad_skill_err_name_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill name is required.'**
+  String get ng_h1ad_skill_err_name_required;
+
+  /// No description provided for @ng_h1ad_skill_err_name_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill name must be at most {max} characters.'**
+  String ng_h1ad_skill_err_name_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_err_name_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use lowercase letters, numbers, hyphens, dots and underscores, starting with a letter or number.'**
+  String get ng_h1ad_skill_err_name_invalid;
+
+  /// No description provided for @ng_h1ad_skill_err_category_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Category must be at most {max} characters.'**
+  String ng_h1ad_skill_err_category_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_err_category_invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Category must be a single name using lowercase letters, numbers, hyphens, dots and underscores.'**
+  String get ng_h1ad_skill_err_category_invalid;
+
+  /// No description provided for @ng_h1ad_skill_err_description_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Description is required.'**
+  String get ng_h1ad_skill_err_description_required;
+
+  /// No description provided for @ng_h1ad_skill_err_description_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'Description must be at most {max} characters.'**
+  String ng_h1ad_skill_err_description_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_err_body_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill instructions are required.'**
+  String get ng_h1ad_skill_err_body_required;
+
+  /// No description provided for @ng_h1ad_skill_err_content_too_long.
+  ///
+  /// In en, this message translates to:
+  /// **'SKILL.md content exceeds {max} characters.'**
+  String ng_h1ad_skill_err_content_too_long(int max);
+
+  /// No description provided for @ng_h1ad_skill_error_not_created.
+  ///
+  /// In en, this message translates to:
+  /// **'The skill was not created.'**
+  String get ng_h1ad_skill_error_not_created;
 }
 
 class _AppLocalizationsDelegate

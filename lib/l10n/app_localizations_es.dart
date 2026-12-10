@@ -18536,4 +18536,434 @@ class AppLocalizationsEs extends AppLocalizations {
   String ng_h1pa_turn_time(String time) {
     return 'Turno: $time';
   }
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '¿Eliminar $name?';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return 'Esto elimina $name de los servidores MCP de este perfil.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => 'Iniciar sesión';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return 'Iniciar sesión en $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'Iniciando el acceso con OAuth...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting =>
+      'Completa el inicio de sesión en tu navegador y vuelve aquí.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => 'Abrir en el navegador';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      'No se pudo abrir el navegador automáticamente. Abre este enlace manualmente:';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return 'Sesión iniciada en $name.';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return 'Sesión iniciada en $name ($count herramientas disponibles).';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return 'Error al iniciar sesión: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout =>
+      'Se agotó el tiempo de espera para la autorización en el navegador.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => 'Inicio de sesión cancelado.';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => 'Filtro de herramientas';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return 'Filtro de herramientas para $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => 'Modo de filtro';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => 'Todas las herramientas';
+
+  @override
+  String get ng_h1ad_mcp_filter_include =>
+      'Incluir solo las herramientas indicadas';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => 'Excluir las herramientas indicadas';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label =>
+      'Nombres de herramientas (uno por línea o separados por comas)';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools =>
+      'Cargar herramientas del servidor';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return 'Incluir: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return 'Excluir: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return 'Complemento: $plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => 'No se eliminó el servidor.';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing =>
+      'La pasarela no devolvió un flujo OAuth.';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url =>
+      'La pasarela devolvió una URL de autorización no válida.';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved =>
+      'No se guardó el filtro de herramientas.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'Claves de API';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note =>
+      'Las claves son de solo escritura y nunca se leen de vuelta en la aplicación.';
+
+  @override
+  String get ng_h1ad_ts_key_set => 'Configurada';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => 'Sin configurar';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace =>
+      'Introduce un valor nuevo para reemplazarla';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'Introduce la clave de API';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'Guardar claves de API';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'Claves de API guardadas.';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'Modelo';
+
+  @override
+  String get ng_h1ad_ts_model_label => 'Modelo de generación';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'Modelo actualizado.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key =>
+      'Introduce al menos una clave de API.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed =>
+      'No se pudo actualizar el conjunto de herramientas.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved =>
+      'No se guardaron las claves de API.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'Elige un modelo.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => 'No se guardó el modelo.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'Buscar actualizaciones';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'Buscando actualizaciones...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return '$count actualizaciones de habilidades disponibles';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates =>
+      'Todas las habilidades del hub están actualizadas.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'Actualización disponible';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'Catálogo oficial';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'Buscar en el hub';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'Origen';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'Todos los orígenes';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (límite de frecuencia)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'Buscar habilidades';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'Buscar';
+
+  @override
+  String get ng_h1ad_hub_featured => 'Destacadas';
+
+  @override
+  String get ng_h1ad_hub_no_results =>
+      'No se encontraron habilidades coincidentes.';
+
+  @override
+  String get ng_h1ad_hub_empty_official =>
+      'No se encontraron habilidades oficiales opcionales.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'Algunos orígenes agotaron el tiempo de espera: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'Vista previa';
+
+  @override
+  String get ng_h1ad_hub_preview_loading =>
+      'Cargando vista previa de la habilidad...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'Archivos ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'Esta habilidad no tiene contenido de SKILL.md.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'Instalada';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return '¿Desinstalar $name?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'Esto elimina la habilidad del hub $name de este perfil.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'Desinstalar';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'No se devolvió la vista previa de la habilidad.';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => 'Editar configuración';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'Configuración de MCP';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'Edita la sección mcp_servers de config.yaml. Los servidores proporcionados por complementos se gestionan por separado.';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => 'Cargando configuración...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => 'Guardar';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => 'Guardando...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title =>
+      '¿Descartar cambios sin guardar?';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body =>
+      'No se han guardado tus cambios en la configuración de MCP.';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => 'Seguir editando';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => 'Descartar';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return 'JSON no válido en la línea $line, columna $column: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object =>
+      'La configuración debe ser un objeto JSON.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      'Incluye la entrada del servidor dentro de mcpServers con un nombre de servidor.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers debe ser un objeto JSON que asigne nombres de servidor a sus configuraciones.';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty =>
+      'Cada servidor MCP debe tener un nombre no vacío.';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return 'El servidor \'$name\' debe ser un objeto JSON.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return 'Algunos valores de credenciales se ocultaron al cargar ($fields). Sustituye cada valor oculto por el secreto real o por una referencia de variable de entorno antes de guardar.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return 'No se pueden guardar valores de credenciales ocultos ($fields). Sustitúyelos por el secreto real o por una referencia de variable de entorno.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved =>
+      'No se guardó la configuración de MCP.';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      'No se pueden guardar valores de credenciales ocultos. Sustitúyelos por el secreto real o por una referencia de variable de entorno.';
+
+  @override
+  String get ng_h1ad_skill_new => 'Nueva habilidad';
+
+  @override
+  String get ng_h1ad_skill_create_title => 'Nueva habilidad';
+
+  @override
+  String get ng_h1ad_skill_create_hint =>
+      'Crea un archivo SKILL.md local para este perfil.';
+
+  @override
+  String get ng_h1ad_skill_name_label => 'Nombre';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'Categoría (opcional)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => 'Descripción';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      'Frase breve de activación (límite predeterminado de 60 caracteres en el índice, hasta 1024 caracteres).';
+
+  @override
+  String get ng_h1ad_skill_body_label => 'Instrucciones (cuerpo de SKILL.md)';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'Crear habilidad';
+
+  @override
+  String get ng_h1ad_skill_creating => 'Creando...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => '¿Descartar la nueva habilidad?';
+
+  @override
+  String get ng_h1ad_skill_discard_body =>
+      'No se ha creado tu borrador de habilidad.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required =>
+      'El nombre de la habilidad es obligatorio.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'El nombre de la habilidad debe tener como máximo $max caracteres.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      'Usa letras minúsculas, números, guiones, puntos y guiones bajos, empezando por una letra o un número.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'La categoría debe tener como máximo $max caracteres.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'La categoría debe ser un único nombre con letras minúsculas, números, guiones, puntos y guiones bajos.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required =>
+      'La descripción es obligatoria.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return 'La descripción debe tener como máximo $max caracteres.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required =>
+      'Las instrucciones de la habilidad son obligatorias.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'El contenido de SKILL.md supera los $max caracteres.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => 'No se creó la habilidad.';
 }

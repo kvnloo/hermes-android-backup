@@ -18486,4 +18486,423 @@ class AppLocalizationsUk extends AppLocalizations {
   String ng_h1pa_turn_time(String time) {
     return 'Час ходу: $time';
   }
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return 'Видалити $name?';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return 'Це видалить $name зі списку MCP-серверів цього профілю.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => 'Увійти';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return 'Вхід у $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'Запуск входу через OAuth...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting =>
+      'Завершіть вхід у браузері, а потім поверніться сюди.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => 'Відкрити в браузері';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      'Не вдалося автоматично відкрити браузер. Відкрийте це посилання вручну:';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return 'Виконано вхід у $name.';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return 'Виконано вхід у $name (доступно інструментів: $count).';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return 'Помилка входу: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout =>
+      'Час очікування авторизації в браузері вичерпано.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => 'Вхід скасовано.';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => 'Фільтр інструментів';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return 'Фільтр інструментів для $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => 'Режим фільтрації';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => 'Усі інструменти';
+
+  @override
+  String get ng_h1ad_mcp_filter_include =>
+      'Увімкнути лише зазначені інструменти';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => 'Виключити зазначені інструменти';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label =>
+      'Назви інструментів (по одній на рядок або через кому)';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => 'Завантажити інструменти сервера';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return 'Увімкнено: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return 'Виключено: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return 'Плагін: $plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => 'Сервер не було видалено.';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => 'Шлюз не повернув потік OAuth.';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url =>
+      'Шлюз повернув недійсну URL-адресу авторизації.';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved =>
+      'Фільтр інструментів не було збережено.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'API-ключі';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note =>
+      'Ключі призначені лише для запису й ніколи не зчитуються назад у застосунок.';
+
+  @override
+  String get ng_h1ad_ts_key_set => 'Налаштовано';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => 'Не задано';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => 'Введіть нове значення для заміни';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'Введіть API-ключ';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'Зберегти API-ключі';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'API-ключі збережено.';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'Модель';
+
+  @override
+  String get ng_h1ad_ts_model_label => 'Модель генерації';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'Модель оновлено.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => 'Введіть принаймні один API-ключ.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed =>
+      'Не вдалося оновити набір інструментів.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => 'API-ключі не було збережено.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'Виберіть модель.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => 'Модель не було збережено.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'Перевірити оновлення';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'Перевірка оновлень...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return 'Доступно оновлень навичок: $count';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => 'Усі навички з хабу оновлено.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'Доступне оновлення';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'Skills Hub';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'Офіційний каталог';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'Пошук у хабі';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'Джерело';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'Усі джерела';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (обмеження запитів)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'Пошук навичок';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'Пошук';
+
+  @override
+  String get ng_h1ad_hub_featured => 'Рекомендовані';
+
+  @override
+  String get ng_h1ad_hub_no_results => 'Відповідних навичок не знайдено.';
+
+  @override
+  String get ng_h1ad_hub_empty_official =>
+      'Офіційних додаткових навичок не знайдено.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'Вичерпано час очікування для джерел: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'Попередній перегляд';
+
+  @override
+  String get ng_h1ad_hub_preview_loading =>
+      'Завантаження попереднього перегляду навички...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'Файли ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'Ця навичка не має вмісту SKILL.md.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'Встановлено';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return 'Видалити $name?';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'Це видалить навичку з хабу $name із цього профілю.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'Видалити';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'Попередній перегляд навички не повернуто.';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => 'Редагувати конфігурацію';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'Конфігурація MCP';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'Редагує розділ mcp_servers у config.yaml. Сервери, надані плагінами, керуються окремо.';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => 'Завантаження конфігурації...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => 'Зберегти';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => 'Збереження...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title => 'Відхилити незбережені зміни?';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body =>
+      'Ваші зміни до конфігурації MCP не збережено.';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => 'Продовжити редагування';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => 'Відхилити';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return 'Недійсний JSON у рядку $line, стовпці $column: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object =>
+      'Конфігурація має бути JSON-об\'єктом.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      'Помістіть запис сервера в mcpServers із назвою сервера.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'mcpServers має бути JSON-об\'єктом, що зіставляє назви серверів з їх налаштуваннями.';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty =>
+      'Кожен сервер MCP повинен мати непорожню назву.';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return 'Сервер \'$name\' має бути JSON-об\'єктом.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return 'Деякі значення облікових даних було приховано під час завантаження ($fields). Перед збереженням замініть кожне приховане значення реальним секретом або посиланням на змінну середовища.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return 'Неможливо зберегти приховані облікові дані ($fields). Замініть їх реальним секретом або посиланням на змінну середовища.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved =>
+      'Конфігурацію MCP не збережено.';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      'Неможливо зберегти приховані облікові дані. Замініть їх реальним секретом або посиланням на змінну середовища.';
+
+  @override
+  String get ng_h1ad_skill_new => 'Нова навичка';
+
+  @override
+  String get ng_h1ad_skill_create_title => 'Нова навичка';
+
+  @override
+  String get ng_h1ad_skill_create_hint =>
+      'Створює локальний файл SKILL.md для цього профілю.';
+
+  @override
+  String get ng_h1ad_skill_name_label => 'Назва';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'Категорія (необов\'язково)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => 'Опис';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      'Коротке речення-тригер (типовий ліміт індексу 60 символів, максимум 1024 символи).';
+
+  @override
+  String get ng_h1ad_skill_body_label => 'Інструкції (тіло SKILL.md)';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'Створити навичку';
+
+  @override
+  String get ng_h1ad_skill_creating => 'Створення...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => 'Відхилити нову навичку?';
+
+  @override
+  String get ng_h1ad_skill_discard_body => 'Чернетку навички не створено.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => 'Назва навички обов\'язкова.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'Назва навички має містити не більше $max символів.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      'Використовуйте малі латинські літери, цифри, дефіси, крапки й підкреслення, починаючи з літери або цифри.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'Категорія має містити не більше $max символів.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'Категорія має бути однією назвою з малих літер, цифр, дефісів, крапок і підкреслень.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => 'Опис обов\'язковий.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return 'Опис має містити не більше $max символів.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required =>
+      'Інструкції навички обов\'язкові.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'Вміст SKILL.md перевищує $max символів.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => 'Навичку не створено.';
 }

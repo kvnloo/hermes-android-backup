@@ -18259,4 +18259,418 @@ class AppLocalizationsAr extends AppLocalizations {
   String ng_h1pa_turn_time(String time) {
     return 'مدة الدور: $time';
   }
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return 'سيؤدي هذا إلى إزالة $name من خوادم MCP لهذا الملف الشخصي.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => 'تسجيل الدخول';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return 'تسجيل الدخول إلى $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'جارٍ بدء تسجيل الدخول عبر OAuth...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting =>
+      'أكمل تسجيل الدخول باستخدام متصفحك، ثم عد إلى هنا.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => 'فتح في المتصفح';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      'تعذر فتح المتصفح تلقائياً. افتح هذا الرابط يدوياً:';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return 'تم تسجيل الدخول إلى $name.';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return 'تم تسجيل الدخول إلى $name (تتوفر $count أدوات).';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return 'فشل تسجيل الدخول: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout =>
+      'انتهت مهلة انتظار التفويض في المتصفح.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => 'تم إلغاء تسجيل الدخول.';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => 'مرشح الأدوات';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return 'مرشح الأدوات لـ $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => 'وضع التصفية';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => 'كل الأدوات';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => 'تضمين الأدوات المدرجة فقط';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => 'استبعاد الأدوات المدرجة';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label =>
+      'أسماء الأدوات (اسم في كل سطر أو مفصولة بفواصل)';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => 'تحميل أدوات الخادم';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return 'تضمين: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return 'استبعاد: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return 'إضافة: $plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => 'لم تتم إزالة الخادم.';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => 'لم تُرجع البوابة مسار OAuth.';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url =>
+      'أرجعت البوابة رابط تفويض غير صالح.';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => 'لم يتم حفظ مرشح الأدوات.';
+
+  @override
+  String get ng_h1ad_ts_api_keys => 'مفاتيح API';
+
+  @override
+  String get ng_h1ad_ts_api_keys_note =>
+      'المفاتيح للكتابة فقط ولا تتم قراءتها مجدداً داخل التطبيق.';
+
+  @override
+  String get ng_h1ad_ts_key_set => 'مُعَدّ';
+
+  @override
+  String get ng_h1ad_ts_key_not_set => 'غير محدد';
+
+  @override
+  String get ng_h1ad_ts_key_hint_replace => 'أدخل قيمة جديدة للاستبدال';
+
+  @override
+  String get ng_h1ad_ts_key_hint_enter => 'أدخل مفتاح API';
+
+  @override
+  String get ng_h1ad_ts_save_keys => 'حفظ مفاتيح API';
+
+  @override
+  String get ng_h1ad_ts_keys_saved => 'تم حفظ مفاتيح API.';
+
+  @override
+  String get ng_h1ad_ts_model_section => 'النموذج';
+
+  @override
+  String get ng_h1ad_ts_model_label => 'نموذج التوليد';
+
+  @override
+  String get ng_h1ad_ts_model_saved => 'تم تحديث النموذج.';
+
+  @override
+  String get ng_h1ad_ts_error_enter_key => 'أدخل مفتاح API واحداً على الأقل.';
+
+  @override
+  String get ng_h1ad_ts_error_toggle_failed => 'تعذر تحديث مجموعة الأدوات.';
+
+  @override
+  String get ng_h1ad_ts_error_keys_not_saved => 'لم يتم حفظ مفاتيح API.';
+
+  @override
+  String get ng_h1ad_ts_error_choose_model => 'اختر نموذجاً.';
+
+  @override
+  String get ng_h1ad_ts_error_model_not_saved => 'لم يتم حفظ النموذج.';
+
+  @override
+  String get ng_h1ad_hub_check_updates => 'التحقق من التحديثات';
+
+  @override
+  String get ng_h1ad_hub_checking_updates => 'جارٍ التحقق من التحديثات...';
+
+  @override
+  String ng_h1ad_hub_updates_available(int count) {
+    return 'تتوفر $count تحديثات للمهارات';
+  }
+
+  @override
+  String get ng_h1ad_hub_no_updates => 'جميع مهارات المركز محدّثة.';
+
+  @override
+  String get ng_h1ad_hub_update_badge => 'يتوفر تحديث';
+
+  @override
+  String get ng_h1ad_hub_section_title => 'مركز المهارات';
+
+  @override
+  String get ng_h1ad_hub_tab_official => 'الدليل الرسمي';
+
+  @override
+  String get ng_h1ad_hub_tab_search => 'البحث في المركز';
+
+  @override
+  String get ng_h1ad_hub_source_label => 'المصدر';
+
+  @override
+  String get ng_h1ad_hub_source_all => 'كل المصادر';
+
+  @override
+  String ng_h1ad_hub_source_rate_limited(String label) {
+    return '$label (مقيد بمعدل الطلبات)';
+  }
+
+  @override
+  String get ng_h1ad_hub_search_label => 'ابحث عن المهارات';
+
+  @override
+  String get ng_h1ad_hub_search_button => 'بحث';
+
+  @override
+  String get ng_h1ad_hub_featured => 'مميز';
+
+  @override
+  String get ng_h1ad_hub_no_results => 'لم يتم العثور على مهارات مطابقة.';
+
+  @override
+  String get ng_h1ad_hub_empty_official =>
+      'لم يتم العثور على مهارات رسمية اختيارية.';
+
+  @override
+  String ng_h1ad_hub_timed_out(String sources) {
+    return 'انتهت مهلة بعض المصادر: $sources';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview => 'معاينة';
+
+  @override
+  String get ng_h1ad_hub_preview_loading => 'جارٍ تحميل معاينة المهارة...';
+
+  @override
+  String ng_h1ad_hub_preview_files(int count) {
+    return 'الملفات ($count)';
+  }
+
+  @override
+  String get ng_h1ad_hub_preview_empty_md =>
+      'لا تحتوي هذه المهارة على محتوى SKILL.md.';
+
+  @override
+  String get ng_h1ad_hub_installed => 'مثبّت';
+
+  @override
+  String ng_h1ad_hub_uninstall_title(String name) {
+    return 'إلغاء تثبيت $name؟';
+  }
+
+  @override
+  String ng_h1ad_hub_uninstall_body(String name) {
+    return 'سيؤدي هذا إلى إزالة مهارة المركز $name من هذا الملف الشخصي.';
+  }
+
+  @override
+  String get ng_h1ad_hub_uninstall => 'إلغاء التثبيت';
+
+  @override
+  String get ng_h1ad_hub_error_preview_missing =>
+      'لم يتم إرجاع معاينة المهارة.';
+
+  @override
+  String get ng_h1ad_mcp_edit_config => 'تعديل الإعدادات';
+
+  @override
+  String get ng_h1ad_mcp_config_title => 'إعدادات MCP';
+
+  @override
+  String get ng_h1ad_mcp_config_hint =>
+      'يعدّل قسم mcp_servers في config.yaml. تتم إدارة الخوادم الموفَّرة من الإضافات بشكل منفصل.';
+
+  @override
+  String get ng_h1ad_mcp_config_loading => 'جارٍ تحميل الإعدادات...';
+
+  @override
+  String get ng_h1ad_mcp_config_save => 'حفظ';
+
+  @override
+  String get ng_h1ad_mcp_config_saving => 'جارٍ الحفظ...';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_title =>
+      'تجاهل التغييرات غير المحفوظة؟';
+
+  @override
+  String get ng_h1ad_mcp_config_discard_body =>
+      'لم يتم حفظ تعديلاتك على إعدادات MCP.';
+
+  @override
+  String get ng_h1ad_mcp_config_keep_editing => 'متابعة التعديل';
+
+  @override
+  String get ng_h1ad_mcp_config_discard => 'تجاهل';
+
+  @override
+  String ng_h1ad_mcp_config_parse_error(int line, int column, String error) {
+    return 'JSON غير صالح في السطر $line، العمود $column: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_config_root_object =>
+      'يجب أن تكون الإعدادات كائن JSON.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrap_server =>
+      'ضع إدخال الخادم داخل mcpServers مع اسم للخادم.';
+
+  @override
+  String get ng_h1ad_mcp_config_wrapper_object =>
+      'يجب أن يكون mcpServers كائن JSON يربط أسماء الخوادم بإعداداتها.';
+
+  @override
+  String get ng_h1ad_mcp_config_entry_name_empty =>
+      'يجب أن يكون لكل خادم MCP اسم غير فارغ.';
+
+  @override
+  String ng_h1ad_mcp_config_entry_object(String name) {
+    return 'يجب أن يكون الخادم \'$name\' كائن JSON.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_notice(String fields) {
+    return 'تم إخفاء بعض قيم بيانات الاعتماد عند التحميل ($fields). استبدل كل قيمة مخفية بالسر الحقيقي أو بمرجع متغير بيئة قبل الحفظ.';
+  }
+
+  @override
+  String ng_h1ad_mcp_config_redacted_refuse(String fields) {
+    return 'لا يمكن حفظ قيم بيانات اعتماد مخفية ($fields). استبدلها بالسر الحقيقي أو بمرجع متغير بيئة.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_error_config_not_saved => 'لم يتم حفظ إعدادات MCP.';
+
+  @override
+  String get ng_h1ad_mcp_error_redacted_credentials =>
+      'لا يمكن حفظ قيم بيانات اعتماد مخفية. استبدلها بالسر الحقيقي أو بمرجع متغير بيئة.';
+
+  @override
+  String get ng_h1ad_skill_new => 'مهارة جديدة';
+
+  @override
+  String get ng_h1ad_skill_create_title => 'مهارة جديدة';
+
+  @override
+  String get ng_h1ad_skill_create_hint =>
+      'ينشئ ملف SKILL.md محلياً لهذا الملف الشخصي.';
+
+  @override
+  String get ng_h1ad_skill_name_label => 'الاسم';
+
+  @override
+  String get ng_h1ad_skill_name_hint => 'my-skill';
+
+  @override
+  String get ng_h1ad_skill_category_label => 'الفئة (اختياري)';
+
+  @override
+  String get ng_h1ad_skill_category_hint => 'devops';
+
+  @override
+  String get ng_h1ad_skill_description_label => 'الوصف';
+
+  @override
+  String get ng_h1ad_skill_description_helper =>
+      'جملة تشغيل قصيرة (الحد الافتراضي للفهرس 60 حرفاً، وبحد أقصى 1024 حرفاً).';
+
+  @override
+  String get ng_h1ad_skill_body_label => 'التعليمات (محتوى SKILL.md)';
+
+  @override
+  String get ng_h1ad_skill_create_button => 'إنشاء مهارة';
+
+  @override
+  String get ng_h1ad_skill_creating => 'جارٍ الإنشاء...';
+
+  @override
+  String get ng_h1ad_skill_discard_title => 'تجاهل المهارة الجديدة؟';
+
+  @override
+  String get ng_h1ad_skill_discard_body => 'لم يتم إنشاء مسودة المهارة.';
+
+  @override
+  String get ng_h1ad_skill_err_name_required => 'اسم المهارة مطلوب.';
+
+  @override
+  String ng_h1ad_skill_err_name_too_long(int max) {
+    return 'يجب ألا يتجاوز اسم المهارة $max حرفاً.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_name_invalid =>
+      'استخدم أحرفاً صغيرة وأرقاماً وشرطات ونقاطاً وشرطات سفلية، على أن يبدأ بحرف أو رقم.';
+
+  @override
+  String ng_h1ad_skill_err_category_too_long(int max) {
+    return 'يجب ألا تتجاوز الفئة $max حرفاً.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_category_invalid =>
+      'يجب أن تكون الفئة اسماً واحداً بأحرف صغيرة وأرقام وشرطات ونقاط وشرطات سفلية.';
+
+  @override
+  String get ng_h1ad_skill_err_description_required => 'الوصف مطلوب.';
+
+  @override
+  String ng_h1ad_skill_err_description_too_long(int max) {
+    return 'يجب ألا يتجاوز الوصف $max حرفاً.';
+  }
+
+  @override
+  String get ng_h1ad_skill_err_body_required => 'تعليمات المهارة مطلوبة.';
+
+  @override
+  String ng_h1ad_skill_err_content_too_long(int max) {
+    return 'يتجاوز محتوى SKILL.md الحد الأقصى البالغ $max حرف.';
+  }
+
+  @override
+  String get ng_h1ad_skill_error_not_created => 'لم يتم إنشاء المهارة.';
 }
