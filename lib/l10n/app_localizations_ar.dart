@@ -18690,4 +18690,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => 'إضافة للمحادثة';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => 'النسخ المباشر';
 }

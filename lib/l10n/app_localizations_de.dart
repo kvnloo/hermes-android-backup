@@ -18961,4 +18961,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => 'Zum Chat hinzufügen';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => 'Live-Transkription';
 }

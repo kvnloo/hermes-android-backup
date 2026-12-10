@@ -20,6 +20,7 @@ import '../../core/services/remote_files_client.dart';
 import '../../core/services/remote_workspace.dart';
 import '../../core/services/chat_presentation_state.dart';
 import '../../core/services/connection_mutation_barrier.dart';
+import '../../core/services/gateway_audio_stream.dart';
 import '../../core/services/gateway_wake_word.dart';
 import '../../core/services/gpt_live_conversation.dart';
 import '../../core/services/voice_live_mode.dart';
@@ -158,6 +159,7 @@ class NextGenGateway extends ChangeNotifier {
   NgProjects? _projects;
   GatewayWakeWordController? _wakeWord;
   VoiceLiveModeController? _voiceLiveMode;
+  GatewayAudioTransport? _audioTransport;
 
   NgProjects projects(SharedPreferences preferences) =>
       _projects ??= NgProjects(this, preferences);
@@ -182,6 +184,19 @@ class NextGenGateway extends ChangeNotifier {
   set debugVoiceLiveMode(VoiceLiveModeController? controller) {
     _voiceLiveMode?.dispose();
     _voiceLiveMode = controller;
+  }
+
+  /// Streaming audio transport reusing this gateway's dashboard and auth.
+  GatewayAudioTransport get audioTransport =>
+      _audioTransport ??= GatewayAudioTransport.fromNextGen(
+        this,
+        desktopLocalTokenWs: _desktopLocalTokenWs,
+      );
+
+  @visibleForTesting
+  set debugAudioTransport(GatewayAudioTransport? transport) {
+    _audioTransport?.dispose();
+    _audioTransport = transport;
   }
 
   GptLiveTransport createGptLiveTransport() =>
@@ -1134,6 +1149,8 @@ class NextGenGateway extends ChangeNotifier {
     _wakeWord = null;
     _voiceLiveMode?.dispose();
     _voiceLiveMode = null;
+    _audioTransport?.dispose();
+    _audioTransport = null;
     SystemSleepGate.instance.removeListener(_onSystemSleep);
     // Retained host shells are closed through the dashboard; keep it open
     // until those close requests settle.

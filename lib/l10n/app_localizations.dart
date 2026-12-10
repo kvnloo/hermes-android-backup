@@ -30609,6 +30609,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add to chat'**
   String get ng_h1cr_add_to_chat;
+
+  /// No description provided for @ng_h1vs_streaming_dictation_live.
+  ///
+  /// In en, this message translates to:
+  /// **'Live transcription'**
+  String get ng_h1vs_streaming_dictation_live;
 }
 
 class _AppLocalizationsDelegate

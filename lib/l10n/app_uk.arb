@@ -8371,5 +8371,6 @@
   "ng_h1cr_mention_session_meta": "Пов’язати попередній чат",
   "ng_h1cr_no_matching_sessions": "Немає відповідних чатів",
   "ng_h1cr_untitled_chat": "Чат без назви",
-  "ng_h1cr_add_to_chat": "Додати до чату"
+  "ng_h1cr_add_to_chat": "Додати до чату",
+  "ng_h1vs_streaming_dictation_live": "Жива транскрипція"
 }

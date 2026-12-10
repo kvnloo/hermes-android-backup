@@ -18168,4 +18168,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => '채팅에 추가';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => '실시간 받아쓰기';
 }

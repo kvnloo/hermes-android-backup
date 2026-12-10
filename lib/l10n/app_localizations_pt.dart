@@ -18980,6 +18980,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => 'Adicionar ao chat';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => 'Transcrição ao vivo';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -37931,4 +37934,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_h1cr_add_to_chat => 'Adicionar ao chat';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => 'Transcrição ao vivo';
 }

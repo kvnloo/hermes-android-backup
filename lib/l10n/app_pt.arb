@@ -8255,5 +8255,6 @@
   "ng_h1cr_mention_session_meta": "Associar um chat anterior",
   "ng_h1cr_no_matching_sessions": "Sem chats correspondentes",
   "ng_h1cr_untitled_chat": "Chat sem título",
-  "ng_h1cr_add_to_chat": "Adicionar ao chat"
+  "ng_h1cr_add_to_chat": "Adicionar ao chat",
+  "ng_h1vs_streaming_dictation_live": "Transcrição ao vivo"
 }

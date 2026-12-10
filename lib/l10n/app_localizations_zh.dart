@@ -17801,6 +17801,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => '添加到对话';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => '实时转写';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35600,6 +35603,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1cr_add_to_chat => '添加到对话';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => '实时转写';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53408,4 +53414,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1cr_add_to_chat => '新增至對話';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => '即時轉寫';
 }

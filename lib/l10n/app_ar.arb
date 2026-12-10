@@ -9201,5 +9201,6 @@
   "ng_h1cr_mention_session_meta": "ربط محادثة سابقة",
   "ng_h1cr_no_matching_sessions": "لا توجد محادثات مطابقة",
   "ng_h1cr_untitled_chat": "محادثة بدون عنوان",
-  "ng_h1cr_add_to_chat": "إضافة للمحادثة"
+  "ng_h1cr_add_to_chat": "إضافة للمحادثة",
+  "ng_h1vs_streaming_dictation_live": "النسخ المباشر"
 }

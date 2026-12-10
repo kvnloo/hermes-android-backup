@@ -19039,4 +19039,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => 'Ajouter à la discussion';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => 'Transcription en direct';
 }

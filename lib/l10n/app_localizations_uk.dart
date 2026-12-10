@@ -18922,4 +18922,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => 'Додати до чату';
+
+  @override
+  String get ng_h1vs_streaming_dictation_live => 'Жива транскрипція';
 }
