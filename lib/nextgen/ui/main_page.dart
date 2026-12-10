@@ -40,6 +40,7 @@ import '../../core/screens/bots_screen.dart';
 import 'more_page.dart';
 import 'nextgen_scope.dart';
 import 'scheduled_page.dart';
+import 'session_housekeeping_page.dart';
 import 'sessions_sidebar.dart';
 import 'widgets.dart';
 import 'settings_page.dart';
@@ -1047,6 +1048,22 @@ class _NgMainPageState extends State<_NgMainContent>
           keywords: const ['archive', 'archived'],
         ),
         PaletteAction(
+          id: 'nav-housekeeping',
+          label: ngL.ng_h1se_hk_title,
+          icon: Icons.cleaning_services_outlined,
+          keywords: const [
+            'housekeeping',
+            'cleanup',
+            'prune',
+            'bulk',
+            'delete',
+            'empty',
+            'export',
+            'import',
+            'stats',
+          ],
+        ),
+        PaletteAction(
           id: 'nav-more',
           label: ngL.palette_more_projects,
           icon: Icons.more_horiz,
@@ -1115,6 +1132,8 @@ class _NgMainPageState extends State<_NgMainContent>
             _go(NgDestination.agents);
           case 'nav-archived':
             _go(NgDestination.archived);
+          case 'nav-housekeeping':
+            _go(NgDestination.housekeeping);
           case 'nav-more':
             _go(NgDestination.more);
           case 'settings':
@@ -1348,6 +1367,9 @@ class _NgMainPageState extends State<_NgMainContent>
       NgDestination.insights => const NgInsightsPage(),
       NgDestination.capabilities => const NgCapabilitiesPage(),
       NgDestination.archived => NgArchivedPage(onOpenSession: _open),
+      NgDestination.housekeeping => NgSessionHousekeepingPage(
+        onSessionsMutated: () => unawaited(_sessions?.refresh()),
+      ),
       NgDestination.agents => () {
         final scope = NgScope.of(context);
         return BotsScreen(
@@ -1359,6 +1381,7 @@ class _NgMainPageState extends State<_NgMainContent>
       NgDestination.more => NgMorePage(
         onOpenSession: _open,
         onNewProjectChat: _newProjectChat,
+        onSessionsMutated: () => unawaited(_sessions?.refresh()),
       ),
       NgDestination.settings => NgSettingsPage(
         initialCategory: settingsCategory,
