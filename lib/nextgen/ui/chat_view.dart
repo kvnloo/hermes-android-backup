@@ -101,6 +101,7 @@ import '../../core/services/attachment_draft_service.dart';
 import '../../core/services/composer_draft_store.dart';
 import '../../core/services/shortcuts_store.dart';
 import '../../core/widgets/client_held_queue_bar.dart';
+import '../../core/widgets/keyboard_room.dart';
 import '../../core/widgets/prepared_image_recovery.dart';
 import '../../core/services/live_change_refresher.dart';
 import '../../core/services/prepared_image_store.dart';
@@ -513,6 +514,7 @@ class _NgChatViewState extends State<NgChatView>
   /// Whether the `/` suggestions box is showing (it keeps the command info
   /// card away).
   bool _suggestionsOpen = false;
+  bool _appBackgrounded = false;
   final _focus = FocusNode();
   final _reader = GlobalKey<TranscriptReaderState>();
   final _scroll = ScrollController();
@@ -933,6 +935,9 @@ class _NgChatViewState extends State<NgChatView>
       _hydrating = true;
       _input.clear();
       _hydrating = false;
+      if (_appBackgrounded) {
+        releaseMobileFocusOnBackground(context, node: _focus);
+      }
       _promptRecall.editorChanged();
       _openDraft();
       chat.addListener(_onChat);
@@ -1695,12 +1700,24 @@ class _NgChatViewState extends State<NgChatView>
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached;
+    final wasBackgrounded = _appBackgrounded;
+    if (backgrounded) {
+      _appBackgrounded = true;
+    } else if (state == AppLifecycleState.resumed) {
+      _appBackgrounded = false;
+    }
     chat.agentBrowser.setAppForeground(!backgrounded);
     if (state != AppLifecycleState.resumed) {
       _checkpoint?.cancel();
       unawaited(_draftWriter.flush());
     }
     if (backgrounded) {
+      // Deliberately release soft-keyboard focus once when entering actual
+      // background (not transient `inactive`), preserving draft text and
+      // selection so mobile platforms do not retain zombie focus without an IME.
+      if (mounted && !wasBackgrounded) {
+        releaseMobileFocusOnBackground(context, node: _focus);
+      }
       // The live session is tied to the foreground screen: close the peer
       // and stop the tracks on a real background. `inactive` alone is not
       // one: the OS microphone prompt on first use puts the app there while
@@ -3064,7 +3081,8 @@ class _NgChatViewState extends State<NgChatView>
           builder: (context, box) {
             final compactTools = box.maxWidth < 480;
             final radio = compactTools ? compactRadioTool(context) : null;
-            return Scaffold(
+            return KeyboardInsetGuard(
+              child: Scaffold(
               backgroundColor: c.background,
               appBar: AppBar(
                 backgroundColor: c.background,
@@ -3482,6 +3500,7 @@ class _NgChatViewState extends State<NgChatView>
                     ),
                   ],
                 ),
+              ),
               ),
             );
           },
@@ -4677,6 +4696,9 @@ class _NgChatViewState extends State<NgChatView>
                                 }),
                               ],
                               onTap: () {
+                                KeyboardInsetGuard.notifyUserKeyboardRequest(
+                                  context,
+                                );
                                 // Android can hide the keyboard with Back while
                                 // this node retains focus. Explicitly show it on
                                 // every composer tap.
@@ -6126,6 +6148,7 @@ class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
   late List<Set<String>> _picked;
   late List<TextEditingController> _answers;
   bool _appActive = true;
+  bool _appBackgrounded = false;
 
   @override
   void initState() {
@@ -6152,6 +6175,19 @@ class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appActive = state == AppLifecycleState.resumed;
+    final backgrounded =
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached;
+    final wasBackgrounded = _appBackgrounded;
+    if (backgrounded) {
+      _appBackgrounded = true;
+      if (mounted && !wasBackgrounded) {
+        releaseMobileFocusOnBackground(context);
+      }
+    } else if (_appActive) {
+      _appBackgrounded = false;
+    }
     if (_appActive) _scheduleApprovalReceipt();
   }
 
