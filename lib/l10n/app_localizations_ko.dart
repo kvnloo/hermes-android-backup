@@ -5221,6 +5221,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ng_sign_in_with_browser => '브라우저로 로그인';
 
   @override
+  String get ng_sign_in_use_default_browser => '대신 기본 브라우저 사용';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       '열린 페이지에서 로그인을 완료하세요. 완료되면 Hermes가 자동으로 돌아옵니다.';
 

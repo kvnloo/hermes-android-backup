@@ -1545,6 +1545,7 @@
   "ng_signing_in": "正在登录…",
   "ng_waiting_for_the_browser": "正在等待浏览器…",
   "ng_sign_in_with_browser": "使用浏览器登录",
+  "ng_sign_in_use_default_browser": "改用默认浏览器",
   "ng_finish_signing_in_on_the_page": "请在打开的页面上完成登录。完成后 Hermes 会自动返回。",
   "ng_use_a_different_gateway": "使用其他网关",
   "ng_same_wi_fi_or_local_network": "同一 Wi-Fi 或本地网络",

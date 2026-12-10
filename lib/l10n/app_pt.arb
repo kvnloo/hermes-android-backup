@@ -1545,6 +1545,7 @@
   "ng_signing_in": "A iniciar sessão…",
   "ng_waiting_for_the_browser": "À espera do browser…",
   "ng_sign_in_with_browser": "Iniciar sessão com o browser",
+  "ng_sign_in_use_default_browser": "Usar antes o browser predefinido",
   "ng_finish_signing_in_on_the_page": "Conclua o início de sessão na página que abriu. O Hermes regressa automaticamente quando terminar.",
   "ng_use_a_different_gateway": "Usar outro gateway",
   "ng_same_wi_fi_or_local_network": "Mesma rede Wi-Fi ou rede local",

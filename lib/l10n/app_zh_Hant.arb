@@ -2070,6 +2070,7 @@
   "ng_signing_in": "正在登入…",
   "ng_waiting_for_the_browser": "正在等待瀏覽器…",
   "ng_sign_in_with_browser": "使用瀏覽器登入",
+  "ng_sign_in_use_default_browser": "改用預設瀏覽器",
   "ng_finish_signing_in_on_the_page": "請在開啟的頁面上完成登入。完成後 Hermes 會自動返回。",
   "ng_use_a_different_gateway": "使用其他閘道",
   "ng_same_wi_fi_or_local_network": "同一 Wi-Fi 或區域網路",

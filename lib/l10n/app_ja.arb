@@ -1545,6 +1545,7 @@
   "ng_signing_in": "サインイン中…",
   "ng_waiting_for_the_browser": "ブラウザーを待っています…",
   "ng_sign_in_with_browser": "ブラウザーでサインイン",
+  "ng_sign_in_use_default_browser": "代わりに既定のブラウザーを使う",
   "ng_finish_signing_in_on_the_page": "開いたページでサインインを完了してください。完了するとHermesに自動で戻ります。",
   "ng_use_a_different_gateway": "別のゲートウェイを使う",
   "ng_same_wi_fi_or_local_network": "同じWi-Fiまたはローカルネットワーク",

@@ -8977,6 +8977,12 @@ abstract class AppLocalizations {
   /// **'Sign in with browser'**
   String get ng_sign_in_with_browser;
 
+  /// No description provided for @ng_sign_in_use_default_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your default browser instead'**
+  String get ng_sign_in_use_default_browser;
+
   /// No description provided for @ng_finish_signing_in_on_the_page.
   ///
   /// In en, this message translates to:

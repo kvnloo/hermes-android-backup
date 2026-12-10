@@ -5124,6 +5124,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ng_sign_in_with_browser => '使用浏览器登录';
 
   @override
+  String get ng_sign_in_use_default_browser => '改用默认浏览器';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       '请在打开的页面上完成登录。完成后 Hermes 会自动返回。';
 
@@ -21663,6 +21666,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ng_sign_in_with_browser => '使用浏览器登录';
 
   @override
+  String get ng_sign_in_use_default_browser => '改用默认浏览器';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       '请在打开的页面上完成登录。完成后 Hermes 会自动返回。';
 
@@ -38200,6 +38206,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_sign_in_with_browser => '使用瀏覽器登入';
+
+  @override
+  String get ng_sign_in_use_default_browser => '改用預設瀏覽器';
 
   @override
   String get ng_finish_signing_in_on_the_page =>

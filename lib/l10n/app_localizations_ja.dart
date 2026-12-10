@@ -5218,6 +5218,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ng_sign_in_with_browser => 'ブラウザーでサインイン';
 
   @override
+  String get ng_sign_in_use_default_browser => '代わりに既定のブラウザーを使う';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       '開いたページでサインインを完了してください。完了するとHermesに自動で戻ります。';
 

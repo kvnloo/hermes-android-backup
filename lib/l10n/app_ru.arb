@@ -1545,6 +1545,7 @@
   "ng_signing_in": "Выполняется вход…",
   "ng_waiting_for_the_browser": "Ожидание браузера…",
   "ng_sign_in_with_browser": "Войти через браузер",
+  "ng_sign_in_use_default_browser": "Открыть в браузере по умолчанию",
   "ng_finish_signing_in_on_the_page": "Завершите вход на открывшейся странице. Hermes вернётся автоматически.",
   "ng_use_a_different_gateway": "Выбрать другой шлюз",
   "ng_same_wi_fi_or_local_network": "Одна сеть Wi-Fi или локальная сеть",

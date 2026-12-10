@@ -2058,6 +2058,7 @@
   "ng_signing_in": "جارٍ تسجيل الدخول…",
   "ng_waiting_for_the_browser": "بانتظار المتصفح…",
   "ng_sign_in_with_browser": "تسجيل الدخول عبر المتصفح",
+  "ng_sign_in_use_default_browser": "استخدم متصفحك الافتراضي بدلاً من ذلك",
   "ng_finish_signing_in_on_the_page": "أكمل تسجيل الدخول في الصفحة التي فُتحت. ستعود تلقائيًا إلى Hermes عند الانتهاء.",
   "ng_use_a_different_gateway": "استخدام بوابة أخرى",
   "ng_same_wi_fi_or_local_network": "شبكة Wi-Fi نفسها أو الشبكة المحلية نفسها",

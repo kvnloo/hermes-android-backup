@@ -2924,6 +2924,7 @@ class DashboardClient {
   String? _token;
   String? _cookie;
   String? _staleBearer;
+  DateTime _renewedAhead = DateTime.fromMillisecondsSinceEpoch(0);
   int _authGeneration = 0;
   // In-flight auth requests, shared so concurrent /api calls trigger a single
   // login / token fetch instead of a thundering herd (the dashboard
@@ -2937,6 +2938,10 @@ class DashboardClient {
 
   /// Operator-supplied per-gateway HTTP headers, applied to every request.
   final Map<String, String> _customHeaders;
+
+  /// The connection signs in through the browser flow (bearer tokens). With
+  /// no stored sign-in there is nothing else to try: it has to sign in again.
+  final bool _browserSignIn;
 
   /// The deployment token in use, or null when not configured.
   String? get deploymentToken => _deploymentToken;
@@ -2964,9 +2969,11 @@ class DashboardClient {
     ClientCertificateConfig? clientCertificate,
     String? deploymentToken,
     Map<String, String> customHeaders = const <String, String>{},
+    bool browserSignIn = false,
     TlsClientFactory tlsClientFactory = const TlsClientFactory(),
     http.Client? httpClient,
   }) : _proxied = proxied,
+       _browserSignIn = browserSignIn,
        _upgradeClient = (() =>
            tlsClientFactory.createHttpClient(clientCertificate)),
        _username = username,
@@ -3011,6 +3018,7 @@ class DashboardClient {
       clientCertificate: connection.clientCertificate,
       deploymentToken: connection.deploymentToken,
       customHeaders: connection.customHeaders,
+      browserSignIn: connection.usesBrowserSignIn,
       tlsClientFactory: effectiveFactory,
       httpClient: httpClient,
     );
@@ -3079,6 +3087,7 @@ class DashboardClient {
       'POST',
       Uri.parse('$_baseUrl/auth/password-login'),
       headers: {
+        ..._customHeaders,
         'Content-Type': 'application/json',
         ...HermesSignInVault.instance.accessHeadersFor(Uri.parse(_baseUrl)),
       },
@@ -3147,7 +3156,10 @@ class DashboardClient {
     final res = await _authRequest(
       'GET',
       Uri.parse('$_baseUrl/'),
-      headers: HermesSignInVault.instance.accessHeadersFor(Uri.parse(_baseUrl)),
+      headers: {
+        ..._customHeaders,
+        ...HermesSignInVault.instance.accessHeadersFor(Uri.parse(_baseUrl)),
+      },
     );
     if (res.statusCode != 200) {
       throw DashboardAuthUnavailableException(
@@ -3179,8 +3191,30 @@ class DashboardClient {
         _baseUrl,
         client: _http,
         expiredAccessToken: stale,
+        customHeaders: _customHeaders,
       );
       // The gateway turned the refresh down: the user must sign in again.
+      if (session == null) throw const DashboardHttpException(401);
+    } else if (session.isExpiring &&
+        DateTime.now().difference(_renewedAhead) > NativeSession.renewAhead) {
+      // At most once per window: a phone whose clock runs ahead sees every
+      // fresh token as expiring and must not renew on each request.
+      _renewedAhead = DateTime.now();
+      // Renew ahead of the expiry, as Hermes Desktop does, so no request has
+      // to be refused first: the workspace reads never replay after a 401.
+      final current = session;
+      try {
+        session = await vault.refresh(
+          _baseUrl,
+          client: _http,
+          expiredAccessToken: current.accessToken,
+          customHeaders: _customHeaders,
+        );
+      } on SocketException {
+        // Could not renew right now. The token may still be good for this
+        // request, and a 401 leads back here if it is not.
+        session = current;
+      }
       if (session == null) throw const DashboardHttpException(401);
     }
     return 'Bearer ${session.accessToken}';
@@ -3216,6 +3250,10 @@ class DashboardClient {
     if (_proxied) {
       return {..._customHeaders, ...access, 'Content-Type': 'application/json'};
     }
+    // The browser sign-in is gone (expired, or its refresh was turned down).
+    // The homepage token below only exists on an ungated loopback dashboard,
+    // so trying it would report an unreachable dashboard instead of the truth.
+    if (_browserSignIn) throw const DashboardHttpException(401);
     if (_usesPasswordAuth) {
       return {
         ..._customHeaders,

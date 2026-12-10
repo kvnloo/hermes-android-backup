@@ -5345,6 +5345,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ng_sign_in_with_browser => 'تسجيل الدخول عبر المتصفح';
 
   @override
+  String get ng_sign_in_use_default_browser =>
+      'استخدم متصفحك الافتراضي بدلاً من ذلك';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       'أكمل تسجيل الدخول في الصفحة التي فُتحت. ستعود تلقائيًا إلى Hermes عند الانتهاء.';
 

@@ -5396,6 +5396,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ng_sign_in_with_browser => 'Mit dem Browser anmelden';
 
   @override
+  String get ng_sign_in_use_default_browser =>
+      'Stattdessen den Standardbrowser verwenden';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       'Schließe die Anmeldung auf der geöffneten Seite ab. Hermes kehrt automatisch zurück, sobald du fertig bist.';
 

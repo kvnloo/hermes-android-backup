@@ -41,6 +41,7 @@ import 'ui/connect_screen.dart';
 import 'ui/local_runtime_screen.dart';
 import 'ui/main_page.dart';
 import 'ui/nextgen_scope.dart';
+import 'ui/sign_in_web_page.dart';
 import 'ui/widgets.dart';
 import 'nextgen_l10n.dart';
 
@@ -1410,6 +1411,7 @@ class _NextGenHomeState extends State<NextGenHome> with WidgetsBindingObserver {
           // Forgetting locally still signs this phone out.
         }
       }
+      if (connection.usesBrowserSignIn) await NgSignInWebPage.forget();
     }
     await _manager.deleteConnection(connection.id);
     await ComposerDraftStore.removeConnection(connection.id);

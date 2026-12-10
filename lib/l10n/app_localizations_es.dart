@@ -5390,6 +5390,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ng_sign_in_with_browser => 'Iniciar sesión con el navegador';
 
   @override
+  String get ng_sign_in_use_default_browser =>
+      'Usar el navegador predeterminado';
+
+  @override
   String get ng_finish_signing_in_on_the_page =>
       'Termina de iniciar sesión en la página que se ha abierto. Hermes volverá automáticamente cuando hayas terminado.';
 
