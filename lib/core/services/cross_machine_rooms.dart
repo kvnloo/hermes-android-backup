@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -16,7 +17,9 @@ import 'package:uuid/uuid.dart';
 import 'connection_manager.dart';
 import 'connection_mutation_barrier.dart';
 import 'desktop_gateway_client.dart';
+import 'hermes_sign_in.dart';
 import 'remote_workspace.dart';
+import 'server_profile_switcher.dart';
 
 /// Maximum dispatch lifetime and renewal horizon matching Hermes Desktop
 /// (`apps/desktop/src/plugins/hermes-bots/canonical-group-peers.ts:26-27`).
@@ -660,6 +663,856 @@ final class CrossMachineRoomCreateResult {
   final List<UnjoinedPeerFailure> unjoined;
 }
 
+/// Persisted lifecycle state for a multi-peer "Start again without peer"
+/// room migration.
+enum RoomMigrationStatus {
+  /// Replacement room created while original room remains alive pending
+  /// explicit peer rejoins and user-confirmed completion.
+  active,
+
+  /// `groups.disband` was dispatched (or attempted) with an uncertain or
+  /// retryable outcome; keep provenance until confirmed disbanded via
+  /// `groups.state(include_disbanded: true)` or explicitly abandoned.
+  disbandUncertain,
+}
+
+/// Non-secret identity of one retained pinned-peer member required in the
+/// replacement room before migration may finish.
+///
+/// Never carries RoomLink grant tokens or gateway secrets.
+@immutable
+final class MigrationPeerIdentity {
+  const MigrationPeerIdentity({
+    required this.memberId,
+    required this.profile,
+    required this.handle,
+    required this.displayName,
+    required this.installationId,
+    required this.capabilityDigest,
+  });
+
+  final String memberId;
+  final String profile;
+  final String handle;
+  final String displayName;
+  final String installationId;
+  final String capabilityDigest;
+
+  String get displayLabel => handle.isNotEmpty
+      ? '@$handle'
+      : (displayName.isNotEmpty ? displayName : memberId);
+
+  factory MigrationPeerIdentity.fromRoomMember(RoomMember member) =>
+      MigrationPeerIdentity(
+        memberId: member.memberId,
+        profile: member.peerProfile ?? member.profile,
+        handle: member.handle,
+        displayName: member.displayName,
+        installationId: member.peerInstallationId ?? '',
+        capabilityDigest: member.peerCapabilityDigest ?? '',
+      );
+
+  bool matchesMember(RoomMember member) =>
+      member.isPeer &&
+      member.memberId == memberId &&
+      (member.peerInstallationId ?? '') == installationId &&
+      (member.peerProfile ?? member.profile) == profile &&
+      (member.peerCapabilityDigest ?? '') == capabilityDigest;
+
+  Map<String, Object?> toJson() => {
+    'member_id': memberId,
+    'profile': profile,
+    'handle': handle,
+    'display_name': displayName,
+    'installation_id': installationId,
+    'capability_digest': capabilityDigest,
+  };
+
+  static MigrationPeerIdentity? parse(Object? raw) {
+    if (raw is! Map) return null;
+    final memberId = raw['member_id'];
+    final profile = raw['profile'];
+    final installationId = raw['installation_id'];
+    final capabilityDigest = raw['capability_digest'];
+    if (memberId is! String ||
+        memberId.trim().isEmpty ||
+        profile is! String ||
+        profile.trim().isEmpty ||
+        installationId is! String ||
+        installationId.trim().isEmpty ||
+        capabilityDigest is! String ||
+        capabilityDigest.trim().isEmpty) {
+      return null;
+    }
+    return MigrationPeerIdentity(
+      memberId: memberId.trim(),
+      profile: profile.trim(),
+      handle: (raw['handle'] as String? ?? '').trim(),
+      displayName: (raw['display_name'] as String? ?? '').trim(),
+      installationId: installationId.trim(),
+      capabilityDigest: capabilityDigest.trim(),
+    );
+  }
+}
+
+/// Durable, account-namespaced provenance for an in-progress multi-peer
+/// "Start again without peer" room migration.
+///
+/// Stores ONLY non-secret identifiers and authority metadata (never peer grants,
+/// bearer tokens, passwords, or custom headers).
+@immutable
+final class RoomMigrationRecord {
+  const RoomMigrationRecord({
+    required this.ownerKey,
+    required this.connectionId,
+    required this.profile,
+    required this.homeOrigin,
+    required this.originalRoomId,
+    required this.originalRoomName,
+    required this.originalAuthorityGatewayId,
+    required this.originalAuthorityEpoch,
+    required this.originalRevision,
+    required this.originalMemberSignatures,
+    required this.replacementRoomId,
+    required this.replacementRoomName,
+    required this.removedMemberId,
+    required this.removedMemberLabel,
+    required this.requiredPeers,
+    required this.cancelId,
+    required this.status,
+    required this.createdAtMs,
+    required this.updatedAtMs,
+  });
+
+  final String ownerKey;
+  final String connectionId;
+  final String profile;
+  final String homeOrigin;
+  final String originalRoomId;
+  final String originalRoomName;
+  final String originalAuthorityGatewayId;
+  final int originalAuthorityEpoch;
+  final int originalRevision;
+  final List<String> originalMemberSignatures;
+  final String replacementRoomId;
+  final String replacementRoomName;
+  final String removedMemberId;
+  final String removedMemberLabel;
+  final List<MigrationPeerIdentity> requiredPeers;
+  final String cancelId;
+  final RoomMigrationStatus status;
+  final int createdAtMs;
+  final int updatedAtMs;
+
+  RoomMigrationRecord copyWith({
+    RoomMigrationStatus? status,
+    int? updatedAtMs,
+  }) => RoomMigrationRecord(
+    ownerKey: ownerKey,
+    connectionId: connectionId,
+    profile: profile,
+    homeOrigin: homeOrigin,
+    originalRoomId: originalRoomId,
+    originalRoomName: originalRoomName,
+    originalAuthorityGatewayId: originalAuthorityGatewayId,
+    originalAuthorityEpoch: originalAuthorityEpoch,
+    originalRevision: originalRevision,
+    originalMemberSignatures: originalMemberSignatures,
+    replacementRoomId: replacementRoomId,
+    replacementRoomName: replacementRoomName,
+    removedMemberId: removedMemberId,
+    removedMemberLabel: removedMemberLabel,
+    requiredPeers: requiredPeers,
+    cancelId: cancelId,
+    status: status ?? this.status,
+    createdAtMs: createdAtMs,
+    updatedAtMs: updatedAtMs ?? this.updatedAtMs,
+  );
+
+  Map<String, Object?> toJson() => {
+    'owner_key': ownerKey,
+    'connection_id': connectionId,
+    'profile': profile,
+    'home_origin': homeOrigin,
+    'original_room_id': originalRoomId,
+    'original_room_name': originalRoomName,
+    'original_authority_gateway_id': originalAuthorityGatewayId,
+    'original_authority_epoch': originalAuthorityEpoch,
+    'original_revision': originalRevision,
+    'original_member_signatures': originalMemberSignatures,
+    'replacement_room_id': replacementRoomId,
+    'replacement_room_name': replacementRoomName,
+    'removed_member_id': removedMemberId,
+    'removed_member_label': removedMemberLabel,
+    'required_peers': [for (final p in requiredPeers) p.toJson()],
+    'cancel_id': cancelId,
+    'status': status.name,
+    'created_at_ms': createdAtMs,
+    'updated_at_ms': updatedAtMs,
+  };
+
+  static RoomMigrationRecord? parse(Object? raw) {
+    if (raw is! Map) return null;
+    // Defense-in-depth: refuse any record polluted with secret fields.
+    if (raw.containsKey('grant') ||
+        raw.containsKey('deployment_token') ||
+        raw.containsKey('dashboard_password') ||
+        raw.containsKey('api_key')) {
+      return null;
+    }
+    String? nonEmptyStr(String key) {
+      final v = raw[key];
+      return v is String && v.trim().isNotEmpty ? v.trim() : null;
+    }
+
+    final ownerKey = nonEmptyStr('owner_key');
+    final connectionId = nonEmptyStr('connection_id');
+    final profile = raw['profile'] is String ? (raw['profile'] as String).trim() : null;
+    final homeOrigin = raw['home_origin'] is String
+        ? (raw['home_origin'] as String).trim()
+        : null;
+    final originalRoomId = nonEmptyStr('original_room_id');
+    final originalRoomName = raw['original_room_name'] is String
+        ? (raw['original_room_name'] as String).trim()
+        : originalRoomId;
+    final originalAuthorityGatewayId =
+        raw['original_authority_gateway_id'] is String
+        ? (raw['original_authority_gateway_id'] as String).trim()
+        : '';
+    final originalAuthorityEpoch = raw['original_authority_epoch'];
+    final originalRevision = raw['original_revision'];
+    final rawSigs = raw['original_member_signatures'];
+    final replacementRoomId = nonEmptyStr('replacement_room_id');
+    final replacementRoomName = raw['replacement_room_name'] is String
+        ? (raw['replacement_room_name'] as String).trim()
+        : replacementRoomId;
+    final removedMemberId = nonEmptyStr('removed_member_id');
+    final removedMemberLabel = raw['removed_member_label'] is String
+        ? (raw['removed_member_label'] as String).trim()
+        : removedMemberId;
+    final rawPeers = raw['required_peers'];
+    final cancelId = nonEmptyStr('cancel_id');
+    final status = RoomMigrationStatus.values
+        .where((s) => s.name == raw['status'])
+        .firstOrNull;
+    final createdAtMs = raw['created_at_ms'];
+    final updatedAtMs = raw['updated_at_ms'];
+
+    if (ownerKey == null ||
+        connectionId == null ||
+        profile == null ||
+        homeOrigin == null ||
+        originalRoomId == null ||
+        originalRoomName == null ||
+        originalAuthorityEpoch is! int ||
+        originalAuthorityEpoch < 1 ||
+        originalRevision is! int ||
+        originalRevision < 0 ||
+        rawSigs is! List ||
+        replacementRoomId == null ||
+        replacementRoomName == null ||
+        removedMemberId == null ||
+        removedMemberLabel == null ||
+        rawPeers is! List ||
+        cancelId == null ||
+        status == null ||
+        createdAtMs is! int ||
+        updatedAtMs is! int) {
+      return null;
+    }
+
+    final sigs = <String>[];
+    for (final item in rawSigs) {
+      if (item is! String || item.isEmpty) return null;
+      sigs.add(item);
+    }
+    final peers = <MigrationPeerIdentity>[];
+    for (final item in rawPeers) {
+      final parsed = MigrationPeerIdentity.parse(item);
+      if (parsed == null) return null;
+      peers.add(parsed);
+    }
+
+    return RoomMigrationRecord(
+      ownerKey: ownerKey,
+      connectionId: connectionId,
+      profile: profile,
+      homeOrigin: homeOrigin,
+      originalRoomId: originalRoomId,
+      originalRoomName: originalRoomName,
+      originalAuthorityGatewayId: originalAuthorityGatewayId,
+      originalAuthorityEpoch: originalAuthorityEpoch,
+      originalRevision: originalRevision,
+      originalMemberSignatures: List<String>.unmodifiable(sigs),
+      replacementRoomId: replacementRoomId,
+      replacementRoomName: replacementRoomName,
+      removedMemberId: removedMemberId,
+      removedMemberLabel: removedMemberLabel,
+      requiredPeers: List<MigrationPeerIdentity>.unmodifiable(peers),
+      cancelId: cancelId,
+      status: status,
+      createdAtMs: createdAtMs,
+      updatedAtMs: updatedAtMs,
+    );
+  }
+}
+
+/// Canonical member identity signature for drift comparison (secret-free).
+List<String> canonicalRoomMemberSignatures(List<RoomMember> members) {
+  final sigs = <String>[
+    for (final m in members)
+      if (m.isPeer)
+        jsonEncode([
+          'peer',
+          m.memberId,
+          m.profile,
+          m.handle,
+          m.peerInstallationId ?? '',
+          m.peerProfile ?? m.profile,
+          m.peerCapabilityDigest ?? '',
+        ])
+      else
+        jsonEncode(['local', m.memberId, m.profile, m.handle]),
+  ]..sort();
+  return List<String>.unmodifiable(sigs);
+}
+
+/// Account- and connection-namespaced local persistence for room migration
+/// provenance and uncertain creation intents (`SharedPreferences`).
+///
+/// Every read/write serializes on a single queue, namespaces by a one-way
+/// SHA-256 digest of `(connectionId, profile, origin, account principal,
+/// credential digest)`, and never stores raw secrets or peer grants.
+abstract final class RoomMigrationStore {
+  static const _recordsPrefix = 'ares.room_migration.v1.';
+  static const _intentsPrefix = 'ares.room_migration_intent.v1.';
+  static const int maxRecordsPerOwner = 64;
+  static const int maxIntentsPerOwner = 32;
+  static Future<void>? _tail;
+
+  static String normalizedProfile(
+    SavedConnection connection, {
+    String? profile,
+  }) =>
+      normalizeServerProfile(profile ?? connection.gatewayProfile) ?? '';
+
+  static String normalizedHomeOrigin(SavedConnection connection) {
+    try {
+      return DesktopGatewayClient.normalizedGatewayBaseUrl(connection);
+    } on ArgumentError {
+      return connection.baseUrl;
+    }
+  }
+
+  /// Derives a collision-free, secret-free 64-char hex ownership key binding
+  /// saved connection ID, normalized profile, gateway origin, account/sign-in
+  /// identity, and credential fingerprint.
+  static String ownerKeyFor(
+    SavedConnection connection, {
+    String? profile,
+  }) {
+    final effProfile = normalizedProfile(connection, profile: profile);
+    final origin = normalizedHomeOrigin(connection);
+    final singleUrl = connection.singleLoginUrl;
+    final session = singleUrl == null
+        ? null
+        : HermesSignInVault.instance.sessionFor(singleUrl);
+    final principal = session == null
+        ? null
+        : [
+            session.provider,
+            session.userId,
+            if (session.userId?.isNotEmpty != true) session.accessToken,
+          ];
+    final credDigest = sha256
+        .convert(
+          utf8.encode(
+            jsonEncode([
+              connection.apiKey,
+              connection.dashboardPassword ?? '',
+              connection.deploymentToken ?? '',
+              connection.clientCertificate?.privateKeyPassword ?? '',
+            ]),
+          ),
+        )
+        .toString();
+    return sha256
+        .convert(
+          utf8.encode(
+            jsonEncode([
+              connection.id,
+              effProfile,
+              origin,
+              connection.signInMethod ?? '',
+              connection.dashboardUsername ?? '',
+              principal,
+              credDigest,
+            ]),
+          ),
+        )
+        .toString();
+  }
+
+  static Future<T> _serialized<T>(
+    Future<T> Function(SharedPreferences prefs) action, {
+    Future<SharedPreferences?> Function()? preferences,
+  }) {
+    Future<T> perform() async {
+      final prefs = preferences != null
+          ? await preferences()
+          : await SharedPreferences.getInstance();
+      if (prefs == null) {
+        throw StateError('SharedPreferences unavailable');
+      }
+      return action(prefs);
+    }
+
+    final previous = _tail;
+    final flight = previous == null
+        ? perform()
+        : previous.then((_) => perform());
+    final tail = flight.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace _) {},
+    );
+    _tail = tail;
+    tail.whenComplete(() {
+      if (identical(_tail, tail)) _tail = null;
+    }).ignore();
+    return flight;
+  }
+
+  static Map<String, RoomMigrationRecord> _readOwnerMap(
+    SharedPreferences prefs,
+    String ownerKey,
+  ) {
+    final raw = prefs.getString('$_recordsPrefix$ownerKey');
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return {};
+      final out = <String, RoomMigrationRecord>{};
+      for (final entry in decoded.entries) {
+        final parsed = RoomMigrationRecord.parse(entry.value);
+        if (parsed != null && parsed.ownerKey == ownerKey) {
+          out[parsed.replacementRoomId] = parsed;
+        }
+      }
+      return out;
+    } on FormatException {
+      return {};
+    }
+  }
+
+  static Future<void> _writeOwnerMap(
+    SharedPreferences prefs,
+    String ownerKey,
+    Map<String, RoomMigrationRecord> records,
+  ) async {
+    final key = '$_recordsPrefix$ownerKey';
+    if (records.isEmpty) {
+      await prefs.remove(key);
+      return;
+    }
+    final ordered = records.values.toList()
+      ..sort((a, b) => a.updatedAtMs.compareTo(b.updatedAtMs));
+    final trimmed = ordered.length > maxRecordsPerOwner
+        ? ordered.sublist(ordered.length - maxRecordsPerOwner)
+        : ordered;
+    await prefs.setString(
+      key,
+      jsonEncode({
+        for (final r in trimmed) r.replacementRoomId: r.toJson(),
+      }),
+    );
+  }
+
+  static Future<void> save(
+    RoomMigrationRecord record, {
+    Future<SharedPreferences?> Function()? preferences,
+  }) => _serialized((prefs) async {
+    final map = _readOwnerMap(prefs, record.ownerKey);
+    map[record.replacementRoomId] = record;
+    await _writeOwnerMap(prefs, record.ownerKey, map);
+  }, preferences: preferences);
+
+  static Future<RoomMigrationRecord?> readForReplacementRoom({
+    required SavedConnection homeConnection,
+    required String? profile,
+    required String replacementRoomId,
+    Future<SharedPreferences?> Function()? preferences,
+  }) {
+    final ownerKey = ownerKeyFor(homeConnection, profile: profile);
+    final normProfile = normalizedProfile(homeConnection, profile: profile);
+    return _serialized((prefs) async {
+      final map = _readOwnerMap(prefs, ownerKey);
+      final record = map[replacementRoomId];
+      if (record == null) return null;
+      if (record.ownerKey != ownerKey ||
+          record.connectionId != homeConnection.id ||
+          record.profile != normProfile ||
+          record.replacementRoomId != replacementRoomId) {
+        return null;
+      }
+      return record;
+    }, preferences: preferences);
+  }
+
+  static Future<RoomMigrationRecord?> readForOriginalRoom({
+    required SavedConnection homeConnection,
+    required String? profile,
+    required String originalRoomId,
+    Future<SharedPreferences?> Function()? preferences,
+  }) {
+    final ownerKey = ownerKeyFor(homeConnection, profile: profile);
+    final normProfile = normalizedProfile(homeConnection, profile: profile);
+    return _serialized((prefs) async {
+      final map = _readOwnerMap(prefs, ownerKey);
+      RoomMigrationRecord? best;
+      for (final record in map.values) {
+        if (record.ownerKey != ownerKey ||
+            record.connectionId != homeConnection.id ||
+            record.profile != normProfile ||
+            record.originalRoomId != originalRoomId) {
+          continue;
+        }
+        if (best == null || record.updatedAtMs > best.updatedAtMs) {
+          best = record;
+        }
+      }
+      return best;
+    }, preferences: preferences);
+  }
+
+  static Future<void> remove({
+    required SavedConnection homeConnection,
+    required String? profile,
+    required String replacementRoomId,
+    Future<SharedPreferences?> Function()? preferences,
+  }) {
+    final ownerKey = ownerKeyFor(homeConnection, profile: profile);
+    return _serialized((prefs) async {
+      final map = _readOwnerMap(prefs, ownerKey);
+      if (map.remove(replacementRoomId) == null) return;
+      await _writeOwnerMap(prefs, ownerKey, map);
+    }, preferences: preferences);
+  }
+
+  static Map<String, CrossMachineRoomCreationPayload> _readIntentMap(
+    SharedPreferences prefs,
+    String ownerKey,
+  ) {
+    final raw = prefs.getString('$_intentsPrefix$ownerKey');
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return {};
+      final out = <String, CrossMachineRoomCreationPayload>{};
+      for (final entry in decoded.entries) {
+        final k = entry.key;
+        final v = entry.value;
+        if (k is! String || v is! Map) continue;
+        final roomId = v['room_id'];
+        final name = v['name'];
+        final membersRaw = v['members'];
+        if (roomId is! String ||
+            roomId.isEmpty ||
+            name is! String ||
+            membersRaw is! List) {
+          continue;
+        }
+        final members = <RoomMember>[
+          for (final item in membersRaw)
+            if (item is Map) RoomMember.fromJson(item),
+        ];
+        if (members.length < roomMinMembers) continue;
+        out[k] = CrossMachineRoomCreationPayload(
+          roomId: roomId,
+          name: name,
+          members: List<RoomMember>.unmodifiable(members),
+        );
+      }
+      return out;
+    } on FormatException {
+      return {};
+    }
+  }
+
+  static Future<void> _writeIntentMap(
+    SharedPreferences prefs,
+    String ownerKey,
+    Map<String, CrossMachineRoomCreationPayload> intents,
+  ) async {
+    final key = '$_intentsPrefix$ownerKey';
+    if (intents.isEmpty) {
+      await prefs.remove(key);
+      return;
+    }
+    final keys = intents.keys.toList();
+    final trimmedKeys = keys.length > maxIntentsPerOwner
+        ? keys.sublist(keys.length - maxIntentsPerOwner)
+        : keys;
+    await prefs.setString(
+      key,
+      jsonEncode({
+        for (final k in trimmedKeys)
+          k: {
+            'room_id': intents[k]!.roomId,
+            'name': intents[k]!.name,
+            'members': [
+              for (final m in intents[k]!.members)
+                {
+                  'member_id': m.memberId,
+                  'profile': m.profile,
+                  if (m.handle.isNotEmpty) 'handle': m.handle,
+                  if (m.displayName.isNotEmpty) 'display_name': m.displayName,
+                  'target': ?m.target,
+                },
+            ],
+          },
+      }),
+    );
+  }
+
+  static Future<CrossMachineRoomCreationPayload?> readCreationIntent({
+    required String ownerKey,
+    required String attemptKey,
+    Future<SharedPreferences?> Function()? preferences,
+  }) => _serialized((prefs) async {
+    final map = _readIntentMap(prefs, ownerKey);
+    return map[attemptKey];
+  }, preferences: preferences);
+
+  static Future<void> saveCreationIntent({
+    required String ownerKey,
+    required String attemptKey,
+    required CrossMachineRoomCreationPayload payload,
+    Future<SharedPreferences?> Function()? preferences,
+  }) => _serialized((prefs) async {
+    final map = _readIntentMap(prefs, ownerKey);
+    map[attemptKey] = payload;
+    await _writeIntentMap(prefs, ownerKey, map);
+  }, preferences: preferences);
+
+  static Future<void> removeCreationIntent({
+    required String ownerKey,
+    required String attemptKey,
+    Future<SharedPreferences?> Function()? preferences,
+  }) => _serialized((prefs) async {
+    final map = _readIntentMap(prefs, ownerKey);
+    if (map.remove(attemptKey) == null) return;
+    await _writeIntentMap(prefs, ownerKey, map);
+  }, preferences: preferences);
+}
+
+/// Authoritative readiness evaluation for a replacement room before allowing
+/// or executing "Finish migration".
+@immutable
+final class MigrationReplacementReadiness {
+  const MigrationReplacementReadiness({
+    required this.ready,
+    this.replacementDisbanded = false,
+    this.driverStatusMissing = false,
+    this.missingMembers = const [],
+    this.unreadyPeers = const [],
+  });
+
+  final bool ready;
+  final bool replacementDisbanded;
+  final bool driverStatusMissing;
+  final List<MigrationPeerIdentity> missingMembers;
+  final List<({MigrationPeerIdentity peer, String status})> unreadyPeers;
+}
+
+/// Evaluates fresh canonical `groups.state` of the replacement room against
+/// [record.requiredPeers]. Never uses stale local flags.
+MigrationReplacementReadiness evaluateReplacementReadiness(
+  RoomMigrationRecord record,
+  RoomReadResult replacementState,
+) {
+  final room = replacementState.room;
+  if (room.roomId != record.replacementRoomId) {
+    return MigrationReplacementReadiness(
+      ready: false,
+      missingMembers: record.requiredPeers,
+    );
+  }
+  if (room.disbanded) {
+    return const MigrationReplacementReadiness(
+      ready: false,
+      replacementDisbanded: true,
+    );
+  }
+  final missing = <MigrationPeerIdentity>[];
+  for (final req in record.requiredPeers) {
+    final found = room.members.any(req.matchesMember);
+    if (!found) {
+      missing.add(req);
+    }
+  }
+  final driver = replacementState.driverStatus;
+  final hasPeers =
+      record.requiredPeers.isNotEmpty || room.members.any((m) => m.isPeer);
+  if (hasPeers && driver == null) {
+    return MigrationReplacementReadiness(
+      ready: false,
+      driverStatusMissing: true,
+      missingMembers: List<MigrationPeerIdentity>.unmodifiable(missing),
+    );
+  }
+  final peerViews = peerMemberStates(
+    room.members,
+    driver?.peerRoutes ?? const [],
+  );
+  final statusByMemberId = <String, String>{
+    for (final v in peerViews) v.member.memberId: v.status,
+  };
+  final unready = <({MigrationPeerIdentity peer, String status})>[];
+  final seenIds = <String>{};
+  for (final req in record.requiredPeers) {
+    if (missing.contains(req)) continue;
+    final st = statusByMemberId[req.memberId] ?? 'missing';
+    seenIds.add(req.memberId);
+    if (st != 'ready') {
+      unready.add((peer: req, status: st));
+    }
+  }
+  for (final v in peerViews) {
+    if (seenIds.contains(v.member.memberId)) continue;
+    if (!v.isReady) {
+      unready.add((
+        peer: MigrationPeerIdentity.fromRoomMember(v.member),
+        status: v.status,
+      ));
+    }
+  }
+  final ready = missing.isEmpty && unready.isEmpty;
+  return MigrationReplacementReadiness(
+    ready: ready,
+    missingMembers: List<MigrationPeerIdentity>.unmodifiable(missing),
+    unreadyPeers: List.unmodifiable(unready),
+  );
+}
+
+enum MigrationDriftReason {
+  authorityChanged,
+  epochChanged,
+  revisionChanged,
+  membershipChanged,
+}
+
+enum MigrationOriginalStatus {
+  intact,
+  alreadyDisbanded,
+  drifted,
+}
+
+/// Authoritative check of the original room against stored migration
+/// provenance.
+@immutable
+final class MigrationOriginalCheck {
+  const MigrationOriginalCheck({
+    required this.status,
+    required this.room,
+    this.driftReasons = const {},
+  });
+
+  final MigrationOriginalStatus status;
+  final RoomSummary room;
+  final Set<MigrationDriftReason> driftReasons;
+
+  bool get isIntact => status == MigrationOriginalStatus.intact;
+  bool get isAlreadyDisbanded =>
+      status == MigrationOriginalStatus.alreadyDisbanded;
+  bool get hasDrift => status == MigrationOriginalStatus.drifted;
+}
+
+MigrationOriginalCheck evaluateOriginalRoomState(
+  RoomMigrationRecord record,
+  RoomReadResult originalState,
+) {
+  final room = originalState.room;
+  if (room.disbanded) {
+    return MigrationOriginalCheck(
+      status: MigrationOriginalStatus.alreadyDisbanded,
+      room: room,
+    );
+  }
+  final reasons = <MigrationDriftReason>{};
+  if (room.authorityGatewayId != record.originalAuthorityGatewayId) {
+    reasons.add(MigrationDriftReason.authorityChanged);
+  }
+  if (room.authorityEpoch != record.originalAuthorityEpoch) {
+    reasons.add(MigrationDriftReason.epochChanged);
+  }
+  if (room.revision != record.originalRevision) {
+    reasons.add(MigrationDriftReason.revisionChanged);
+  }
+  final currentSigs = canonicalRoomMemberSignatures(room.members);
+  if (!listEquals(currentSigs, record.originalMemberSignatures)) {
+    reasons.add(MigrationDriftReason.membershipChanged);
+  }
+  if (reasons.isNotEmpty) {
+    return MigrationOriginalCheck(
+      status: MigrationOriginalStatus.drifted,
+      room: room,
+      driftReasons: Set<MigrationDriftReason>.unmodifiable(reasons),
+    );
+  }
+  return MigrationOriginalCheck(
+    status: MigrationOriginalStatus.intact,
+    room: room,
+  );
+}
+
+@immutable
+final class MigrationOnLoadResult {
+  const MigrationOnLoadResult({
+    required this.reconciledCompleted,
+    required this.readiness,
+    this.originalCheck,
+  });
+
+  final bool reconciledCompleted;
+  final MigrationReplacementReadiness readiness;
+  final MigrationOriginalCheck? originalCheck;
+}
+
+enum MigrationCompletionStatus {
+  completed,
+  completedIdempotently,
+  abortedReplacementDisbanded,
+  abortedReplacementNotReady,
+  abortedOriginalAlreadyDisbanded,
+  abortedOriginalDrifted,
+  abortedOwnerChanged,
+  refused,
+  uncertain,
+}
+
+@immutable
+final class MigrationCompletionResult {
+  const MigrationCompletionResult({
+    required this.status,
+    this.readiness,
+    this.originalCheck,
+    this.tombstone,
+    this.error,
+    this.reasonCode,
+  });
+
+  final MigrationCompletionStatus status;
+  final MigrationReplacementReadiness? readiness;
+  final MigrationOriginalCheck? originalCheck;
+  final RoomTombstone? tombstone;
+  final Object? error;
+  final String? reasonCode;
+
+  bool get isCompleted =>
+      status == MigrationCompletionStatus.completed ||
+      status == MigrationCompletionStatus.completedIdempotently;
+}
+
 /// Result of replacing a room without one unreachable/removed peer member.
 @immutable
 final class StartRoomWithoutPeerResult {
@@ -668,12 +1521,14 @@ final class StartRoomWithoutPeerResult {
     this.unjoined = const [],
     required this.originalDisbanded,
     this.disbandError,
+    this.migrationRecord,
   });
 
   final RoomSummary replacementRoom;
   final List<UnjoinedPeerFailure> unjoined;
   final bool originalDisbanded;
   final Object? disbandError;
+  final RoomMigrationRecord? migrationRecord;
 }
 
 /// Coordinator for cross-machine peer rooms (`groups.peer.*`) using isolated
@@ -682,10 +1537,21 @@ final class CrossMachineRoomCoordinator {
   CrossMachineRoomCoordinator({
     required this.homeConnection,
     PeerGatewaySessionOpener? openPeerSession,
-  }) : _openPeerSession = openPeerSession ?? DesktopPeerGatewaySession.new;
+    Future<SharedPreferences?> Function()? preferences,
+  }) : _openPeerSession = openPeerSession ?? DesktopPeerGatewaySession.new,
+       _preferences = preferences ?? _defaultSharedPreferences;
 
   final SavedConnection homeConnection;
   final PeerGatewaySessionOpener _openPeerSession;
+  final Future<SharedPreferences?> Function() _preferences;
+
+  static Future<SharedPreferences?> _defaultSharedPreferences() async {
+    try {
+      return await SharedPreferences.getInstance();
+    } catch (_) {
+      return null;
+    }
+  }
 
   void _checkNotSameGateway(SavedConnection peerConnection) {
     if (peerConnection.id == homeConnection.id) {
@@ -1083,9 +1949,16 @@ final class CrossMachineRoomCoordinator {
       }
     }
 
-    final homeProfile =
-        homeTarget.effectiveProfile ?? homeConnection.gatewayProfile ?? '';
+    final homeProfile = RoomMigrationStore.normalizedProfile(
+      homeConnection,
+      profile: homeTarget.effectiveProfile,
+    );
+    final ownerKey = RoomMigrationStore.ownerKeyFor(
+      homeConnection,
+      profile: homeProfile,
+    );
     final attemptKey = jsonEncode([
+      ownerKey,
       homeConnection.id,
       homeProfile,
       room.roomId,
@@ -1098,14 +1971,46 @@ final class CrossMachineRoomCoordinator {
           CrossMachineRoomCreationIntent.new,
         );
     final nextName = (replacementName ?? '${room.name} (updated)').trim();
+
+    // Restore persisted creation intent across screen/app restarts so an
+    // uncertain `groups.create` retry sends the exact same `room_id` & payload.
+    CrossMachineRoomCreationPayload? persistedPayload;
+    if (intent == null) {
+      try {
+        persistedPayload = await RoomMigrationStore.readCreationIntent(
+          ownerKey: ownerKey,
+          attemptKey: attemptKey,
+          preferences: _preferences,
+        );
+      } catch (_) {
+        persistedPayload = null;
+      }
+    }
+    homeTarget.checkCurrent();
+
     final payload = resolvedIntent.payloadFor(
       attemptKey,
-      () => CrossMachineRoomCreationPayload(
-        roomId: 'room-${const Uuid().v4().substring(0, 12)}',
-        name: nextName,
-        members: List<RoomMember>.unmodifiable(remaining),
-      ),
+      () =>
+          persistedPayload ??
+          CrossMachineRoomCreationPayload(
+            roomId: 'room-${const Uuid().v4().substring(0, 12)}',
+            name: nextName,
+            members: List<RoomMember>.unmodifiable(remaining),
+          ),
     );
+    if (intent == null) {
+      try {
+        await RoomMigrationStore.saveCreationIntent(
+          ownerKey: ownerKey,
+          attemptKey: attemptKey,
+          payload: payload,
+          preferences: _preferences,
+        );
+      } catch (_) {
+        // Best-effort local persistence when SharedPreferences is unavailable.
+      }
+    }
+    homeTarget.checkCurrent();
 
     final RoomSummary replacement;
     try {
@@ -1115,10 +2020,28 @@ final class CrossMachineRoomCoordinator {
         members: payload.members,
       );
       resolvedIntent.clear();
-      if (intent == null) _startWithoutPeerIntents.remove(attemptKey);
+      if (intent == null) {
+        _startWithoutPeerIntents.remove(attemptKey);
+        try {
+          await RoomMigrationStore.removeCreationIntent(
+            ownerKey: ownerKey,
+            attemptKey: attemptKey,
+            preferences: _preferences,
+          );
+        } catch (_) {}
+      }
     } on RoomRefusal {
       resolvedIntent.clear();
-      if (intent == null) _startWithoutPeerIntents.remove(attemptKey);
+      if (intent == null) {
+        _startWithoutPeerIntents.remove(attemptKey);
+        try {
+          await RoomMigrationStore.removeCreationIntent(
+            ownerKey: ownerKey,
+            attemptKey: attemptKey,
+            preferences: _preferences,
+          );
+        } catch (_) {}
+      }
       rethrow;
     } catch (_) {
       resolvedIntent.markUncertain();
@@ -1153,18 +2076,84 @@ final class CrossMachineRoomCoordinator {
       }
     }
 
+    final removedMember = room.members
+        .where((m) => m.memberId == removedMemberId)
+        .firstOrNull;
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final baseRecord = RoomMigrationRecord(
+      ownerKey: ownerKey,
+      connectionId: homeConnection.id,
+      profile: homeProfile,
+      homeOrigin: RoomMigrationStore.normalizedHomeOrigin(homeConnection),
+      originalRoomId: room.roomId,
+      originalRoomName: room.name.isNotEmpty ? room.name : room.roomId,
+      originalAuthorityGatewayId: room.authorityGatewayId,
+      originalAuthorityEpoch: room.authorityEpoch,
+      originalRevision: room.revision,
+      originalMemberSignatures: canonicalRoomMemberSignatures(room.members),
+      replacementRoomId: replacement.roomId,
+      replacementRoomName: replacement.name.isNotEmpty
+          ? replacement.name
+          : replacement.roomId,
+      removedMemberId: removedMemberId,
+      removedMemberLabel: removedMember?.title ?? removedMemberId,
+      requiredPeers: List<MigrationPeerIdentity>.unmodifiable([
+        for (final m in remaining)
+          if (m.isPeer) MigrationPeerIdentity.fromRoomMember(m),
+      ]),
+      cancelId: const Uuid().v4(),
+      status: RoomMigrationStatus.active,
+      createdAtMs: nowMs,
+      updatedAtMs: nowMs,
+    );
+
     var originalDisbanded = false;
     Object? disbandError;
+    RoomMigrationRecord? persistedRecord;
     if (unjoined.isEmpty) {
+      // Contract note: `groups.disband` (`gateway/session_group_controls.py:47`,
+      // `tui_gateway/contracts/groups_bot_relay.py:374-391`) only accepts
+      // `room_id`, `cancel_id`, and `profile` (no `expected_revision` or
+      // cross-gateway atomicity). If disband fails/drops, preserve provenance
+      // in `disbandUncertain` for safe user-confirmed reconciliation.
       try {
         final tombstone = await homeTarget.roomDisband(
           room.roomId,
-          cancelId: const Uuid().v4(),
+          cancelId: baseRecord.cancelId,
         );
         originalDisbanded = tombstone.roomId == room.roomId;
       } catch (error) {
         disbandError = error;
       }
+      if (!originalDisbanded) {
+        persistedRecord = baseRecord.copyWith(
+          status: RoomMigrationStatus.disbandUncertain,
+          updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+        );
+        try {
+          await RoomMigrationStore.save(
+            persistedRecord,
+            preferences: _preferences,
+          );
+        } catch (_) {}
+      } else {
+        try {
+          await RoomMigrationStore.remove(
+            homeConnection: homeConnection,
+            profile: homeProfile,
+            replacementRoomId: replacement.roomId,
+            preferences: _preferences,
+          );
+        } catch (_) {}
+      }
+    } else {
+      persistedRecord = baseRecord;
+      try {
+        await RoomMigrationStore.save(
+          persistedRecord,
+          preferences: _preferences,
+        );
+      } catch (_) {}
     }
 
     return StartRoomWithoutPeerResult(
@@ -1172,6 +2161,369 @@ final class CrossMachineRoomCoordinator {
       unjoined: List<UnjoinedPeerFailure>.unmodifiable(unjoined),
       originalDisbanded: originalDisbanded,
       disbandError: disbandError,
+      migrationRecord: persistedRecord,
+    );
+  }
+
+  /// Loads any persisted migration record owned by [homeConnection] and
+  /// [homeTarget]'s profile for [replacementRoomId].
+  Future<RoomMigrationRecord?> loadMigrationForReplacementRoom({
+    required WorkspaceTarget homeTarget,
+    required String replacementRoomId,
+  }) async {
+    homeTarget.checkCurrent();
+    final homeProfile = RoomMigrationStore.normalizedProfile(
+      homeConnection,
+      profile: homeTarget.effectiveProfile,
+    );
+    try {
+      return await RoomMigrationStore.readForReplacementRoom(
+        homeConnection: homeConnection,
+        profile: homeProfile,
+        replacementRoomId: replacementRoomId,
+        preferences: _preferences,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Loads any persisted migration record owned by [homeConnection] and
+  /// [homeTarget]'s profile whose original room is [originalRoomId].
+  Future<RoomMigrationRecord?> loadMigrationForOriginalRoom({
+    required WorkspaceTarget homeTarget,
+    required String originalRoomId,
+  }) async {
+    homeTarget.checkCurrent();
+    final homeProfile = RoomMigrationStore.normalizedProfile(
+      homeConnection,
+      profile: homeTarget.effectiveProfile,
+    );
+    try {
+      return await RoomMigrationStore.readForOriginalRoom(
+        homeConnection: homeConnection,
+        profile: homeProfile,
+        originalRoomId: originalRoomId,
+        preferences: _preferences,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Fresh-reads the original room (`include_disbanded: true`) when loading a
+  /// replacement room. If a previous user-confirmed disband had an uncertain
+  /// outcome (`RoomMigrationStatus.disbandUncertain`) and the server now shows
+  /// `disbanded_at != null`, reconciles completion idempotently and clears the
+  /// persisted record.
+  Future<MigrationOnLoadResult> reconcileMigrationOnLoad({
+    required WorkspaceTarget homeTarget,
+    required RoomReadResult replacementState,
+    required RoomMigrationRecord record,
+  }) async {
+    homeTarget.checkCurrent();
+    final homeProfile = RoomMigrationStore.normalizedProfile(
+      homeConnection,
+      profile: homeTarget.effectiveProfile,
+    );
+    final expectedOwnerKey = RoomMigrationStore.ownerKeyFor(
+      homeConnection,
+      profile: homeProfile,
+    );
+    if (record.ownerKey != expectedOwnerKey ||
+        record.connectionId != homeConnection.id ||
+        record.profile != homeProfile) {
+      throw const WorkspaceException(WorkspaceFailure.mismatch);
+    }
+    final readiness = evaluateReplacementReadiness(record, replacementState);
+    final originalState = await homeTarget.roomState(
+      record.originalRoomId,
+      includeDisbanded: true,
+    );
+    homeTarget.checkCurrent();
+    final originalCheck = evaluateOriginalRoomState(record, originalState);
+    if (record.status == RoomMigrationStatus.disbandUncertain &&
+        originalCheck.isAlreadyDisbanded) {
+      await RoomMigrationStore.remove(
+        homeConnection: homeConnection,
+        profile: homeProfile,
+        replacementRoomId: record.replacementRoomId,
+        preferences: _preferences,
+      );
+      return MigrationOnLoadResult(
+        reconciledCompleted: true,
+        readiness: readiness,
+        originalCheck: originalCheck,
+      );
+    }
+    return MigrationOnLoadResult(
+      reconciledCompleted: false,
+      readiness: readiness,
+      originalCheck: originalCheck,
+    );
+  }
+
+  /// Completes a multi-peer room migration after explicit user confirmation.
+  ///
+  /// Performs fresh authoritative reads of BOTH the replacement room (proving
+  /// all retained peers are in current membership and their server `peer_routes`
+  /// are `ready`) AND the original room (`include_disbanded: true`, proving
+  /// authority gateway, authority epoch, revision, membership, and non-disbanded
+  /// state still match provenance) immediately before calling `groups.disband`.
+  ///
+  /// **Contract race notice**: Hermes Agent `groups.disband`
+  /// (`gateway/session_group_controls.py:47`,
+  /// `tui_gateway/contracts/groups_bot_relay.py:374-391`) accepts ONLY
+  /// `room_id`, `cancel_id`, and `profile` — it does not support a client
+  /// `expected_revision` or `expected_epoch` parameter, and there is no
+  /// cross-gateway atomicity. A concurrent change on the home gateway between
+  /// the fresh `groups.state` check and `groups.disband` cannot be wire-fenced.
+  Future<MigrationCompletionResult> completeRoomMigration({
+    required WorkspaceTarget homeTarget,
+    required RoomMigrationRecord record,
+  }) async {
+    try {
+      homeTarget.checkCurrent();
+    } on WorkspaceException catch (e) {
+      return MigrationCompletionResult(
+        status: MigrationCompletionStatus.abortedOwnerChanged,
+        error: e,
+      );
+    }
+    final homeProfile = RoomMigrationStore.normalizedProfile(
+      homeConnection,
+      profile: homeTarget.effectiveProfile,
+    );
+    final expectedOwnerKey = RoomMigrationStore.ownerKeyFor(
+      homeConnection,
+      profile: homeProfile,
+    );
+    if (record.ownerKey != expectedOwnerKey ||
+        record.connectionId != homeConnection.id ||
+        record.profile != homeProfile) {
+      return const MigrationCompletionResult(
+        status: MigrationCompletionStatus.abortedOwnerChanged,
+      );
+    }
+
+    final RoomReadResult replacementState;
+    try {
+      replacementState = await homeTarget.roomState(
+        record.replacementRoomId,
+        includeDisbanded: true,
+      );
+      homeTarget.checkCurrent();
+    } on WorkspaceException catch (e) {
+      return MigrationCompletionResult(
+        status: !homeTarget.isCurrent
+            ? MigrationCompletionStatus.abortedOwnerChanged
+            : MigrationCompletionStatus.uncertain,
+        error: e,
+      );
+    } catch (e) {
+      return MigrationCompletionResult(
+        status: !homeTarget.isCurrent
+            ? MigrationCompletionStatus.abortedOwnerChanged
+            : MigrationCompletionStatus.uncertain,
+        error: e,
+      );
+    }
+
+    final readiness = evaluateReplacementReadiness(record, replacementState);
+    if (readiness.replacementDisbanded) {
+      return MigrationCompletionResult(
+        status: MigrationCompletionStatus.abortedReplacementDisbanded,
+        readiness: readiness,
+      );
+    }
+    if (!readiness.ready) {
+      return MigrationCompletionResult(
+        status: MigrationCompletionStatus.abortedReplacementNotReady,
+        readiness: readiness,
+      );
+    }
+
+    final RoomReadResult originalState;
+    try {
+      originalState = await homeTarget.roomState(
+        record.originalRoomId,
+        includeDisbanded: true,
+      );
+      homeTarget.checkCurrent();
+    } on WorkspaceException catch (e) {
+      return MigrationCompletionResult(
+        status: !homeTarget.isCurrent
+            ? MigrationCompletionStatus.abortedOwnerChanged
+            : MigrationCompletionStatus.uncertain,
+        readiness: readiness,
+        error: e,
+      );
+    } catch (e) {
+      return MigrationCompletionResult(
+        status: !homeTarget.isCurrent
+            ? MigrationCompletionStatus.abortedOwnerChanged
+            : MigrationCompletionStatus.uncertain,
+        readiness: readiness,
+        error: e,
+      );
+    }
+
+    final originalCheck = evaluateOriginalRoomState(record, originalState);
+    if (originalCheck.isAlreadyDisbanded) {
+      if (record.status == RoomMigrationStatus.disbandUncertain) {
+        await RoomMigrationStore.remove(
+          homeConnection: homeConnection,
+          profile: homeProfile,
+          replacementRoomId: record.replacementRoomId,
+          preferences: _preferences,
+        );
+        return MigrationCompletionResult(
+          status: MigrationCompletionStatus.completedIdempotently,
+          readiness: readiness,
+          originalCheck: originalCheck,
+        );
+      }
+      return MigrationCompletionResult(
+        status: MigrationCompletionStatus.abortedOriginalAlreadyDisbanded,
+        readiness: readiness,
+        originalCheck: originalCheck,
+      );
+    }
+    if (originalCheck.hasDrift) {
+      return MigrationCompletionResult(
+        status: MigrationCompletionStatus.abortedOriginalDrifted,
+        readiness: readiness,
+        originalCheck: originalCheck,
+      );
+    }
+
+    // Persist `disbandUncertain` BEFORE sending `groups.disband` so a lost
+    // reply, crash, or close/reopen reconciles idempotently with `cancelId`.
+    final pendingRecord = record.copyWith(
+      status: RoomMigrationStatus.disbandUncertain,
+      updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    try {
+      await RoomMigrationStore.save(pendingRecord, preferences: _preferences);
+    } catch (_) {}
+
+    try {
+      homeTarget.checkCurrent();
+    } on WorkspaceException catch (e) {
+      return MigrationCompletionResult(
+        status: MigrationCompletionStatus.abortedOwnerChanged,
+        readiness: readiness,
+        originalCheck: originalCheck,
+        error: e,
+      );
+    }
+
+    try {
+      final tombstone = await homeTarget.roomDisband(
+        record.originalRoomId,
+        cancelId: record.cancelId,
+      );
+      if (tombstone.roomId == record.originalRoomId) {
+        await RoomMigrationStore.remove(
+          homeConnection: homeConnection,
+          profile: homeProfile,
+          replacementRoomId: record.replacementRoomId,
+          preferences: _preferences,
+        );
+        return MigrationCompletionResult(
+          status: tombstone.idempotent
+              ? MigrationCompletionStatus.completedIdempotently
+              : MigrationCompletionStatus.completed,
+          readiness: readiness,
+          originalCheck: originalCheck,
+          tombstone: tombstone,
+        );
+      }
+      return MigrationCompletionResult(
+        status: MigrationCompletionStatus.uncertain,
+        readiness: readiness,
+        originalCheck: originalCheck,
+      );
+    } on RoomRefusal catch (e) {
+      return MigrationCompletionResult(
+        status: MigrationCompletionStatus.refused,
+        readiness: readiness,
+        originalCheck: originalCheck,
+        error: e,
+        reasonCode: e.reasonCode,
+      );
+    } catch (e) {
+      if (!homeConnection.isSnapshotCurrent) {
+        return MigrationCompletionResult(
+          status: MigrationCompletionStatus.abortedOwnerChanged,
+          readiness: readiness,
+          originalCheck: originalCheck,
+          error: e,
+        );
+      }
+      // Handle lost disband reply idempotently via fresh source read when
+      // current target remains usable; otherwise preserve `disbandUncertain`
+      // so reconnect / reopen reconciles via `reconcileMigrationOnLoad`.
+      if (homeTarget.isCurrent) {
+        try {
+          final postState = await homeTarget.roomState(
+            record.originalRoomId,
+            includeDisbanded: true,
+          );
+          homeTarget.checkCurrent();
+          if (postState.room.disbanded &&
+              postState.room.roomId == record.originalRoomId) {
+            await RoomMigrationStore.remove(
+              homeConnection: homeConnection,
+              profile: homeProfile,
+              replacementRoomId: record.replacementRoomId,
+              preferences: _preferences,
+            );
+            return MigrationCompletionResult(
+              status: MigrationCompletionStatus.completedIdempotently,
+              readiness: readiness,
+              originalCheck: evaluateOriginalRoomState(record, postState),
+              error: e,
+            );
+          }
+        } catch (_) {
+          // Still unreachable or socket replaced: keep `disbandUncertain`.
+        }
+      }
+      return MigrationCompletionResult(
+        status: MigrationCompletionStatus.uncertain,
+        readiness: readiness,
+        originalCheck: originalCheck,
+        error: e,
+      );
+    }
+  }
+
+  /// Explicitly abandons local migration tracking without ending the original
+  /// room.
+  Future<void> abandonRoomMigration({
+    required WorkspaceTarget homeTarget,
+    required RoomMigrationRecord record,
+  }) async {
+    homeTarget.checkCurrent();
+    final homeProfile = RoomMigrationStore.normalizedProfile(
+      homeConnection,
+      profile: homeTarget.effectiveProfile,
+    );
+    final expectedOwnerKey = RoomMigrationStore.ownerKeyFor(
+      homeConnection,
+      profile: homeProfile,
+    );
+    if (record.ownerKey != expectedOwnerKey ||
+        record.connectionId != homeConnection.id ||
+        record.profile != homeProfile) {
+      throw const WorkspaceException(WorkspaceFailure.mismatch);
+    }
+    await RoomMigrationStore.remove(
+      homeConnection: homeConnection,
+      profile: homeProfile,
+      replacementRoomId: record.replacementRoomId,
+      preferences: _preferences,
     );
   }
 }

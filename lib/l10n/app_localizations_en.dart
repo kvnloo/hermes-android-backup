@@ -19823,4 +19823,165 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       'Pairwise roster sync is disabled because gateways replace the entire remote roster on sync, which would drop other peers.';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => 'Migration in progress';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready => 'Ready to finish migration';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain =>
+      'Confirming migration completion';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked =>
+      'Migration needs attention';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return 'Original room: $room ($status)';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return 'active · rev $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => 'disbanded';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => 'changed on server';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => 'status unverified';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return 'Rejoin all retained peer bots ($peers) before finishing migration. Rejoining alone does not end the original room.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return 'This replacement room no longer includes all retained peer bots ($peers). The original room was kept.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      'All retained peer bots are connected. Review and finish migration when you are ready to end the original room.';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => 'Finish migration';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action =>
+      'Retry finish migration';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action => 'Check original room';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action =>
+      'Open original room';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => 'Dismiss migration';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title =>
+      'Finish migration and end original room?';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return 'Replacement room $replacement has all retained peers connected. Ending original room $original will stop its work, revoke peer access, and permanently disband it.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button =>
+      'End original room';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title =>
+      'Dismiss migration tracking?';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return 'Original room $original will not be ended and remains untouched on the server. Clear this migration prompt from this device?';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => 'Dismiss';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return 'Migration finished — original room $original was ended.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return 'Original room $original changed since migration started ($detail). Migration was aborted safely so the changed room is not ended. Open the original room to review it or dismiss this notice.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return 'Original room $original is already disbanded. No further action is needed on it.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return 'Could not confirm whether $original finished ending. Retry to check the original room status safely before acting again.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority =>
+      'authority gateway changed';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch => 'authority epoch changed';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => 'revision changed';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => 'membership changed';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return 'Could not end original room $original: $reason. The original room is still kept; retry when ready.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      'Connection or account changed. Reopen the room under the owning account to manage migration.';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      'This replacement room was disbanded, so the migration cannot be finished from here.';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return 'Could not verify original room $original: $reason. Retry to check status.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return 'A replacement room ($replacement) was started for this room (removing $removed).';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action =>
+      'Open replacement';
 }

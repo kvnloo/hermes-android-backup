@@ -18857,6 +18857,158 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       '已禁用成对名册同步，因为网关在同步时会替换整个远程名册，导致丢失其他对等节点。';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => '迁移进行中';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready => '可以完成迁移';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain => '正在确认迁移完成';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked => '迁移需要注意';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return '原房间：$room（$status）';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return '活跃 · 修订 $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => '已解散';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => '已在服务器上变更';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => '状态未验证';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return '完成迁移前请重新加入所有保留的 peer 机器人（$peers）。仅重新加入不会结束原房间。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return '此替代房间不再包含所有保留的 peer 机器人（$peers）。原房间已保留。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      '所有保留的 peer 机器人都已连接。准备好结束原房间时，请确认并完成迁移。';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => '完成迁移';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action => '重试完成迁移';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action => '检查原房间';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action => '打开原房间';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => '忽略迁移';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title => '完成迁移并结束原房间？';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return '替代房间 $replacement 已连接所有保留的 peer。结束原房间 $original 将停止其任务、撤销 peer 访问权限并永久解散该房间。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button => '结束原房间';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title => '忽略迁移跟踪？';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return '原房间 $original 不会被结束，仍将在服务器上保持原样。要从此设备清除此迁移提示吗？';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => '忽略';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return '迁移已完成 — 原房间 $original 已结束。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return '自迁移开始以来原房间 $original 已发生变化（$detail）。迁移已安全中止，不会结束已变更的房间。请打开原房间查看或忽略此提示。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return '原房间 $original 已解散，无需进一步操作。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return '无法确认 $original 是否已完成结束。请重试以先安全检查原房间状态，再继续操作。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority => '权威网关已变更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch => '权威纪元已变更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => '修订版本已变更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => '成员已变更';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return '无法结束原房间 $original：$reason。原房间仍已保留；准备好后请重试。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      '连接或账号已切换。请在所属账号下重新打开该房间以管理迁移。';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      '此替代房间已解散，无法从此处完成迁移。';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return '无法验证原房间 $original：$reason。请重试检查状态。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return '已为此房间创建替代房间（$replacement，已移除 $removed）。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action => '打开替代房间';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -37712,6 +37864,158 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       '已禁用成对名册同步，因为网关在同步时会替换整个远程名册，导致丢失其他对等节点。';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => '迁移进行中';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready => '可以完成迁移';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain => '正在确认迁移完成';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked => '迁移需要注意';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return '原房间：$room（$status）';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return '活跃 · 修订 $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => '已解散';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => '已在服务器上变更';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => '状态未验证';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return '完成迁移前请重新加入所有保留的 peer 机器人（$peers）。仅重新加入不会结束原房间。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return '此替代房间不再包含所有保留的 peer 机器人（$peers）。原房间已保留。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      '所有保留的 peer 机器人都已连接。准备好结束原房间时，请确认并完成迁移。';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => '完成迁移';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action => '重试完成迁移';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action => '检查原房间';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action => '打开原房间';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => '忽略迁移';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title => '完成迁移并结束原房间？';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return '替代房间 $replacement 已连接所有保留的 peer。结束原房间 $original 将停止其任务、撤销 peer 访问权限并永久解散该房间。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button => '结束原房间';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title => '忽略迁移跟踪？';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return '原房间 $original 不会被结束，仍将在服务器上保持原样。要从此设备清除此迁移提示吗？';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => '忽略';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return '迁移已完成 — 原房间 $original 已结束。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return '自迁移开始以来原房间 $original 已发生变化（$detail）。迁移已安全中止，不会结束已变更的房间。请打开原房间查看或忽略此提示。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return '原房间 $original 已解散，无需进一步操作。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return '无法确认 $original 是否已完成结束。请重试以先安全检查原房间状态，再继续操作。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority => '权威网关已变更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch => '权威纪元已变更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => '修订版本已变更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => '成员已变更';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return '无法结束原房间 $original：$reason。原房间仍已保留；准备好后请重试。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      '连接或账号已切换。请在所属账号下重新打开该房间以管理迁移。';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      '此替代房间已解散，无法从此处完成迁移。';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return '无法验证原房间 $original：$reason。请重试检查状态。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return '已为此房间创建替代房间（$replacement，已移除 $removed）。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action => '打开替代房间';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -56577,4 +56881,156 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       '已停用成對名冊同步，因為閘道器在同步時會取代整個遠端名冊，導致遺失其他對等節點。';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => '遷移進行中';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready => '可以完成遷移';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain => '正在確認遷移完成';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked => '遷移需要注意';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return '原房間：$room（$status）';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return '活躍 · 修訂 $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => '已解散';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => '已在伺服器上變更';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => '狀態未驗證';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return '完成遷移前請重新加入所有保留的 peer 機器人（$peers）。僅重新加入不會結束原房間。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return '此替代房間不再包含所有保留的 peer 機器人（$peers）。原房間已保留。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      '所有保留的 peer 機器人都已連線。準備好結束原房間時，請確認並完成遷移。';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => '完成遷移';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action => '重試完成遷移';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action => '檢查原房間';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action => '開啟原房間';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => '忽略遷移';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title => '完成遷移並結束原房間？';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return '替代房間 $replacement 已連線所有保留的 peer。結束原房間 $original 將停止其任務、撤銷 peer 存取權限並永久解散該房間。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button => '結束原房間';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title => '忽略遷移追蹤？';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return '原房間 $original 不會被結束，仍將在伺服器上保持原樣。要從此裝置清除此遷移提示嗎？';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => '忽略';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return '遷移已完成 — 原房間 $original 已結束。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return '自遷移開始以來原房間 $original 已發生變化（$detail）。遷移已安全中止，不會結束已變更的房間。請開啟原房間查看或忽略此提示。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return '原房間 $original 已解散，無需進一步操作。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return '無法確認 $original 是否已完成結束。請重試以先安全檢查原房間狀態，再繼續操作。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority => '權威閘道已變更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch => '權威紀元已變更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => '修訂版本已變更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => '成員已變更';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return '無法結束原房間 $original：$reason。原房間仍已保留；準備好後請重試。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      '連線或帳號已切換。請在所屬帳號下重新開啟該房間以管理遷移。';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      '此替代房間已解散，無法從此處完成遷移。';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return '無法驗證原房間 $original：$reason。請重試檢查狀態。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return '已為此房間建立替代房間（$replacement，已移除 $removed）。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action => '開啟替代房間';
 }

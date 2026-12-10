@@ -19256,4 +19256,158 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       '게이트웨이가 동기화 시 전체 원격 명단을 교체하여 다른 피어가 사라질 수 있으므로 1:1 명단 동기화가 비활성화되었습니다.';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => '마이그레이션 진행 중';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready => '마이그레이션 완료 준비됨';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain => '마이그레이션 완료 확인 중';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked => '마이그레이션 확인 필요';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return '원본 방: $room ($status)';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return '활성 · rev $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => '해산됨';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => '서버에서 변경됨';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => '상태 미확인';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return '마이그레이션을 마치기 전에 유지된 피어 봇($peers)을 모두 다시 참여시키세요. 재참여만으로는 원본 방이 종료되지 않습니다.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return '이 대체 방에 유지된 피어 봇($peers)이 모두 포함되어 있지 않습니다. 원본 방이 유지되었습니다.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      '유지된 피어 봇이 모두 연결되었습니다. 원본 방을 종료할 준비가 되면 마이그레이션을 완료하세요.';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => '마이그레이션 완료';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action => '마이그레이션 완료 재시도';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action => '원본 방 확인';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action => '원본 방 열기';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => '마이그레이션 닫기';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title =>
+      '마이그레이션을 완료하고 원본 방을 종료할까요?';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return '대체 방 $replacement에 유지된 모든 피어가 연결되었습니다. 원본 방 $original을(를) 종료하면 작업이 중지되고 피어 접근 권한이 철회되며 영구적으로 해산됩니다.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button => '원본 방 종료';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title =>
+      '마이그레이션 추적을 해제할까요?';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return '원본 방 $original은(는) 종료되지 않고 서버에 그대로 남습니다. 이 기기에서 마이그레이션 안내를 지울까요?';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => '해제';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return '마이그레이션 완료 — 원본 방 $original이(가) 종료되었습니다.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return '마이그레이션 시작 후 원본 방 $original이(가) 변경되었습니다($detail). 변경된 방을 실수로 종료하지 않도록 안전하게 중단했습니다. 원본 방을 열어 확인하거나 이 안내를 닫으세요.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return '원본 방 $original은(는) 이미 해산되었습니다. 추가 조치가 필요하지 않습니다.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return '$original의 종료 완료 여부를 확인하지 못했습니다. 다시 시도하기 전에 원본 방 상태를 안전하게 확인하세요.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority => '권한 게이트웨이 변경됨';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch => '권한 에포크 변경됨';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => '리비전 변경됨';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => '멤버십 변경됨';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return '원본 방 $original을(를) 종료할 수 없습니다: $reason. 원본 방은 유지됩니다. 준비되면 다시 시도하세요.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      '연결 또는 계정이 변경되었습니다. 마이그레이션을 관리하려면 소유 계정으로 방을 다시 여세요.';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      '이 대체 방이 해산되어 여기에서 마이그레이션을 완료할 수 없습니다.';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return '원본 방 $original을(를) 확인하지 못했습니다: $reason. 상태를 다시 확인하세요.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return '이 방의 대체 방($replacement)이 시작되었습니다($removed 제외).';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action => '대체 방 열기';
 }

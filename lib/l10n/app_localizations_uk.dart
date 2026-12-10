@@ -20053,4 +20053,167 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       'Попарна синхронізація списків вимкнена, оскільки під час синхронізації шлюзи повністю перезаписують віддалений список і видаляють інших пірів.';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => 'Виконується міграція';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready =>
+      'Готово до завершення міграції';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain =>
+      'Підтвердження завершення міграції';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked => 'Міграція потребує уваги';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return 'Початкова кімната: $room ($status)';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return 'активна · рев. $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => 'розпущена';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => 'змінена на сервері';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => 'стан не перевірено';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return 'Повторно приєднайте всіх збережених peer-ботів ($peers) перед завершенням міграції. Саме перепідключення не завершує початкову кімнату.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return 'Ця замінна кімната більше не містить усіх збережених peer-ботів ($peers). Початкову кімнату збережено.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      'Усі збережені peer-боти підключені. Завершіть міграцію, коли будете готові закрити початкову кімнату.';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => 'Завершити міграцію';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action =>
+      'Повторити завершення';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action =>
+      'Перевірити початкову кімнату';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action =>
+      'Відкрити початкову кімнату';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => 'Відхилити міграцію';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title =>
+      'Завершити міграцію та закрити початкову кімнату?';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return 'У замінній кімнаті $replacement підключені всі збережені peer-учасники. Закриття початкової кімнати $original зупинить її роботу, відкличе доступ peer-ботів і назавжди розпустить її.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button =>
+      'Закрити початкову кімнату';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title =>
+      'Відхилити відстеження міграції?';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return 'Початкову кімнату $original не буде закрито — вона залишиться без змін на сервері. Прибрати це повідомлення з пристрою?';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => 'Відхилити';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return 'Міграцію завершено — початкову кімнату $original закрито.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return 'Початкова кімната $original змінилася з моменту початку міграції ($detail). Міграцію безпечно перервано, щоб не закрити змінену кімнату. Відкрийте початкову кімнату для перевірки або відхиліть це повідомлення.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return 'Початкову кімнату $original вже розпущено. Подальші дії не потрібні.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return 'Не вдалося підтвердити, чи завершилося закриття $original. Повторіть спробу, щоб безпечно перевірити стан початкової кімнати.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority =>
+      'змінився шлюз повноважень';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch =>
+      'змінилася епоха повноважень';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => 'змінилася ревізія';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => 'змінився склад';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return 'Не вдалося закрити початкову кімнату $original: $reason. Початкову кімнату збережено; спробуйте ще раз пізніше.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      'З’єднання або обліковий запис змінився. Відкрийте кімнату знову під обліковим записом власника, щоб керувати міграцією.';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      'Цю замінну кімнату розпущено, тому завершити міграцію звідси неможливо.';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return 'Не вдалося перевірити початкову кімнату $original: $reason. Повторіть перевірку.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return 'Для цієї кімнати розпочато замінну кімнату ($replacement, без $removed).';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action =>
+      'Відкрити заміну';
 }

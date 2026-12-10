@@ -19253,4 +19253,157 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       'ゲートウェイは同期時にリモート名簿全体を置き換えるため、他のピアが失われる恐れがあり、1対1の名簿同期は無効になっています。';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => '移行を実行中';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready => '移行を完了できます';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain => '移行の完了を確認中';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked => '移行の確認が必要です';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return '元のルーム: $room ($status)';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return '有効 · rev $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => '解散済み';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => 'サーバー上で変更あり';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => '状態未確認';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return '移行を完了する前に、残すピアボット ($peers) をすべて再参加させてください。再参加だけでは元のルームは終了しません。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return 'この代替ルームには、残すべきピアボット ($peers) の一部が含まれていません。元のルームは保持されました。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      '残すピアボットがすべて接続されました。元のルームを終了する準備ができたら移行を完了してください。';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => '移行を完了';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action => '移行完了を再試行';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action => '元のルームを確認';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action => '元のルームを開く';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => '移行通知を閉じる';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title =>
+      '移行を完了して元のルームを終了しますか？';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return '代替ルーム $replacement に残すピアがすべて接続されています。元のルーム $original を終了すると作業が停止され、ピア権限が取り消され、完全に解散されます。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button => '元のルームを終了';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title => '移行の追跡を破棄しますか？';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return '元のルーム $original は終了されず、サーバー上にそのまま残ります。この端末からこの移行通知を消去しますか？';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => '破棄';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return '移行が完了しました — 元のルーム $original を終了しました。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return '移行開始後に元のルーム $original が変更されました ($detail)。変更後のルームを誤って終了しないよう安全に中止しました。元のルームを開いて確認するか、この通知を破棄してください。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return '元のルーム $original はすでに解散済みです。追加の操作は不要です。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return '$original の終了が完了したか確認できませんでした。再度実行する前に再試行して元のルームの状態を安全に確認してください。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority => '権限ゲートウェイが変更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch => '権限エポックが変更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => 'リビジョンが変更';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => 'メンバー構成が変更';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return '元のルーム $original を終了できませんでした: $reason。元のルームは保持されたままです。準備ができたら再試行してください。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      '接続またはアカウントが切り替わりました。移行を管理するには所有アカウントでこのルームを開き直してください。';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      'この代替ルームは解散されたため、ここから移行を完了できません。';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return '元のルーム $original を確認できませんでした: $reason。再試行して状態を確認してください。';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return 'このルームの代替ルーム ($replacement) が開始されています ($removed を除外)。';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action => '代替ルームを開く';
 }

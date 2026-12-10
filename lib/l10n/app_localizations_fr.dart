@@ -20180,4 +20180,167 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       'La synchronisation par paires des listes est désactivée car les passerelles remplacent toute la liste distante lors de la synchronisation, ce qui supprimerait d\'autres homologues.';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => 'Migration en cours';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready =>
+      'Prêt à terminer la migration';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain =>
+      'Confirmation de fin de migration';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked =>
+      'La migration nécessite votre attention';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return 'Salon d’origine : $room ($status)';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return 'actif · rév. $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => 'dissous';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => 'modifié sur le serveur';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => 'statut non vérifié';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return 'Reconnectez tous les bots pairs conservés ($peers) avant de terminer la migration. La reconnexion seule ne ferme pas le salon d’origine.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return 'Ce salon de remplacement n’inclut plus tous les bots pairs conservés ($peers). Le salon d’origine a été conservé.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      'Tous les bots pairs conservés sont connectés. Terminez la migration lorsque vous êtes prêt à fermer le salon d’origine.';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => 'Terminer la migration';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action =>
+      'Réessayer de terminer';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action =>
+      'Vérifier le salon d’origine';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action =>
+      'Ouvrir le salon d’origine';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => 'Ignorer la migration';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title =>
+      'Terminer la migration et fermer le salon d’origine ?';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return 'Le salon de remplacement $replacement dispose de tous les pairs conservés connectés. Fermer le salon d’origine $original arrêtera ses tâches, révoquera les accès pairs et le dissoudra définitivement.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button =>
+      'Fermer le salon d’origine';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title =>
+      'Ignorer le suivi de migration ?';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return 'Le salon d’origine $original ne sera pas fermé et restera intact sur le serveur. Effacer ce rappel de cet appareil ?';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => 'Ignorer';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return 'Migration terminée — le salon d’origine $original a été fermé.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return 'Le salon d’origine $original a changé depuis le début de la migration ($detail). La migration a été annulée par sécurité afin de ne pas fermer le salon modifié. Ouvrez-le pour le vérifier ou ignorez cet avis.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return 'Le salon d’origine $original est déjà dissous. Aucune autre action n’est requise.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return 'Impossible de confirmer si $original a bien été fermé. Réessayez pour vérifier son statut en toute sécurité.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority =>
+      'passerelle d’autorité modifiée';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch => 'époque d’autorité modifiée';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => 'révision modifiée';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => 'membres modifiés';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return 'Impossible de fermer le salon d’origine $original : $reason. Le salon d’origine est conservé ; réessayez lorsque tout est prêt.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      'La connexion ou le compte a changé. Rouvrez le salon sous le compte propriétaire pour gérer la migration.';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      'Ce salon de remplacement a été dissous ; la migration ne peut donc pas être terminée d’ici.';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return 'Impossible de vérifier le salon d’origine $original : $reason. Réessayez pour vérifier.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return 'Un salon de remplacement ($replacement) a été créé pour ce salon (sans $removed).';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action =>
+      'Ouvrir le remplacement';
 }

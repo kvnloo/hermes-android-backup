@@ -19801,4 +19801,162 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_h1xm_relay_sync_unavailable =>
       'مزامنة قوائم الأقران الثنائية معطّلة لأن البوابات تستبدل القائمة البعيدة كاملةً عند المزامنة، مما قد يحذف أقرانًا آخرين.';
+
+  @override
+  String get ng_h1mg_room_migration_title_pending => 'الترحيل قيد التقدم';
+
+  @override
+  String get ng_h1mg_room_migration_title_ready => 'جاهز لإتمام الترحيل';
+
+  @override
+  String get ng_h1mg_room_migration_title_uncertain =>
+      'جارٍ تأكيد إتمام الترحيل';
+
+  @override
+  String get ng_h1mg_room_migration_title_blocked => 'يحتاج الترحيل إلى مراجعة';
+
+  @override
+  String ng_h1mg_room_migration_original_line(String room, String status) {
+    return 'الغرفة الأصلية: $room ($status)';
+  }
+
+  @override
+  String ng_h1mg_room_migration_status_active(String revision) {
+    return 'نشطة · المراجعة $revision';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_status_disbanded => 'تم حلها';
+
+  @override
+  String get ng_h1mg_room_migration_status_drifted => 'تغيّرت على الخادم';
+
+  @override
+  String get ng_h1mg_room_migration_status_unknown => 'الحالة غير مؤكدة';
+
+  @override
+  String ng_h1mg_room_migration_waiting_peers(String peers) {
+    return 'أعد انضمام جميع البوتات النظيرة المتبقية ($peers) قبل إنهاء الترحيل. إعادة الانضمام وحدها لا تنهي الغرفة الأصلية.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_missing_members(String peers) {
+    return 'لم تعد الغرفة البديلة تضم جميع البوتات النظيرة المتبقية ($peers). تم الإبقاء على الغرفة الأصلية.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_ready_hint =>
+      'جميع البوتات النظيرة المتبقية متصلة. راجع وأتمّ الترحيل عندما تكون مستعدًا لإنهاء الغرفة الأصلية.';
+
+  @override
+  String get ng_h1mg_room_migration_finish_action => 'إتمام الترحيل';
+
+  @override
+  String get ng_h1mg_room_migration_retry_finish_action =>
+      'إعادة محاولة إتمام الترحيل';
+
+  @override
+  String get ng_h1mg_room_migration_recheck_action => 'فحص الغرفة الأصلية';
+
+  @override
+  String get ng_h1mg_room_migration_open_original_action =>
+      'فتح الغرفة الأصلية';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_action => 'تجاهل الترحيل';
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_title =>
+      'إتمام الترحيل وإنهاء الغرفة الأصلية؟';
+
+  @override
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  ) {
+    return 'الغرفة البديلة $replacement متصلة بجميع النظراء المتبقين. إنهاء الغرفة الأصلية $original سيوقف عملها ويسحب وصول النظراء ويحلها نهائيًا.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_finish_confirm_button =>
+      'إنهاء الغرفة الأصلية';
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_title =>
+      'تجاهل تتبّع الترحيل؟';
+
+  @override
+  String ng_h1mg_room_migration_abandon_confirm_body(String original) {
+    return 'لن يتم إنهاء الغرفة الأصلية $original وستبقى كما هي على الخادم. هل تريد مسح إشعار الترحيل من هذا الجهاز؟';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_abandon_confirm_button => 'تجاهل';
+
+  @override
+  String ng_h1mg_room_migration_completed_banner(String original) {
+    return 'اكتمل الترحيل — تم إنهاء الغرفة الأصلية $original.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_drifted(String original, String detail) {
+    return 'تغيّرت الغرفة الأصلية $original منذ بدء الترحيل ($detail). تم إلغاء الترحيل بأمان لعدم إنهاء الغرفة المتغيرة. افتح الغرفة الأصلية لمراجعتها أو تجاهل هذا الإشعار.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_source_already_disbanded(String original) {
+    return 'الغرفة الأصلية $original محلولة بالفعل. لا يلزم اتخاذ إجراء آخر بشأنها.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_uncertain_disband(String original) {
+    return 'تعذر تأكيد ما إذا كان قد اكتمل إنهاء $original. أعد المحاولة للتحقق بأمان من حالة الغرفة الأصلية قبل التصرف مرة أخرى.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_drift_authority => 'تغيّرت بوابة الصلاحية';
+
+  @override
+  String get ng_h1mg_room_migration_drift_epoch => 'تغيّر عصر الصلاحية';
+
+  @override
+  String get ng_h1mg_room_migration_drift_revision => 'تغيّرت المراجعة';
+
+  @override
+  String get ng_h1mg_room_migration_drift_members => 'تغيّرت العضوية';
+
+  @override
+  String ng_h1mg_room_migration_disband_refused(
+    String original,
+    String reason,
+  ) {
+    return 'تعذر إنهاء الغرفة الأصلية $original: $reason. لا تزال الغرفة الأصلية محفوظة؛ أعد المحاولة عندما تكون جاهزًا.';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_owner_switched =>
+      'تغيّر الاتصال أو الحساب. أعد فتح الغرفة ضمن الحساب المالك لإدارة الترحيل.';
+
+  @override
+  String get ng_h1mg_room_migration_replacement_disbanded =>
+      'تم حل هذه الغرفة البديلة، لذا لا يمكن إتمام الترحيل من هنا.';
+
+  @override
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  ) {
+    return 'تعذر التحقق من الغرفة الأصلية $original: $reason. أعد المحاولة لفحص الحالة.';
+  }
+
+  @override
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  ) {
+    return 'تم إنشاء غرفة بديلة ($replacement) لهذه الغرفة (مع إزالة $removed).';
+  }
+
+  @override
+  String get ng_h1mg_room_migration_open_replacement_action => 'فتح البديلة';
 }

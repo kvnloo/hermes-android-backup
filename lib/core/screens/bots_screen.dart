@@ -4446,6 +4446,12 @@ class _BotRoomScreenState extends State<BotRoomScreen>
   List<RoomAttachment> _stagedAttachments = const [];
   String? _actionError;
   final Map<String, String> _peerErrors = {};
+  RoomMigrationRecord? _migrationRecord;
+  MigrationReplacementReadiness? _migrationReadiness;
+  MigrationOriginalCheck? _migrationOriginalCheck;
+  String? _migrationOriginalCheckError;
+  String? _migrationActionError;
+  RoomMigrationRecord? _outgoingMigrationRecord;
 
   Future<List<SavedConnection>> _loadPeerConnections() async {
     final override = widget.peerConnectionsLoader;
@@ -4631,6 +4637,232 @@ class _BotRoomScreenState extends State<BotRoomScreen>
     }
   }
 
+  Future<void> _recheckMigration() async {
+    if (_acting || _sending) return;
+    setState(() => _migrationActionError = null);
+    await _load();
+  }
+
+  Future<void> _confirmAndFinishMigration() async {
+    if (_acting || _sending) return;
+    final target = _target;
+    final record = _migrationRecord;
+    if (target == null || !_owns(target) || record == null) return;
+    final l = context.sharedL10n;
+    final replacementName = _room.name.isNotEmpty ? _room.name : _room.roomId;
+    final confirmed = await showFinishMigrationConfirmationDialog(
+      context,
+      originalRoomName: record.originalRoomName,
+      replacementRoomName: replacementName,
+    );
+    if (!confirmed || !mounted || !_owns(target)) return;
+
+    setState(() {
+      _acting = true;
+      _migrationActionError = null;
+      _actionError = null;
+    });
+    try {
+      final coordinator = CrossMachineRoomCoordinator(
+        homeConnection: widget.connection,
+        openPeerSession: widget.openPeerSession,
+      );
+      final res = await coordinator.completeRoomMigration(
+        homeTarget: target,
+        record: record,
+      );
+      if (!mounted) return;
+      if (!_owns(target) ||
+          res.status == MigrationCompletionStatus.abortedOwnerChanged) {
+        setState(() {
+          _migrationActionError = l.ng_h1mg_room_migration_owner_switched;
+        });
+        return;
+      }
+      switch (res.status) {
+        case MigrationCompletionStatus.completed:
+        case MigrationCompletionStatus.completedIdempotently:
+          setState(() {
+            _banner = null;
+            _migrationActionError = null;
+          });
+          _showSnack(
+            l.ng_h1mg_room_migration_completed_banner(record.originalRoomName),
+          );
+          await _load();
+        case MigrationCompletionStatus.abortedReplacementDisbanded:
+          setState(() {
+            _migrationReadiness = res.readiness;
+            _migrationActionError =
+                l.ng_h1mg_room_migration_replacement_disbanded;
+          });
+          await _load();
+        case MigrationCompletionStatus.abortedReplacementNotReady:
+          final missing = res.readiness?.missingMembers ?? const [];
+          final unready = res.readiness?.unreadyPeers ?? const [];
+          setState(() {
+            _migrationReadiness = res.readiness;
+            _migrationActionError = missing.isNotEmpty
+                ? l.ng_h1mg_room_migration_missing_members(
+                    missing.map((m) => m.displayLabel).join(', '),
+                  )
+                : l.ng_h1mg_room_migration_waiting_peers(
+                    unready.map((u) => u.peer.displayLabel).join(', '),
+                  );
+          });
+          await _load();
+        case MigrationCompletionStatus.abortedOriginalAlreadyDisbanded:
+          setState(() {
+            _migrationOriginalCheck = res.originalCheck;
+            _migrationActionError = l
+                .ng_h1mg_room_migration_source_already_disbanded(
+                  record.originalRoomName,
+                );
+          });
+          await _load();
+        case MigrationCompletionStatus.abortedOriginalDrifted:
+          setState(() {
+            _migrationOriginalCheck = res.originalCheck;
+            _migrationActionError = l.ng_h1mg_room_migration_source_drifted(
+              record.originalRoomName,
+              migrationDriftSummaryText(
+                l,
+                res.originalCheck?.driftReasons ?? const {},
+              ),
+            );
+          });
+          await _load();
+        case MigrationCompletionStatus.abortedOwnerChanged:
+          setState(() {
+            _migrationActionError = l.ng_h1mg_room_migration_owner_switched;
+          });
+        case MigrationCompletionStatus.refused:
+          final reason = res.error is RoomRefusal
+              ? (res.error as RoomRefusal).message
+              : (res.reasonCode ?? '${res.error}');
+          setState(() {
+            _migrationActionError = l.ng_h1mg_room_migration_disband_refused(
+              record.originalRoomName,
+              reason,
+            );
+          });
+          await _load();
+        case MigrationCompletionStatus.uncertain:
+          setState(() {
+            _migrationActionError = l.ng_h1mg_room_migration_uncertain_disband(
+              record.originalRoomName,
+            );
+          });
+          await _load();
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _migrationActionError = l.ng_h1mg_room_migration_uncertain_disband(
+            record.originalRoomName,
+          );
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _acting = false);
+    }
+  }
+
+  Future<void> _openMigrationRoom(RoomSummary room) async {
+    if (_acting || _sending) return;
+    final target = _target;
+    if (target == null || !_owns(target)) return;
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => BotRoomScreen(
+          owner: widget.owner,
+          route: widget.route,
+          connection: widget.connection,
+          room: room,
+          roster: _roster,
+          avatars: _avatars,
+          localPantheon: _localPantheon,
+          pickAvatarImage: widget.pickAvatarImage,
+          pickRoomAttachment: widget.pickRoomAttachment,
+          saveRoomAttachment: widget.saveRoomAttachment,
+          peerConnectionsLoader: widget.peerConnectionsLoader,
+          openPeerSession: widget.openPeerSession,
+        ),
+      ),
+    );
+    if (!mounted || !_owns(target)) return;
+    await _load();
+  }
+
+  Future<void> _openOriginalMigrationRoom() async {
+    final record = _migrationRecord;
+    if (record == null) return;
+    final room =
+        _migrationOriginalCheck?.room ??
+        RoomSummary(
+          roomId: record.originalRoomId,
+          name: record.originalRoomName,
+          authorityGatewayId: record.originalAuthorityGatewayId,
+          authorityEpoch: record.originalAuthorityEpoch,
+          revision: record.originalRevision,
+        );
+    await _openMigrationRoom(room);
+  }
+
+  Future<void> _openOutgoingReplacementRoom() async {
+    final record = _outgoingMigrationRecord;
+    if (record == null) return;
+    await _openMigrationRoom(
+      RoomSummary(
+        roomId: record.replacementRoomId,
+        name: record.replacementRoomName,
+      ),
+    );
+  }
+
+  Future<void> _abandonMigration() async {
+    if (_acting || _sending) return;
+    final target = _target;
+    final record = _migrationRecord;
+    if (target == null || !_owns(target) || record == null) return;
+    final needsConfirm =
+        _migrationOriginalCheck?.isAlreadyDisbanded != true &&
+        _migrationReadiness?.replacementDisbanded != true;
+    if (needsConfirm) {
+      final confirmed = await showAbandonMigrationConfirmationDialog(
+        context,
+        originalRoomName: record.originalRoomName,
+      );
+      if (!confirmed || !mounted || !_owns(target)) return;
+    }
+    setState(() {
+      _acting = true;
+      _migrationActionError = null;
+    });
+    try {
+      final coordinator = CrossMachineRoomCoordinator(
+        homeConnection: widget.connection,
+        openPeerSession: widget.openPeerSession,
+      );
+      await coordinator.abandonRoomMigration(
+        homeTarget: target,
+        record: record,
+      );
+      if (!mounted || !_owns(target)) return;
+      await _load();
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => _actionError = context.sharedL10n.ng_h1mg_room_action_failed(
+            '$e',
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _acting = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -4656,6 +4888,35 @@ class _BotRoomScreenState extends State<BotRoomScreen>
     );
     unawaited(_loadDeviceState());
     unawaited(_load());
+  }
+
+  @override
+  void didUpdateWidget(covariant BotRoomScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.owner != widget.owner ||
+        oldWidget.route != widget.route ||
+        oldWidget.connection != widget.connection ||
+        oldWidget.room.roomId != widget.room.roomId) {
+      _unwatchGroups?.call();
+      _unwatchGroups = null;
+      _pane?.close();
+      _pane = null;
+      _target = null;
+      _account = ConnectionMutationBarrier.capture(widget.route.connectionId);
+      _room = widget.room;
+      _loading = true;
+      _error = null;
+      _actionError = null;
+      _peerErrors.clear();
+      _migrationRecord = null;
+      _migrationReadiness = null;
+      _migrationOriginalCheck = null;
+      _migrationOriginalCheckError = null;
+      _migrationActionError = null;
+      _outgoingMigrationRecord = null;
+      unawaited(_loadDeviceState());
+      unawaited(_load());
+    }
   }
 
   @override
@@ -4715,6 +4976,12 @@ class _BotRoomScreenState extends State<BotRoomScreen>
     if (mounted) {
       setState(() {
         _loading = false;
+        _migrationRecord = null;
+        _migrationReadiness = null;
+        _migrationOriginalCheck = null;
+        _migrationOriginalCheckError = null;
+        _migrationActionError = null;
+        _outgoingMigrationRecord = null;
         _error = context.sharedL10n.ng_bots_account_changed_refresh;
       });
     }
@@ -4750,7 +5017,10 @@ class _BotRoomScreenState extends State<BotRoomScreen>
     try {
       final target = await _bound();
       if (!_owns(target)) return;
-      final state = await target.roomState(widget.room.roomId);
+      final state = await target.roomState(
+        widget.room.roomId,
+        includeDisbanded: widget.room.disbanded,
+      );
       if (!_owns(target)) return;
       final log = await target.roomLog(widget.room.roomId, limit: 60);
       if (!_owns(target)) return;
@@ -4771,6 +5041,74 @@ class _BotRoomScreenState extends State<BotRoomScreen>
         }
       }
       if (!_owns(target)) return;
+      final coordinator = CrossMachineRoomCoordinator(
+        homeConnection: widget.connection,
+        openPeerSession: widget.openPeerSession,
+      );
+      var migrationRecord = await coordinator.loadMigrationForReplacementRoom(
+        homeTarget: target,
+        replacementRoomId: state.room.roomId,
+      );
+      if (!_owns(target)) return;
+      MigrationReplacementReadiness? migrationReadiness;
+      MigrationOriginalCheck? migrationOriginalCheck;
+      String? migrationOriginalError;
+      String? completedMigrationBanner;
+      if (migrationRecord != null) {
+        final loadedMigration = migrationRecord;
+        migrationReadiness = evaluateReplacementReadiness(
+          loadedMigration,
+          state,
+        );
+        try {
+          final reconciled = await coordinator.reconcileMigrationOnLoad(
+            homeTarget: target,
+            replacementState: state,
+            record: loadedMigration,
+          );
+          if (!_owns(target)) return;
+          if (reconciled.reconciledCompleted) {
+            if (mounted) {
+              completedMigrationBanner = context.sharedL10n
+                  .ng_h1mg_room_migration_completed_banner(
+                    loadedMigration.originalRoomName,
+                  );
+            }
+            migrationRecord = null;
+            migrationReadiness = null;
+            migrationOriginalCheck = null;
+          } else {
+            migrationOriginalCheck = reconciled.originalCheck;
+          }
+        } on WorkspaceException catch (e) {
+          if (!_owns(target)) return;
+          if (mounted) {
+            migrationOriginalError = context.sharedL10n
+                .ng_h1mg_room_migration_original_probe_failed(
+                  loadedMigration.originalRoomName,
+                  e.reason.name,
+                );
+          }
+        } catch (e) {
+          if (!_owns(target)) return;
+          if (mounted) {
+            migrationOriginalError = context.sharedL10n
+                .ng_h1mg_room_migration_original_probe_failed(
+                  loadedMigration.originalRoomName,
+                  '$e',
+                );
+          }
+        }
+      }
+      RoomMigrationRecord? outgoingMigration;
+      if (migrationRecord == null) {
+        outgoingMigration = await coordinator.loadMigrationForOriginalRoom(
+          homeTarget: target,
+          originalRoomId: state.room.roomId,
+        );
+        if (!_owns(target)) return;
+      }
+      if (!_owns(target)) return;
       setState(() {
         _room = state.room;
         _driver = state.driverStatus;
@@ -4778,6 +5116,17 @@ class _BotRoomScreenState extends State<BotRoomScreen>
         _caps = caps;
         _log = log.events;
         _roster = roster;
+        _migrationRecord = migrationRecord;
+        _migrationReadiness = migrationReadiness;
+        _migrationOriginalCheck = migrationOriginalCheck;
+        _migrationOriginalCheckError = migrationOriginalError;
+        _outgoingMigrationRecord = outgoingMigration;
+        if (completedMigrationBanner != null) {
+          _banner = completedMigrationBanner;
+          _migrationActionError = null;
+        } else if (migrationRecord == null) {
+          _migrationActionError = null;
+        }
         _loading = false;
         _error = null;
       });
@@ -5262,6 +5611,32 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                 _roomHeaderCard(room, driver),
                 const SizedBox(height: 12),
                 _membersCard(room, driver),
+                if (_migrationRecord != null) ...[
+                  const SizedBox(height: 12),
+                  RoomMigrationStatusCard(
+                    record: _migrationRecord!,
+                    readiness: _migrationReadiness,
+                    originalCheck: _migrationOriginalCheck,
+                    originalCheckError: _migrationOriginalCheckError,
+                    actionError: _migrationActionError,
+                    canDisband: _caps?.supports('groups.disband') == true,
+                    busy: _acting || _sending,
+                    onFinishMigration: () =>
+                        unawaited(_confirmAndFinishMigration()),
+                    onRecheckStatus: () => unawaited(_recheckMigration()),
+                    onOpenOriginalRoom: () =>
+                        unawaited(_openOriginalMigrationRoom()),
+                    onAbandonMigration: () => unawaited(_abandonMigration()),
+                  ),
+                ] else if (_outgoingMigrationRecord != null) ...[
+                  const SizedBox(height: 12),
+                  OutgoingRoomMigrationBanner(
+                    record: _outgoingMigrationRecord!,
+                    busy: _acting || _sending,
+                    onOpenReplacement: () =>
+                        unawaited(_openOutgoingReplacementRoom()),
+                  ),
+                ],
                 if (!room.disbanded &&
                     _caps?.supports('groups.peer.register') == true &&
                     room.members.any((m) => m.isPeer)) ...[

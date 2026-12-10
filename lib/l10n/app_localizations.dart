@@ -32371,6 +32371,237 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pairwise roster sync is disabled because gateways replace the entire remote roster on sync, which would drop other peers.'**
   String get ng_h1xm_relay_sync_unavailable;
+
+  /// No description provided for @ng_h1mg_room_migration_title_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Migration in progress'**
+  String get ng_h1mg_room_migration_title_pending;
+
+  /// No description provided for @ng_h1mg_room_migration_title_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to finish migration'**
+  String get ng_h1mg_room_migration_title_ready;
+
+  /// No description provided for @ng_h1mg_room_migration_title_uncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming migration completion'**
+  String get ng_h1mg_room_migration_title_uncertain;
+
+  /// No description provided for @ng_h1mg_room_migration_title_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Migration needs attention'**
+  String get ng_h1mg_room_migration_title_blocked;
+
+  /// No description provided for @ng_h1mg_room_migration_original_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Original room: {room} ({status})'**
+  String ng_h1mg_room_migration_original_line(String room, String status);
+
+  /// No description provided for @ng_h1mg_room_migration_status_active.
+  ///
+  /// In en, this message translates to:
+  /// **'active · rev {revision}'**
+  String ng_h1mg_room_migration_status_active(String revision);
+
+  /// No description provided for @ng_h1mg_room_migration_status_disbanded.
+  ///
+  /// In en, this message translates to:
+  /// **'disbanded'**
+  String get ng_h1mg_room_migration_status_disbanded;
+
+  /// No description provided for @ng_h1mg_room_migration_status_drifted.
+  ///
+  /// In en, this message translates to:
+  /// **'changed on server'**
+  String get ng_h1mg_room_migration_status_drifted;
+
+  /// No description provided for @ng_h1mg_room_migration_status_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'status unverified'**
+  String get ng_h1mg_room_migration_status_unknown;
+
+  /// No description provided for @ng_h1mg_room_migration_waiting_peers.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejoin all retained peer bots ({peers}) before finishing migration. Rejoining alone does not end the original room.'**
+  String ng_h1mg_room_migration_waiting_peers(String peers);
+
+  /// No description provided for @ng_h1mg_room_migration_missing_members.
+  ///
+  /// In en, this message translates to:
+  /// **'This replacement room no longer includes all retained peer bots ({peers}). The original room was kept.'**
+  String ng_h1mg_room_migration_missing_members(String peers);
+
+  /// No description provided for @ng_h1mg_room_migration_ready_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'All retained peer bots are connected. Review and finish migration when you are ready to end the original room.'**
+  String get ng_h1mg_room_migration_ready_hint;
+
+  /// No description provided for @ng_h1mg_room_migration_finish_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish migration'**
+  String get ng_h1mg_room_migration_finish_action;
+
+  /// No description provided for @ng_h1mg_room_migration_retry_finish_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry finish migration'**
+  String get ng_h1mg_room_migration_retry_finish_action;
+
+  /// No description provided for @ng_h1mg_room_migration_recheck_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Check original room'**
+  String get ng_h1mg_room_migration_recheck_action;
+
+  /// No description provided for @ng_h1mg_room_migration_open_original_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Open original room'**
+  String get ng_h1mg_room_migration_open_original_action;
+
+  /// No description provided for @ng_h1mg_room_migration_abandon_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss migration'**
+  String get ng_h1mg_room_migration_abandon_action;
+
+  /// No description provided for @ng_h1mg_room_migration_finish_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish migration and end original room?'**
+  String get ng_h1mg_room_migration_finish_confirm_title;
+
+  /// No description provided for @ng_h1mg_room_migration_finish_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacement room {replacement} has all retained peers connected. Ending original room {original} will stop its work, revoke peer access, and permanently disband it.'**
+  String ng_h1mg_room_migration_finish_confirm_body(
+    String replacement,
+    String original,
+  );
+
+  /// No description provided for @ng_h1mg_room_migration_finish_confirm_button.
+  ///
+  /// In en, this message translates to:
+  /// **'End original room'**
+  String get ng_h1mg_room_migration_finish_confirm_button;
+
+  /// No description provided for @ng_h1mg_room_migration_abandon_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss migration tracking?'**
+  String get ng_h1mg_room_migration_abandon_confirm_title;
+
+  /// No description provided for @ng_h1mg_room_migration_abandon_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Original room {original} will not be ended and remains untouched on the server. Clear this migration prompt from this device?'**
+  String ng_h1mg_room_migration_abandon_confirm_body(String original);
+
+  /// No description provided for @ng_h1mg_room_migration_abandon_confirm_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get ng_h1mg_room_migration_abandon_confirm_button;
+
+  /// No description provided for @ng_h1mg_room_migration_completed_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Migration finished — original room {original} was ended.'**
+  String ng_h1mg_room_migration_completed_banner(String original);
+
+  /// No description provided for @ng_h1mg_room_migration_source_drifted.
+  ///
+  /// In en, this message translates to:
+  /// **'Original room {original} changed since migration started ({detail}). Migration was aborted safely so the changed room is not ended. Open the original room to review it or dismiss this notice.'**
+  String ng_h1mg_room_migration_source_drifted(String original, String detail);
+
+  /// No description provided for @ng_h1mg_room_migration_source_already_disbanded.
+  ///
+  /// In en, this message translates to:
+  /// **'Original room {original} is already disbanded. No further action is needed on it.'**
+  String ng_h1mg_room_migration_source_already_disbanded(String original);
+
+  /// No description provided for @ng_h1mg_room_migration_uncertain_disband.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not confirm whether {original} finished ending. Retry to check the original room status safely before acting again.'**
+  String ng_h1mg_room_migration_uncertain_disband(String original);
+
+  /// No description provided for @ng_h1mg_room_migration_drift_authority.
+  ///
+  /// In en, this message translates to:
+  /// **'authority gateway changed'**
+  String get ng_h1mg_room_migration_drift_authority;
+
+  /// No description provided for @ng_h1mg_room_migration_drift_epoch.
+  ///
+  /// In en, this message translates to:
+  /// **'authority epoch changed'**
+  String get ng_h1mg_room_migration_drift_epoch;
+
+  /// No description provided for @ng_h1mg_room_migration_drift_revision.
+  ///
+  /// In en, this message translates to:
+  /// **'revision changed'**
+  String get ng_h1mg_room_migration_drift_revision;
+
+  /// No description provided for @ng_h1mg_room_migration_drift_members.
+  ///
+  /// In en, this message translates to:
+  /// **'membership changed'**
+  String get ng_h1mg_room_migration_drift_members;
+
+  /// No description provided for @ng_h1mg_room_migration_disband_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not end original room {original}: {reason}. The original room is still kept; retry when ready.'**
+  String ng_h1mg_room_migration_disband_refused(String original, String reason);
+
+  /// No description provided for @ng_h1mg_room_migration_owner_switched.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection or account changed. Reopen the room under the owning account to manage migration.'**
+  String get ng_h1mg_room_migration_owner_switched;
+
+  /// No description provided for @ng_h1mg_room_migration_replacement_disbanded.
+  ///
+  /// In en, this message translates to:
+  /// **'This replacement room was disbanded, so the migration cannot be finished from here.'**
+  String get ng_h1mg_room_migration_replacement_disbanded;
+
+  /// No description provided for @ng_h1mg_room_migration_original_probe_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify original room {original}: {reason}. Retry to check status.'**
+  String ng_h1mg_room_migration_original_probe_failed(
+    String original,
+    String reason,
+  );
+
+  /// No description provided for @ng_h1mg_room_migration_outgoing_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'A replacement room ({replacement}) was started for this room (removing {removed}).'**
+  String ng_h1mg_room_migration_outgoing_banner(
+    String replacement,
+    String removed,
+  );
+
+  /// No description provided for @ng_h1mg_room_migration_open_replacement_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Open replacement'**
+  String get ng_h1mg_room_migration_open_replacement_action;
 }
 
 class _AppLocalizationsDelegate
