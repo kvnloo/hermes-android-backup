@@ -162,8 +162,34 @@ final class ProfileBackup {
   final String archive;
 }
 
+/// Profile admin handles constructed by this library that may offer live push
+/// events via their bound [WorkspaceTarget]. Kept outside the class (like
+/// [DesktopGatewayVoice]) so a stand-in fake implementing [RemoteProfileAdmin]
+/// reports live events as absent (`null`) without throwing.
+final Expando<bool> _servesAdminEvents = Expando('RemoteProfileAdmin events');
+
+/// Optional live gateway-event seam on [RemoteProfileAdmin].
+extension RemoteProfileAdminLiveEvents on RemoteProfileAdmin {
+  /// Observes gateway-pushed change events (such as `platforms.changed` and
+  /// `pairing.changed`) on the already-connected profile socket while this
+  /// admin handle remains current, or `null` when this handle does not offer
+  /// live events (a stand-in fake or a closed transport). Never dials a new
+  /// socket.
+  GatewayFilteredEventWatch? get liveEventWatcher {
+    if (_servesAdminEvents[this] != true) return null;
+    final targetWatch = _target.liveEventWatcher;
+    if (targetWatch == null) return null;
+    return (types, onEvent) => targetWatch(types, (event) {
+      if (!roster.target.isCurrent || !_target.isCurrent) return;
+      onEvent(event);
+    });
+  }
+}
+
 class RemoteProfileAdmin {
-  RemoteProfileAdmin._(this.roster, this._target, this.name);
+  RemoteProfileAdmin._(this.roster, this._target, this.name) {
+    _servesAdminEvents[this] = true;
+  }
   final ProfileRoster roster;
   final WorkspaceTarget _target;
   final String name;

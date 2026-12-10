@@ -98,6 +98,7 @@ import '../../core/services/composer_draft_store.dart';
 import '../../core/services/shortcuts_store.dart';
 import '../../core/widgets/client_held_queue_bar.dart';
 import '../../core/widgets/prepared_image_recovery.dart';
+import '../../core/services/live_change_refresher.dart';
 import '../../core/services/prepared_image_store.dart';
 import '../../core/services/voice_composer_adapter.dart';
 import '../data/chat_controller.dart';
@@ -3337,6 +3338,7 @@ class _NgChatViewState extends State<NgChatView>
                 !_preparing &&
                 !_listening,
           ),
+        if (chat.resumeHydrating) _resumeHydratingBar(c),
         if (chat.error != null) _errorBar(c),
         if (chat.serverQueueHeld) _serverHeldQueueBar(c),
         if (chat.queued.isNotEmpty) _queue(c),
@@ -3607,6 +3609,33 @@ class _NgChatViewState extends State<NgChatView>
       target: target,
     );
   }
+
+  Widget _resumeHydratingBar(NgColors c) => Container(
+    key: const ValueKey('ng-resume-hydrating'),
+    margin: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    decoration: BoxDecoration(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(NgRadii.md),
+      border: Border.all(color: c.stroke),
+    ),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 14,
+          height: 14,
+          child: CircularProgressIndicator(strokeWidth: 2, color: c.accent),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            ngL.ng_h1ev_restoring_history,
+            style: NgType.caption.copyWith(color: c.text2),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _errorBar(NgColors c) {
     final message = chat.error ?? '';
@@ -5811,16 +5840,19 @@ class _InputPanel extends StatefulWidget {
   State<_InputPanel> createState() => _InputPanelState();
 }
 
-class _InputPanelState extends State<_InputPanel> {
+class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
   final _text = TextEditingController();
   final _user = TextEditingController();
   late List<Set<String>> _picked;
   late List<TextEditingController> _answers;
+  bool _appActive = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _reset();
+    _scheduleApprovalReceipt();
   }
 
   @override
@@ -5833,7 +5865,34 @@ class _InputPanelState extends State<_InputPanel> {
       _text.clear();
       _user.clear();
       _reset();
+      _scheduleApprovalReceipt();
     }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    if (_appActive) _scheduleApprovalReceipt();
+  }
+
+  void _scheduleApprovalReceipt() {
+    final target = widget.request;
+    if (target.kind != NgRequestKind.approval ||
+        target.request.method != 'approval') {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !identical(widget.request, target) ||
+          !isWidgetRouteVisible(
+            context,
+            mounted: mounted,
+            appActive: _appActive,
+          )) {
+        return;
+      }
+      unawaited(widget.chat.acknowledgeApprovalVisible(target));
+    });
   }
 
   void _reset() {
@@ -5845,6 +5904,7 @@ class _InputPanelState extends State<_InputPanel> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _text.dispose();
     _user.dispose();
     for (final a in _answers) {

@@ -18980,6 +18980,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => 'Adicionar ao chat';
+
+  @override
+  String get ng_h1ev_restoring_history =>
+      'A restaurar o histórico da conversa…';
+
+  @override
+  String get ng_h1ev_restore_history_failed =>
+      'Não foi possível restaurar o histórico da conversa.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -37931,4 +37939,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_h1cr_add_to_chat => 'Adicionar ao chat';
+
+  @override
+  String get ng_h1ev_restoring_history =>
+      'Restaurando o histórico da conversa…';
+
+  @override
+  String get ng_h1ev_restore_history_failed =>
+      'Não foi possível restaurar o histórico da conversa.';
 }

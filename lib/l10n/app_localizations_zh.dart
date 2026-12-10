@@ -17801,6 +17801,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => '添加到对话';
+
+  @override
+  String get ng_h1ev_restoring_history => '正在恢复聊天记录…';
+
+  @override
+  String get ng_h1ev_restore_history_failed => '无法恢复聊天记录。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35600,6 +35606,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1cr_add_to_chat => '添加到对话';
+
+  @override
+  String get ng_h1ev_restoring_history => '正在恢复聊天记录…';
+
+  @override
+  String get ng_h1ev_restore_history_failed => '无法恢复聊天记录。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53408,4 +53420,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1cr_add_to_chat => '新增至對話';
+
+  @override
+  String get ng_h1ev_restoring_history => '正在還原聊天記錄…';
+
+  @override
+  String get ng_h1ev_restore_history_failed => '無法還原聊天記錄。';
 }

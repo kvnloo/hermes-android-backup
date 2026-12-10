@@ -18167,4 +18167,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => 'チャットに追加';
+
+  @override
+  String get ng_h1ev_restoring_history => 'チャット履歴を復元しています…';
+
+  @override
+  String get ng_h1ev_restore_history_failed => 'チャット履歴を復元できませんでした。';
 }

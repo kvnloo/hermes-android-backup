@@ -18168,4 +18168,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => '채팅에 추가';
+
+  @override
+  String get ng_h1ev_restoring_history => '채팅 기록을 복원하는 중…';
+
+  @override
+  String get ng_h1ev_restore_history_failed => '채팅 기록을 복원하지 못했습니다.';
 }

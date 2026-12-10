@@ -18922,4 +18922,11 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => 'Додати до чату';
+
+  @override
+  String get ng_h1ev_restoring_history => 'Відновлення історії чату…';
+
+  @override
+  String get ng_h1ev_restore_history_failed =>
+      'Не вдалося відновити історію чату.';
 }

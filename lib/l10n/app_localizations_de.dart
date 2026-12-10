@@ -18961,4 +18961,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => 'Zum Chat hinzufügen';
+
+  @override
+  String get ng_h1ev_restoring_history => 'Chatverlauf wird wiederhergestellt…';
+
+  @override
+  String get ng_h1ev_restore_history_failed =>
+      'Chatverlauf konnte nicht wiederhergestellt werden.';
 }

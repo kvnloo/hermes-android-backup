@@ -19039,4 +19039,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ng_h1cr_add_to_chat => 'Ajouter à la discussion';
+
+  @override
+  String get ng_h1ev_restoring_history =>
+      'Restauration de l’historique de la discussion…';
+
+  @override
+  String get ng_h1ev_restore_history_failed =>
+      'Impossible de restaurer l’historique de la discussion.';
 }

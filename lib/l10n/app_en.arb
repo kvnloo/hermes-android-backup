@@ -14414,5 +14414,7 @@
   "ng_h1cr_mention_session_meta": "Link a past chat",
   "ng_h1cr_no_matching_sessions": "No matching chats",
   "ng_h1cr_untitled_chat": "Untitled chat",
-  "ng_h1cr_add_to_chat": "Add to chat"
+  "ng_h1cr_add_to_chat": "Add to chat",
+  "ng_h1ev_restoring_history": "Restoring chat history…",
+  "ng_h1ev_restore_history_failed": "Couldn't restore chat history."
 }

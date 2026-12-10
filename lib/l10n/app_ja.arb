@@ -8255,5 +8255,7 @@
   "ng_h1cr_mention_session_meta": "過去のチャットをリンク",
   "ng_h1cr_no_matching_sessions": "一致するチャットはありません",
   "ng_h1cr_untitled_chat": "無題のチャット",
-  "ng_h1cr_add_to_chat": "チャットに追加"
+  "ng_h1cr_add_to_chat": "チャットに追加",
+  "ng_h1ev_restoring_history": "チャット履歴を復元しています…",
+  "ng_h1ev_restore_history_failed": "チャット履歴を復元できませんでした。"
 }

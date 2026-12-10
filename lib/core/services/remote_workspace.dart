@@ -313,6 +313,36 @@ final class WorkspacePane {
   }
 }
 
+/// Filtered live event subscription function offered by a workspace target
+/// or profile admin handle when backed by an open [WsClient].
+typedef GatewayFilteredEventWatch =
+    void Function() Function(
+      Set<String> types,
+      void Function(StreamEvent event) onEvent,
+    );
+
+/// Targets constructed by this library whose socket may offer live push events.
+/// Kept outside the class (like [DesktopGatewayVoice]) so a stand-in or closed
+/// transport reports events as absent (`null`) without throwing.
+final Expando<bool> _servesWorkspaceEvents = Expando('WorkspaceTarget events');
+
+/// Optional live gateway-event seam on [WorkspaceTarget].
+extension WorkspaceTargetLiveEvents on WorkspaceTarget {
+  /// Observes gateway-pushed events whose `type` is in `types` on this
+  /// target's existing socket while [WorkspaceTarget.isCurrent] holds, or
+  /// `null` when the transport does not offer live events (closed socket or
+  /// test stand-in). Never dials a new socket.
+  GatewayFilteredEventWatch? get liveEventWatcher {
+    if (_servesWorkspaceEvents[this] != true) return null;
+    final socketWatch = _socket.liveEventWatcher;
+    if (socketWatch == null) return null;
+    return (types, onEvent) => socketWatch((event) {
+      if (!types.contains(event.type) || !isCurrent) return;
+      onEvent(event);
+    });
+  }
+}
+
 /// No current-selection lookup, URL, arbitrary method, auth header or command
 /// is accepted by the feature surface. Separate panes can hold separate targets.
 final class WorkspaceTarget {
@@ -325,7 +355,9 @@ final class WorkspaceTarget {
     this._binding,
     this._readRow,
     this.sessionAuthority,
-  );
+  ) {
+    _servesWorkspaceEvents[this] = true;
+  }
   final RemoteWorkspaceOwner _owner;
   final WorkspaceRoute route;
   final WsClient _socket;

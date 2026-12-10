@@ -24,6 +24,8 @@ import '../../core/render/setup_beat.dart';
 import '../../core/services/attachment_draft_service.dart';
 import '../../core/services/chat_kanban_dock.dart';
 import '../../core/services/completion_cue_player.dart';
+import '../../core/services/gateway_handshake.dart';
+import '../../core/services/live_change_refresher.dart';
 import '../../core/services/remote_workspace.dart';
 import '../../core/services/system_sleep_gate.dart';
 import '../../core/services/composer_draft_store.dart';
@@ -846,7 +848,8 @@ class NgUsage {
   }
 }
 
-class NgChatController extends ChangeNotifier implements NgTrackedChat {
+class NgChatController extends ChangeNotifier
+    implements NgTrackedChat, NgReplayCursorProvider {
   NgChatController(
     this.gateway, {
     String? sessionId,
@@ -2423,9 +2426,47 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
 
   bool _isMine(StreamEvent event) {
     final id = event.sessionId;
-    if (id == null) return false;
-    return id == runtimeId || id == storedId;
+    if (id != null) {
+      if (id == runtimeId || id == storedId) return true;
+    }
+    if (event.type == 'approval.cancelled') {
+      final cancelled = ApprovalCancelledEvent.fromEvent(event);
+      if (cancelled == null) return false;
+      if (runtimeId != null &&
+          cancelled.sessionId.isNotEmpty &&
+          cancelled.sessionId == runtimeId) {
+        return true;
+      }
+      if (storedId != null &&
+          ((cancelled.storedSessionId.isNotEmpty &&
+                  cancelled.storedSessionId == storedId) ||
+              (cancelled.sessionId.isNotEmpty &&
+                  cancelled.sessionId == storedId))) {
+        return true;
+      }
+      return false;
+    }
+    if (event.type == 'session.reclaimed') {
+      final reclaimed = SessionReclaimedEvent.fromEvent(event);
+      if (reclaimed == null) return false;
+      // Only unbind when our live runtime is the exact runtime reclaimed,
+      // never a newly resumed successor for the same stored chat.
+      return runtimeId != null &&
+          reclaimed.sessionId.isNotEmpty &&
+          reclaimed.sessionId == runtimeId;
+    }
+    return false;
   }
+
+  /// True while the gateway is hydrating deferred resume history
+  /// (`session.resume_progress` with `status: "loading"`).
+  bool resumeHydrating = false;
+
+  /// Current `session.resume_progress` phase when [resumeHydrating] is true.
+  String? resumeHydrationPhase;
+
+  bool _hydratingResumeRows = false;
+  bool _rebindingReclaimed = false;
 
   // ── Catch-up (Kyllene's ChatSession.catchUp) ──────────────────────────
 
@@ -2477,6 +2518,31 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   static String? _frameEpoch(StreamEvent event) {
     final epoch = event.envelope['replay_epoch'];
     return epoch is String && epoch.isNotEmpty ? epoch : null;
+  }
+
+  @override
+  HelloReplayCursor? get helloReplayCursor {
+    final rt = runtimeId;
+    if (_disposed || rt == null || rt.isEmpty) return null;
+    final cursor = _cursor;
+    if (cursor != null) {
+      return HelloReplayCursor(
+        sessionId: rt,
+        lastSeen: cursor.sequence,
+        epoch: cursor.epoch,
+        profile: gateway.profile,
+      );
+    }
+    final lastSeq = _lastSeq;
+    if (lastSeq != null) {
+      return HelloReplayCursor(
+        sessionId: rt,
+        lastSeen: lastSeq,
+        epoch: _seqEpoch,
+        profile: gateway.profile,
+      );
+    }
+    return null;
   }
 
   /// Takes a canonical snapshot's watermark as the cursor: frames it covers
@@ -2655,26 +2721,54 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
     if (rt != null && gateway.sessionAuthority) {
       final cursor = _cursor;
       if (cursor != null) {
-        try {
-          final known = gateway.openRequestIdsFor([rt, storedId]);
-          final reply = await gateway.call('session.events.since', {
-            'session_id': rt,
-            'replay_epoch': cursor.epoch,
-            'last_sequence': cursor.sequence,
-          });
-          missed = ngParseCanonicalReplay(
-            reply,
-            rt,
-            cursor.epoch,
-            cursor.sequence,
-          );
-          gateway.reconcileOpenRequests(
-            reply['open_requests'],
-            known: known,
-            listsPrompts: false,
-          );
-        } catch (_) {
-          missed = null; // replay unavailable, or the link went again
+        // Folded `client.hello` windows belong to the reconnect that produced
+        // them; a later foreground resume on the same socket discards any
+        // leftover window and reads live `session.events.since` instead.
+        final folded = gateway.takeFoldedReplay(rt);
+        if (!foreground && folded != null) {
+          final epochMismatch =
+              folded.replayEpoch.isNotEmpty &&
+              folded.replayEpoch != cursor.epoch;
+          if (folded.error == 'not_found' ||
+              folded.snapshotRequired ||
+              epochMismatch) {
+            // Mirror Desktop's json-rpc-gateway.ts:964,1065,1198: drop a gone
+            // or epoch-mismatched cursor so future reconnects stop presenting
+            // it, and never apply a replay window across an epoch boundary.
+            _dropCursor(true);
+            missed = null;
+          } else if (folded.error != null || folded.truncated) {
+            missed = null;
+          } else {
+            missed = ngParseCanonicalReplay(
+              folded.raw,
+              rt,
+              cursor.epoch,
+              cursor.sequence,
+            );
+          }
+        } else {
+          try {
+            final known = gateway.openRequestIdsFor([rt, storedId]);
+            final reply = await gateway.call('session.events.since', {
+              'session_id': rt,
+              'replay_epoch': cursor.epoch,
+              'last_sequence': cursor.sequence,
+            });
+            missed = ngParseCanonicalReplay(
+              reply,
+              rt,
+              cursor.epoch,
+              cursor.sequence,
+            );
+            gateway.reconcileOpenRequests(
+              reply['open_requests'],
+              known: known,
+              listsPrompts: false,
+            );
+          } catch (_) {
+            missed = null; // replay unavailable, or the link went again
+          }
         }
       }
     } else if (rt != null) {
@@ -3086,6 +3180,79 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
           gateway.forgetRequest(id);
           if (request?.request.id == id) request = null;
         }
+      case 'approval.cancelled':
+        final cancelled = ApprovalCancelledEvent.fromEvent(event);
+        final current = request;
+        if (cancelled != null &&
+            current != null &&
+            current.kind == NgRequestKind.approval &&
+            current.request.method == 'approval') {
+          final reqId = current.request.id;
+          final queueId = current.request.params['request_id']
+              ?.toString()
+              .trim();
+          final matches =
+              cancelled.requestIds.isEmpty ||
+              cancelled.requestIds.contains(reqId) ||
+              (queueId != null && cancelled.requestIds.contains(queueId));
+          if (matches) {
+            gateway.forgetRequest(reqId);
+            request = null;
+            gateway.noteChatActivityChanged();
+          }
+        }
+      case 'session.reclaimed':
+        final reclaimed = SessionReclaimedEvent.fromEvent(event);
+        if (reclaimed != null &&
+            runtimeId != null &&
+            reclaimed.sessionId == runtimeId) {
+          // Mirror Desktop's lifecycle.ts:197-239: drop the dead runtime and
+          // any prompt bound to it while keeping the visible transcript intact,
+          // then quietly re-bind from the stored session if connected.
+          runtimeId = null;
+          _executionGeneration = null;
+          _dropCursor(gateway.sessionAuthority);
+          _seqEpoch = null;
+          running = false;
+          resumeHydrating = false;
+          resumeHydrationPhase = null;
+          if (request != null) {
+            gateway.forgetRequest(request!.request.id);
+            request = null;
+          }
+          gateway.noteChatActivityChanged();
+          if (storedId != null && !_attaching && gateway.state.isConnected) {
+            unawaited(_rebindAfterReclaim());
+          }
+        }
+      case 'session.resume_progress':
+        final progress = SessionResumeProgressEvent.fromEvent(event);
+        if (progress == null) return;
+        switch (progress.status) {
+          case ResumePhaseStatus.loading:
+            resumeHydrating = true;
+            resumeHydrationPhase = progress.phase;
+          case ResumePhaseStatus.complete:
+            resumeHydrating = false;
+            resumeHydrationPhase = null;
+            final expected = progress.messageCount;
+            if (storedId != null &&
+                progress.phase == 'history' &&
+                expected != null &&
+                expected > _rowIds.length) {
+              unawaited(_hydrateAfterResumeComplete());
+            }
+          case ResumePhaseStatus.failed:
+            resumeHydrating = false;
+            resumeHydrationPhase = null;
+            error = progress.message ?? ngL.ng_h1ev_restore_history_failed;
+            // The gateway discards the failed live session entry
+            // (`session_registry.py:641`); drop the dead runtime binding.
+            runtimeId = null;
+            _executionGeneration = null;
+            _dropCursor(gateway.sessionAuthority);
+            running = false;
+        }
       case 'btw.complete' || 'background.complete':
         // Desktop's dispatcher: the answer to /btw or /background arrives
         // only as this event on the session that asked, so it is the one
@@ -3157,6 +3324,9 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
           'error' ||
           'turn.error' ||
           'request.cancel' ||
+          'approval.cancelled' ||
+          'session.reclaimed' ||
+          'session.resume_progress' ||
           'connection.request' ||
           'connection.update' ||
           'preview.open' ||
@@ -3171,6 +3341,43 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
         _changedNow();
       default:
         _changed();
+    }
+  }
+
+  /// Re-attaches a chat whose live runtime was reclaimed (`session.reclaimed`)
+  /// without discarding its rendered transcript or navigating away.
+  Future<void> _rebindAfterReclaim() async {
+    if (_disposed || _rebindingReclaimed || storedId == null) return;
+    _rebindingReclaimed = true;
+    try {
+      await _attach();
+    } catch (_) {
+      // Next interaction or reconnect will attach on demand.
+    } finally {
+      _rebindingReclaimed = false;
+    }
+  }
+
+  /// Fetches the hydrated transcript once `session.resume_progress` reports
+  /// `phase: "history", status: "complete"` with more rows than currently held.
+  Future<void> _hydrateAfterResumeComplete() async {
+    final id = storedId;
+    if (_disposed || _hydratingResumeRows || id == null) return;
+    _hydratingResumeRows = true;
+    try {
+      final limit = max(ngHistoryPage, _rowIds.length).clamp(1, 500);
+      final rows = await _fetchRows(id, limit: limit);
+      if (_disposed || storedId != id || rows.isEmpty) return;
+      final keepQueued = List.of(queued);
+      _setRows(rows, limit);
+      queued
+        ..clear()
+        ..addAll(keepQueued);
+      _changedNow();
+    } catch (_) {
+      // Keep the current transcript intact if the refresh fails.
+    } finally {
+      _hydratingResumeRows = false;
     }
   }
 
@@ -4988,12 +5195,65 @@ class NgChatController extends ChangeNotifier implements NgTrackedChat {
   bool _answer(Map<String, dynamic> result) {
     final current = request;
     if (current == null) return false;
-    final ok = current.request.raw.respond(result);
+    var ok = current.request.raw.respond(result);
+    if (!ok &&
+        gateway.socket?.isConnected == true &&
+        !gateway.isRequestAnswerUnsupported) {
+      // Fallback for an open request whose original frame/socket was missed:
+      // proxy the response via `request.answer` (`prompt_voice.py:301`).
+      unawaited(
+        gateway.answerOpenRequest(id: current.request.id, result: result),
+      );
+      ok = true;
+    }
     gateway.forgetRequest(current.request.id);
     request = null;
     gateway.noteChatActivityChanged();
     _changed();
     return ok;
+  }
+
+  final Set<String> _acknowledgedApprovals = <String>{};
+  static const int _maxAcknowledgedApprovals = 128;
+
+  /// Sends `approval.received` (`prompt_voice.py:328`) once [visible] is
+  /// actually rendered on screen in the foreground, deduplicated per socket
+  /// epoch and approval request id. Local phone-use approvals and older
+  /// gateways (`-32601`) are skipped cleanly with no error noise.
+  Future<bool> acknowledgeApprovalVisible(NgInputRequest visible) async {
+    if (_disposed ||
+        !identical(request, visible) ||
+        visible.kind != NgRequestKind.approval ||
+        visible.request.method != 'approval' ||
+        PhoneToolRequestBroker.handles(visible.request) ||
+        gateway.isApprovalReceivedUnsupported) {
+      return false;
+    }
+    final sid = (visible.request.sessionId?.trim().isNotEmpty == true)
+        ? visible.request.sessionId!.trim()
+        : (runtimeId?.trim() ?? '');
+    final queueId = visible.request.params['request_id']?.toString().trim();
+    final reqId = (queueId != null && queueId.isNotEmpty)
+        ? queueId
+        : visible.request.id.trim();
+    if (sid.isEmpty || reqId.isEmpty) return false;
+    final epoch = gateway.socket?.socketEpoch ?? 0;
+    final key = '$epoch|$reqId';
+    if (!_acknowledgedApprovals.add(key)) return false;
+    while (_acknowledgedApprovals.length > _maxAcknowledgedApprovals) {
+      _acknowledgedApprovals.remove(_acknowledgedApprovals.first);
+    }
+    final ack = await gateway.acknowledgeApprovalReceived(
+      sessionId: sid,
+      requestId: reqId,
+    );
+    if (!ack &&
+        !_disposed &&
+        !gateway.isApprovalReceivedUnsupported &&
+        gateway.socket?.isConnected != true) {
+      _acknowledgedApprovals.remove(key);
+    }
+    return ack;
   }
 
   bool answerApproval(String choice, {NgInputRequest? expected}) {
@@ -5548,7 +5808,13 @@ List<StreamEvent>? ngParseCanonicalReplay(
   if (reply['snapshot_required'] != false || reply['truncated'] != false) {
     return null;
   }
-  final replyEpoch = reply['replay_epoch'] ?? reply['epoch'];
+  final rawReplayEpoch = reply['replay_epoch'];
+  final rawLegacyEpoch = reply['epoch'];
+  final replyEpoch = rawReplayEpoch is String && rawReplayEpoch.isNotEmpty
+      ? rawReplayEpoch
+      : rawLegacyEpoch is String && rawLegacyEpoch.isNotEmpty
+      ? rawLegacyEpoch
+      : null;
   if (replyEpoch != epoch) return null;
   final latest = reply['last_sequence'] ?? reply['latest_seq'];
   final events = reply['events'];

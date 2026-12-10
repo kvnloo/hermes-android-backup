@@ -8255,5 +8255,7 @@
   "ng_h1cr_mention_session_meta": "关联历史对话",
   "ng_h1cr_no_matching_sessions": "没有匹配的对话",
   "ng_h1cr_untitled_chat": "未命名对话",
-  "ng_h1cr_add_to_chat": "添加到对话"
+  "ng_h1cr_add_to_chat": "添加到对话",
+  "ng_h1ev_restoring_history": "正在恢复聊天记录…",
+  "ng_h1ev_restore_history_failed": "无法恢复聊天记录。"
 }

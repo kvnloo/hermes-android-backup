@@ -8255,5 +8255,7 @@
   "ng_h1cr_mention_session_meta": "Lier une discussion précédente",
   "ng_h1cr_no_matching_sessions": "Aucune discussion correspondante",
   "ng_h1cr_untitled_chat": "Discussion sans titre",
-  "ng_h1cr_add_to_chat": "Ajouter à la discussion"
+  "ng_h1cr_add_to_chat": "Ajouter à la discussion",
+  "ng_h1ev_restoring_history": "Restauration de l’historique de la discussion…",
+  "ng_h1ev_restore_history_failed": "Impossible de restaurer l’historique de la discussion."
 }

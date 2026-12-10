@@ -8255,5 +8255,7 @@
   "ng_h1cr_mention_session_meta": "Früheren Chat verknüpfen",
   "ng_h1cr_no_matching_sessions": "Keine passenden Chats",
   "ng_h1cr_untitled_chat": "Unbenannter Chat",
-  "ng_h1cr_add_to_chat": "Zum Chat hinzufügen"
+  "ng_h1cr_add_to_chat": "Zum Chat hinzufügen",
+  "ng_h1ev_restoring_history": "Chatverlauf wird wiederhergestellt…",
+  "ng_h1ev_restore_history_failed": "Chatverlauf konnte nicht wiederhergestellt werden."
 }

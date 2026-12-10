@@ -8255,5 +8255,7 @@
   "ng_h1cr_mention_session_meta": "Vincular un chat anterior",
   "ng_h1cr_no_matching_sessions": "No hay chats que coincidan",
   "ng_h1cr_untitled_chat": "Chat sin título",
-  "ng_h1cr_add_to_chat": "Añadir al chat"
+  "ng_h1cr_add_to_chat": "Añadir al chat",
+  "ng_h1ev_restoring_history": "Restaurando el historial del chat…",
+  "ng_h1ev_restore_history_failed": "No se pudo restaurar el historial del chat."
 }

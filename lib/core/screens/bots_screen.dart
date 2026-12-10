@@ -21,6 +21,7 @@ import '../services/connection_manager.dart';
 import '../services/connection_mutation_barrier.dart';
 import '../services/bot_desktop_session.dart';
 import '../services/bot_sections.dart';
+import '../services/live_change_refresher.dart';
 import '../services/remote_workspace.dart';
 import '../theme/hermes_theme.dart';
 import '../widgets/bot_desktop_viewer.dart';
@@ -160,6 +161,48 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
     _account = ConnectionMutationBarrier.capture(widget.route.connectionId);
     ConnectionMutationBarrier.addListener(_onAccountChanged);
     WidgetsBinding.instance.addObserver(this);
+    _roomsRefresher = LiveChangeRefresher(
+      refresh: () async {
+        final target = _target;
+        if (target == null || !_owns(target)) return;
+        await _loadRooms(target, quiet: true);
+      },
+      isVisible: () =>
+          _tab == _BotsTab.rooms &&
+          isWidgetRouteVisible(
+            context,
+            mounted: mounted,
+            appActive: !_activityPaused,
+          ),
+    );
+    _routinesRefresher = LiveChangeRefresher(
+      refresh: () async {
+        final target = _target;
+        if (target == null || !_owns(target)) return;
+        await _loadRoutines(target, quiet: true);
+      },
+      isVisible: () =>
+          _tab == _BotsTab.routines &&
+          isWidgetRouteVisible(
+            context,
+            mounted: mounted,
+            appActive: !_activityPaused,
+          ),
+    );
+    _screenRefresher = LiveChangeRefresher(
+      refresh: () async {
+        final target = _target;
+        if (target == null || !_owns(target)) return;
+        await _loadScreen(target);
+      },
+      isVisible: () =>
+          _tab == _BotsTab.screen &&
+          isWidgetRouteVisible(
+            context,
+            mounted: mounted,
+            appActive: !_activityPaused,
+          ),
+    );
     _searchController.addListener(() {
       final next = _searchController.text.trim();
       if (next != _search && mounted) setState(() => _search = next);
@@ -177,6 +220,11 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
   Timer? _activityTimer;
   bool _activityPaused = false;
   int _activityFailures = 0;
+  void Function()? _unwatchLiveEvents;
+  final _groupsBroadcasts = BroadcastIdDeduper();
+  LiveChangeRefresher? _roomsRefresher;
+  LiveChangeRefresher? _routinesRefresher;
+  LiveChangeRefresher? _screenRefresher;
 
   /// Reads Hermes's live sessions (`session.active_list`) for the halos:
   /// every few seconds while this screen is up and the app is in front.
@@ -238,6 +286,11 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
   void dispose() {
     RoomImageStore.revision.removeListener(_onRoomImagesChanged);
     _activityTimer?.cancel();
+    _unwatchLiveEvents?.call();
+    _unwatchLiveEvents = null;
+    _roomsRefresher?.dispose();
+    _routinesRefresher?.dispose();
+    _screenRefresher?.dispose();
     ConnectionMutationBarrier.removeListener(_onAccountChanged);
     _cancelThumbnail();
     _thumbnailImage?.evict();
@@ -265,6 +318,11 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _activityPaused = state != AppLifecycleState.resumed;
+    if (_activityPaused) {
+      _roomsRefresher?.cancelPending();
+      _routinesRefresher?.cancelPending();
+      _screenRefresher?.cancelPending();
+    }
     // In the background the user can neither see nor drive the screen.
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
@@ -337,10 +395,35 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
   Future<WorkspaceTarget> _bound() async {
     final existing = _target;
     if (existing != null && existing.isCurrent) return existing;
+    _unwatchLiveEvents?.call();
+    _unwatchLiveEvents = null;
     _pane?.close();
     final pane = _pane = widget.owner.pane();
     final bound = await pane.bind(widget.route);
+    if (!mounted || !identical(pane, _pane)) return bound;
     _target = bound;
+    _unwatchLiveEvents = bound.liveEventWatcher?.call(
+      const {
+        'groups.changed',
+        'cron.changed',
+        'display.status',
+        'display.lease',
+      },
+      (event) {
+        switch (event.type) {
+          case 'groups.changed':
+            if (_groupsBroadcasts.accept(event.data['broadcast_id'])) {
+              _roomsRefresher?.notify();
+            }
+          case 'cron.changed':
+            _routinesRefresher?.notify();
+          case 'display.status' || 'display.lease':
+            if (matchesDisplayProfile(event.data, profileKey: _screenProfile)) {
+              _screenRefresher?.notify();
+            }
+        }
+      },
+    );
     return bound;
   }
 
@@ -4188,10 +4271,15 @@ class BotRoomScreen extends StatefulWidget {
   State<BotRoomScreen> createState() => _BotRoomScreenState();
 }
 
-class _BotRoomScreenState extends State<BotRoomScreen> {
+class _BotRoomScreenState extends State<BotRoomScreen>
+    with WidgetsBindingObserver {
   WorkspacePane? _pane;
   WorkspaceTarget? _target;
   Object? _account;
+  void Function()? _unwatchGroups;
+  final _groupsBroadcasts = BroadcastIdDeduper();
+  LiveChangeRefresher? _roomRefresher;
+  bool _appActive = true;
 
   RoomSummary _room = RoomSummary(roomId: '', name: '');
   RoomDriverStatus? _driver;
@@ -4212,6 +4300,7 @@ class _BotRoomScreenState extends State<BotRoomScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _room = widget.room;
     _roster = widget.roster;
     _avatars = widget.avatars;
@@ -4220,12 +4309,32 @@ class _BotRoomScreenState extends State<BotRoomScreen> {
     _account = ConnectionMutationBarrier.capture(widget.route.connectionId);
     ConnectionMutationBarrier.addListener(_onAccountChanged);
     RoomImageStore.revision.addListener(_onRoomImagesChanged);
+    _roomRefresher = LiveChangeRefresher(
+      refresh: _load,
+      isVisible: () =>
+          !_sending &&
+          isWidgetRouteVisible(
+            context,
+            mounted: mounted,
+            appActive: _appActive,
+          ),
+    );
     unawaited(_loadDeviceState());
     unawaited(_load());
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    if (!_appActive) _roomRefresher?.cancelPending();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _unwatchGroups?.call();
+    _unwatchGroups = null;
+    _roomRefresher?.dispose();
     RoomImageStore.revision.removeListener(_onRoomImagesChanged);
     ConnectionMutationBarrier.removeListener(_onAccountChanged);
     _messageInput.dispose();
@@ -4285,10 +4394,20 @@ class _BotRoomScreenState extends State<BotRoomScreen> {
   Future<WorkspaceTarget> _bound() async {
     final existing = _target;
     if (existing != null && existing.isCurrent) return existing;
+    _unwatchGroups?.call();
+    _unwatchGroups = null;
     _pane?.close();
     final pane = _pane = widget.owner.pane();
     final bound = await pane.bind(widget.route);
+    if (!mounted || !identical(pane, _pane)) return bound;
     _target = bound;
+    _unwatchGroups = bound.liveEventWatcher?.call(const {'groups.changed'}, (
+      event,
+    ) {
+      if (!_groupsBroadcasts.accept(event.data['broadcast_id'])) return;
+      if (!matchesGroupsChanged(event.data, roomId: _room.roomId)) return;
+      _roomRefresher?.notify();
+    });
     return bound;
   }
 
