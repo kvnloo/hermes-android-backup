@@ -27,12 +27,14 @@ import '../../core/services/server_profile_switcher.dart';
 import '../../core/widgets/server_profile_sheet.dart';
 import '../data/nextgen_gateway.dart';
 import '../data/chat_controller.dart';
+import '../data/routines_inbox.dart';
 import '../data/sidebar_agents.dart';
 import '../nextgen_preferences.dart';
 import '../theme/nextgen_theme.dart';
 import 'capabilities_page.dart';
 import 'brand.dart';
 import 'chat_view.dart';
+import 'inbox_page.dart';
 import 'insights_page.dart';
 import '../../core/screens/bots_screen.dart';
 import 'more_page.dart';
@@ -118,6 +120,7 @@ class _NgMainPageState extends State<_NgMainContent>
 
   NgSessionsModel? _sessions;
   NgSidebarAgentsModel? _sidebarAgents;
+  NgRoutinesInboxModel? _inbox;
   NgChatController? _chat;
 
   /// The launch landing is dismissed permanently for this main-page visit
@@ -204,6 +207,7 @@ class _NgMainPageState extends State<_NgMainContent>
     _sessions?.removeListener(_onSessionsChanged);
     _sessions?.dispose();
     _sidebarAgents?.dispose();
+    _inbox?.dispose();
     super.dispose();
   }
 
@@ -308,6 +312,7 @@ class _NgMainPageState extends State<_NgMainContent>
     if (sessions == null) {
       _sessions = NgSessionsModel(scope)..addListener(_onSessionsChanged);
       _sidebarAgents = NgSidebarAgentsModel(scope);
+      _inbox = NgRoutinesInboxModel(scope.gateway);
       final parked = scope.gateway.takeParkedChats();
       for (final entry in parked.cached.entries) {
         final chat = entry.value;
@@ -1007,6 +1012,16 @@ class _NgMainPageState extends State<_NgMainContent>
           icon: Icons.schedule,
           keywords: const ['cron', 'scheduled', 'jobs'],
         ),
+        if (_inbox?.available == true)
+          PaletteAction(
+            id: 'nav-inbox',
+            label: ngL.ng_h1se_inbox_title,
+            hint: (_inbox?.unreadCount ?? 0) > 0
+                ? ngL.ng_h1se_inbox_unread_count(_inbox!.unreadCount)
+                : null,
+            icon: Icons.inbox_outlined,
+            keywords: const ['inbox', 'routines', 'cron', 'scheduled', 'runs'],
+          ),
         PaletteAction(
           id: 'nav-insights',
           label: ngL.palette_insights_usage,
@@ -1090,6 +1105,8 @@ class _NgMainPageState extends State<_NgMainContent>
             unawaited(_openQuickEntry());
           case 'nav-scheduled':
             _go(NgDestination.scheduled);
+          case 'nav-inbox':
+            _go(NgDestination.inbox);
           case 'nav-insights':
             _go(NgDestination.insights);
           case 'nav-capabilities':
@@ -1155,6 +1172,8 @@ class _NgMainPageState extends State<_NgMainContent>
             path == '/crons' ||
             path == '/cron') {
           _go(NgDestination.scheduled);
+        } else if (path == '/inbox' && _inbox?.available == true) {
+          _go(NgDestination.inbox);
         } else if (path == '/insights' || path == '/activity') {
           _go(NgDestination.insights);
         } else if (path == '/capabilities' ||
@@ -1316,7 +1335,16 @@ class _NgMainPageState extends State<_NgMainContent>
   void _go(NgDestination d, {SettingsCategory? settingsCategory}) {
     _scaffold.currentState?.closeDrawer();
     final Widget page = switch (d) {
-      NgDestination.scheduled => NgScheduledPage(onOpenSession: _open),
+      NgDestination.scheduled => NgScheduledPage(
+        onOpenSession: _open,
+        inboxModel: _inbox,
+        onOpenInbox: _inbox == null ? null : () => _go(NgDestination.inbox),
+      ),
+      NgDestination.inbox => NgInboxPage(
+        model: _inbox!,
+        onOpenSession: _open,
+        onOpenScheduled: () => _go(NgDestination.scheduled),
+      ),
       NgDestination.insights => const NgInsightsPage(),
       NgDestination.capabilities => const NgCapabilitiesPage(),
       NgDestination.archived => NgArchivedPage(onOpenSession: _open),
@@ -1358,6 +1386,7 @@ class _NgMainPageState extends State<_NgMainContent>
       key: _sidebarKey,
       model: _sessions!,
       agentsModel: _sidebarAgents,
+      inboxModel: _inbox,
       currentSessionId: chat?.storedId,
       onOpen: _open,
       onNewChat: _newChat,

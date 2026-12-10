@@ -8959,5 +8959,19 @@
   "ng_room_disband_confirm_body": "此操作為永久性且無法復原，群組中所有進行中的工作都會停止。",
   "ng_room_disbanded": "群組已解散。",
   "ng_room_options": "{name} 的選項",
-  "ng_room_no_server_settings": "此 Hermes 伺服器不支援從 Ares 變更群組設定。"
+  "ng_room_no_server_settings": "此 Hermes 伺服器不支援從 Ares 變更群組設定。",
+  "ng_h1se_inbox_title": "收件匣",
+  "ng_h1se_inbox_running": "執行中",
+  "ng_h1se_inbox_unread": "未讀",
+  "ng_h1se_inbox_unread_count": "{count} 則未讀",
+  "@ng_h1se_inbox_unread_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_inbox_no_preview": "尚無預覽",
+  "ng_h1se_inbox_empty_title": "收件匣是空的",
+  "ng_h1se_inbox_empty_body": "設定為傳送至收件匣的排程工作執行結果會顯示在這裡。",
+  "ng_h1se_inbox_load_failed": "無法載入收件匣",
+  "ng_h1se_inbox_mark_read": "標示為已讀",
+  "ng_h1se_inbox_mark_unread": "標示為未讀",
+  "ng_h1se_inbox_mark_read_failed": "無法更新已讀狀態",
+  "ng_h1se_inbox_search_hint": "篩選收件匣執行",
+  "ng_h1se_inbox_refresh": "重新整理收件匣"
 }

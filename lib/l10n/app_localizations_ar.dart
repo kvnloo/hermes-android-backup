@@ -17945,4 +17945,46 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'لا يدعم خادم Hermes هذا تغيير إعدادات الغرفة من Ares.';
+
+  @override
+  String get ng_h1se_inbox_title => 'البريد الوارد';
+
+  @override
+  String get ng_h1se_inbox_running => 'قيد التشغيل';
+
+  @override
+  String get ng_h1se_inbox_unread => 'غير مقروء';
+
+  @override
+  String ng_h1se_inbox_unread_count(int count) {
+    return '$count غير مقروء';
+  }
+
+  @override
+  String get ng_h1se_inbox_no_preview => 'لا توجد معاينة متاحة';
+
+  @override
+  String get ng_h1se_inbox_empty_title => 'البريد الوارد فارغ';
+
+  @override
+  String get ng_h1se_inbox_empty_body =>
+      'ستظهر هنا المهام المجدولة المضبوطة للتسليم إلى البريد الوارد.';
+
+  @override
+  String get ng_h1se_inbox_load_failed => 'تعذّر تحميل البريد الوارد';
+
+  @override
+  String get ng_h1se_inbox_mark_read => 'تحديد كمقروء';
+
+  @override
+  String get ng_h1se_inbox_mark_unread => 'تحديد كغير مقروء';
+
+  @override
+  String get ng_h1se_inbox_mark_read_failed => 'تعذّر تحديث حالة القراءة';
+
+  @override
+  String get ng_h1se_inbox_search_hint => 'تصفية عمليات البريد الوارد';
+
+  @override
+  String get ng_h1se_inbox_refresh => 'تحديث البريد الوارد';
 }

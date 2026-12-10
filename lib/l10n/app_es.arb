@@ -8001,5 +8001,19 @@
   "ng_room_disband_confirm_body": "Esto es permanente y no se puede deshacer. Se detendrá cualquier trabajo en curso en esta sala.",
   "ng_room_disbanded": "Sala disuelta.",
   "ng_room_options": "Opciones para {name}",
-  "ng_room_no_server_settings": "Este servidor Hermes no admite cambiar los ajustes de la sala desde Ares."
+  "ng_room_no_server_settings": "Este servidor Hermes no admite cambiar los ajustes de la sala desde Ares.",
+  "ng_h1se_inbox_title": "Bandeja de entrada",
+  "ng_h1se_inbox_running": "En ejecución",
+  "ng_h1se_inbox_unread": "Sin leer",
+  "ng_h1se_inbox_unread_count": "{count} sin leer",
+  "@ng_h1se_inbox_unread_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_inbox_no_preview": "Sin vista previa disponible",
+  "ng_h1se_inbox_empty_title": "La bandeja de entrada está vacía",
+  "ng_h1se_inbox_empty_body": "Las tareas programadas configuradas para entregarse aquí aparecerán en esta bandeja.",
+  "ng_h1se_inbox_load_failed": "No se pudo cargar la bandeja de entrada",
+  "ng_h1se_inbox_mark_read": "Marcar como leído",
+  "ng_h1se_inbox_mark_unread": "Marcar como no leído",
+  "ng_h1se_inbox_mark_read_failed": "No se pudo actualizar el estado de lectura",
+  "ng_h1se_inbox_search_hint": "Filtrar ejecuciones",
+  "ng_h1se_inbox_refresh": "Actualizar bandeja de entrada"
 }

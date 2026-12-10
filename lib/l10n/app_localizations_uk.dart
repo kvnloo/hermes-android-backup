@@ -18165,4 +18165,47 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Цей сервер Hermes не підтримує зміну налаштувань кімнати з Ares.';
+
+  @override
+  String get ng_h1se_inbox_title => 'Вхідні';
+
+  @override
+  String get ng_h1se_inbox_running => 'Виконується';
+
+  @override
+  String get ng_h1se_inbox_unread => 'Непрочитано';
+
+  @override
+  String ng_h1se_inbox_unread_count(int count) {
+    return 'Непрочитано: $count';
+  }
+
+  @override
+  String get ng_h1se_inbox_no_preview => 'Попередній перегляд недоступний';
+
+  @override
+  String get ng_h1se_inbox_empty_title => 'Вхідні порожні';
+
+  @override
+  String get ng_h1se_inbox_empty_body =>
+      'Тут з’являться заплановані завдання з доставкою у вхідні.';
+
+  @override
+  String get ng_h1se_inbox_load_failed => 'Не вдалося завантажити вхідні';
+
+  @override
+  String get ng_h1se_inbox_mark_read => 'Позначити як прочитане';
+
+  @override
+  String get ng_h1se_inbox_mark_unread => 'Позначити як непрочитане';
+
+  @override
+  String get ng_h1se_inbox_mark_read_failed =>
+      'Не вдалося оновити стан прочитання';
+
+  @override
+  String get ng_h1se_inbox_search_hint => 'Фільтрувати вхідні';
+
+  @override
+  String get ng_h1se_inbox_refresh => 'Оновити вхідні';
 }

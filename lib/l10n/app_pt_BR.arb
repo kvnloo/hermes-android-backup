@@ -8001,5 +8001,19 @@
   "ng_room_disband_confirm_body": "Isso é permanente e não pode ser desfeito. Qualquer trabalho em andamento nesta sala será interrompido.",
   "ng_room_disbanded": "Sala encerrada.",
   "ng_room_options": "Opções para {name}",
-  "ng_room_no_server_settings": "Este servidor Hermes não oferece suporte para alterar configurações da sala pelo Ares."
+  "ng_room_no_server_settings": "Este servidor Hermes não oferece suporte para alterar configurações da sala pelo Ares.",
+  "ng_h1se_inbox_title": "Caixa de entrada",
+  "ng_h1se_inbox_running": "Em execução",
+  "ng_h1se_inbox_unread": "Não lido",
+  "ng_h1se_inbox_unread_count": "{count} não lidos",
+  "@ng_h1se_inbox_unread_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_inbox_no_preview": "Nenhuma prévia disponível",
+  "ng_h1se_inbox_empty_title": "A caixa de entrada está vazia",
+  "ng_h1se_inbox_empty_body": "As tarefas agendadas configuradas para entrega na caixa de entrada aparecerão aqui.",
+  "ng_h1se_inbox_load_failed": "Não foi possível carregar a caixa de entrada",
+  "ng_h1se_inbox_mark_read": "Marcar como lido",
+  "ng_h1se_inbox_mark_unread": "Marcar como não lido",
+  "ng_h1se_inbox_mark_read_failed": "Não foi possível atualizar o estado de leitura",
+  "ng_h1se_inbox_search_hint": "Filtrar execuções",
+  "ng_h1se_inbox_refresh": "Atualizar caixa de entrada"
 }

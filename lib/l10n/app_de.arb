@@ -8001,5 +8001,19 @@
   "ng_room_disband_confirm_body": "Dies ist dauerhaft und kann nicht rückgängig gemacht werden. Alle laufenden Aufgaben in diesem Raum werden gestoppt.",
   "ng_room_disbanded": "Raum aufgelöst.",
   "ng_room_options": "Optionen für {name}",
-  "ng_room_no_server_settings": "Dieser Hermes-Server unterstützt das Ändern von Raumeinstellungen aus Ares nicht."
+  "ng_room_no_server_settings": "Dieser Hermes-Server unterstützt das Ändern von Raumeinstellungen aus Ares nicht.",
+  "ng_h1se_inbox_title": "Posteingang",
+  "ng_h1se_inbox_running": "Läuft",
+  "ng_h1se_inbox_unread": "Ungelesen",
+  "ng_h1se_inbox_unread_count": "{count} ungelesen",
+  "@ng_h1se_inbox_unread_count": {"placeholders": {"count": {"type": "int"}}},
+  "ng_h1se_inbox_no_preview": "Keine Vorschau verfügbar",
+  "ng_h1se_inbox_empty_title": "Posteingang ist leer",
+  "ng_h1se_inbox_empty_body": "Geplante Aufgaben mit Zustellung in den Posteingang erscheinen hier.",
+  "ng_h1se_inbox_load_failed": "Posteingang konnte nicht geladen werden",
+  "ng_h1se_inbox_mark_read": "Als gelesen markieren",
+  "ng_h1se_inbox_mark_unread": "Als ungelesen markieren",
+  "ng_h1se_inbox_mark_read_failed": "Lesestatus konnte nicht aktualisiert werden",
+  "ng_h1se_inbox_search_hint": "Posteingang filtern",
+  "ng_h1se_inbox_refresh": "Posteingang aktualisieren"
 }
