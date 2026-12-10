@@ -14175,5 +14175,10 @@
   "ng_h1tt_timeline_loading_page": "Jumping to prompt…",
   "ng_h1tt_timeline_jump_failed": "Could not load that part of the transcript",
   "ng_h1tt_sticky_prompt_label": "Jump to prompt: {preview}",
-  "@ng_h1tt_sticky_prompt_label": {"placeholders": {"preview": {"type": "String"}}}
+  "@ng_h1tt_sticky_prompt_label": {"placeholders": {"preview": {"type": "String"}}},
+  "ng_h1tt_timeline_rail_label": "Conversation timeline",
+  "ng_h1tt_timeline_marker_label": "Prompt {index} of {total}: {preview}",
+  "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
+  "ng_h1tt_timeline_position": "{index} / {total}",
+  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}}
 }

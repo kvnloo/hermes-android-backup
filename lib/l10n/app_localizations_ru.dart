@@ -18220,4 +18220,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String ng_h1tt_sticky_prompt_label(String preview) {
     return 'Перейти к запросу: $preview';
   }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => 'Лента разговора';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'Запрос $index из $total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

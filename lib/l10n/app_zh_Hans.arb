@@ -8016,5 +8016,10 @@
   "ng_h1tt_timeline_loading_page": "正在跳转至提问…",
   "ng_h1tt_timeline_jump_failed": "无法加载该段对话记录",
   "ng_h1tt_sticky_prompt_label": "跳转至提问：{preview}",
-  "@ng_h1tt_sticky_prompt_label": {"placeholders": {"preview": {"type": "String"}}}
+  "@ng_h1tt_sticky_prompt_label": {"placeholders": {"preview": {"type": "String"}}},
+  "ng_h1tt_timeline_rail_label": "对话时间线",
+  "ng_h1tt_timeline_marker_label": "第 {index}/{total} 条提问：{preview}",
+  "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
+  "ng_h1tt_timeline_position": "{index} / {total}",
+  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}}
 }

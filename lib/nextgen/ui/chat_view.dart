@@ -116,6 +116,7 @@ import 'brand.dart';
 import 'slash_suggestions.dart';
 import 'agent_browser_pane.dart';
 import 'sticky_prompt_header.dart';
+import 'timeline_scrubber.dart';
 import 'transcript_history_banner.dart';
 import 'widgets.dart';
 import '../nextgen_l10n.dart';
@@ -3819,6 +3820,12 @@ class _NgChatViewState extends State<NgChatView>
               items: items,
               running: chat.running,
               onJumpToPrompt: (key) => _reader.currentState?.jumpToEntry(key),
+              trailingOverlay: (context, viewportState) => NgTimelineScrubber(
+                entries: chat.timelinePrompts,
+                viewportState: viewportState,
+                loadingRowId: chat.jumpingToRowId,
+                onJump: (entry) => unawaited(_jumpToTimelinePrompt(entry)),
+              ),
               child: ListView.builder(
                 key: const ValueKey('ng-transcript'),
                 controller: _scroll,
@@ -3854,6 +3861,16 @@ class _NgChatViewState extends State<NgChatView>
         ],
       ),
     );
+  }
+
+  Future<void> _jumpToTimelinePrompt(NgTimelinePrompt entry) async {
+    final key = await chat.jumpToTimelinePrompt(entry);
+    if (!mounted) return;
+    if (key == null) {
+      ngToast(context, context.sharedL10n.ng_h1tt_timeline_jump_failed);
+      return;
+    }
+    _reader.currentState?.jumpToEntry(key);
   }
 
   bool _latestAssistant(List<NgItem> items, NgAssistantItem item) {

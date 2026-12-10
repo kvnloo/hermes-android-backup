@@ -8016,5 +8016,10 @@
   "ng_h1tt_timeline_loading_page": "Saltando al mensaje…",
   "ng_h1tt_timeline_jump_failed": "No se pudo cargar esa parte de la transcripción",
   "ng_h1tt_sticky_prompt_label": "Ir al mensaje: {preview}",
-  "@ng_h1tt_sticky_prompt_label": {"placeholders": {"preview": {"type": "String"}}}
+  "@ng_h1tt_sticky_prompt_label": {"placeholders": {"preview": {"type": "String"}}},
+  "ng_h1tt_timeline_rail_label": "Línea temporal de la conversación",
+  "ng_h1tt_timeline_marker_label": "Mensaje {index} de {total}: {preview}",
+  "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
+  "ng_h1tt_timeline_position": "{index} / {total}",
+  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}}
 }

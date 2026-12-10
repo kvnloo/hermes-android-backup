@@ -18238,4 +18238,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String ng_h1tt_sticky_prompt_label(String preview) {
     return 'Zur Eingabe springen: $preview';
   }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => 'Gesprächsverlauf';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'Eingabe $index von $total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

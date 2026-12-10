@@ -18210,4 +18210,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String ng_h1tt_sticky_prompt_label(String preview) {
     return 'Перейти до запиту: $preview';
   }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => 'Хронологія розмови';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'Запит $index із $total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

@@ -17485,4 +17485,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String ng_h1tt_sticky_prompt_label(String preview) {
     return '프롬프트로 이동: $preview';
   }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => '대화 타임라인';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return '프롬프트 $index/$total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

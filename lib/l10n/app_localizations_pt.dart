@@ -18256,6 +18256,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String ng_h1tt_sticky_prompt_label(String preview) {
     return 'Ir para o pedido: $preview';
   }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => 'Cronologia da conversa';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'Pedido $index de $total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36484,5 +36497,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String ng_h1tt_sticky_prompt_label(String preview) {
     return 'Ir para o prompt: $preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => 'Linha do tempo da conversa';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'Prompt $index de $total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
   }
 }

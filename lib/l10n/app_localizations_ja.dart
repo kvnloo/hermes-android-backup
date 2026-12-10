@@ -17484,4 +17484,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String ng_h1tt_sticky_prompt_label(String preview) {
     return 'プロンプトへ移動: $preview';
   }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => '会話のタイムライン';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'プロンプト $index/$total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

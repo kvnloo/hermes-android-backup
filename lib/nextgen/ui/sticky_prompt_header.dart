@@ -8,6 +8,7 @@
 // Listens to the transcript's [ScrollController] and updates a local
 // [ValueNotifier] only when the pinned prompt changes, so the transcript list
 // never rebuilds on scroll frames.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
@@ -211,6 +212,7 @@ class NgStickyPromptOverlay extends StatefulWidget {
     required this.onJumpToPrompt,
     required this.child,
     this.viewportStateNotifier,
+    this.trailingOverlay,
   });
 
   final ScrollController scroll;
@@ -224,6 +226,14 @@ class NgStickyPromptOverlay extends StatefulWidget {
   /// prompt without registering a second sliver walk.
   final ValueNotifier<NgTranscriptViewportState>? viewportStateNotifier;
 
+  /// Optional overlay sibling placed inside the transcript [Stack] (such as
+  /// the edge timeline scrubber) receiving this overlay's viewport state.
+  final Widget Function(
+    BuildContext context,
+    ValueListenable<NgTranscriptViewportState> viewportState,
+  )?
+  trailingOverlay;
+
   @override
   State<NgStickyPromptOverlay> createState() => _NgStickyPromptOverlayState();
 }
@@ -231,6 +241,9 @@ class NgStickyPromptOverlay extends StatefulWidget {
 class _NgStickyPromptOverlayState extends State<NgStickyPromptOverlay> {
   final _viewportKey = GlobalKey();
   final _pinned = ValueNotifier<NgStickyPrompt?>(null);
+  final _viewportState = ValueNotifier<NgTranscriptViewportState>(
+    const NgTranscriptViewportState(),
+  );
   bool _scheduled = false;
 
   @override
@@ -254,6 +267,7 @@ class _NgStickyPromptOverlayState extends State<NgStickyPromptOverlay> {
   void dispose() {
     widget.scroll.removeListener(_onScroll);
     _pinned.dispose();
+    _viewportState.dispose();
     super.dispose();
   }
 
@@ -278,6 +292,9 @@ class _NgStickyPromptOverlayState extends State<NgStickyPromptOverlay> {
     );
     if (_pinned.value != next.stickyPrompt) {
       _pinned.value = next.stickyPrompt;
+    }
+    if (_viewportState.value != next) {
+      _viewportState.value = next;
     }
     final external = widget.viewportStateNotifier;
     if (external != null && external.value != next) {
@@ -305,6 +322,10 @@ class _NgStickyPromptOverlayState extends State<NgStickyPromptOverlay> {
             },
           ),
         ),
+        if (widget.trailingOverlay != null)
+          Positioned.fill(
+            child: widget.trailingOverlay!(context, _viewportState),
+          ),
       ],
     );
   }

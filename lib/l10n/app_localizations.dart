@@ -29451,6 +29451,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jump to prompt: {preview}'**
   String ng_h1tt_sticky_prompt_label(String preview);
+
+  /// No description provided for @ng_h1tt_timeline_rail_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation timeline'**
+  String get ng_h1tt_timeline_rail_label;
+
+  /// No description provided for @ng_h1tt_timeline_marker_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt {index} of {total}: {preview}'**
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview);
+
+  /// No description provided for @ng_h1tt_timeline_position.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} / {total}'**
+  String ng_h1tt_timeline_position(int index, int total);
 }
 
 class _AppLocalizationsDelegate

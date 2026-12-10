@@ -17987,4 +17987,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String ng_h1tt_sticky_prompt_label(String preview) {
     return 'الانتقال إلى المطالبة: $preview';
   }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => 'الجدول الزمني للمحادثة';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'المطالبة $index من $total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

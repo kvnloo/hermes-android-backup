@@ -17123,6 +17123,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String ng_h1tt_sticky_prompt_label(String preview) {
     return '跳转至提问：$preview';
   }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => '对话时间线';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return '第 $index/$total 条提问：$preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34243,6 +34256,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String ng_h1tt_sticky_prompt_label(String preview) {
     return '跳转至提问：$preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => '对话时间线';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return '第 $index/$total 条提问：$preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
   }
 }
 
@@ -51373,5 +51399,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String ng_h1tt_sticky_prompt_label(String preview) {
     return '跳轉至提問：$preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => '對話時間軸';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return '第 $index/$total 則提問：$preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
   }
 }
