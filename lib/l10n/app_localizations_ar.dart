@@ -18838,4 +18838,216 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_h1cp_cloud_err_unreachable =>
       'تعذّر الوصول إلى Nous Portal. تحقّق من اتصال البوابة ثم أعد المحاولة.';
+
+  @override
+  String get ng_h1cp_billing_usage_title => 'الاستخدام';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => 'الخطة';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => 'الشحن الإضافي';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return 'المتبقي $remaining من $total (المُنفق $spent)';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return 'تم استخدام $pct%';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return 'إجمالي الرصيد المتاح للإنفاق: $amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return 'يتجدد في $when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => 'التحقق من الاستخدام';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => 'تحديث الاستخدام';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => 'الموافقة على الإنفاق عن بُعد';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed =>
+      'يتطلب هذا الإجراء موافقة الفوترة في Nous Portal قبل تنفيذه.';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => 'الموافقة في المتصفح';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting =>
+      'بانتظار رمز التحقق من البوابة…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return 'افتح Nous Portal وأدخل الرمز $code للموافقة على الوصول إلى الفوترة.';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => 'فتح صفحة الموافقة';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => 'نسخ الرمز';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied => 'تم نسخ رمز التحقق.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => 'إلغاء الموافقة';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted =>
+      'تمت الموافقة على الإنفاق عن بُعد. يمكنك الآن إعادة محاولة التغيير.';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      'لم تُمنح موافقة الإنفاق عن بُعد. تأكد أنك مسؤول وفعّل الإنفاق عن بُعد في Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired =>
+      'انتهت صلاحية رمز الموافقة قبل تأكيده. ابدأ الموافقة مجدداً.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled =>
+      'تم إلغاء موافقة الإنفاق عن بُعد.';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      'لا تدعم هذه البوابة موافقة الفوترة داخل التطبيق. أدر الفوترة في Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready =>
+      'تُحصَّل هذه الترقية من بطاقتك فوراً. راجع المبلغ قبل التأكيد.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => 'ترقية الخطة الآن';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title => 'تأكيد ترقية الخطة';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return 'الترقية إلى $plan ($price/شهرياً) وتحصيل $amount الآن من بطاقتك المحفوظة؟';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return 'الترقية إلى $plan ($price/شهرياً) وتحصيل المبلغ النسبي الآن من بطاقتك المحفوظة؟';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return 'الترقية إلى $plan وتحصيل $amount الآن من بطاقتك المحفوظة؟';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return 'الترقية إلى $plan وتحصيل المبلغ النسبي الآن من بطاقتك المحفوظة؟';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return 'تغيير الرصيد الشهري: $delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return 'تمت الترقية إلى $plan.';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return 'أنت بالفعل على خطة $plan.';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      'يلزم تأكيد دفع إضافي في المتصفح لإتمام الترقية.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery =>
+      'إكمال التأكيد في المتصفح';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      'فشل دفع الترقية. حدّث طريقة الدفع في Nous Portal وحاول مجدداً.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown =>
+      'تعذر تأكيد حالة الترقية. حدّث الحالة قبل إعادة المحاولة حتى لا يُخصم المبلغ مرتين.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => 'إعادة محاولة نفس الترقية';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      'إعادة محاولة نفس طلب الترقية باستخدام نفس مفتاح عدم التكرار؟ لن يبدأ هذا ترقية ثانية.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      'لا تدعم هذه البوابة ترقية الخطط داخل التطبيق. قم بالترقية في Nous Portal.';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return 'من المقرر إلغاء خطتك $plan في $when.';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return 'من المقرر تبديل خطتك إلى $plan في $when.';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => 'استئناف الاشتراك';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => 'الاحتفاظ بالخطة الحالية';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => 'استئناف الاشتراك؟';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return 'إلغاء التغيير المجدول وإبقاء خطة $plan ($price/شهرياً) تتجدد تلقائياً؟';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return 'إلغاء التغيير المجدول وإبقاء خطة $plan تتجدد تلقائياً؟';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done =>
+      'تم استئناف الاشتراك. تظل خطتك الحالية نشطة.';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      'انتهت صلاحية جلسة الفوترة في Nous Portal أو تم إبطالها. أعد الربط في Nous Portal ثم حدّث.';
+
+  @override
+  String get ng_h1cp_billing_open_portal => 'فتح Nous Portal';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => 'تحديث الحالة';
 }

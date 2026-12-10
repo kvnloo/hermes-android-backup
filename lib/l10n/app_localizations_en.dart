@@ -18856,4 +18856,216 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1cp_cloud_err_unreachable =>
       'Could not reach Nous Portal. Check the gateway connection and try again.';
+
+  @override
+  String get ng_h1cp_billing_usage_title => 'Usage';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => 'Plan';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => 'Top-up';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return '$remaining remaining of $total ($spent spent)';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return '$pct% used';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return 'Total spendable: $amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return 'Renews $when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => 'Check usage';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => 'Refresh usage';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => 'Approve remote spending';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed =>
+      'This action needs billing approval on Nous Portal before it can run.';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => 'Approve in browser';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting =>
+      'Waiting for verification code from the gateway…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return 'Open Nous Portal and enter code $code to approve billing access.';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => 'Open approval page';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => 'Copy code';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied => 'Verification code copied.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => 'Cancel approval';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted =>
+      'Remote spending approved. You can now retry your change.';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      'Remote spending approval was not granted. Make sure you are an admin and allow remote spending in Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired =>
+      'The approval code expired before it was confirmed. Start approval again.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled =>
+      'Remote spending approval was cancelled.';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      'This gateway does not support in-app billing approval. Manage billing on Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready =>
+      'This upgrade charges your card immediately. Review the amount before confirming.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => 'Upgrade plan now';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title => 'Confirm plan upgrade';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return 'Upgrade to $plan ($price/month) and charge $amount now to your card on file?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return 'Upgrade to $plan ($price/month) and charge the prorated amount now to your card on file?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return 'Upgrade to $plan and charge $amount now to your card on file?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return 'Upgrade to $plan and charge the prorated amount now to your card on file?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return 'Monthly credits change: $delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return 'Upgraded to $plan.';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return 'Already on $plan.';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      'Additional payment confirmation is required in your browser to finish upgrading.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery =>
+      'Complete confirmation in browser';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      'The upgrade payment failed. Update your payment method on Nous Portal and try again.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown =>
+      'The upgrade status could not be confirmed. Refresh status before retrying so you are not charged twice.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => 'Retry same upgrade';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      'Retry the same upgrade request using the same idempotency key? This does not start a second upgrade.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      'This gateway does not support in-app plan upgrades. Upgrade on Nous Portal.';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return 'Your $plan plan is set to cancel on $when.';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return 'Your plan is scheduled to switch to $plan on $when.';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => 'Resume subscription';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => 'Keep current plan';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => 'Resume subscription?';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return 'Cancel the scheduled change and keep $plan ($price/month) renewing automatically?';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return 'Cancel the scheduled change and keep $plan renewing automatically?';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done =>
+      'Subscription resumed. Your current plan remains active.';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      'Your Nous Portal billing session has expired or been revoked. Reconnect on Nous Portal and refresh.';
+
+  @override
+  String get ng_h1cp_billing_open_portal => 'Open Nous Portal';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => 'Refresh status';
 }

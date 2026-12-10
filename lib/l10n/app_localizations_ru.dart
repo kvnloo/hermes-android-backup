@@ -19084,4 +19084,218 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1cp_cloud_err_unreachable =>
       'Не удалось связаться с Nous Portal. Проверьте подключение шлюза и повторите попытку.';
+
+  @override
+  String get ng_h1cp_billing_usage_title => 'Использование';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => 'Тариф';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => 'Пополнение';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return 'Осталось $remaining из $total (потрачено $spent)';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return 'Использовано $pct%';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return 'Всего доступно: $amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return 'Продление: $when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => 'Проверить использование';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => 'Обновить использование';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => 'Подтвердить удалённые списания';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed =>
+      'Для этого действия сначала требуется подтверждение биллинга в Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => 'Подтвердить в браузере';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting =>
+      'Ожидание кода подтверждения от шлюза…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return 'Откройте Nous Portal и введите код $code, чтобы разрешить доступ к биллингу.';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => 'Открыть страницу подтверждения';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => 'Копировать код';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied =>
+      'Код подтверждения скопирован.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => 'Отменить подтверждение';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted =>
+      'Удалённые списания разрешены. Теперь вы можете повторить изменение.';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      'Разрешение на удалённые списания не выдано. Убедитесь, что у вас права администратора, и разрешите удалённые списания в Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired =>
+      'Срок действия кода истёк до подтверждения. Запустите подтверждение заново.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled =>
+      'Подтверждение удалённых списаний отменено.';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      'Этот шлюз не поддерживает подтверждение биллинга в приложении. Управляйте биллингом в Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready =>
+      'При этом переходе с карты сразу спишется оплата. Проверьте сумму перед подтверждением.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => 'Перейти на тариф сейчас';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title =>
+      'Подтвердить переход на тариф';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return 'Перейти на $plan ($price/мес.) и списать $amount сейчас с привязанной карты?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return 'Перейти на $plan ($price/мес.) и списать пропорциональную сумму сейчас с привязанной карты?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return 'Перейти на $plan и списать $amount сейчас с привязанной карты?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return 'Перейти на $plan и списать пропорциональную сумму сейчас с привязанной карты?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return 'Изменение ежемесячных кредитов: $delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return 'Выполнен переход на $plan.';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return 'Тариф $plan уже активен.';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      'Для завершения перехода требуется дополнительное подтверждение оплаты в браузере.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery =>
+      'Завершить подтверждение в браузере';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      'Оплата перехода не прошла. Обновите способ оплаты в Nous Portal и повторите попытку.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown =>
+      'Не удалось подтвердить статус перехода. Обновите статус перед повторной попыткой, чтобы избежать двойного списания.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => 'Повторить тот же переход';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      'Повторить тот же запрос на переход с тем же ключом идемпотентности? Новый переход создан не будет.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      'Этот шлюз не поддерживает смену тарифа с доплатой в приложении. Перейдите в Nous Portal.';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return 'Отмена вашего тарифа $plan запланирована на $when.';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return 'Переход вашего тарифа на $plan запланирован на $when.';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => 'Возобновить подписку';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => 'Оставить текущий тариф';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => 'Возобновить подписку?';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return 'Отменить запланированное изменение и оставить автоматическое продление $plan ($price/мес.)?';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return 'Отменить запланированное изменение и оставить автоматическое продление $plan?';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done =>
+      'Подписка возобновлена. Текущий тариф остаётся активным.';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      'Сеанс биллинга Nous Portal истёк или был отозван. Подключитесь повторно в Nous Portal и обновите.';
+
+  @override
+  String get ng_h1cp_billing_open_portal => 'Открыть Nous Portal';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => 'Обновить статус';
 }

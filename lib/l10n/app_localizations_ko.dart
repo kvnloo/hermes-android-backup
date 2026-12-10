@@ -18315,4 +18315,212 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get ng_h1cp_cloud_err_unreachable =>
       'Nous Portal에 연결할 수 없습니다. 게이트웨이 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get ng_h1cp_billing_usage_title => '사용량';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => '요금제';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => '충전 크레딧';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return '총 $total 중 $remaining 남음 ($spent 사용)';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return '$pct% 사용됨';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return '총 사용 가능액: $amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return '$when 갱신';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => '사용량 확인';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => '사용량 새로고침';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => '원격 결제 승인';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed =>
+      '이 작업을 실행하려면 먼저 Nous Portal에서 결제 승인이 필요합니다.';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => '브라우저에서 승인';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting => '게이트웨이의 인증 코드를 기다리는 중…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return 'Nous Portal을 열고 코드 $code을(를) 입력해 결제 권한을 승인하세요.';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => '승인 페이지 열기';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => '코드 복사';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied => '인증 코드를 복사했습니다.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => '승인 취소';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted =>
+      '원격 결제가 승인되었습니다. 이제 변경을 다시 시도할 수 있습니다.';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      '원격 결제 승인이 부여되지 않았습니다. 관리자 권한이 있는지 확인하고 Nous Portal에서 원격 결제를 허용하세요.';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired =>
+      '확인 전에 승인 코드가 만료되었습니다. 승인을 다시 시작하세요.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled => '원격 결제 승인이 취소되었습니다.';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      '이 게이트웨이는 앱 내 결제 승인을 지원하지 않습니다. Nous Portal에서 결제를 관리하세요.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready =>
+      '이 업그레이드는 등록된 카드에 즉시 청구됩니다. 확인 전에 금액을 검토하세요.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => '지금 요금제 업그레이드';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title => '요금제 업그레이드 확인';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return '$plan($price/월)(으)로 업그레이드하고 등록된 카드에서 지금 $amount을(를) 결제할까요?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return '$plan($price/월)(으)로 업그레이드하고 등록된 카드에서 지금 일할 계산 금액을 결제할까요?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return '$plan(으)로 업그레이드하고 등록된 카드에서 지금 $amount을(를) 결제할까요?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return '$plan(으)로 업그레이드하고 등록된 카드에서 지금 일할 계산 금액을 결제할까요?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return '월간 크레딧 변경: $delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return '$plan(으)로 업그레이드되었습니다.';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return '이미 $plan 요금제를 사용 중입니다.';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      '업그레이드를 완료하려면 브라우저에서 추가 결제 확인이 필요합니다.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery => '브라우저에서 확인 완료';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      '업그레이드 결제에 실패했습니다. Nous Portal에서 결제 수단을 업데이트하고 다시 시도하세요.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown =>
+      '업그레이드 상태를 확인할 수 없습니다. 중복 결제를 방지하려면 다시 시도하기 전에 상태를 새로고침하세요.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => '동일 업그레이드 다시 시도';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      '동일한 멱등성 키로 같은 업그레이드 요청을 다시 시도할까요? 두 번째 업그레이드가 시작되지 않습니다.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      '이 게이트웨이는 앱 내 요금제 업그레이드를 지원하지 않습니다. Nous Portal에서 업그레이드하세요.';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return '$plan 요금제가 $when에 해지될 예정입니다.';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return '요금제가 $when에 $plan(으)로 변경될 예정입니다.';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => '구독 재개';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => '현재 요금제 유지';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => '구독을 재개할까요?';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return '예정된 변경을 취소하고 $plan($price/월)의 자동 갱신을 유지할까요?';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return '예정된 변경을 취소하고 $plan의 자동 갱신을 유지할까요?';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done => '구독이 재개되었습니다. 현재 요금제가 계속 유지됩니다.';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      'Nous Portal 결제 세션이 만료되었거나 철회되었습니다. Nous Portal에서 다시 연결한 뒤 새로고침하세요.';
+
+  @override
+  String get ng_h1cp_billing_open_portal => 'Nous Portal 열기';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => '상태 새로고침';
 }

@@ -30849,6 +30849,323 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not reach Nous Portal. Check the gateway connection and try again.'**
   String get ng_h1cp_cloud_err_unreachable;
+
+  /// No description provided for @ng_h1cp_billing_usage_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage'**
+  String get ng_h1cp_billing_usage_title;
+
+  /// No description provided for @ng_h1cp_billing_usage_plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get ng_h1cp_billing_usage_plan;
+
+  /// No description provided for @ng_h1cp_billing_usage_topup.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up'**
+  String get ng_h1cp_billing_usage_topup;
+
+  /// No description provided for @ng_h1cp_billing_usage_bar_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} remaining of {total} ({spent} spent)'**
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  );
+
+  /// No description provided for @ng_h1cp_billing_usage_pct_used.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% used'**
+  String ng_h1cp_billing_usage_pct_used(int pct);
+
+  /// No description provided for @ng_h1cp_billing_usage_total_spendable.
+  ///
+  /// In en, this message translates to:
+  /// **'Total spendable: {amount}'**
+  String ng_h1cp_billing_usage_total_spendable(String amount);
+
+  /// No description provided for @ng_h1cp_billing_usage_renews.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews {when}'**
+  String ng_h1cp_billing_usage_renews(String when);
+
+  /// No description provided for @ng_h1cp_billing_usage_load.
+  ///
+  /// In en, this message translates to:
+  /// **'Check usage'**
+  String get ng_h1cp_billing_usage_load;
+
+  /// No description provided for @ng_h1cp_billing_usage_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh usage'**
+  String get ng_h1cp_billing_usage_refresh;
+
+  /// No description provided for @ng_h1cp_billing_step_up_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve remote spending'**
+  String get ng_h1cp_billing_step_up_title;
+
+  /// No description provided for @ng_h1cp_billing_step_up_needed.
+  ///
+  /// In en, this message translates to:
+  /// **'This action needs billing approval on Nous Portal before it can run.'**
+  String get ng_h1cp_billing_step_up_needed;
+
+  /// No description provided for @ng_h1cp_billing_step_up_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve in browser'**
+  String get ng_h1cp_billing_step_up_start;
+
+  /// No description provided for @ng_h1cp_billing_step_up_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for verification code from the gateway…'**
+  String get ng_h1cp_billing_step_up_waiting;
+
+  /// No description provided for @ng_h1cp_billing_step_up_enter_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Nous Portal and enter code {code} to approve billing access.'**
+  String ng_h1cp_billing_step_up_enter_code(String code);
+
+  /// No description provided for @ng_h1cp_billing_step_up_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open approval page'**
+  String get ng_h1cp_billing_step_up_open;
+
+  /// No description provided for @ng_h1cp_billing_step_up_copy_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get ng_h1cp_billing_step_up_copy_code;
+
+  /// No description provided for @ng_h1cp_billing_step_up_code_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code copied.'**
+  String get ng_h1cp_billing_step_up_code_copied;
+
+  /// No description provided for @ng_h1cp_billing_step_up_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel approval'**
+  String get ng_h1cp_billing_step_up_cancel;
+
+  /// No description provided for @ng_h1cp_billing_step_up_granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote spending approved. You can now retry your change.'**
+  String get ng_h1cp_billing_step_up_granted;
+
+  /// No description provided for @ng_h1cp_billing_step_up_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote spending approval was not granted. Make sure you are an admin and allow remote spending in Nous Portal.'**
+  String get ng_h1cp_billing_step_up_denied;
+
+  /// No description provided for @ng_h1cp_billing_step_up_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'The approval code expired before it was confirmed. Start approval again.'**
+  String get ng_h1cp_billing_step_up_expired;
+
+  /// No description provided for @ng_h1cp_billing_step_up_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote spending approval was cancelled.'**
+  String get ng_h1cp_billing_step_up_cancelled;
+
+  /// No description provided for @ng_h1cp_billing_step_up_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway does not support in-app billing approval. Manage billing on Nous Portal.'**
+  String get ng_h1cp_billing_step_up_unsupported;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'This upgrade charges your card immediately. Review the amount before confirming.'**
+  String get ng_h1cp_billing_upgrade_ready;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade plan now'**
+  String get ng_h1cp_billing_upgrade_action;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm plan upgrade'**
+  String get ng_h1cp_billing_upgrade_confirm_title;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_confirm_amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan} ({price}/month) and charge {amount} now to your card on file?'**
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  );
+
+  /// No description provided for @ng_h1cp_billing_upgrade_confirm_prorated.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan} ({price}/month) and charge the prorated amount now to your card on file?'**
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price);
+
+  /// No description provided for @ng_h1cp_billing_upgrade_confirm_amount_no_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan} and charge {amount} now to your card on file?'**
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  );
+
+  /// No description provided for @ng_h1cp_billing_upgrade_confirm_prorated_no_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan} and charge the prorated amount now to your card on file?'**
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan);
+
+  /// No description provided for @ng_h1cp_billing_upgrade_credits_delta.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly credits change: {delta}'**
+  String ng_h1cp_billing_upgrade_credits_delta(String delta);
+
+  /// No description provided for @ng_h1cp_billing_upgrade_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgraded to {plan}.'**
+  String ng_h1cp_billing_upgrade_done(String plan);
+
+  /// No description provided for @ng_h1cp_billing_upgrade_already.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on {plan}.'**
+  String ng_h1cp_billing_upgrade_already(String plan);
+
+  /// No description provided for @ng_h1cp_billing_upgrade_requires_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional payment confirmation is required in your browser to finish upgrading.'**
+  String get ng_h1cp_billing_upgrade_requires_action;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_open_recovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete confirmation in browser'**
+  String get ng_h1cp_billing_upgrade_open_recovery;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_payment_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The upgrade payment failed. Update your payment method on Nous Portal and try again.'**
+  String get ng_h1cp_billing_upgrade_payment_failed;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The upgrade status could not be confirmed. Refresh status before retrying so you are not charged twice.'**
+  String get ng_h1cp_billing_upgrade_unknown;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry same upgrade'**
+  String get ng_h1cp_billing_upgrade_retry;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_retry_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry the same upgrade request using the same idempotency key? This does not start a second upgrade.'**
+  String get ng_h1cp_billing_upgrade_retry_body;
+
+  /// No description provided for @ng_h1cp_billing_upgrade_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway does not support in-app plan upgrades. Upgrade on Nous Portal.'**
+  String get ng_h1cp_billing_upgrade_unsupported;
+
+  /// No description provided for @ng_h1cp_billing_pending_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {plan} plan is set to cancel on {when}.'**
+  String ng_h1cp_billing_pending_cancel(String plan, String when);
+
+  /// No description provided for @ng_h1cp_billing_pending_downgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan is scheduled to switch to {plan} on {when}.'**
+  String ng_h1cp_billing_pending_downgrade(String plan, String when);
+
+  /// No description provided for @ng_h1cp_billing_resume_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume subscription'**
+  String get ng_h1cp_billing_resume_action;
+
+  /// No description provided for @ng_h1cp_billing_keep_plan_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep current plan'**
+  String get ng_h1cp_billing_keep_plan_action;
+
+  /// No description provided for @ng_h1cp_billing_resume_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume subscription?'**
+  String get ng_h1cp_billing_resume_confirm_title;
+
+  /// No description provided for @ng_h1cp_billing_resume_confirm_price.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the scheduled change and keep {plan} ({price}/month) renewing automatically?'**
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price);
+
+  /// No description provided for @ng_h1cp_billing_resume_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the scheduled change and keep {plan} renewing automatically?'**
+  String ng_h1cp_billing_resume_confirm(String plan);
+
+  /// No description provided for @ng_h1cp_billing_resume_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription resumed. Your current plan remains active.'**
+  String get ng_h1cp_billing_resume_done;
+
+  /// No description provided for @ng_h1cp_billing_auth_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Nous Portal billing session has expired or been revoked. Reconnect on Nous Portal and refresh.'**
+  String get ng_h1cp_billing_auth_expired;
+
+  /// No description provided for @ng_h1cp_billing_open_portal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Nous Portal'**
+  String get ng_h1cp_billing_open_portal;
+
+  /// No description provided for @ng_h1cp_billing_recheck_status.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get ng_h1cp_billing_recheck_status;
 }
 
 class _AppLocalizationsDelegate

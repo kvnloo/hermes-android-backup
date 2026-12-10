@@ -19135,4 +19135,218 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_h1cp_cloud_err_unreachable =>
       'No se pudo conectar con Nous Portal. Comprueba la conexión de la puerta de enlace e inténtalo de nuevo.';
+
+  @override
+  String get ng_h1cp_billing_usage_title => 'Uso';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => 'Plan';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => 'Recarga';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return '$remaining restantes de $total ($spent gastados)';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return '$pct% usado';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return 'Total disponible: $amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return 'Se renueva el $when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => 'Ver uso';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => 'Actualizar uso';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => 'Aprobar gastos remotos';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed =>
+      'Esta acción requiere aprobación de facturación en Nous Portal antes de ejecutarse.';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => 'Aprobar en el navegador';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting =>
+      'Esperando código de verificación del gateway…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return 'Abre Nous Portal e introduce el código $code para aprobar el acceso de facturación.';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => 'Abrir página de aprobación';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => 'Copiar código';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied =>
+      'Código de verificación copiado.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => 'Cancelar aprobación';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted =>
+      'Gastos remotos aprobados. Ya puedes reintentar el cambio.';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      'No se concedió la aprobación de gastos remotos. Asegúrate de ser administrador y permitir gastos remotos en Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired =>
+      'El código de aprobación caducó antes de confirmarse. Inicia la aprobación de nuevo.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled =>
+      'Se canceló la aprobación de gastos remotos.';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      'Este gateway no admite aprobación de facturación desde la app. Gestiona la facturación en Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready =>
+      'Esta mejora se cobra en tu tarjeta al instante. Revisa el importe antes de confirmar.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => 'Mejorar plan ahora';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title =>
+      'Confirmar mejora de plan';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return '¿Mejorar a $plan ($price/mes) y cobrar $amount ahora a tu tarjeta guardada?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return '¿Mejorar a $plan ($price/mes) y cobrar el importe prorrateado ahora a tu tarjeta guardada?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return '¿Mejorar a $plan y cobrar $amount ahora a tu tarjeta guardada?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return '¿Mejorar a $plan y cobrar el importe prorrateado ahora a tu tarjeta guardada?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return 'Cambio de créditos mensuales: $delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return 'Plan mejorado a $plan.';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return 'Ya tienes el plan $plan.';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      'Se requiere una confirmación de pago adicional en el navegador para completar la mejora.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery =>
+      'Completar confirmación en el navegador';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      'Falló el pago de la mejora. Actualiza tu método de pago en Nous Portal e inténtalo de nuevo.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown =>
+      'No se pudo confirmar el estado de la mejora. Actualiza el estado antes de reintentar para evitar un doble cobro.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => 'Reintentar misma mejora';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      '¿Reintentar la misma solicitud de mejora con la misma clave de idempotencia? Esto no inicia una segunda mejora.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      'Este gateway no admite mejoras de plan desde la app. Mejora tu plan en Nous Portal.';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return 'Tu plan $plan está programado para cancelarse el $when.';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return 'Tu plan está programado para cambiar a $plan el $when.';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => 'Reanudar suscripción';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => 'Mantener plan actual';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => '¿Reanudar suscripción?';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return '¿Cancelar el cambio programado y mantener $plan ($price/mes) con renovación automática?';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return '¿Cancelar el cambio programado y mantener $plan con renovación automática?';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done =>
+      'Suscripción reanudada. Tu plan actual sigue activo.';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      'Tu sesión de facturación en Nous Portal ha caducado o fue revocada. Reconecta en Nous Portal y actualiza.';
+
+  @override
+  String get ng_h1cp_billing_open_portal => 'Abrir Nous Portal';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => 'Actualizar estado';
 }

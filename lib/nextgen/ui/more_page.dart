@@ -441,8 +441,15 @@ class NgMorePage extends StatelessWidget {
                         connection: conn,
                         dashboard: scope.gateway.dashboard,
                         rpc: socket != null && socket.isConnected
-                            ? socket.send
+                            ? (method, params) => socket.send(
+                                method,
+                                params,
+                                timeout: method == 'billing.step_up'
+                                    ? const Duration(minutes: 6)
+                                    : const Duration(seconds: 30),
+                              )
                             : null,
+                        events: scope.gateway.events,
                       ),
                     );
                   },
@@ -459,8 +466,15 @@ class NgMorePage extends StatelessWidget {
                         dashboard: scope.gateway.dashboard,
                         initialSection: ModelAdminSection.billing,
                         rpc: socket != null && socket.isConnected
-                            ? socket.send
+                            ? (method, params) => socket.send(
+                                method,
+                                params,
+                                timeout: method == 'billing.step_up'
+                                    ? const Duration(minutes: 6)
+                                    : const Duration(seconds: 30),
+                              )
                             : null,
+                        events: scope.gateway.events,
                       ),
                     );
                   },
