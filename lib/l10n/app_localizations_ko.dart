@@ -19418,4 +19418,38 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_identity_unavailable =>
       '룸 마이그레이션을 위해 이 연결의 클라이언트 인증서 또는 자격 증명 ID를 확인할 수 없습니다.';
+
+  @override
+  String ng_cacheui_warm(String time) {
+    return '캐시 활성 · $time';
+  }
+
+  @override
+  String get ng_cacheui_cold => '캐시 만료';
+
+  @override
+  String ng_cacheui_warm_semantics(String time) {
+    return '프롬프트 캐시 활성, $time 남음';
+  }
+
+  @override
+  String get ng_cacheui_cold_semantics => '프롬프트 캐시 만료';
+
+  @override
+  String get ng_cacheui_setting_status_title => '프롬프트 캐시 상태';
+
+  @override
+  String get ng_cacheui_setting_status_subtitle =>
+      '컨텍스트 미터 위에 프롬프트 캐시 활성 또는 만료 상태를 표시합니다';
+
+  @override
+  String get ng_cacheui_setting_animate_title => '캐시 아이콘 애니메이션';
+
+  @override
+  String get ng_cacheui_setting_animate_subtitle =>
+      '캐시 아이콘에 은은한 불꽃과 눈꽃 움직임을 표시합니다';
+
+  @override
+  String get ng_cacheui_setting_animate_disabled_hint =>
+      '아이콘을 애니메이션하려면 프롬프트 캐시 상태를 켜세요';
 }

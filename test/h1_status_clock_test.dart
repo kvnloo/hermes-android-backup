@@ -67,12 +67,12 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Prompt cache warm: 0:02'), findsOneWidget);
+      expect(find.text('Cache warm · 0:02'), findsOneWidget);
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('Prompt cache warm: 0:01'), findsOneWidget);
+      expect(find.text('Cache warm · 0:01'), findsOneWidget);
       expect(find.text('Turn: 0:01'), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('Prompt cache cold'), findsOneWidget);
+      expect(find.text('Cache cold'), findsOneWidget);
       expect(find.text('Turn: 0:03'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
@@ -90,9 +90,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Prompt cache warm: 0:01'), findsOneWidget);
+    expect(find.text('Cache warm · 0:01'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('Prompt cache cold'), findsOneWidget);
+    expect(find.text('Cache cold'), findsOneWidget);
     expect(find.textContaining('Turn:'), findsNothing);
   });
 

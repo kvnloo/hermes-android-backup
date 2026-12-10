@@ -9617,5 +9617,14 @@
   "ng_h1mg_room_migration_outgoing_banner": "已為此房間建立替代房間（{replacement}，已移除 {removed}）。",
   "ng_h1mg_room_migration_open_replacement_action": "開啟替代房間",
   "ng_h1mg_room_migration_storage_failed": "無法在此裝置上儲存群聊遷移狀態。請在裝置儲存空間可用時重試。",
-  "ng_h1mg_room_migration_identity_unavailable": "無法驗證此連線的用戶端憑證或憑證身分以進行群聊遷移。"
+  "ng_h1mg_room_migration_identity_unavailable": "無法驗證此連線的用戶端憑證或憑證身分以進行群聊遷移。",
+  "ng_cacheui_warm": "快取預熱 · {time}",
+  "ng_cacheui_cold": "快取已冷",
+  "ng_cacheui_warm_semantics": "提示詞快取預熱中，剩餘 {time}",
+  "ng_cacheui_cold_semantics": "提示詞快取已冷",
+  "ng_cacheui_setting_status_title": "提示詞快取狀態",
+  "ng_cacheui_setting_status_subtitle": "在上下文用量條上方顯示提示詞快取的預熱或冷卻狀態",
+  "ng_cacheui_setting_animate_title": "快取圖示動畫",
+  "ng_cacheui_setting_animate_subtitle": "為快取圖示播放柔和的火焰與雪花動畫",
+  "ng_cacheui_setting_animate_disabled_hint": "開啟提示詞快取狀態以啟用圖示動畫"
 }

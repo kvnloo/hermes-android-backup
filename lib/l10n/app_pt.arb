@@ -8659,5 +8659,14 @@
   "ng_h1mg_room_migration_outgoing_banner": "Foi iniciada uma sala de substituição ({replacement}) para esta sala (a remover {removed}).",
   "ng_h1mg_room_migration_open_replacement_action": "Abrir substituição",
   "ng_h1mg_room_migration_storage_failed": "Não foi possível guardar o estado da migração da sala neste dispositivo. Tente novamente quando o armazenamento do dispositivo estiver disponível.",
-  "ng_h1mg_room_migration_identity_unavailable": "Não foi possível verificar o certificado de cliente ou a identidade das credenciais desta ligação para a migração da sala."
+  "ng_h1mg_room_migration_identity_unavailable": "Não foi possível verificar o certificado de cliente ou a identidade das credenciais desta ligação para a migração da sala.",
+  "ng_cacheui_warm": "Cache ativa · {time}",
+  "ng_cacheui_cold": "Cache fria",
+  "ng_cacheui_warm_semantics": "Cache do prompt ativa, {time} restantes",
+  "ng_cacheui_cold_semantics": "Cache do prompt fria",
+  "ng_cacheui_setting_status_title": "Estado da cache do prompt",
+  "ng_cacheui_setting_status_subtitle": "Mostrar acima do medidor de contexto se a cache do prompt está ativa ou fria",
+  "ng_cacheui_setting_animate_title": "Animar ícone da cache",
+  "ng_cacheui_setting_animate_subtitle": "Reproduzir movimento subtil de chama e floco de neve no ícone da cache",
+  "ng_cacheui_setting_animate_disabled_hint": "Ative o estado da cache do prompt para animar o ícone"
 }

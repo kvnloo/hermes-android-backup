@@ -8775,5 +8775,14 @@
   "ng_h1mg_room_migration_outgoing_banner": "Для цієї кімнати розпочато замінну кімнату ({replacement}, без {removed}).",
   "ng_h1mg_room_migration_open_replacement_action": "Відкрити заміну",
   "ng_h1mg_room_migration_storage_failed": "Не вдалося зберегти стан перенесення кімнати на цьому пристрої. Повторіть спробу, коли сховище пристрою стане доступним.",
-  "ng_h1mg_room_migration_identity_unavailable": "Не вдалося перевірити клієнтський сертифікат або облікові дані цього підключення для перенесення кімнати."
+  "ng_h1mg_room_migration_identity_unavailable": "Не вдалося перевірити клієнтський сертифікат або облікові дані цього підключення для перенесення кімнати.",
+  "ng_cacheui_warm": "Кеш теплий · {time}",
+  "ng_cacheui_cold": "Кеш холодний",
+  "ng_cacheui_warm_semantics": "Кеш запиту теплий, залишилося {time}",
+  "ng_cacheui_cold_semantics": "Кеш запиту холодний",
+  "ng_cacheui_setting_status_title": "Стан кешу запиту",
+  "ng_cacheui_setting_status_subtitle": "Показувати над шкалою контексту, теплий кеш запиту чи холодний",
+  "ng_cacheui_setting_animate_title": "Анімація значка кешу",
+  "ng_cacheui_setting_animate_subtitle": "Легка анімація полум’я та сніжинки на значку кешу",
+  "ng_cacheui_setting_animate_disabled_hint": "Увімкніть стан кешу запиту, щоб анімувати значок"
 }

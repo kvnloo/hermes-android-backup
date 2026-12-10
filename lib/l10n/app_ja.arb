@@ -8659,5 +8659,14 @@
   "ng_h1mg_room_migration_outgoing_banner": "このルームの代替ルーム ({replacement}) が開始されています ({removed} を除外)。",
   "ng_h1mg_room_migration_open_replacement_action": "代替ルームを開く",
   "ng_h1mg_room_migration_storage_failed": "このデバイスにルーム移行状態を保存できませんでした。デバイスストレージが利用可能になったら再試行してください。",
-  "ng_h1mg_room_migration_identity_unavailable": "ルーム移行のために、この接続のクライアント証明書または認証情報IDを確認できませんでした。"
+  "ng_h1mg_room_migration_identity_unavailable": "ルーム移行のために、この接続のクライアント証明書または認証情報IDを確認できませんでした。",
+  "ng_cacheui_warm": "キャッシュ有効 · {time}",
+  "ng_cacheui_cold": "キャッシュ失効",
+  "ng_cacheui_warm_semantics": "プロンプトキャッシュ有効、残り{time}",
+  "ng_cacheui_cold_semantics": "プロンプトキャッシュ失効",
+  "ng_cacheui_setting_status_title": "プロンプトキャッシュ状態",
+  "ng_cacheui_setting_status_subtitle": "コンテキストメーターの上にプロンプトキャッシュの有効・失効状態を表示する",
+  "ng_cacheui_setting_animate_title": "キャッシュアイコンをアニメーション",
+  "ng_cacheui_setting_animate_subtitle": "キャッシュアイコンに控えめな炎と雪の結晶の動きを表示する",
+  "ng_cacheui_setting_animate_disabled_hint": "アイコンをアニメーションするにはプロンプトキャッシュ状態をオンにしてください"
 }

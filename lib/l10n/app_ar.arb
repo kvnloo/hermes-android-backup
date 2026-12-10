@@ -9605,5 +9605,14 @@
   "ng_h1mg_room_migration_outgoing_banner": "تم إنشاء غرفة بديلة ({replacement}) لهذه الغرفة (مع إزالة {removed}).",
   "ng_h1mg_room_migration_open_replacement_action": "فتح البديلة",
   "ng_h1mg_room_migration_storage_failed": "تعذر حفظ حالة ترحيل الغرفة على هذا الجهاز. أعد المحاولة عندما تتوفر مساحة تخزين الجهاز.",
-  "ng_h1mg_room_migration_identity_unavailable": "تعذر التحقق من شهادة العميل أو هوية بيانات الاعتماد لهذا الاتصال من أجل ترحيل الغرفة."
+  "ng_h1mg_room_migration_identity_unavailable": "تعذر التحقق من شهادة العميل أو هوية بيانات الاعتماد لهذا الاتصال من أجل ترحيل الغرفة.",
+  "ng_cacheui_warm": "التخزين المؤقت جاهز · {time}",
+  "ng_cacheui_cold": "التخزين المؤقت بارد",
+  "ng_cacheui_warm_semantics": "ذاكرة التخزين المؤقت للمطالبة دافئة، المتبقي {time}",
+  "ng_cacheui_cold_semantics": "ذاكرة التخزين المؤقت للمطالبة باردة",
+  "ng_cacheui_setting_status_title": "حالة ذاكرة التخزين المؤقت للمطالبة",
+  "ng_cacheui_setting_status_subtitle": "عرض ما إذا كانت ذاكرة التخزين المؤقت جاهزة أم باردة أعلى مقياس السياق",
+  "ng_cacheui_setting_animate_title": "تحريك أيقونة التخزين المؤقت",
+  "ng_cacheui_setting_animate_subtitle": "تشغيل حركة خفيفة للهب وندفة الثلج على أيقونة التخزين المؤقت",
+  "ng_cacheui_setting_animate_disabled_hint": "شغّل حالة ذاكرة التخزين المؤقت للمطالبة لتحريك الأيقونة"
 }

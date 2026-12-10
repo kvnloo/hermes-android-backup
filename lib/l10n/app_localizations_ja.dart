@@ -19414,4 +19414,38 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_identity_unavailable =>
       'ルーム移行のために、この接続のクライアント証明書または認証情報IDを確認できませんでした。';
+
+  @override
+  String ng_cacheui_warm(String time) {
+    return 'キャッシュ有効 · $time';
+  }
+
+  @override
+  String get ng_cacheui_cold => 'キャッシュ失効';
+
+  @override
+  String ng_cacheui_warm_semantics(String time) {
+    return 'プロンプトキャッシュ有効、残り$time';
+  }
+
+  @override
+  String get ng_cacheui_cold_semantics => 'プロンプトキャッシュ失効';
+
+  @override
+  String get ng_cacheui_setting_status_title => 'プロンプトキャッシュ状態';
+
+  @override
+  String get ng_cacheui_setting_status_subtitle =>
+      'コンテキストメーターの上にプロンプトキャッシュの有効・失効状態を表示する';
+
+  @override
+  String get ng_cacheui_setting_animate_title => 'キャッシュアイコンをアニメーション';
+
+  @override
+  String get ng_cacheui_setting_animate_subtitle =>
+      'キャッシュアイコンに控えめな炎と雪の結晶の動きを表示する';
+
+  @override
+  String get ng_cacheui_setting_animate_disabled_hint =>
+      'アイコンをアニメーションするにはプロンプトキャッシュ状態をオンにしてください';
 }

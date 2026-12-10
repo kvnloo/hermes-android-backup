@@ -19992,4 +19992,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1mg_room_migration_identity_unavailable =>
       'Could not verify this connection\'s client certificate or credential identity for room migration.';
+
+  @override
+  String ng_cacheui_warm(String time) {
+    return 'Cache warm · $time';
+  }
+
+  @override
+  String get ng_cacheui_cold => 'Cache cold';
+
+  @override
+  String ng_cacheui_warm_semantics(String time) {
+    return 'Prompt cache warm, $time remaining';
+  }
+
+  @override
+  String get ng_cacheui_cold_semantics => 'Prompt cache cold';
+
+  @override
+  String get ng_cacheui_setting_status_title => 'Prompt cache status';
+
+  @override
+  String get ng_cacheui_setting_status_subtitle =>
+      'Show whether the prompt cache is warm or cold above the context meter';
+
+  @override
+  String get ng_cacheui_setting_animate_title => 'Animate cache icon';
+
+  @override
+  String get ng_cacheui_setting_animate_subtitle =>
+      'Play subtle flame and snowflake motion on the cache icon';
+
+  @override
+  String get ng_cacheui_setting_animate_disabled_hint =>
+      'Turn on Prompt cache status to animate the icon';
 }
