@@ -9062,5 +9062,11 @@
   "ng_h1tt_timeline_marker_label": "第 {index}/{total} 則提問：{preview}",
   "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
   "ng_h1tt_timeline_position": "{index} / {total}",
-  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}}
+  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1pa_search_hint": "搜尋指令或貼上工作階段 ID",
+  "ng_h1pa_cache_warm": "提示詞快取有效：剩餘 {time}",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "提示詞快取已失效",
+  "ng_h1pa_turn_time": "本輪耗時：{time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

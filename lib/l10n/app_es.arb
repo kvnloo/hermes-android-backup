@@ -8104,5 +8104,11 @@
   "ng_h1tt_timeline_marker_label": "Mensaje {index} de {total}: {preview}",
   "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
   "ng_h1tt_timeline_position": "{index} / {total}",
-  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}}
+  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1pa_search_hint": "Busca comandos o pega un ID de sesión",
+  "ng_h1pa_cache_warm": "Caché del prompt activa: {time}",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "Caché del prompt fría",
+  "ng_h1pa_turn_time": "Turno: {time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

@@ -8104,5 +8104,11 @@
   "ng_h1tt_timeline_marker_label": "Requête {index} sur {total} : {preview}",
   "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
   "ng_h1tt_timeline_position": "{index} / {total}",
-  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}}
+  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1pa_search_hint": "Rechercher une commande ou coller un identifiant de session",
+  "ng_h1pa_cache_warm": "Cache du prompt actif : {time}",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "Cache du prompt expiré",
+  "ng_h1pa_turn_time": "Tour : {time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

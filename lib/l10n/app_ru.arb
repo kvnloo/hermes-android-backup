@@ -8104,5 +8104,11 @@
   "ng_h1tt_timeline_marker_label": "Запрос {index} из {total}: {preview}",
   "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
   "ng_h1tt_timeline_position": "{index} / {total}",
-  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}}
+  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1pa_search_hint": "Найдите команду или вставьте идентификатор сеанса",
+  "ng_h1pa_cache_warm": "Кеш запроса активен ещё {time}",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "Кеш запроса устарел",
+  "ng_h1pa_turn_time": "Время хода: {time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

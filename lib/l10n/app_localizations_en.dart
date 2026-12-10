@@ -18254,4 +18254,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String ng_h1tt_timeline_position(int index, int total) {
     return '$index / $total';
   }
+
+  @override
+  String get ng_h1pa_search_hint => 'Search commands or paste a session ID';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return 'Prompt cache warm: $time';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => 'Prompt cache cold';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return 'Turn: $time';
+  }
 }

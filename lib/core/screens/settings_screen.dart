@@ -42,6 +42,7 @@ class SettingsScreen extends StatefulWidget {
   final DashboardClient? dashboardClient;
   final ConnectionManager? connectionManager;
   final List<SettingsItem> extraItems;
+  final Widget Function(List<SettingsItem>)? catalogueBuilder;
   final SettingsCategory? initialCategory;
   final String? initialTarget;
   const SettingsScreen({
@@ -49,6 +50,7 @@ class SettingsScreen extends StatefulWidget {
     this.dashboardClient,
     this.connectionManager,
     this.extraItems = const [],
+    this.catalogueBuilder,
     this.initialCategory,
     this.initialTarget,
     super.key,
@@ -68,15 +70,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final prefs = _manager.prefs;
     final app = context.findAncestorStateOfType<HermesAppState>();
     final extraIds = {for (final item in widget.extraItems) item.id};
-    return SettingsBrowser(
-      key: ValueKey((
-        widget.connection.id,
-        widget.connection.gatewayProfile,
-        widget.connection.baseUrl,
-        widget.dashboardClient,
-      )),
-      initialCategory: widget.initialCategory,
-      initialTarget: widget.initialTarget,
+    Widget browse({required List<SettingsItem> items}) =>
+        widget.catalogueBuilder?.call(items) ??
+        SettingsBrowser(
+          key: ValueKey((
+            widget.connection.id,
+            widget.connection.gatewayProfile,
+            widget.connection.baseUrl,
+            widget.dashboardClient,
+          )),
+          initialCategory: widget.initialCategory,
+          initialTarget: widget.initialTarget,
+          items: items,
+        );
+    return browse(
       items: [
         ...widget.extraItems.where(
           (item) => item.id != 'ng.connection.sign-out',

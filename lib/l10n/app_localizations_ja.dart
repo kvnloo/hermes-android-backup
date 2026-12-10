@@ -17733,4 +17733,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String ng_h1tt_timeline_position(int index, int total) {
     return '$index / $total';
   }
+
+  @override
+  String get ng_h1pa_search_hint => 'コマンドを検索するか、セッション ID を貼り付け';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return 'プロンプトキャッシュ有効：残り$time';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => 'プロンプトキャッシュ失効';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return 'ターンの経過時間：$time';
+  }
 }

@@ -8104,5 +8104,11 @@
   "ng_h1tt_timeline_marker_label": "Eingabe {index} von {total}: {preview}",
   "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
   "ng_h1tt_timeline_position": "{index} / {total}",
-  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}}
+  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1pa_search_hint": "Befehle suchen oder Sitzungs-ID einfügen",
+  "ng_h1pa_cache_warm": "Prompt-Cache noch {time} warm",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "Prompt-Cache kalt",
+  "ng_h1pa_turn_time": "Dauer der Runde: {time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }

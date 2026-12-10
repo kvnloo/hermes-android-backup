@@ -18243,4 +18243,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String ng_h1tt_timeline_position(int index, int total) {
     return '$index / $total';
   }
+
+  @override
+  String get ng_h1pa_search_hint => 'ابحث عن أمر أو الصق معرّف جلسة';
+
+  @override
+  String ng_h1pa_cache_warm(String time) {
+    return 'ذاكرة تخزين المطالبة جاهزة لمدة $time';
+  }
+
+  @override
+  String get ng_h1pa_cache_cold => 'انتهت صلاحية ذاكرة تخزين المطالبة';
+
+  @override
+  String ng_h1pa_turn_time(String time) {
+    return 'مدة الدور: $time';
+  }
 }

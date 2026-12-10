@@ -53,6 +53,7 @@ import '../../core/composer/reference_completion.dart';
 import '../../core/bots/mention_directory.dart';
 import '../../core/composer/failure_recovery.dart';
 import '../../core/widgets/composer_context_status.dart';
+import 'status_clock.dart';
 import '../../core/widgets/composer_drop_surface.dart';
 import '../../core/widgets/composer_reference_assist.dart';
 import '../../core/widgets/failure_recovery_card.dart';
@@ -485,7 +486,6 @@ class _NgChatViewState extends State<NgChatView>
   final _focus = FocusNode();
   final _reader = GlobalKey<TranscriptReaderState>();
   final _scroll = ScrollController();
-  Timer? _ticker;
 
   /// Files picked for the next message.
   final List<AttachmentDraft> _drafts = [];
@@ -764,9 +764,6 @@ class _NgChatViewState extends State<NgChatView>
         _autoPages = 0;
       }
       _maybeLoadOlder();
-    });
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (chat.running && mounted) setState(() {});
     });
     _bindLiveEngine();
     chat.agentBrowser.setViewMounted(true);
@@ -1483,7 +1480,6 @@ class _NgChatViewState extends State<NgChatView>
     _readAloud.dispose();
     _breakdownPollTimer?.cancel();
     _breakdownPollTimer = null;
-    _ticker?.cancel();
     _dictationIntent++;
     _voiceComposerBound = false;
     _voiceComposer
@@ -2702,13 +2698,11 @@ class _NgChatViewState extends State<NgChatView>
     }
   }
 
-  String _subtitle(NgConnectionState state) {
+  String _subtitle(NgConnectionState state, DateTime now) {
     if (!state.isConnected) return state.label;
     if (chat.running) {
       final started = chat.turnStartedAt;
-      final secs = started == null
-          ? 0
-          : DateTime.now().difference(started).inSeconds;
+      final secs = started == null ? 0 : now.difference(started).inSeconds;
       final step = chat.status?.trim();
       return [
         ngL.ng_working,
@@ -2718,6 +2712,20 @@ class _NgChatViewState extends State<NgChatView>
     }
     return chat.model ?? ngL.ng_ready;
   }
+
+  Widget _subtitleLabel(NgConnectionState state, NgColors c) =>
+      VisibleStatusClock(
+        running:
+            state.isConnected && chat.running && chat.turnStartedAt != null,
+        builder: (now) => Text(
+          _subtitle(state, now),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: NgType.caption.copyWith(
+            color: state.isConnected ? c.text3 : c.warning,
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -2882,16 +2890,7 @@ class _NgChatViewState extends State<NgChatView>
                                         status(context),
                                     ],
                                   ),
-                                  Text(
-                                    _subtitle(state),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: NgType.caption.copyWith(
-                                      color: state.isConnected
-                                          ? c.text3
-                                          : c.warning,
-                                    ),
-                                  ),
+                                  _subtitleLabel(state, c),
                                 ],
                               ),
                             ),
@@ -2909,14 +2908,7 @@ class _NgChatViewState extends State<NgChatView>
                               overflow: TextOverflow.ellipsis,
                               style: NgType.heading.copyWith(color: c.text),
                             ),
-                            Text(
-                              _subtitle(state),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: NgType.caption.copyWith(
-                                color: state.isConnected ? c.text3 : c.warning,
-                              ),
-                            ),
+                            _subtitleLabel(state, c),
                           ],
                         ),
                       ),
@@ -4218,6 +4210,13 @@ class _NgChatViewState extends State<NgChatView>
                       key: ObjectKey(chat),
                       layout: _status,
                       usage: _usageReading,
+                      meterDetail: PromptCacheStatus(
+                        until: chat.promptCacheWarmUntil,
+                        turnStartedAt:
+                            chat.running && !_status.visible('running-timer')
+                            ? chat.turnStartedAt
+                            : null,
+                      ),
                       breakdown: _breakdown,
                       breakdownLoading: _breakdownLoading,
                       preferUsageContext:

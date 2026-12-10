@@ -8104,5 +8104,11 @@
   "ng_h1tt_timeline_marker_label": "프롬프트 {index}/{total}: {preview}",
   "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
   "ng_h1tt_timeline_position": "{index} / {total}",
-  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}}
+  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "ng_h1pa_search_hint": "명령을 검색하거나 세션 ID를 붙여넣으세요",
+  "ng_h1pa_cache_warm": "프롬프트 캐시 유효: {time} 남음",
+  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "ng_h1pa_cache_cold": "프롬프트 캐시 만료",
+  "ng_h1pa_turn_time": "턴 경과 시간: {time}",
+  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}}
 }
