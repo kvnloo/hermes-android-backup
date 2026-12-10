@@ -18270,4 +18270,249 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Ce serveur Hermes ne prend pas en charge la modification des paramètres du salon depuis Ares.';
+
+  @override
+  String get ng_h1se_inbox_title => 'Boîte de réception';
+
+  @override
+  String get ng_h1se_inbox_running => 'En cours';
+
+  @override
+  String get ng_h1se_inbox_unread => 'Non lu';
+
+  @override
+  String ng_h1se_inbox_unread_count(int count) {
+    return '$count non lus';
+  }
+
+  @override
+  String get ng_h1se_inbox_no_preview => 'Aucun aperçu disponible';
+
+  @override
+  String get ng_h1se_inbox_empty_title => 'La boîte de réception est vide';
+
+  @override
+  String get ng_h1se_inbox_empty_body =>
+      'Les tâches planifiées configurées pour la boîte de réception apparaîtront ici.';
+
+  @override
+  String get ng_h1se_inbox_load_failed =>
+      'Impossible de charger la boîte de réception';
+
+  @override
+  String get ng_h1se_inbox_mark_read => 'Marquer comme lu';
+
+  @override
+  String get ng_h1se_inbox_mark_unread => 'Marquer comme non lu';
+
+  @override
+  String get ng_h1se_inbox_mark_read_failed =>
+      'Impossible de mettre à jour l’état de lecture';
+
+  @override
+  String get ng_h1se_inbox_search_hint => 'Filtrer la boîte de réception';
+
+  @override
+  String get ng_h1se_inbox_refresh => 'Actualiser la boîte de réception';
+
+  @override
+  String get ng_h1se_hk_title => 'Entretien des sessions';
+
+  @override
+  String get ng_h1se_hk_subtitle =>
+      'Statistiques, suppression multiple, purge, export et import';
+
+  @override
+  String get ng_h1se_hk_stats_section => 'Statistiques du stockage';
+
+  @override
+  String get ng_h1se_hk_stat_total => 'Total';
+
+  @override
+  String get ng_h1se_hk_stat_active => 'Actives';
+
+  @override
+  String get ng_h1se_hk_stat_archived => 'Archivées';
+
+  @override
+  String get ng_h1se_hk_stat_messages => 'Messages';
+
+  @override
+  String get ng_h1se_hk_actions_section => 'Maintenance';
+
+  @override
+  String ng_h1se_hk_delete_empty(int count) {
+    return 'Supprimer les discussions vides ($count)';
+  }
+
+  @override
+  String get ng_h1se_hk_delete_empty_none =>
+      'Aucune discussion vide à supprimer';
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_title(int count) {
+    return 'Supprimer $count discussions vides ?';
+  }
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_body(int count) {
+    return 'Cela supprime définitivement $count discussions vides terminées. Les discussions actives et archivées sont conservées.';
+  }
+
+  @override
+  String ng_h1se_hk_deleted_empty_result(int count) {
+    return '$count discussions vides supprimées.';
+  }
+
+  @override
+  String get ng_h1se_hk_prune => 'Purger les anciennes discussions';
+
+  @override
+  String get ng_h1se_hk_prune_subtitle =>
+      'Supprimer les discussions terminées plus anciennes qu’un nombre de jours';
+
+  @override
+  String get ng_h1se_hk_prune_days_label => 'Plus anciennes que (jours)';
+
+  @override
+  String get ng_h1se_hk_prune_include_archived =>
+      'Inclure les discussions archivées';
+
+  @override
+  String get ng_h1se_hk_prune_preview => 'Vérifier le nombre concerné';
+
+  @override
+  String get ng_h1se_hk_prune_invalid_days => 'Saisissez au moins 1 jour.';
+
+  @override
+  String get ng_h1se_hk_prune_none_matched =>
+      'Aucune discussion terminée ne correspond à ce seuil.';
+
+  @override
+  String ng_h1se_hk_prune_confirm_title(int count) {
+    return 'Purger $count discussions ?';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_body(int count, int days) {
+    return '$count discussions terminées de plus de $days jours seront supprimées définitivement.';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_skipped(int skipped) {
+    return '$skipped discussions actives seront ignorées.';
+  }
+
+  @override
+  String ng_h1se_hk_prune_done(int count) {
+    return '$count discussions purgées.';
+  }
+
+  @override
+  String get ng_h1se_hk_import => 'Importer des discussions (JSON)';
+
+  @override
+  String get ng_h1se_hk_import_subtitle =>
+      'Restaurer des fichiers JSON de sessions exportées dans ce profil';
+
+  @override
+  String ng_h1se_hk_import_done(int imported, int skipped) {
+    return '$imported discussions importées ($skipped ignorées).';
+  }
+
+  @override
+  String get ng_h1se_hk_import_invalid =>
+      'Ce fichier n’est pas un export JSON de session valide.';
+
+  @override
+  String get ng_h1se_hk_export_chat => 'Exporter la discussion en JSON';
+
+  @override
+  String get ng_h1se_hk_export_saved => 'Discussion exportée en JSON.';
+
+  @override
+  String get ng_h1se_hk_chats_section => 'Discussions';
+
+  @override
+  String get ng_h1se_hk_select_all => 'Tout sélectionner';
+
+  @override
+  String get ng_h1se_hk_clear_selection => 'Effacer';
+
+  @override
+  String ng_h1se_hk_delete_selected(int count) {
+    return 'Supprimer la sélection ($count)';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_title(int count) {
+    return 'Supprimer $count discussions ?';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_body(int count) {
+    return '$count discussions sélectionnées seront supprimées définitivement.';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted(int count) {
+    return '$count discussions supprimées.';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted_with_skipped(int deleted, int skipped) {
+    return '$deleted discussions supprimées ($skipped actives ignorées).';
+  }
+
+  @override
+  String get ng_h1se_hk_unavailable => 'Entretien des sessions indisponible';
+
+  @override
+  String get ng_h1se_hk_unavailable_body =>
+      'Ce serveur Hermes ne prend pas en charge les routes d’entretien des sessions.';
+
+  @override
+  String get ng_h1se_hk_load_failed =>
+      'Impossible de charger les données d’entretien';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Annuler le dernier tour';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Dernier tour annulé ($count messages supprimés).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'Rien à annuler.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Utilisation : /undo [N] (nombre entier positif de tours).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Arrêtez d’abord la réponse en cours, puis annulez.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'Une commande /compress est en cours ; réessayez une fois terminée.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'File mise en pause après l’arrêt';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'File mise en pause après l’arrêt ($count en attente)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Reprendre la file';
+
+  @override
+  String get ng_h1se_queue_resumed => 'File reprise.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'Les messages en file restent en pause jusqu’à la reprise ou l’envoi d’un nouveau message.';
 }

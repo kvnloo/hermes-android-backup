@@ -18216,6 +18216,249 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Este servidor Hermes não suporta alterar as definições da sala a partir do Ares.';
+
+  @override
+  String get ng_h1se_inbox_title => 'Caixa de entrada';
+
+  @override
+  String get ng_h1se_inbox_running => 'Em execução';
+
+  @override
+  String get ng_h1se_inbox_unread => 'Não lido';
+
+  @override
+  String ng_h1se_inbox_unread_count(int count) {
+    return '$count por ler';
+  }
+
+  @override
+  String get ng_h1se_inbox_no_preview => 'Sem pré-visualização disponível';
+
+  @override
+  String get ng_h1se_inbox_empty_title => 'A caixa de entrada está vazia';
+
+  @override
+  String get ng_h1se_inbox_empty_body =>
+      'As tarefas agendadas configuradas para entrega na caixa de entrada aparecerão aqui.';
+
+  @override
+  String get ng_h1se_inbox_load_failed =>
+      'Não foi possível carregar a caixa de entrada';
+
+  @override
+  String get ng_h1se_inbox_mark_read => 'Marcar como lido';
+
+  @override
+  String get ng_h1se_inbox_mark_unread => 'Marcar como não lido';
+
+  @override
+  String get ng_h1se_inbox_mark_read_failed =>
+      'Não foi possível atualizar o estado de leitura';
+
+  @override
+  String get ng_h1se_inbox_search_hint => 'Filtrar caixa de entrada';
+
+  @override
+  String get ng_h1se_inbox_refresh => 'Atualizar caixa de entrada';
+
+  @override
+  String get ng_h1se_hk_title => 'Limpeza de sessões';
+
+  @override
+  String get ng_h1se_hk_subtitle =>
+      'Estatísticas, eliminação múltipla, poda, exportação e importação';
+
+  @override
+  String get ng_h1se_hk_stats_section => 'Estatísticas do armazenamento';
+
+  @override
+  String get ng_h1se_hk_stat_total => 'Total';
+
+  @override
+  String get ng_h1se_hk_stat_active => 'Ativas';
+
+  @override
+  String get ng_h1se_hk_stat_archived => 'Arquivadas';
+
+  @override
+  String get ng_h1se_hk_stat_messages => 'Mensagens';
+
+  @override
+  String get ng_h1se_hk_actions_section => 'Manutenção';
+
+  @override
+  String ng_h1se_hk_delete_empty(int count) {
+    return 'Eliminar chats vazios ($count)';
+  }
+
+  @override
+  String get ng_h1se_hk_delete_empty_none => 'Sem chats vazios para eliminar';
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_title(int count) {
+    return 'Eliminar $count chats vazios?';
+  }
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_body(int count) {
+    return 'Isto remove permanentemente $count chats vazios terminados. Os chats ativos e arquivados mantêm-se.';
+  }
+
+  @override
+  String ng_h1se_hk_deleted_empty_result(int count) {
+    return '$count chats vazios eliminados.';
+  }
+
+  @override
+  String get ng_h1se_hk_prune => 'Limpar chats antigos';
+
+  @override
+  String get ng_h1se_hk_prune_subtitle =>
+      'Remover chats terminados com mais do que um número de dias';
+
+  @override
+  String get ng_h1se_hk_prune_days_label => 'Mais antigos que (dias)';
+
+  @override
+  String get ng_h1se_hk_prune_include_archived => 'Incluir chats arquivados';
+
+  @override
+  String get ng_h1se_hk_prune_preview => 'Ver quantos correspondem';
+
+  @override
+  String get ng_h1se_hk_prune_invalid_days => 'Introduza pelo menos 1 dia.';
+
+  @override
+  String get ng_h1se_hk_prune_none_matched =>
+      'Nenhum chat terminado corresponde a este limite.';
+
+  @override
+  String ng_h1se_hk_prune_confirm_title(int count) {
+    return 'Limpar $count chats?';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_body(int count, int days) {
+    return '$count chats terminados com mais de $days dias serão eliminados permanentemente.';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_skipped(int skipped) {
+    return '$skipped chats ativos serão ignorados.';
+  }
+
+  @override
+  String ng_h1se_hk_prune_done(int count) {
+    return '$count chats limpos.';
+  }
+
+  @override
+  String get ng_h1se_hk_import => 'Importar chats (JSON)';
+
+  @override
+  String get ng_h1se_hk_import_subtitle =>
+      'Restaurar ficheiros JSON de sessões exportadas neste perfil';
+
+  @override
+  String ng_h1se_hk_import_done(int imported, int skipped) {
+    return '$imported chats importados ($skipped ignorados).';
+  }
+
+  @override
+  String get ng_h1se_hk_import_invalid =>
+      'Esse ficheiro não é uma exportação JSON de sessão válida.';
+
+  @override
+  String get ng_h1se_hk_export_chat => 'Exportar chat como JSON';
+
+  @override
+  String get ng_h1se_hk_export_saved => 'Chat exportado como JSON.';
+
+  @override
+  String get ng_h1se_hk_chats_section => 'Chats';
+
+  @override
+  String get ng_h1se_hk_select_all => 'Selecionar tudo';
+
+  @override
+  String get ng_h1se_hk_clear_selection => 'Limpar';
+
+  @override
+  String ng_h1se_hk_delete_selected(int count) {
+    return 'Eliminar selecionados ($count)';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_title(int count) {
+    return 'Eliminar $count chats?';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_body(int count) {
+    return '$count chats selecionados serão eliminados permanentemente.';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted(int count) {
+    return '$count chats eliminados.';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted_with_skipped(int deleted, int skipped) {
+    return '$deleted chats eliminados ($skipped ativos ignorados).';
+  }
+
+  @override
+  String get ng_h1se_hk_unavailable => 'Limpeza de sessões indisponível';
+
+  @override
+  String get ng_h1se_hk_unavailable_body =>
+      'Este servidor Hermes não suporta os endpoints de limpeza de sessões.';
+
+  @override
+  String get ng_h1se_hk_load_failed =>
+      'Não foi possível carregar os dados de limpeza';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Anular último turno';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Último turno anulado ($count mensagens removidas).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'Nada para anular.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Utilização: /undo [N] (número inteiro positivo de turnos).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Pare primeiro a resposta atual e depois anule.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'Um /compress está em curso; tente anular quando terminar.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'Fila retida após paragem';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'Fila retida após paragem ($count em espera)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Retomar fila';
+
+  @override
+  String get ng_h1se_queue_resumed => 'Fila retomada.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'As mensagens em fila permanecem em pausa até retomar ou enviar uma nova mensagem.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36404,4 +36647,247 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_room_no_server_settings =>
       'Este servidor Hermes não oferece suporte para alterar configurações da sala pelo Ares.';
+
+  @override
+  String get ng_h1se_inbox_title => 'Caixa de entrada';
+
+  @override
+  String get ng_h1se_inbox_running => 'Em execução';
+
+  @override
+  String get ng_h1se_inbox_unread => 'Não lido';
+
+  @override
+  String ng_h1se_inbox_unread_count(int count) {
+    return '$count não lidos';
+  }
+
+  @override
+  String get ng_h1se_inbox_no_preview => 'Nenhuma prévia disponível';
+
+  @override
+  String get ng_h1se_inbox_empty_title => 'A caixa de entrada está vazia';
+
+  @override
+  String get ng_h1se_inbox_empty_body =>
+      'As tarefas agendadas configuradas para entrega na caixa de entrada aparecerão aqui.';
+
+  @override
+  String get ng_h1se_inbox_load_failed =>
+      'Não foi possível carregar a caixa de entrada';
+
+  @override
+  String get ng_h1se_inbox_mark_read => 'Marcar como lido';
+
+  @override
+  String get ng_h1se_inbox_mark_unread => 'Marcar como não lido';
+
+  @override
+  String get ng_h1se_inbox_mark_read_failed =>
+      'Não foi possível atualizar o estado de leitura';
+
+  @override
+  String get ng_h1se_inbox_search_hint => 'Filtrar execuções';
+
+  @override
+  String get ng_h1se_inbox_refresh => 'Atualizar caixa de entrada';
+
+  @override
+  String get ng_h1se_hk_title => 'Limpeza de sessões';
+
+  @override
+  String get ng_h1se_hk_subtitle =>
+      'Estatísticas, exclusão em massa, limpeza por idade, exportar e importar';
+
+  @override
+  String get ng_h1se_hk_stats_section => 'Estatísticas do armazenamento';
+
+  @override
+  String get ng_h1se_hk_stat_total => 'Total';
+
+  @override
+  String get ng_h1se_hk_stat_active => 'Ativos';
+
+  @override
+  String get ng_h1se_hk_stat_archived => 'Arquivados';
+
+  @override
+  String get ng_h1se_hk_stat_messages => 'Mensagens';
+
+  @override
+  String get ng_h1se_hk_actions_section => 'Manutenção';
+
+  @override
+  String ng_h1se_hk_delete_empty(int count) {
+    return 'Excluir chats vazios ($count)';
+  }
+
+  @override
+  String get ng_h1se_hk_delete_empty_none => 'Nenhum chat vazio para excluir';
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_title(int count) {
+    return 'Excluir $count chats vazios?';
+  }
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_body(int count) {
+    return 'Isso remove permanentemente $count chats vazios encerrados. Chats ativos e arquivados são mantidos.';
+  }
+
+  @override
+  String ng_h1se_hk_deleted_empty_result(int count) {
+    return '$count chats vazios excluídos.';
+  }
+
+  @override
+  String get ng_h1se_hk_prune => 'Limpar chats antigos';
+
+  @override
+  String get ng_h1se_hk_prune_subtitle =>
+      'Remover chats encerrados mais antigos que um número de dias';
+
+  @override
+  String get ng_h1se_hk_prune_days_label => 'Mais antigos que (dias)';
+
+  @override
+  String get ng_h1se_hk_prune_include_archived => 'Incluir chats arquivados';
+
+  @override
+  String get ng_h1se_hk_prune_preview => 'Verificar quantos correspondem';
+
+  @override
+  String get ng_h1se_hk_prune_invalid_days => 'Informe pelo menos 1 dia.';
+
+  @override
+  String get ng_h1se_hk_prune_none_matched =>
+      'Nenhum chat encerrado corresponde a esse limite.';
+
+  @override
+  String ng_h1se_hk_prune_confirm_title(int count) {
+    return 'Limpar $count chats?';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_body(int count, int days) {
+    return '$count chats encerrados com mais de $days dias serão excluídos permanentemente.';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_skipped(int skipped) {
+    return '$skipped chats ativos serão ignorados.';
+  }
+
+  @override
+  String ng_h1se_hk_prune_done(int count) {
+    return '$count chats removidos.';
+  }
+
+  @override
+  String get ng_h1se_hk_import => 'Importar chats (JSON)';
+
+  @override
+  String get ng_h1se_hk_import_subtitle =>
+      'Restaurar arquivos JSON de sessões exportadas neste perfil';
+
+  @override
+  String ng_h1se_hk_import_done(int imported, int skipped) {
+    return '$imported chats importados ($skipped ignorados).';
+  }
+
+  @override
+  String get ng_h1se_hk_import_invalid =>
+      'Esse arquivo não é uma exportação JSON de sessão válida.';
+
+  @override
+  String get ng_h1se_hk_export_chat => 'Exportar chat como JSON';
+
+  @override
+  String get ng_h1se_hk_export_saved => 'Chat exportado como JSON.';
+
+  @override
+  String get ng_h1se_hk_chats_section => 'Chats';
+
+  @override
+  String get ng_h1se_hk_select_all => 'Selecionar tudo';
+
+  @override
+  String get ng_h1se_hk_clear_selection => 'Limpar';
+
+  @override
+  String ng_h1se_hk_delete_selected(int count) {
+    return 'Excluir selecionados ($count)';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_title(int count) {
+    return 'Excluir $count chats?';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_body(int count) {
+    return '$count chats selecionados serão excluídos permanentemente.';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted(int count) {
+    return '$count chats excluídos.';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted_with_skipped(int deleted, int skipped) {
+    return '$deleted chats excluídos ($skipped ativos ignorados).';
+  }
+
+  @override
+  String get ng_h1se_hk_unavailable => 'Limpeza de sessões indisponível';
+
+  @override
+  String get ng_h1se_hk_unavailable_body =>
+      'Este servidor Hermes não oferece suporte aos endpoints de limpeza de sessões.';
+
+  @override
+  String get ng_h1se_hk_load_failed =>
+      'Não foi possível carregar os dados de limpeza';
+
+  @override
+  String get ng_h1se_undo_last_turn => 'Desfazer último turno';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return 'Último turno desfeito ($count mensagens removidas).';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => 'Nada para desfazer.';
+
+  @override
+  String get ng_h1se_undo_usage =>
+      'Uso: /undo [N] (número inteiro positivo de turnos).';
+
+  @override
+  String get ng_h1se_undo_busy_running =>
+      'Pare a resposta atual primeiro e depois desfaça.';
+
+  @override
+  String get ng_h1se_undo_busy_compressing =>
+      'Um /compress está em andamento; tente desfazer quando terminar.';
+
+  @override
+  String get ng_h1se_queue_held_banner => 'Fila pausada após parar';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return 'Fila pausada após parar ($count aguardando)';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => 'Retomar fila';
+
+  @override
+  String get ng_h1se_queue_resumed => 'Fila retomada.';
+
+  @override
+  String get ng_h1se_queue_held_subtitle =>
+      'As mensagens na fila ficam pausadas até você retomar ou enviar uma nova mensagem.';
 }

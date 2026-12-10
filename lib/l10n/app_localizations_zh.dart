@@ -17084,6 +17084,235 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 服务器不支持从 Ares 修改群聊设置。';
+
+  @override
+  String get ng_h1se_inbox_title => '收件箱';
+
+  @override
+  String get ng_h1se_inbox_running => '运行中';
+
+  @override
+  String get ng_h1se_inbox_unread => '未读';
+
+  @override
+  String ng_h1se_inbox_unread_count(int count) {
+    return '$count 条未读';
+  }
+
+  @override
+  String get ng_h1se_inbox_no_preview => '暂无预览';
+
+  @override
+  String get ng_h1se_inbox_empty_title => '收件箱为空';
+
+  @override
+  String get ng_h1se_inbox_empty_body => '设置为投递到收件箱的定时任务运行结果将显示在这里。';
+
+  @override
+  String get ng_h1se_inbox_load_failed => '无法加载收件箱';
+
+  @override
+  String get ng_h1se_inbox_mark_read => '标为已读';
+
+  @override
+  String get ng_h1se_inbox_mark_unread => '标为未读';
+
+  @override
+  String get ng_h1se_inbox_mark_read_failed => '无法更新已读状态';
+
+  @override
+  String get ng_h1se_inbox_search_hint => '筛选收件箱运行';
+
+  @override
+  String get ng_h1se_inbox_refresh => '刷新收件箱';
+
+  @override
+  String get ng_h1se_hk_title => '会话整理';
+
+  @override
+  String get ng_h1se_hk_subtitle => '统计、批量删除、按时间清理、导出和导入';
+
+  @override
+  String get ng_h1se_hk_stats_section => '存储统计';
+
+  @override
+  String get ng_h1se_hk_stat_total => '总计';
+
+  @override
+  String get ng_h1se_hk_stat_active => '活跃';
+
+  @override
+  String get ng_h1se_hk_stat_archived => '已归档';
+
+  @override
+  String get ng_h1se_hk_stat_messages => '消息数';
+
+  @override
+  String get ng_h1se_hk_actions_section => '维护操作';
+
+  @override
+  String ng_h1se_hk_delete_empty(int count) {
+    return '删除空聊天（$count）';
+  }
+
+  @override
+  String get ng_h1se_hk_delete_empty_none => '没有可删除的空聊天';
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_title(int count) {
+    return '删除 $count 个空聊天？';
+  }
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_body(int count) {
+    return '这将永久删除 $count 个已结束的空聊天。活跃和已归档聊天会保留。';
+  }
+
+  @override
+  String ng_h1se_hk_deleted_empty_result(int count) {
+    return '已删除 $count 个空聊天。';
+  }
+
+  @override
+  String get ng_h1se_hk_prune => '清理旧聊天';
+
+  @override
+  String get ng_h1se_hk_prune_subtitle => '删除早于指定天数的已结束聊天';
+
+  @override
+  String get ng_h1se_hk_prune_days_label => '早于（天）';
+
+  @override
+  String get ng_h1se_hk_prune_include_archived => '包含已归档聊天';
+
+  @override
+  String get ng_h1se_hk_prune_preview => '查看匹配数量';
+
+  @override
+  String get ng_h1se_hk_prune_invalid_days => '请输入至少 1 天。';
+
+  @override
+  String get ng_h1se_hk_prune_none_matched => '没有符合该期限的已结束聊天。';
+
+  @override
+  String ng_h1se_hk_prune_confirm_title(int count) {
+    return '清理 $count 个聊天？';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_body(int count, int days) {
+    return '将永久删除 $count 个早于 $days 天的已结束聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_skipped(int skipped) {
+    return '将跳过 $skipped 个活跃聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_prune_done(int count) {
+    return '已清理 $count 个聊天。';
+  }
+
+  @override
+  String get ng_h1se_hk_import => '导入聊天（JSON）';
+
+  @override
+  String get ng_h1se_hk_import_subtitle => '将导出的会话 JSON 文件恢复到此配置档案';
+
+  @override
+  String ng_h1se_hk_import_done(int imported, int skipped) {
+    return '已导入 $imported 个聊天（跳过 $skipped 个）。';
+  }
+
+  @override
+  String get ng_h1se_hk_import_invalid => '该文件不是有效的会话 JSON 导出文件。';
+
+  @override
+  String get ng_h1se_hk_export_chat => '导出聊天为 JSON';
+
+  @override
+  String get ng_h1se_hk_export_saved => '已将聊天导出为 JSON。';
+
+  @override
+  String get ng_h1se_hk_chats_section => '聊天';
+
+  @override
+  String get ng_h1se_hk_select_all => '全选';
+
+  @override
+  String get ng_h1se_hk_clear_selection => '清除';
+
+  @override
+  String ng_h1se_hk_delete_selected(int count) {
+    return '删除所选（$count）';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_title(int count) {
+    return '删除 $count 个聊天？';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_body(int count) {
+    return '将永久删除所选的 $count 个聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted(int count) {
+    return '已删除 $count 个聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted_with_skipped(int deleted, int skipped) {
+    return '已删除 $deleted 个聊天（跳过 $skipped 个活跃聊天）。';
+  }
+
+  @override
+  String get ng_h1se_hk_unavailable => '会话整理不可用';
+
+  @override
+  String get ng_h1se_hk_unavailable_body => '此 Hermes 服务器不支持会话整理接口。';
+
+  @override
+  String get ng_h1se_hk_load_failed => '无法加载会话整理数据';
+
+  @override
+  String get ng_h1se_undo_last_turn => '撤销上一轮';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return '已撤销上一轮（移除 $count 条消息）。';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => '没有可撤销的内容。';
+
+  @override
+  String get ng_h1se_undo_usage => '用法：/undo [N]（正整数轮数）。';
+
+  @override
+  String get ng_h1se_undo_busy_running => '请先停止当前回复，再执行撤销。';
+
+  @override
+  String get ng_h1se_undo_busy_compressing => '正在执行 /compress，请在完成后再撤销。';
+
+  @override
+  String get ng_h1se_queue_held_banner => '停止后队列已暂停';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return '停止后队列已暂停（$count 条等待中）';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => '恢复队列';
+
+  @override
+  String get ng_h1se_queue_resumed => '队列已恢复。';
+
+  @override
+  String get ng_h1se_queue_held_subtitle => '排队消息将保持暂停，直到你恢复队列或发送新消息。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34166,6 +34395,235 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 服务器不支持从 Ares 修改群聊设置。';
+
+  @override
+  String get ng_h1se_inbox_title => '收件箱';
+
+  @override
+  String get ng_h1se_inbox_running => '运行中';
+
+  @override
+  String get ng_h1se_inbox_unread => '未读';
+
+  @override
+  String ng_h1se_inbox_unread_count(int count) {
+    return '$count 条未读';
+  }
+
+  @override
+  String get ng_h1se_inbox_no_preview => '暂无预览';
+
+  @override
+  String get ng_h1se_inbox_empty_title => '收件箱为空';
+
+  @override
+  String get ng_h1se_inbox_empty_body => '设置为投递到收件箱的定时任务运行结果将显示在这里。';
+
+  @override
+  String get ng_h1se_inbox_load_failed => '无法加载收件箱';
+
+  @override
+  String get ng_h1se_inbox_mark_read => '标为已读';
+
+  @override
+  String get ng_h1se_inbox_mark_unread => '标为未读';
+
+  @override
+  String get ng_h1se_inbox_mark_read_failed => '无法更新已读状态';
+
+  @override
+  String get ng_h1se_inbox_search_hint => '筛选收件箱运行';
+
+  @override
+  String get ng_h1se_inbox_refresh => '刷新收件箱';
+
+  @override
+  String get ng_h1se_hk_title => '会话整理';
+
+  @override
+  String get ng_h1se_hk_subtitle => '统计、批量删除、按时间清理、导出和导入';
+
+  @override
+  String get ng_h1se_hk_stats_section => '存储统计';
+
+  @override
+  String get ng_h1se_hk_stat_total => '总计';
+
+  @override
+  String get ng_h1se_hk_stat_active => '活跃';
+
+  @override
+  String get ng_h1se_hk_stat_archived => '已归档';
+
+  @override
+  String get ng_h1se_hk_stat_messages => '消息数';
+
+  @override
+  String get ng_h1se_hk_actions_section => '维护操作';
+
+  @override
+  String ng_h1se_hk_delete_empty(int count) {
+    return '删除空聊天（$count）';
+  }
+
+  @override
+  String get ng_h1se_hk_delete_empty_none => '没有可删除的空聊天';
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_title(int count) {
+    return '删除 $count 个空聊天？';
+  }
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_body(int count) {
+    return '这将永久删除 $count 个已结束的空聊天。活跃和已归档聊天会保留。';
+  }
+
+  @override
+  String ng_h1se_hk_deleted_empty_result(int count) {
+    return '已删除 $count 个空聊天。';
+  }
+
+  @override
+  String get ng_h1se_hk_prune => '清理旧聊天';
+
+  @override
+  String get ng_h1se_hk_prune_subtitle => '删除早于指定天数的已结束聊天';
+
+  @override
+  String get ng_h1se_hk_prune_days_label => '早于（天）';
+
+  @override
+  String get ng_h1se_hk_prune_include_archived => '包含已归档聊天';
+
+  @override
+  String get ng_h1se_hk_prune_preview => '查看匹配数量';
+
+  @override
+  String get ng_h1se_hk_prune_invalid_days => '请输入至少 1 天。';
+
+  @override
+  String get ng_h1se_hk_prune_none_matched => '没有符合该期限的已结束聊天。';
+
+  @override
+  String ng_h1se_hk_prune_confirm_title(int count) {
+    return '清理 $count 个聊天？';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_body(int count, int days) {
+    return '将永久删除 $count 个早于 $days 天的已结束聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_skipped(int skipped) {
+    return '将跳过 $skipped 个活跃聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_prune_done(int count) {
+    return '已清理 $count 个聊天。';
+  }
+
+  @override
+  String get ng_h1se_hk_import => '导入聊天（JSON）';
+
+  @override
+  String get ng_h1se_hk_import_subtitle => '将导出的会话 JSON 文件恢复到此配置档案';
+
+  @override
+  String ng_h1se_hk_import_done(int imported, int skipped) {
+    return '已导入 $imported 个聊天（跳过 $skipped 个）。';
+  }
+
+  @override
+  String get ng_h1se_hk_import_invalid => '该文件不是有效的会话 JSON 导出文件。';
+
+  @override
+  String get ng_h1se_hk_export_chat => '导出聊天为 JSON';
+
+  @override
+  String get ng_h1se_hk_export_saved => '已将聊天导出为 JSON。';
+
+  @override
+  String get ng_h1se_hk_chats_section => '聊天';
+
+  @override
+  String get ng_h1se_hk_select_all => '全选';
+
+  @override
+  String get ng_h1se_hk_clear_selection => '清除';
+
+  @override
+  String ng_h1se_hk_delete_selected(int count) {
+    return '删除所选（$count）';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_title(int count) {
+    return '删除 $count 个聊天？';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_body(int count) {
+    return '将永久删除所选的 $count 个聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted(int count) {
+    return '已删除 $count 个聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted_with_skipped(int deleted, int skipped) {
+    return '已删除 $deleted 个聊天（跳过 $skipped 个活跃聊天）。';
+  }
+
+  @override
+  String get ng_h1se_hk_unavailable => '会话整理不可用';
+
+  @override
+  String get ng_h1se_hk_unavailable_body => '此 Hermes 服务器不支持会话整理接口。';
+
+  @override
+  String get ng_h1se_hk_load_failed => '无法加载会话整理数据';
+
+  @override
+  String get ng_h1se_undo_last_turn => '撤销上一轮';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return '已撤销上一轮（移除 $count 条消息）。';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => '没有可撤销的内容。';
+
+  @override
+  String get ng_h1se_undo_usage => '用法：/undo [N]（正整数轮数）。';
+
+  @override
+  String get ng_h1se_undo_busy_running => '请先停止当前回复，再执行撤销。';
+
+  @override
+  String get ng_h1se_undo_busy_compressing => '正在执行 /compress，请在完成后再撤销。';
+
+  @override
+  String get ng_h1se_queue_held_banner => '停止后队列已暂停';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return '停止后队列已暂停（$count 条等待中）';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => '恢复队列';
+
+  @override
+  String get ng_h1se_queue_resumed => '队列已恢复。';
+
+  @override
+  String get ng_h1se_queue_held_subtitle => '排队消息将保持暂停，直到你恢复队列或发送新消息。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51257,4 +51715,233 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 伺服器不支援從 Ares 變更群組設定。';
+
+  @override
+  String get ng_h1se_inbox_title => '收件匣';
+
+  @override
+  String get ng_h1se_inbox_running => '執行中';
+
+  @override
+  String get ng_h1se_inbox_unread => '未讀';
+
+  @override
+  String ng_h1se_inbox_unread_count(int count) {
+    return '$count 則未讀';
+  }
+
+  @override
+  String get ng_h1se_inbox_no_preview => '尚無預覽';
+
+  @override
+  String get ng_h1se_inbox_empty_title => '收件匣是空的';
+
+  @override
+  String get ng_h1se_inbox_empty_body => '設定為傳送至收件匣的排程工作執行結果會顯示在這裡。';
+
+  @override
+  String get ng_h1se_inbox_load_failed => '無法載入收件匣';
+
+  @override
+  String get ng_h1se_inbox_mark_read => '標示為已讀';
+
+  @override
+  String get ng_h1se_inbox_mark_unread => '標示為未讀';
+
+  @override
+  String get ng_h1se_inbox_mark_read_failed => '無法更新已讀狀態';
+
+  @override
+  String get ng_h1se_inbox_search_hint => '篩選收件匣執行';
+
+  @override
+  String get ng_h1se_inbox_refresh => '重新整理收件匣';
+
+  @override
+  String get ng_h1se_hk_title => '工作階段整理';
+
+  @override
+  String get ng_h1se_hk_subtitle => '統計、批次刪除、依時間清理、匯出與匯入';
+
+  @override
+  String get ng_h1se_hk_stats_section => '儲存統計';
+
+  @override
+  String get ng_h1se_hk_stat_total => '總計';
+
+  @override
+  String get ng_h1se_hk_stat_active => '作用中';
+
+  @override
+  String get ng_h1se_hk_stat_archived => '已封存';
+
+  @override
+  String get ng_h1se_hk_stat_messages => '訊息數';
+
+  @override
+  String get ng_h1se_hk_actions_section => '維護作業';
+
+  @override
+  String ng_h1se_hk_delete_empty(int count) {
+    return '刪除空白聊天（$count）';
+  }
+
+  @override
+  String get ng_h1se_hk_delete_empty_none => '沒有可刪除的空白聊天';
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_title(int count) {
+    return '刪除 $count 個空白聊天？';
+  }
+
+  @override
+  String ng_h1se_hk_delete_empty_confirm_body(int count) {
+    return '這將永久移除 $count 個已結束的空白聊天。作用中與已封存的聊天會保留。';
+  }
+
+  @override
+  String ng_h1se_hk_deleted_empty_result(int count) {
+    return '已刪除 $count 個空白聊天。';
+  }
+
+  @override
+  String get ng_h1se_hk_prune => '清理舊聊天';
+
+  @override
+  String get ng_h1se_hk_prune_subtitle => '移除早於指定天數的已結束聊天';
+
+  @override
+  String get ng_h1se_hk_prune_days_label => '早於（天）';
+
+  @override
+  String get ng_h1se_hk_prune_include_archived => '包含已封存聊天';
+
+  @override
+  String get ng_h1se_hk_prune_preview => '查看符合數量';
+
+  @override
+  String get ng_h1se_hk_prune_invalid_days => '請輸入至少 1 天。';
+
+  @override
+  String get ng_h1se_hk_prune_none_matched => '沒有符合該期限的已結束聊天。';
+
+  @override
+  String ng_h1se_hk_prune_confirm_title(int count) {
+    return '清理 $count 個聊天？';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_body(int count, int days) {
+    return '將永久刪除 $count 個早於 $days 天的已結束聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_prune_confirm_skipped(int skipped) {
+    return '將略過 $skipped 個作用中聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_prune_done(int count) {
+    return '已清理 $count 個聊天。';
+  }
+
+  @override
+  String get ng_h1se_hk_import => '匯入聊天（JSON）';
+
+  @override
+  String get ng_h1se_hk_import_subtitle => '將匯出的工作階段 JSON 檔案還原至此設定檔';
+
+  @override
+  String ng_h1se_hk_import_done(int imported, int skipped) {
+    return '已匯入 $imported 個聊天（略過 $skipped 個）。';
+  }
+
+  @override
+  String get ng_h1se_hk_import_invalid => '該檔案不是有效的工作階段 JSON 匯出檔。';
+
+  @override
+  String get ng_h1se_hk_export_chat => '將聊天匯出為 JSON';
+
+  @override
+  String get ng_h1se_hk_export_saved => '已將聊天匯出為 JSON。';
+
+  @override
+  String get ng_h1se_hk_chats_section => '聊天';
+
+  @override
+  String get ng_h1se_hk_select_all => '全選';
+
+  @override
+  String get ng_h1se_hk_clear_selection => '清除';
+
+  @override
+  String ng_h1se_hk_delete_selected(int count) {
+    return '刪除所選（$count）';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_title(int count) {
+    return '刪除 $count 個聊天？';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_confirm_body(int count) {
+    return '將永久刪除所選的 $count 個聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted(int count) {
+    return '已刪除 $count 個聊天。';
+  }
+
+  @override
+  String ng_h1se_hk_bulk_deleted_with_skipped(int deleted, int skipped) {
+    return '已刪除 $deleted 個聊天（略過 $skipped 個作用中聊天）。';
+  }
+
+  @override
+  String get ng_h1se_hk_unavailable => '工作階段整理無法使用';
+
+  @override
+  String get ng_h1se_hk_unavailable_body => '此 Hermes 伺服器不支援工作階段整理端點。';
+
+  @override
+  String get ng_h1se_hk_load_failed => '無法載入工作階段整理資料';
+
+  @override
+  String get ng_h1se_undo_last_turn => '復原上一輪';
+
+  @override
+  String ng_h1se_undo_done(int count) {
+    return '已復原上一輪（移除 $count 則訊息）。';
+  }
+
+  @override
+  String get ng_h1se_undo_nothing => '沒有可復原的內容。';
+
+  @override
+  String get ng_h1se_undo_usage => '用法：/undo [N]（正整數輪數）。';
+
+  @override
+  String get ng_h1se_undo_busy_running => '請先停止目前回覆，再執行復原。';
+
+  @override
+  String get ng_h1se_undo_busy_compressing => '正在執行 /compress，請在完成後再復原。';
+
+  @override
+  String get ng_h1se_queue_held_banner => '停止後佇列已暫停';
+
+  @override
+  String ng_h1se_queue_held_count(int count) {
+    return '停止後佇列已暫停（$count 則等待中）';
+  }
+
+  @override
+  String get ng_h1se_queue_resume => '恢復佇列';
+
+  @override
+  String get ng_h1se_queue_resumed => '佇列已恢復。';
+
+  @override
+  String get ng_h1se_queue_held_subtitle => '排隊中的訊息將維持暫停，直到您恢復佇列或傳送新訊息。';
 }
