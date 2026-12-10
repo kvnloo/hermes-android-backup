@@ -18370,4 +18370,160 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1mg_room_disbanded_notice => 'このルームは解散されており、読み取り専用です。';
+
+  @override
+  String get ng_h1mg_channel_test_action => '接続テスト';
+
+  @override
+  String get ng_h1mg_channel_testing => 'テスト中…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported => 'このゲートウェイでは接続テストに対応していません。';
+
+  @override
+  String get ng_h1mg_channel_test_failed => '接続をテストできませんでした。';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => '共有ボットリレー';
+
+  @override
+  String get ng_h1mg_catalog_section_title => '利用可能なメッセージングプラットフォーム';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => '公式';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => '認証済み';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => '注意';
+
+  @override
+  String get ng_h1mg_catalog_install_action => 'インストール';
+
+  @override
+  String get ng_h1mg_catalog_installing => 'インストール中…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '$title をインストールしますか？';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '$scope にメッセージングプラグイン $title をインストールして有効化しますか？';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return 'ターミナルからインストール: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '$title をインストールして有効化しました。';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '$title をインストールできませんでした。';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle =>
+      'このゲートウェイの共有ボットにチャットアカウントを連携します。';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'Messaging Relay の準備ができていません。ゲートウェイが起動していることを確認して再試行してください。';
+
+  @override
+  String get ng_h1mg_relay_not_configured =>
+      'このインスタンスで有効な共有ボットリレープラットフォームはありません。';
+
+  @override
+  String get ng_h1mg_relay_portal_managed =>
+      'このエージェントのアカウントは Nous Portal から連携されます。';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'Portal を開く';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => '連携済みアカウント';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => '連携されたアカウントはまだありません。';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '$platform を連携';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return '別の $platform アカウントを連携';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint => 'このワンタイムコマンドを共有ボットに送信してください:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => 'コマンドをコピー';
+
+  @override
+  String get ng_h1mg_relay_copied => 'コマンドをコピーしました。';
+
+  @override
+  String get ng_h1mg_relay_open_bot => '共有ボットを開く';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return '$platform の共有ボットを開くQRコード';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => '連携の確認を待っています…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '$platform アカウントを連携しました。';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      '連携コードの有効期限が切れました。やり直して新しいコードを取得してください。';
+
+  @override
+  String get ng_h1mg_relay_link_refused => '連携リクエストが拒否されました。';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return '新しい $platform アカウントは連携されませんでした。';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => '連携をキャンセル';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => '連携解除';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => 'アカウントの連携を解除しますか？';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '$platform から $account を削除しますか？再連携するまでこのエージェントに届かなくなります。';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => 'アカウントの連携を解除しました。';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => 'ブラウザーでリンクを開けませんでした。';
+
+  @override
+  String get ng_h1mg_relay_request_failed => 'リレー操作を完了できませんでした。';
 }

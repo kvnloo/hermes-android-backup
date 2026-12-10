@@ -18900,4 +18900,162 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_h1mg_room_disbanded_notice =>
       'تم حل هذه الغرفة وهي للقراءة فقط.';
+
+  @override
+  String get ng_h1mg_channel_test_action => 'اختبار الاتصال';
+
+  @override
+  String get ng_h1mg_channel_testing => 'جارٍ الاختبار…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported =>
+      'اختبار الاتصال غير مدعوم على هذه البوابة.';
+
+  @override
+  String get ng_h1mg_channel_test_failed => 'تعذّر اختبار الاتصال.';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => 'مرحل البوت المشترك';
+
+  @override
+  String get ng_h1mg_catalog_section_title => 'منصات المراسلة المتاحة';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => 'رسمي';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => 'موثّق';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => 'ملاحظة';
+
+  @override
+  String get ng_h1mg_catalog_install_action => 'تثبيت';
+
+  @override
+  String get ng_h1mg_catalog_installing => 'جارٍ التثبيت…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return 'تثبيت $title؟';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return 'هل تريد تثبيت وتفعيل إضافة المراسلة $title على $scope؟';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return 'التثبيت من الطرفية: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return 'تم تثبيت $title وتفعيله.';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return 'تعذّر تثبيت $title.';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'مرحل المراسلة';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle =>
+      'اربط حسابات الدردشة بالبوت المشترك لهذه البوابة.';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'مرحل المراسلة غير جاهز بعد. تأكد من تشغيل البوابة وحاول مجدداً.';
+
+  @override
+  String get ng_h1mg_relay_not_configured =>
+      'لا توجد منصات مرحل نشطة على هذا المثيل.';
+
+  @override
+  String get ng_h1mg_relay_portal_managed =>
+      'يتم ربط الحسابات لهذا الوكيل عبر Nous Portal.';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'فتح Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => 'الحسابات المرتبطة';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => 'لا توجد حسابات مرتبطة بعد.';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return 'ربط $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return 'ربط حساب $platform آخر';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint =>
+      'أرسل هذا الأمر لمرة واحدة إلى البوت المشترك:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => 'نسخ الأمر';
+
+  @override
+  String get ng_h1mg_relay_copied => 'تم نسخ الأمر.';
+
+  @override
+  String get ng_h1mg_relay_open_bot => 'فتح البوت المشترك';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return 'رمز QR لفتح البوت المشترك لمنصة $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => 'بانتظار تأكيد الربط…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return 'تم ربط حساب $platform.';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      'انتهت صلاحية رمز الربط. ابدأ من جديد للحصول على رمز جديد.';
+
+  @override
+  String get ng_h1mg_relay_link_refused => 'تم رفض طلب الربط.';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return 'لم يتم ربط أي حساب $platform جديد.';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => 'إلغاء الربط';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => 'إلغاء الربط';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => 'إلغاء ربط الحساب؟';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return 'إزالة $account من $platform؟ سيتوقف عن الوصول إلى هذا الوكيل حتى تتم إعادة ربطه.';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => 'تم إلغاء ربط الحساب.';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => 'تعذّر فتح الرابط في المتصفح.';
+
+  @override
+  String get ng_h1mg_relay_request_failed => 'تعذّر إتمام إجراء المرحل.';
 }

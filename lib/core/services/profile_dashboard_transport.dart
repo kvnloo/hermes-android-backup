@@ -13,6 +13,12 @@ enum ProfileDashboardOp {
   importArchive('POST', 'profiles/import'),
   channels('GET', 'messaging/platforms'),
   channel('PUT', 'messaging/platforms/#'),
+  channelTest('POST', 'messaging/platforms/#/test'),
+  catalogInstall('POST', 'messaging/catalog/#/install'),
+  relayLinks('GET', 'messaging/relay'),
+  relayRequestLink('POST', 'messaging/relay/#/link'),
+  relayLinkState('GET', 'messaging/relay/link/#'),
+  relayUnlink('DELETE', 'messaging/relay/#/accounts/\$'),
   pairs('GET', 'pairing'),
   approve('POST', 'pairing/approve'),
   revoke('POST', 'pairing/revoke'),
@@ -126,6 +132,7 @@ extension ProfileDashboardTransport on DashboardClient {
     ProfileDashboardOp op, {
     required void Function() check,
     String? key,
+    String? subkey,
     Map<String, Object?>? fields,
     Map<String, String> query = const {},
   }) {
@@ -143,6 +150,7 @@ extension ProfileDashboardTransport on DashboardClient {
       ProfileDashboardOp.telegramApply,
       ProfileDashboardOp.whatsappStart,
       ProfileDashboardOp.whatsappApply,
+      ProfileDashboardOp.catalogInstall,
     }.contains(op);
     return _workspaceExchange(
       [
@@ -150,6 +158,7 @@ extension ProfileDashboardTransport on DashboardClient {
           switch (segment) {
             '@' => profile,
             '#' => key ?? '',
+            '\$' => subkey ?? '',
             _ => segment,
           },
       ],

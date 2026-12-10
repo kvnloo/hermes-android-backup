@@ -19199,4 +19199,167 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_h1mg_room_disbanded_notice =>
       'Esta sala se ha disuelto y es de solo lectura.';
+
+  @override
+  String get ng_h1mg_channel_test_action => 'Probar conexión';
+
+  @override
+  String get ng_h1mg_channel_testing => 'Probando…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported =>
+      'La prueba de conexión no es compatible con esta pasarela.';
+
+  @override
+  String get ng_h1mg_channel_test_failed => 'No se pudo probar la conexión.';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => 'Relay de bot compartido';
+
+  @override
+  String get ng_h1mg_catalog_section_title =>
+      'Plataformas de mensajería disponibles';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => 'Oficial';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => 'Verificado';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => 'Nota';
+
+  @override
+  String get ng_h1mg_catalog_install_action => 'Instalar';
+
+  @override
+  String get ng_h1mg_catalog_installing => 'Instalando…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '¿Instalar $title?';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '¿Instalar y habilitar el complemento de mensajería $title en $scope?';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return 'Instalar desde la terminal: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '$title instalado y habilitado.';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return 'No se pudo instalar $title.';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle =>
+      'Vincula cuentas de chat al bot compartido de esta pasarela.';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'Messaging Relay aún no está listo. Asegúrate de que la pasarela esté en ejecución e inténtalo de nuevo.';
+
+  @override
+  String get ng_h1mg_relay_not_configured =>
+      'No hay plataformas de relay con bot compartido activas en esta instancia.';
+
+  @override
+  String get ng_h1mg_relay_portal_managed =>
+      'Las cuentas de este agente se vinculan desde Nous Portal.';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'Abrir Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => 'Cuentas vinculadas';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts =>
+      'Aún no hay cuentas vinculadas.';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return 'Vincular $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return 'Vincular otra cuenta de $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint =>
+      'Envía este comando de un solo uso al bot compartido:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => 'Copiar comando';
+
+  @override
+  String get ng_h1mg_relay_copied => 'Comando copiado.';
+
+  @override
+  String get ng_h1mg_relay_open_bot => 'Abrir bot compartido';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return 'Código QR para abrir el bot compartido de $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => 'Esperando confirmación de vinculación…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return 'Cuenta de $platform vinculada.';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      'El código de vinculación caducó. Empieza de nuevo para obtener otro.';
+
+  @override
+  String get ng_h1mg_relay_link_refused =>
+      'La solicitud de vinculación fue rechazada.';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return 'No se vinculó ninguna cuenta nueva de $platform.';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => 'Cancelar vinculación';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => 'Desvincular';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => '¿Desvincular cuenta?';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '¿Quitar $account de $platform? Dejará de comunicarse con este agente hasta volver a vincularse.';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => 'Cuenta desvinculada.';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed =>
+      'No se pudo abrir el enlace en el navegador.';
+
+  @override
+  String get ng_h1mg_relay_request_failed =>
+      'No se pudo completar la acción de relay.';
 }

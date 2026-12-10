@@ -19137,4 +19137,166 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1mg_room_disbanded_notice =>
       'Цю кімнату розформовано, вона доступна лише для читання.';
+
+  @override
+  String get ng_h1mg_channel_test_action => 'Перевірити підключення';
+
+  @override
+  String get ng_h1mg_channel_testing => 'Перевірка…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported =>
+      'Перевірка підключення не підтримується цим шлюзом.';
+
+  @override
+  String get ng_h1mg_channel_test_failed =>
+      'Не вдалося перевірити підключення.';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => 'Спільний бот-ретранслятор';
+
+  @override
+  String get ng_h1mg_catalog_section_title => 'Доступні платформи повідомлень';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => 'Офіційний';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => 'Перевірений';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => 'Примітка';
+
+  @override
+  String get ng_h1mg_catalog_install_action => 'Встановити';
+
+  @override
+  String get ng_h1mg_catalog_installing => 'Встановлення…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return 'Встановити $title?';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return 'Встановити та увімкнути плагін повідомлень $title на $scope?';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return 'Встановіть із термінала: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '$title встановлено та увімкнено.';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return 'Не вдалося встановити $title.';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle =>
+      'Прив’яжіть облікові записи чату до спільного бота цього шлюзу.';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'Messaging Relay ще не готовий. Переконайтеся, що шлюз працює, і спробуйте знову.';
+
+  @override
+  String get ng_h1mg_relay_not_configured =>
+      'На цьому екземплярі немає активних платформ ретрансляції.';
+
+  @override
+  String get ng_h1mg_relay_portal_managed =>
+      'Облікові записи для цього агента прив’язуються через Nous Portal.';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'Відкрити Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => 'Прив’язані облікові записи';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts =>
+      'Прив’язаних облікових записів ще немає.';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return 'Прив’язати $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return 'Прив’язати ще один акаунт $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint =>
+      'Надішліть цю одноразову команду спільному боту:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => 'Копіювати команду';
+
+  @override
+  String get ng_h1mg_relay_copied => 'Команду скопійовано.';
+
+  @override
+  String get ng_h1mg_relay_open_bot => 'Відкрити спільного бота';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return 'QR-код для відкриття спільного бота $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => 'Очікування підтвердження прив’язки…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return 'Акаунт $platform прив’язано.';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      'Термін дії коду прив’язки минув. Почніть знову, щоб отримати новий код.';
+
+  @override
+  String get ng_h1mg_relay_link_refused => 'Запит на прив’язку відхилено.';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return 'Жоден новий акаунт $platform не прив’язано.';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => 'Скасувати прив’язку';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => 'Відв’язати';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => 'Відв’язати акаунт?';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return 'Видалити $account із $platform? Він не зможе звертатися до цього агента до повторної прив’язки.';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => 'Акаунт відв’язано.';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed =>
+      'Не вдалося відкрити посилання у браузері.';
+
+  @override
+  String get ng_h1mg_relay_request_failed =>
+      'Не вдалося виконати дію ретранслятора.';
 }

@@ -18370,4 +18370,158 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1mg_room_disbanded_notice => '이 대화방은 해산되어 읽기 전용입니다.';
+
+  @override
+  String get ng_h1mg_channel_test_action => '연결 테스트';
+
+  @override
+  String get ng_h1mg_channel_testing => '테스트 중…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported =>
+      '이 게이트웨이에서는 연결 테스트를 지원하지 않습니다.';
+
+  @override
+  String get ng_h1mg_channel_test_failed => '연결을 테스트할 수 없습니다.';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => '공유 봇 릴레이';
+
+  @override
+  String get ng_h1mg_catalog_section_title => '사용 가능한 메시징 플랫폼';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => '공식';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => '검증됨';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => '참고';
+
+  @override
+  String get ng_h1mg_catalog_install_action => '설치';
+
+  @override
+  String get ng_h1mg_catalog_installing => '설치 중…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '$title을(를) 설치할까요?';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '$scope에 $title 메시징 플러그인을 설치하고 활성화할까요?';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return '터미널에서 설치: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '$title을(를) 설치하고 활성화했습니다.';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '$title을(를) 설치할 수 없습니다.';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle => '이 게이트웨이의 공유 봇에 채팅 계정을 연결합니다.';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'Messaging Relay가 아직 준비되지 않았습니다. 게이트웨이가 실행 중인지 확인한 뒤 다시 시도하세요.';
+
+  @override
+  String get ng_h1mg_relay_not_configured => '이 인스턴스에 활성화된 공유 봇 릴레이 플랫폼이 없습니다.';
+
+  @override
+  String get ng_h1mg_relay_portal_managed => '이 에이전트의 계정은 Nous Portal에서 연결됩니다.';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'Portal 열기';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => '연결된 계정';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => '아직 연결된 계정이 없습니다.';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '$platform 연결';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return '다른 $platform 계정 연결';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint => '이 일회용 명령어를 공유 봇에 보내세요:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => '명령어 복사';
+
+  @override
+  String get ng_h1mg_relay_copied => '명령어가 복사되었습니다.';
+
+  @override
+  String get ng_h1mg_relay_open_bot => '공유 봇 열기';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return '$platform 공유 봇을 여는 QR 코드';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => '연결 확인 대기 중…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '$platform 계정이 연결되었습니다.';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      '연결 코드가 만료되었습니다. 새 코드를 받으려면 다시 시작하세요.';
+
+  @override
+  String get ng_h1mg_relay_link_refused => '연결 요청이 거부되었습니다.';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return '새 $platform 계정이 연결되지 않았습니다.';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => '연결 취소';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => '연결 해제';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => '계정 연결을 해제할까요?';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '$platform에서 $account을(를) 제거할까요? 다시 연결하기 전까지 이 에이전트에 도달하지 않습니다.';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => '계정 연결이 해제되었습니다.';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => '브라우저에서 링크를 열 수 없습니다.';
+
+  @override
+  String get ng_h1mg_relay_request_failed => '릴레이 작업을 완료할 수 없습니다.';
 }

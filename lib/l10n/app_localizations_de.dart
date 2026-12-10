@@ -19175,4 +19175,167 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1mg_room_disbanded_notice =>
       'Dieser Raum wurde aufgelöst und ist schreibgeschützt.';
+
+  @override
+  String get ng_h1mg_channel_test_action => 'Verbindung testen';
+
+  @override
+  String get ng_h1mg_channel_testing => 'Wird getestet…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported =>
+      'Der Verbindungstest wird von diesem Gateway nicht unterstützt.';
+
+  @override
+  String get ng_h1mg_channel_test_failed =>
+      'Verbindung konnte nicht getestet werden.';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => 'Shared-Bot-Relay';
+
+  @override
+  String get ng_h1mg_catalog_section_title =>
+      'Verfügbare Messaging-Plattformen';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => 'Offiziell';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => 'Verifiziert';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => 'Hinweis';
+
+  @override
+  String get ng_h1mg_catalog_install_action => 'Installieren';
+
+  @override
+  String get ng_h1mg_catalog_installing => 'Wird installiert…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '$title installieren?';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return 'Das Messaging-Plugin $title auf $scope installieren und aktivieren?';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return 'Im Terminal installieren: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '$title wurde installiert und aktiviert.';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '$title konnte nicht installiert werden.';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle =>
+      'Chat-Konten mit dem gemeinsamen Bot dieses Gateways verknüpfen.';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'Messaging Relay ist noch nicht bereit. Stelle sicher, dass das Gateway läuft, und versuche es erneut.';
+
+  @override
+  String get ng_h1mg_relay_not_configured =>
+      'Auf dieser Instanz sind keine Shared-Bot-Relay-Plattformen aktiv.';
+
+  @override
+  String get ng_h1mg_relay_portal_managed =>
+      'Konten für diesen Agenten werden über Nous Portal verknüpft.';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'Portal öffnen';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => 'Verknüpfte Konten';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => 'Noch keine Konten verknüpft.';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '$platform verknüpfen';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return 'Weiteres $platform-Konto verknüpfen';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint =>
+      'Sende diesen einmaligen Befehl an den gemeinsamen Bot:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => 'Befehl kopieren';
+
+  @override
+  String get ng_h1mg_relay_copied => 'Befehl kopiert.';
+
+  @override
+  String get ng_h1mg_relay_open_bot => 'Gemeinsamen Bot öffnen';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return 'QR-Code zum Öffnen des gemeinsamen Bots für $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => 'Warte auf Bestätigung der Verknüpfung…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '$platform-Konto verknüpft.';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      'Verknüpfungscode abgelaufen. Starte erneut für einen neuen Code.';
+
+  @override
+  String get ng_h1mg_relay_link_refused =>
+      'Verknüpfungsanfrage wurde abgelehnt.';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return 'Kein neues $platform-Konto wurde verknüpft.';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => 'Verknüpfung abbrechen';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => 'Trennen';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => 'Konto trennen?';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '$account von $platform entfernen? Bis zur erneuten Verknüpfung kann es diesen Agenten nicht mehr erreichen.';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => 'Konto getrennt.';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed =>
+      'Link konnte nicht im Browser geöffnet werden.';
+
+  @override
+  String get ng_h1mg_relay_request_failed =>
+      'Relay-Aktion konnte nicht abgeschlossen werden.';
 }

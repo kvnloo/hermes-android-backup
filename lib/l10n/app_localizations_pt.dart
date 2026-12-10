@@ -19197,6 +19197,170 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_h1mg_room_disbanded_notice =>
       'Esta sala foi dissolvida e é só de leitura.';
+
+  @override
+  String get ng_h1mg_channel_test_action => 'Testar ligação';
+
+  @override
+  String get ng_h1mg_channel_testing => 'A testar…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported =>
+      'O teste de ligação não é suportado nesta gateway.';
+
+  @override
+  String get ng_h1mg_channel_test_failed =>
+      'Não foi possível testar a ligação.';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => 'Relay de bot partilhado';
+
+  @override
+  String get ng_h1mg_catalog_section_title =>
+      'Plataformas de mensagens disponíveis';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => 'Oficial';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => 'Verificado';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => 'Nota';
+
+  @override
+  String get ng_h1mg_catalog_install_action => 'Instalar';
+
+  @override
+  String get ng_h1mg_catalog_installing => 'A instalar…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return 'Instalar $title?';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return 'Instalar e ativar o plugin de mensagens $title em $scope?';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return 'Instalar no terminal: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '$title instalado e ativado.';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return 'Não foi possível instalar $title.';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle =>
+      'Associe contas de chat ao bot partilhado desta gateway.';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'O Messaging Relay ainda não está pronto. Verifique se a gateway está em execução e tente novamente.';
+
+  @override
+  String get ng_h1mg_relay_not_configured =>
+      'Não há plataformas de relay partilhado ativas nesta instância.';
+
+  @override
+  String get ng_h1mg_relay_portal_managed =>
+      'As contas deste agente são associadas no Nous Portal.';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'Abrir Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => 'Contas associadas';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts =>
+      'Ainda não há contas associadas.';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return 'Associar $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return 'Associar outra conta $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint =>
+      'Envie este comando único ao bot partilhado:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => 'Copiar comando';
+
+  @override
+  String get ng_h1mg_relay_copied => 'Comando copiado.';
+
+  @override
+  String get ng_h1mg_relay_open_bot => 'Abrir bot partilhado';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return 'Código QR para abrir o bot partilhado de $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => 'A aguardar confirmação da associação…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return 'Conta $platform associada.';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      'O código de associação expirou. Comece novamente para obter um novo código.';
+
+  @override
+  String get ng_h1mg_relay_link_refused =>
+      'O pedido de associação foi recusado.';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return 'Nenhuma nova conta $platform foi associada.';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => 'Cancelar associação';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => 'Desassociar';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => 'Desassociar conta?';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return 'Remover $account de $platform? Deixará de contactar este agente até voltar a ser associada.';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => 'Conta desassociada.';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed =>
+      'Não foi possível abrir a ligação no navegador.';
+
+  @override
+  String get ng_h1mg_relay_request_failed =>
+      'Não foi possível concluir a ação de relay.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -38364,4 +38528,169 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_h1mg_room_disbanded_notice =>
       'Esta sala foi encerrada e é somente leitura.';
+
+  @override
+  String get ng_h1mg_channel_test_action => 'Testar conexão';
+
+  @override
+  String get ng_h1mg_channel_testing => 'Testando…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported =>
+      'O teste de conexão não é compatível com este gateway.';
+
+  @override
+  String get ng_h1mg_channel_test_failed =>
+      'Não foi possível testar a conexão.';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge =>
+      'Relay de bot compartilhado';
+
+  @override
+  String get ng_h1mg_catalog_section_title =>
+      'Plataformas de mensagens disponíveis';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => 'Oficial';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => 'Verificado';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => 'Aviso';
+
+  @override
+  String get ng_h1mg_catalog_install_action => 'Instalar';
+
+  @override
+  String get ng_h1mg_catalog_installing => 'Instalando…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return 'Instalar $title?';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return 'Instalar e ativar o plugin de mensagens $title em $scope?';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return 'Instale pelo terminal: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '$title instalado e ativado.';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return 'Não foi possível instalar $title.';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle =>
+      'Vincule contas de chat ao bot compartilhado deste gateway.';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'O Messaging Relay ainda não está pronto. Verifique se o gateway está em execução e tente novamente.';
+
+  @override
+  String get ng_h1mg_relay_not_configured =>
+      'Nenhuma plataforma de relay compartilhado está ativa nesta instância.';
+
+  @override
+  String get ng_h1mg_relay_portal_managed =>
+      'As contas deste agente são vinculadas no Nous Portal.';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'Abrir Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => 'Contas vinculadas';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts =>
+      'Nenhuma conta vinculada ainda.';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return 'Vincular $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return 'Vincular outra conta $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint =>
+      'Envie este comando de uso único para o bot compartilhado:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => 'Copiar comando';
+
+  @override
+  String get ng_h1mg_relay_copied => 'Comando copiado.';
+
+  @override
+  String get ng_h1mg_relay_open_bot => 'Abrir bot compartilhado';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return 'Código QR para abrir o bot compartilhado de $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => 'Aguardando confirmação do vínculo…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return 'Conta $platform vinculada.';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      'Código de vínculo expirado. Inicie novamente para obter um novo código.';
+
+  @override
+  String get ng_h1mg_relay_link_refused =>
+      'A solicitação de vínculo foi recusada.';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return 'Nenhuma nova conta $platform foi vinculada.';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => 'Cancelar vínculo';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => 'Desvincular';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => 'Desvincular conta?';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return 'Remover $account de $platform? Ela deixará de alcançar este agente até ser vinculada novamente.';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => 'Conta desvinculada.';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed =>
+      'Não foi possível abrir o link no navegador.';
+
+  @override
+  String get ng_h1mg_relay_request_failed =>
+      'Não foi possível concluir a ação de relay.';
 }

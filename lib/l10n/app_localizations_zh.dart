@@ -17995,6 +17995,157 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1mg_room_disbanded_notice => '此房间已解散，现为只读状态。';
+
+  @override
+  String get ng_h1mg_channel_test_action => '测试连接';
+
+  @override
+  String get ng_h1mg_channel_testing => '正在测试…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported => '此网关不支持连接测试。';
+
+  @override
+  String get ng_h1mg_channel_test_failed => '无法测试连接。';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => '共享机器人中继';
+
+  @override
+  String get ng_h1mg_catalog_section_title => '可用的消息平台';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => '官方';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => '已验证';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => '说明';
+
+  @override
+  String get ng_h1mg_catalog_install_action => '安装';
+
+  @override
+  String get ng_h1mg_catalog_installing => '正在安装…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '安装 $title？';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '在 $scope 上安装并启用 $title 消息插件？';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return '从终端安装：$command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '已安装并启用 $title。';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '无法安装 $title。';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle => '将聊天账号绑定到此网关的共享机器人。';
+
+  @override
+  String get ng_h1mg_relay_not_ready => 'Messaging Relay 尚未就绪。请确认网关正在运行后重试。';
+
+  @override
+  String get ng_h1mg_relay_not_configured => '此实例上没有启用的共享机器人中继平台。';
+
+  @override
+  String get ng_h1mg_relay_portal_managed => '此代理的账号通过 Nous Portal 进行绑定。';
+
+  @override
+  String get ng_h1mg_relay_open_portal => '打开 Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => '已绑定账号';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => '尚未绑定任何账号。';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '绑定 $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return '绑定另一个 $platform 账号';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint => '将此一次性命令发送给共享机器人：';
+
+  @override
+  String get ng_h1mg_relay_copy_command => '复制命令';
+
+  @override
+  String get ng_h1mg_relay_copied => '已复制命令。';
+
+  @override
+  String get ng_h1mg_relay_open_bot => '打开共享机器人';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return '用于打开 $platform 共享机器人的二维码';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => '正在等待绑定确认…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '已绑定 $platform 账号。';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired => '绑定码已过期。请重新开始以获取新码。';
+
+  @override
+  String get ng_h1mg_relay_link_refused => '绑定请求已被拒绝。';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return '未绑定新的 $platform 账号。';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => '取消绑定';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => '解除绑定';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => '解除账号绑定？';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '从 $platform 移除 $account？在重新绑定之前，该账号将无法访问此代理。';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => '已解除账号绑定。';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => '无法在浏览器中打开链接。';
+
+  @override
+  String get ng_h1mg_relay_request_failed => '无法完成中继操作。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35988,6 +36139,157 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1mg_room_disbanded_notice => '此房间已解散，现为只读状态。';
+
+  @override
+  String get ng_h1mg_channel_test_action => '测试连接';
+
+  @override
+  String get ng_h1mg_channel_testing => '正在测试…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported => '此网关不支持连接测试。';
+
+  @override
+  String get ng_h1mg_channel_test_failed => '无法测试连接。';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => '共享机器人中继';
+
+  @override
+  String get ng_h1mg_catalog_section_title => '可用的消息平台';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => '官方';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => '已验证';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => '说明';
+
+  @override
+  String get ng_h1mg_catalog_install_action => '安装';
+
+  @override
+  String get ng_h1mg_catalog_installing => '正在安装…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '安装 $title？';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '在 $scope 上安装并启用 $title 消息插件？';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return '从终端安装：$command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '已安装并启用 $title。';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '无法安装 $title。';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle => '将聊天账号绑定到此网关的共享机器人。';
+
+  @override
+  String get ng_h1mg_relay_not_ready => 'Messaging Relay 尚未就绪。请确认网关正在运行后重试。';
+
+  @override
+  String get ng_h1mg_relay_not_configured => '此实例上没有启用的共享机器人中继平台。';
+
+  @override
+  String get ng_h1mg_relay_portal_managed => '此代理的账号通过 Nous Portal 进行绑定。';
+
+  @override
+  String get ng_h1mg_relay_open_portal => '打开 Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => '已绑定账号';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => '尚未绑定任何账号。';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '绑定 $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return '绑定另一个 $platform 账号';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint => '将此一次性命令发送给共享机器人：';
+
+  @override
+  String get ng_h1mg_relay_copy_command => '复制命令';
+
+  @override
+  String get ng_h1mg_relay_copied => '已复制命令。';
+
+  @override
+  String get ng_h1mg_relay_open_bot => '打开共享机器人';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return '用于打开 $platform 共享机器人的二维码';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => '正在等待绑定确认…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '已绑定 $platform 账号。';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired => '绑定码已过期。请重新开始以获取新码。';
+
+  @override
+  String get ng_h1mg_relay_link_refused => '绑定请求已被拒绝。';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return '未绑定新的 $platform 账号。';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => '取消绑定';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => '解除绑定';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => '解除账号绑定？';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '从 $platform 移除 $account？在重新绑定之前，该账号将无法访问此代理。';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => '已解除账号绑定。';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => '无法在浏览器中打开链接。';
+
+  @override
+  String get ng_h1mg_relay_request_failed => '无法完成中继操作。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53990,4 +54292,155 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1mg_room_disbanded_notice => '此聊天室已解散，目前為唯讀狀態。';
+
+  @override
+  String get ng_h1mg_channel_test_action => '測試連線';
+
+  @override
+  String get ng_h1mg_channel_testing => '測試中…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported => '此閘道不支援連線測試。';
+
+  @override
+  String get ng_h1mg_channel_test_failed => '無法測試連線。';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => '共享機器人中繼';
+
+  @override
+  String get ng_h1mg_catalog_section_title => '可用的訊息平台';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => '官方';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => '已驗證';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => '備註';
+
+  @override
+  String get ng_h1mg_catalog_install_action => '安裝';
+
+  @override
+  String get ng_h1mg_catalog_installing => '安裝中…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '安裝 $title？';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '要在 $scope 上安裝並啟用 $title 訊息外掛嗎？';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return '從終端機安裝：$command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '已安裝並啟用 $title。';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '無法安裝 $title。';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle => '將聊天帳號連結到此閘道的共享機器人。';
+
+  @override
+  String get ng_h1mg_relay_not_ready => 'Messaging Relay 尚未就緒。請確認閘道正在執行後再試。';
+
+  @override
+  String get ng_h1mg_relay_not_configured => '此執行個體上沒有啟用的共享機器人中繼平台。';
+
+  @override
+  String get ng_h1mg_relay_portal_managed => '此代理的帳號透過 Nous Portal 進行連結。';
+
+  @override
+  String get ng_h1mg_relay_open_portal => '開啟 Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => '已連結帳號';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => '尚未連結任何帳號。';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '連結 $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return '連結另一個 $platform 帳號';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint => '將此一次性指令傳送給共享機器人：';
+
+  @override
+  String get ng_h1mg_relay_copy_command => '複製指令';
+
+  @override
+  String get ng_h1mg_relay_copied => '已複製指令。';
+
+  @override
+  String get ng_h1mg_relay_open_bot => '開啟共享機器人';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return '開啟 $platform 共享機器人的 QR 碼';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => '正在等待連結確認…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '已連結 $platform 帳號。';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired => '連結碼已過期。請重新開始以取得新代碼。';
+
+  @override
+  String get ng_h1mg_relay_link_refused => '連結請求遭到拒絕。';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return '未連結新的 $platform 帳號。';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => '取消連結';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => '取消連結';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => '取消連結帳號？';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '要從 $platform 移除 $account 嗎？重新連結前，該帳號將無法聯繫此代理。';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => '已取消帳號連結。';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => '無法在瀏覽器中開啟連結。';
+
+  @override
+  String get ng_h1mg_relay_request_failed => '無法完成中繼操作。';
 }
