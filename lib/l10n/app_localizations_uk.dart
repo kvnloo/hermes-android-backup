@@ -19374,4 +19374,362 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_h1mg_relay_request_failed =>
       'Не вдалося виконати дію ретранслятора.';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => 'Хмарні машини';
+
+  @override
+  String get ng_h1cp_cloud_refresh => 'Оновити';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      'Увійдіть у Nous Portal через Hermes, щоб бачити тут свої хмарні машини.';
+
+  @override
+  String get ng_h1cp_cloud_no_machines =>
+      'У цій команді ще немає хмарних машин.';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      'Цей вхід виконано до появи доступу Hermes Cloud. Увійдіть у Nous знову, щоб керувати хмарними машинами.';
+
+  @override
+  String get ng_h1cp_cloud_list_stale =>
+      'Не вдалося оновити список машин. Показано останній кешований список.';
+
+  @override
+  String get ng_h1cp_cloud_load_failed =>
+      'Не вдалося завантажити машини Hermes Cloud.';
+
+  @override
+  String get ng_h1cp_cloud_status_running => 'Працює';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => 'Спить';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => 'Запускається';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => 'Зупинена';
+
+  @override
+  String get ng_h1cp_cloud_status_error => 'Помилка';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => 'Погіршено';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => 'Несправна';
+
+  @override
+  String get ng_h1cp_cloud_this_device => 'Цей пристрій';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc =>
+      'Шлюз, до якого ви зараз підключені.';
+
+  @override
+  String get ng_h1cp_cloud_missing => 'Більше немає в цій команді';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => 'Відключена';
+
+  @override
+  String get ng_h1cp_cloud_connect => 'Підключитися';
+
+  @override
+  String get ng_h1cp_cloud_start => 'Запустити';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => 'Перепідключити';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => 'Запустити хмарну машину?';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return 'Запуск розбудить $name у Hermes Cloud і використовуватиме ваш баланс Nous Cloud під час роботи.';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return 'Мінімальний необхідний баланс за даними сервера: $amount.';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name працює.';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name запускається. Оновіть список трохи згодом, щоб підключитися після готовності.';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return 'Збережено та авторизовано $name.';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return 'Перепідключено $name.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      'Недостатньо коштів для запуску цієї машини. Поповніть баланс у Nous Portal і спробуйте ще раз.';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return 'Для запуску цієї машини потрібен баланс щонайменше $amount. Поповніть баланс у Nous Portal і спробуйте ще раз.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited =>
+      'Занадто багато запитів до Hermes Cloud. Зачекайте трохи і спробуйте знову.';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud обмежує частоту запитів. Спробуйте через $seconds с.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      'Термін входу в Nous Portal минув. Увійдіть знову на шлюзі.';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden =>
+      'Ваш обліковий запис не має дозволу виконувати цю дію для цієї машини.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready =>
+      'Ця машина ще не готова. Оновіть список і спробуйте ще раз.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found =>
+      'Цієї машини більше немає в команді. Оновіть список.';
+
+  @override
+  String get ng_h1cp_cloud_err_busy =>
+      'Ця машина зайнята іншою зміною. Спробуйте трохи згодом.';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable =>
+      'Не вдалося зв’язатися з Nous Portal. Перевірте з’єднання шлюзу і спробуйте ще раз.';
+
+  @override
+  String get ng_h1cp_billing_usage_title => 'Використання';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => 'Тариф';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => 'Поповнення';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return 'Залишилось $remaining з $total (витрачено $spent)';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return 'Використано $pct%';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return 'Загалом доступно: $amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return 'Оновлення: $when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => 'Перевірити використання';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => 'Оновити використання';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => 'Підтвердити віддалені витрати';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed =>
+      'Для цієї дії спочатку потрібне підтвердження білінгу в Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => 'Підтвердити в браузері';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting =>
+      'Очікування коду підтвердження від шлюзу…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return 'Відкрийте Nous Portal і введіть код $code, щоб схвалити доступ до білінгу.';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => 'Відкрити сторінку підтвердження';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => 'Копіювати код';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied =>
+      'Код підтвердження скопійовано.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => 'Скасувати підтвердження';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted =>
+      'Віддалені витрати схвалено. Тепер можна повторити зміну.';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      'Дозвіл на віддалені витрати не надано. Переконайтеся, що ви адміністратор і дозволили віддалені витрати в Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired =>
+      'Термін дії коду минув до підтвердження. Запустіть підтвердження ще раз.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled =>
+      'Підтвердження віддалених витрат скасовано.';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      'Цей шлюз не підтримує підтвердження білінгу в застосунку. Керуйте білінгом у Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready =>
+      'Це оновлення тарифу одразу спише кошти з картки. Перевірте суму перед підтвердженням.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => 'Оновити тариф зараз';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title =>
+      'Підтвердити оновлення тарифу';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return 'Перейти на $plan ($price/міс.) і списати $amount зараз зі збереженої картки?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return 'Перейти на $plan ($price/міс.) і списати пропорційну суму зараз зі збереженої картки?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return 'Перейти на $plan і списати $amount зараз зі збереженої картки?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return 'Перейти на $plan і списати пропорційну суму зараз зі збереженої картки?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return 'Зміна щомісячних кредитів: $delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return 'Тариф оновлено до $plan.';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return 'Тариф $plan уже активний.';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      'Щоб завершити оновлення, потрібне додаткове підтвердження оплати в браузері.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery =>
+      'Завершити підтвердження в браузері';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      'Оплата оновлення не вдалася. Оновіть спосіб оплати в Nous Portal і спробуйте ще раз.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown =>
+      'Не вдалося підтвердити статус оновлення. Оновіть статус перед повтором, щоб уникнути подвійного списання.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => 'Повторити те саме оновлення';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      'Повторити той самий запит на оновлення з тим самим ключем ідемпотентності? Це не створить друге оновлення.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      'Цей шлюз не підтримує оновлення тарифу в застосунку. Оновіть тариф у Nous Portal.';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return 'Скасування вашого тарифу $plan заплановано на $when.';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return 'Перехід вашого тарифу на $plan заплановано на $when.';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => 'Відновити підписку';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => 'Залишити поточний тариф';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => 'Відновити підписку?';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return 'Скасувати заплановану зміну та залишити автоматичне продовження $plan ($price/міс.)?';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return 'Скасувати заплановану зміну та залишити автоматичне продовження $plan?';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done =>
+      'Підписку відновлено. Поточний тариф залишається активним.';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      'Сеанс білінгу Nous Portal минув або був відкликаний. Повторно підключіться в Nous Portal і оновіть.';
+
+  @override
+  String get ng_h1cp_billing_open_portal => 'Відкрити Nous Portal';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => 'Оновити статус';
 }

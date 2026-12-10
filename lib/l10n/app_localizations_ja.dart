@@ -18598,4 +18598,348 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1mg_relay_request_failed => 'リレー操作を完了できませんでした。';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => 'Cloud マシン';
+
+  @override
+  String get ng_h1cp_cloud_refresh => '更新';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      'Hermes で Nous Portal にサインインすると、ここに Cloud マシンが表示されます。';
+
+  @override
+  String get ng_h1cp_cloud_no_machines => 'このチームにはまだ Cloud マシンがありません。';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      'このサインインは Hermes Cloud アクセスより前のものです。Cloud マシンを管理するには Nous に再サインインしてください。';
+
+  @override
+  String get ng_h1cp_cloud_list_stale => 'マシン一覧を更新できませんでした。前回のキャッシュ一覧を表示しています。';
+
+  @override
+  String get ng_h1cp_cloud_load_failed => 'Hermes Cloud マシンを読み込めませんでした。';
+
+  @override
+  String get ng_h1cp_cloud_status_running => '実行中';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => 'スリープ中';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => '起動中';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => '停止';
+
+  @override
+  String get ng_h1cp_cloud_status_error => 'エラー';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => '低下';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => '異常';
+
+  @override
+  String get ng_h1cp_cloud_this_device => 'このデバイス';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc => '現在接続しているゲートウェイです。';
+
+  @override
+  String get ng_h1cp_cloud_missing => 'このチームにはもうありません';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => '切断済み';
+
+  @override
+  String get ng_h1cp_cloud_connect => '接続';
+
+  @override
+  String get ng_h1cp_cloud_start => '起動';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => '再接続';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => 'Cloud マシンを起動しますか？';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return '$name を起動すると Hermes Cloud 上で復帰し、稼働中は Nous Cloud の残高を消費します。';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return 'サーバーが報告した最低必要残高: $amount。';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name は実行中です。';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name を起動しています。準備ができたら更新して接続してください。';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '$name を保存し認証しました。';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '$name に再接続しました。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      '残高不足のためこのマシンを起動できません。Nous Portal でクレジットを追加して再試行してください。';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return 'このマシンを起動するには少なくとも $amount の残高が必要です。Nous Portal でクレジットを追加して再試行してください。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited =>
+      'Hermes Cloud へのリクエストが多すぎます。しばらく待ってから再試行してください。';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud でレート制限中です。$seconds 秒後に再試行してください。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      'Nous Portal のサインインが期限切れです。ゲートウェイで再度サインインしてください。';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden => 'このアカウントにはこのマシンでこの操作を実行する権限がありません。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready =>
+      'このマシンはまだ準備ができていません。一覧を更新して再試行してください。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found => 'このマシンはもうこのチームにありません。一覧を更新してください。';
+
+  @override
+  String get ng_h1cp_cloud_err_busy => 'このマシンは別の変更を処理中です。しばらくしてから再試行してください。';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable =>
+      'Nous Portal に接続できませんでした。ゲートウェイの接続を確認して再試行してください。';
+
+  @override
+  String get ng_h1cp_billing_usage_title => '利用状況';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => 'プラン';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => '追加クレジット';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return '$total 中 $remaining 残り（使用済み $spent）';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return '$pct% 使用済み';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return '利用可能合計: $amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return '更新日: $when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => '利用状況を確認';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => '利用状況を更新';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => 'リモート決済を承認';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed =>
+      'この操作を実行するには、Nous Portal での請求承認が必要です。';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => 'ブラウザで承認';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting => 'ゲートウェイからの確認コードを待機しています…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return 'Nous Portal を開き、コード $code を入力して請求アクセスを承認してください。';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => '承認ページを開く';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => 'コードをコピー';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied => '確認コードをコピーしました。';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => '承認をキャンセル';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted => 'リモート決済が承認されました。変更を再試行できます。';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      'リモート決済の承認が許可されませんでした。管理者権限があることと、Nous Portal でリモート決済を許可していることを確認してください。';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired =>
+      '確認前に承認コードの有効期限が切れました。もう一度承認を開始してください。';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled => 'リモート決済の承認をキャンセルしました。';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      'このゲートウェイはアプリ内での請求承認に対応していません。Nous Portal で請求を管理してください。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready =>
+      'このアップグレードではカードに即時課金されます。確定前に金額を確認してください。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => '今すぐアップグレード';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title => 'プランのアップグレードを確認';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return '$plan（$price/月）にアップグレードし、登録済みカードに $amount を今すぐ請求しますか？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return '$plan（$price/月）にアップグレードし、登録済みカードに日割り額を今すぐ請求しますか？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return '$plan にアップグレードし、登録済みカードに $amount を今すぐ請求しますか？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return '$plan にアップグレードし、登録済みカードに日割り額を今すぐ請求しますか？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return '月間クレジット変更: $delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return '$plan にアップグレードしました。';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return 'すでに $plan を利用中です。';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      'アップグレードを完了するには、ブラウザで追加の支払い確認が必要です。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery => 'ブラウザで確認を完了';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      'アップグレードの決済に失敗しました。Nous Portal で支払い方法を更新して再試行してください。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown =>
+      'アップグレード状態を確認できませんでした。二重課金を防ぐため、再試行前に状態を更新してください。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => '同じアップグレードを再試行';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      '同じ冪等性キーで同じアップグレード要求を再試行しますか？別のアップグレードは開始されません。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      'このゲートウェイはアプリ内アップグレードに対応していません。Nous Portal からアップグレードしてください。';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return '$plan プランは $when に解約される予定です。';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return 'プランは $when に $plan へ変更される予定です。';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => 'サブスクリプションを再開';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => '現在のプランを維持';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => 'サブスクリプションを再開しますか？';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return '予定された変更を取り消し、$plan（$price/月）の自動更新を維持しますか？';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return '予定された変更を取り消し、$plan の自動更新を維持しますか？';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done => 'サブスクリプションを再開しました。現在のプランが引き続き有効です。';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      'Nous Portal の請求セッションが期限切れか失効しています。Nous Portal で再接続してから更新してください。';
+
+  @override
+  String get ng_h1cp_billing_open_portal => 'Nous Portal を開く';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => '状態を更新';
 }

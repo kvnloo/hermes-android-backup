@@ -19414,4 +19414,362 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1mg_relay_request_failed =>
       'Relay-Aktion konnte nicht abgeschlossen werden.';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => 'Cloud-Maschinen';
+
+  @override
+  String get ng_h1cp_cloud_refresh => 'Aktualisieren';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      'Melde Hermes im Nous Portal an, um deine Cloud-Maschinen hier zu sehen.';
+
+  @override
+  String get ng_h1cp_cloud_no_machines =>
+      'Noch keine Cloud-Maschinen in diesem Team.';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      'Diese Anmeldung ist älter als der Hermes-Cloud-Zugriff. Melde dich erneut bei Nous an, um Cloud-Maschinen zu verwalten.';
+
+  @override
+  String get ng_h1cp_cloud_list_stale =>
+      'Die Maschinenliste konnte nicht aktualisiert werden. Die letzte gespeicherte Liste wird angezeigt.';
+
+  @override
+  String get ng_h1cp_cloud_load_failed =>
+      'Hermes-Cloud-Maschinen konnten nicht geladen werden.';
+
+  @override
+  String get ng_h1cp_cloud_status_running => 'Läuft';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => 'Ruht';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => 'Startet';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => 'Gestoppt';
+
+  @override
+  String get ng_h1cp_cloud_status_error => 'Fehler';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => 'Eingeschränkt';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => 'Gestört';
+
+  @override
+  String get ng_h1cp_cloud_this_device => 'Dieses Gerät';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc =>
+      'Das Gateway, mit dem du aktuell verbunden bist.';
+
+  @override
+  String get ng_h1cp_cloud_missing => 'Nicht mehr in diesem Team';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => 'Getrennt';
+
+  @override
+  String get ng_h1cp_cloud_connect => 'Verbinden';
+
+  @override
+  String get ng_h1cp_cloud_start => 'Starten';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => 'Wieder verbinden';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => 'Cloud-Maschine starten?';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return 'Durch das Starten wird $name in Hermes Cloud aufgeweckt und verbraucht während des Betriebs dein Nous-Cloud-Guthaben.';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return 'Vom Server gemeldetes Mindestguthaben: $amount.';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name läuft.';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name startet. Aktualisiere gleich, um dich zu verbinden, sobald es bereit ist.';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '$name gespeichert und autorisiert.';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '$name wieder verbunden.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      'Dein Guthaben reicht nicht aus, um diese Maschine zu starten. Lade Guthaben im Nous Portal auf und versuche es erneut.';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return 'Zum Starten dieser Maschine ist ein Guthaben von mindestens $amount erforderlich. Lade Guthaben im Nous Portal auf und versuche es erneut.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited =>
+      'Zu viele Anfragen an Hermes Cloud. Warte kurz und versuche es erneut.';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud begrenzt Anfragen. Versuche es in $seconds s erneut.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      'Deine Anmeldung im Nous Portal ist abgelaufen. Melde dich auf dem Gateway erneut an.';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden =>
+      'Dein Konto ist nicht berechtigt, diese Aktion auf dieser Maschine auszuführen.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready =>
+      'Diese Maschine ist noch nicht bereit. Aktualisiere die Liste und versuche es erneut.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found =>
+      'Diese Maschine gehört nicht mehr zu diesem Team. Aktualisiere die Liste.';
+
+  @override
+  String get ng_h1cp_cloud_err_busy =>
+      'Diese Maschine verarbeitet gerade eine andere Änderung. Versuche es gleich erneut.';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable =>
+      'Nous Portal ist nicht erreichbar. Prüfe die Gateway-Verbindung und versuche es erneut.';
+
+  @override
+  String get ng_h1cp_billing_usage_title => 'Nutzung';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => 'Tarif';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => 'Zusatzguthaben';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return '$remaining von $total übrig ($spent verbraucht)';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return '$pct % verbraucht';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return 'Insgesamt verfügbar: $amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return 'Verlängert sich am $when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => 'Nutzung prüfen';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => 'Nutzung aktualisieren';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => 'Remote-Ausgaben freigeben';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed =>
+      'Diese Aktion erfordert zuerst eine Abrechnungsfreigabe im Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => 'Im Browser freigeben';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting =>
+      'Warte auf Bestätigungscode vom Gateway…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return 'Öffne Nous Portal und gib den Code $code ein, um den Abrechnungszugriff freizugeben.';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => 'Freigabeseite öffnen';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => 'Code kopieren';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied => 'Bestätigungscode kopiert.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => 'Freigabe abbrechen';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted =>
+      'Remote-Ausgaben freigegeben. Du kannst deine Änderung jetzt erneut ausführen.';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      'Freigabe für Remote-Ausgaben nicht erteilt. Stelle sicher, dass du Admin bist und Remote-Ausgaben im Nous Portal erlaubst.';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired =>
+      'Der Freigabecode ist vor der Bestätigung abgelaufen. Starte die Freigabe erneut.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled =>
+      'Freigabe für Remote-Ausgaben abgebrochen.';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      'Dieses Gateway unterstützt keine Abrechnungsfreigabe in der App. Verwalte die Abrechnung im Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready =>
+      'Dieses Upgrade belastet deine Karte sofort. Prüfe den Betrag vor dem Bestätigen.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => 'Tarif jetzt upgraden';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title =>
+      'Tarif-Upgrade bestätigen';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return 'Auf $plan ($price/Monat) upgraden und jetzt $amount von deiner hinterlegten Karte abbuchen?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return 'Auf $plan ($price/Monat) upgraden und jetzt den anteiligen Betrag von deiner hinterlegten Karte abbuchen?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return 'Auf $plan upgraden und jetzt $amount von deiner hinterlegten Karte abbuchen?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return 'Auf $plan upgraden und jetzt den anteiligen Betrag von deiner hinterlegten Karte abbuchen?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return 'Änderung des monatlichen Guthabens: $delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return 'Auf $plan upgegradet.';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return 'Bereits im Tarif $plan.';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      'Zum Abschließen des Upgrades ist eine zusätzliche Zahlungsbestätigung im Browser erforderlich.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery =>
+      'Bestätigung im Browser abschließen';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      'Die Zahlung für das Upgrade ist fehlgeschlagen. Aktualisiere deine Zahlungsmethode im Nous Portal und versuche es erneut.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown =>
+      'Der Upgrade-Status konnte nicht bestätigt werden. Aktualisiere den Status vor einem neuen Versuch, um doppelte Abbuchungen zu vermeiden.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry =>
+      'Gleiches Upgrade erneut versuchen';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      'Dieselbe Upgrade-Anfrage mit demselben Idempotenzschlüssel erneut senden? Dadurch wird kein zweites Upgrade gestartet.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      'Dieses Gateway unterstützt keine Tarif-Upgrades in der App. Führe das Upgrade im Nous Portal durch.';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return 'Dein Tarif $plan wird am $when gekündigt.';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return 'Dein Tarif wechselt planmäßig am $when zu $plan.';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => 'Abo fortsetzen';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => 'Aktuellen Tarif behalten';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => 'Abo fortsetzen?';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return 'Geplante Änderung aufheben und $plan ($price/Monat) weiterhin automatisch verlängern?';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return 'Geplante Änderung aufheben und $plan weiterhin automatisch verlängern?';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done =>
+      'Abo fortgesetzt. Dein aktueller Tarif bleibt aktiv.';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      'Deine Nous Portal-Abrechnungssitzung ist abgelaufen oder wurde widerrufen. Verbinde dich im Nous Portal neu und aktualisiere.';
+
+  @override
+  String get ng_h1cp_billing_open_portal => 'Nous Portal öffnen';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => 'Status aktualisieren';
 }

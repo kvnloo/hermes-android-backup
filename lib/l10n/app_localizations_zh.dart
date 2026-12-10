@@ -18216,6 +18216,343 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1mg_relay_request_failed => '无法完成中继操作。';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => '云端机器';
+
+  @override
+  String get ng_h1cp_cloud_refresh => '刷新';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      '让 Hermes 登录 Nous Portal 后即可在此查看你的云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_no_machines => '该团队还没有云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      '此登录早于 Hermes Cloud 权限。请重新登录 Nous 以管理云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_list_stale => '无法刷新机器列表，正在显示上次缓存的列表。';
+
+  @override
+  String get ng_h1cp_cloud_load_failed => '无法加载 Hermes Cloud 机器。';
+
+  @override
+  String get ng_h1cp_cloud_status_running => '运行中';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => '休眠中';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => '启动中';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => '已停止';
+
+  @override
+  String get ng_h1cp_cloud_status_error => '错误';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => '性能下降';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => '异常';
+
+  @override
+  String get ng_h1cp_cloud_this_device => '此设备';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc => '你当前连接的网关。';
+
+  @override
+  String get ng_h1cp_cloud_missing => '已不在此团队中';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => '已断开';
+
+  @override
+  String get ng_h1cp_cloud_connect => '连接';
+
+  @override
+  String get ng_h1cp_cloud_start => '启动';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => '重新连接';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => '启动云端机器？';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return '启动 $name 将在 Hermes Cloud 上唤醒它，并在运行时消耗你的 Nous Cloud 余额。';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return '服务器报告的最低所需余额：$amount。';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name 已运行。';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name 正在启动。请稍后刷新并在就绪后连接。';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '已保存并授权 $name。';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '已重新连接 $name。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      '余额不足，无法启动此机器。请在 Nous Portal 充值后重试。';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return '启动此机器至少需要 $amount 余额。请在 Nous Portal 充值后重试。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited => '向 Hermes Cloud 发送的请求过多，请稍后重试。';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud 正在限流，请在 $seconds 秒后重试。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      '你的 Nous Portal 登录已过期，请在网关上重新登录。';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden => '你的账户无权对此机器执行此操作。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready => '此机器尚未就绪，请刷新列表后重试。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found => '此机器已不在此团队中，请刷新列表。';
+
+  @override
+  String get ng_h1cp_cloud_err_busy => '此机器正在处理另一项更改，请稍后重试。';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable => '无法连接到 Nous Portal，请检查网关连接后重试。';
+
+  @override
+  String get ng_h1cp_billing_usage_title => '用量';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => '套餐';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => '充值余额';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return '剩余 $remaining / 共 $total（已用 $spent）';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return '已使用 $pct%';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return '可用总额：$amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return '续订日期：$when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => '查看用量';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => '刷新用量';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => '授权远程消费';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed => '此操作需要先在 Nous Portal 完成计费授权。';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => '在浏览器中授权';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting => '正在等待网关返回验证码…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return '请打开 Nous Portal 并输入验证码 $code 以批准计费访问权限。';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => '打开授权页面';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => '复制验证码';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied => '已复制验证码。';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => '取消授权';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted => '已批准远程消费。现在可以重试更改。';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      '未获得远程消费授权。请确认你是管理员并在 Nous Portal 中允许远程消费。';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired => '授权码在确认前已过期。请重新发起授权。';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled => '已取消远程消费授权。';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      '当前网关不支持在应用内授权计费。请前往 Nous Portal 管理计费。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready => '此次升级将立即从你的银行卡扣款。确认前请核对金额。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => '立即升级套餐';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title => '确认升级套餐';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return '确认升级至 $plan（$price/月）并立即从已绑定银行卡扣款 $amount？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return '确认升级至 $plan（$price/月）并立即从已绑定银行卡按比例扣款？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return '确认升级至 $plan 并立即从已绑定银行卡扣款 $amount？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return '确认升级至 $plan 并立即从已绑定银行卡按比例扣款？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return '每月额度变化：$delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return '已升级至 $plan。';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return '当前已在使用 $plan。';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      '需要在浏览器中完成额外支付验证才能完成升级。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery => '在浏览器中完成验证';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      '升级扣款失败。请在 Nous Portal 更新支付方式后重试。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown => '无法确认升级状态。请先刷新状态再重试，以免重复扣款。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => '重试同一升级请求';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      '使用相同的幂等键重试该升级请求？这不会发起第二次升级。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      '当前网关不支持在应用内升级套餐。请在 Nous Portal 完成升级。';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return '你的 $plan 套餐将于 $when 取消。';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return '你的套餐计划于 $when 切换为 $plan。';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => '恢复订阅';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => '保留当前套餐';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => '恢复订阅？';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return '取消已计划的变更并保持 $plan（$price/月）自动续订？';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return '取消已计划的变更并保持 $plan 自动续订？';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done => '订阅已恢复。当前套餐继续生效。';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      '你的 Nous Portal 计费会话已过期或被撤销。请在 Nous Portal 重新连接后刷新。';
+
+  @override
+  String get ng_h1cp_billing_open_portal => '打开 Nous Portal';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => '刷新状态';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -36430,6 +36767,343 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1mg_relay_request_failed => '无法完成中继操作。';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => '云端机器';
+
+  @override
+  String get ng_h1cp_cloud_refresh => '刷新';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      '让 Hermes 登录 Nous Portal 后即可在此查看你的云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_no_machines => '该团队还没有云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      '此登录早于 Hermes Cloud 权限。请重新登录 Nous 以管理云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_list_stale => '无法刷新机器列表，正在显示上次缓存的列表。';
+
+  @override
+  String get ng_h1cp_cloud_load_failed => '无法加载 Hermes Cloud 机器。';
+
+  @override
+  String get ng_h1cp_cloud_status_running => '运行中';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => '休眠中';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => '启动中';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => '已停止';
+
+  @override
+  String get ng_h1cp_cloud_status_error => '错误';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => '性能下降';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => '异常';
+
+  @override
+  String get ng_h1cp_cloud_this_device => '此设备';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc => '你当前连接的网关。';
+
+  @override
+  String get ng_h1cp_cloud_missing => '已不在此团队中';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => '已断开';
+
+  @override
+  String get ng_h1cp_cloud_connect => '连接';
+
+  @override
+  String get ng_h1cp_cloud_start => '启动';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => '重新连接';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => '启动云端机器？';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return '启动 $name 将在 Hermes Cloud 上唤醒它，并在运行时消耗你的 Nous Cloud 余额。';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return '服务器报告的最低所需余额：$amount。';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name 已运行。';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name 正在启动。请稍后刷新并在就绪后连接。';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '已保存并授权 $name。';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '已重新连接 $name。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      '余额不足，无法启动此机器。请在 Nous Portal 充值后重试。';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return '启动此机器至少需要 $amount 余额。请在 Nous Portal 充值后重试。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited => '向 Hermes Cloud 发送的请求过多，请稍后重试。';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud 正在限流，请在 $seconds 秒后重试。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      '你的 Nous Portal 登录已过期，请在网关上重新登录。';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden => '你的账户无权对此机器执行此操作。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready => '此机器尚未就绪，请刷新列表后重试。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found => '此机器已不在此团队中，请刷新列表。';
+
+  @override
+  String get ng_h1cp_cloud_err_busy => '此机器正在处理另一项更改，请稍后重试。';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable => '无法连接到 Nous Portal，请检查网关连接后重试。';
+
+  @override
+  String get ng_h1cp_billing_usage_title => '用量';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => '套餐';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => '充值余额';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return '剩余 $remaining / 共 $total（已用 $spent）';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return '已使用 $pct%';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return '可用总额：$amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return '续订日期：$when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => '查看用量';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => '刷新用量';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => '授权远程消费';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed => '此操作需要先在 Nous Portal 完成计费授权。';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => '在浏览器中授权';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting => '正在等待网关返回验证码…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return '请打开 Nous Portal 并输入验证码 $code 以批准计费访问权限。';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => '打开授权页面';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => '复制验证码';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied => '已复制验证码。';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => '取消授权';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted => '已批准远程消费。现在可以重试更改。';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      '未获得远程消费授权。请确认你是管理员并在 Nous Portal 中允许远程消费。';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired => '授权码在确认前已过期。请重新发起授权。';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled => '已取消远程消费授权。';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      '当前网关不支持在应用内授权计费。请前往 Nous Portal 管理计费。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready => '此次升级将立即从你的银行卡扣款。确认前请核对金额。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => '立即升级套餐';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title => '确认升级套餐';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return '确认升级至 $plan（$price/月）并立即从已绑定银行卡扣款 $amount？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return '确认升级至 $plan（$price/月）并立即从已绑定银行卡按比例扣款？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return '确认升级至 $plan 并立即从已绑定银行卡扣款 $amount？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return '确认升级至 $plan 并立即从已绑定银行卡按比例扣款？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return '每月额度变化：$delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return '已升级至 $plan。';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return '当前已在使用 $plan。';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      '需要在浏览器中完成额外支付验证才能完成升级。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery => '在浏览器中完成验证';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      '升级扣款失败。请在 Nous Portal 更新支付方式后重试。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown => '无法确认升级状态。请先刷新状态再重试，以免重复扣款。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => '重试同一升级请求';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      '使用相同的幂等键重试该升级请求？这不会发起第二次升级。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      '当前网关不支持在应用内升级套餐。请在 Nous Portal 完成升级。';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return '你的 $plan 套餐将于 $when 取消。';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return '你的套餐计划于 $when 切换为 $plan。';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => '恢复订阅';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => '保留当前套餐';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => '恢复订阅？';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return '取消已计划的变更并保持 $plan（$price/月）自动续订？';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return '取消已计划的变更并保持 $plan 自动续订？';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done => '订阅已恢复。当前套餐继续生效。';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      '你的 Nous Portal 计费会话已过期或被撤销。请在 Nous Portal 重新连接后刷新。';
+
+  @override
+  String get ng_h1cp_billing_open_portal => '打开 Nous Portal';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => '刷新状态';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -54653,4 +55327,341 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1mg_relay_request_failed => '無法完成中繼操作。';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => '雲端機器';
+
+  @override
+  String get ng_h1cp_cloud_refresh => '重新整理';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      '讓 Hermes 登入 Nous Portal 後即可在此檢視你的雲端機器。';
+
+  @override
+  String get ng_h1cp_cloud_no_machines => '此團隊尚未有雲端機器。';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      '此登入早於 Hermes Cloud 權限。請重新登入 Nous 以管理雲端機器。';
+
+  @override
+  String get ng_h1cp_cloud_list_stale => '無法重新整理機器清單，目前顯示上次快取的清單。';
+
+  @override
+  String get ng_h1cp_cloud_load_failed => '無法載入 Hermes Cloud 機器。';
+
+  @override
+  String get ng_h1cp_cloud_status_running => '執行中';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => '休眠中';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => '啟動中';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => '已停止';
+
+  @override
+  String get ng_h1cp_cloud_status_error => '錯誤';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => '效能下降';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => '異常';
+
+  @override
+  String get ng_h1cp_cloud_this_device => '此裝置';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc => '你目前連線的閘道器。';
+
+  @override
+  String get ng_h1cp_cloud_missing => '已不在此團隊中';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => '已中斷連線';
+
+  @override
+  String get ng_h1cp_cloud_connect => '連線';
+
+  @override
+  String get ng_h1cp_cloud_start => '啟動';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => '重新連線';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => '啟動雲端機器？';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return '啟動 $name 會在 Hermes Cloud 上喚醒它，並在執行期間消耗你的 Nous Cloud 餘額。';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return '伺服器回報的最低所需餘額：$amount。';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name 已在執行。';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name 正在啟動。請稍後重新整理並在就緒後連線。';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '已儲存並授權 $name。';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '已重新連線 $name。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      '餘額不足，無法啟動此機器。請至 Nous Portal 加值後再試。';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return '啟動此機器至少需要 $amount 餘額。請至 Nous Portal 加值後再試。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited => '向 Hermes Cloud 發送的請求過多，請稍後再試。';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud 正在限流，請於 $seconds 秒後再試。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      '你的 Nous Portal 登入已過期，請在閘道器上重新登入。';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden => '你的帳戶無權對此機器執行此操作。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready => '此機器尚未就緒，請重新整理清單後再試。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found => '此機器已不在此團隊中，請重新整理清單。';
+
+  @override
+  String get ng_h1cp_cloud_err_busy => '此機器正在處理另一項變更，請稍後再試。';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable => '無法連線至 Nous Portal，請檢查閘道器連線後再試。';
+
+  @override
+  String get ng_h1cp_billing_usage_title => '用量';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => '方案';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => '加值餘額';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return '剩餘 $remaining / 共 $total（已用 $spent）';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return '已使用 $pct%';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return '可用總額：$amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return '續訂日期：$when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => '查看用量';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => '重新整理用量';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => '授權遠端消費';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed => '此操作需要先在 Nous Portal 完成計費授權。';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => '在瀏覽器中授權';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting => '正在等待閘道傳回驗證碼…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return '請開啟 Nous Portal 並輸入驗證碼 $code 以核准計費存取權限。';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => '開啟授權頁面';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => '複製驗證碼';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied => '已複製驗證碼。';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => '取消授權';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted => '已核准遠端消費。現在可以重試變更。';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      '未取得遠端消費授權。請確認你是管理員並在 Nous Portal 中允許遠端消費。';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired => '授權碼在確認前已過期。請重新開始授權。';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled => '已取消遠端消費授權。';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      '此閘道不支援在應用程式內授權計費。請前往 Nous Portal 管理計費。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready => '此次升級會立即從你的卡片扣款。確認前請先核對金額。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => '立即升級方案';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title => '確認升級方案';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return '確認升級至 $plan（$price/月）並立即從已綁定卡片扣款 $amount？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return '確認升級至 $plan（$price/月）並立即從已綁定卡片按比例扣款？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return '確認升級至 $plan 並立即從已綁定卡片扣款 $amount？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return '確認升級至 $plan 並立即從已綁定卡片按比例扣款？';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return '每月額度變更：$delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return '已升級至 $plan。';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return '目前已使用 $plan。';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      '需要在瀏覽器中完成額外付款驗證才能完成升級。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery => '在瀏覽器中完成驗證';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      '升級扣款失敗。請在 Nous Portal 更新付款方式後再試一次。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown => '無法確認升級狀態。請先重新整理狀態再重試，以免重複扣款。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => '重試同一升級請求';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      '使用相同的冪等金鑰重試此升級請求？這不會啟動第二次升級。';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      '此閘道不支援在應用程式內升級方案。請在 Nous Portal 完成升級。';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return '你的 $plan 方案預計於 $when 取消。';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return '你的方案預計於 $when 切換為 $plan。';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => '恢復訂閱';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => '保留目前方案';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => '恢復訂閱？';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return '取消排定的變更並維持 $plan（$price/月）自動續訂？';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return '取消排定的變更並維持 $plan 自動續訂？';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done => '訂閱已恢復。目前方案維持有效。';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      '你的 Nous Portal 計費工作階段已過期或遭到撤銷。請在 Nous Portal 重新連線後重新整理。';
+
+  @override
+  String get ng_h1cp_billing_open_portal => '開啟 Nous Portal';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => '重新整理狀態';
 }

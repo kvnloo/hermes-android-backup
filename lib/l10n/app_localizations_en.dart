@@ -19151,4 +19151,359 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ng_h1mg_relay_request_failed => 'Couldn’t complete relay action.';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => 'Cloud machines';
+
+  @override
+  String get ng_h1cp_cloud_refresh => 'Refresh';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      'Sign Hermes in to Nous Portal to see your Cloud machines here.';
+
+  @override
+  String get ng_h1cp_cloud_no_machines => 'No Cloud machines in this team yet.';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      'This sign-in predates Hermes Cloud access. Sign in to Nous again to manage Cloud machines.';
+
+  @override
+  String get ng_h1cp_cloud_list_stale =>
+      'Couldn\'t refresh the machine list. Showing the last cached list.';
+
+  @override
+  String get ng_h1cp_cloud_load_failed =>
+      'Couldn\'t load Hermes Cloud machines.';
+
+  @override
+  String get ng_h1cp_cloud_status_running => 'Running';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => 'Sleeping';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => 'Starting';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => 'Stopped';
+
+  @override
+  String get ng_h1cp_cloud_status_error => 'Error';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => 'Degraded';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => 'Unhealthy';
+
+  @override
+  String get ng_h1cp_cloud_this_device => 'This device';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc =>
+      'The gateway you are currently connected to.';
+
+  @override
+  String get ng_h1cp_cloud_missing => 'No longer in this team';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => 'Disconnected';
+
+  @override
+  String get ng_h1cp_cloud_connect => 'Connect';
+
+  @override
+  String get ng_h1cp_cloud_start => 'Start';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => 'Reconnect';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => 'Start Cloud machine?';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return 'Starting $name wakes it on Hermes Cloud and uses your Nous Cloud balance while it runs.';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return 'Minimum required balance reported by the server: $amount.';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name is running.';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name is starting. Refresh shortly to connect once it is ready.';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return 'Saved and authorised $name.';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return 'Reconnected $name.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      'Your balance is too low to start this machine. Add credits on Nous Portal and try again.';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return 'Starting this machine requires a balance of at least $amount. Add credits on Nous Portal and try again.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited =>
+      'Too many requests to Hermes Cloud. Wait a moment and try again.';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud is rate-limiting requests. Try again in $seconds s.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      'Your Nous Portal sign-in has expired. Sign in again on the gateway.';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden =>
+      'Your account does not have permission to perform this action on this machine.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready =>
+      'This machine is not ready yet. Refresh the list and try again.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found =>
+      'This machine is no longer in this team. Refresh the list.';
+
+  @override
+  String get ng_h1cp_cloud_err_busy =>
+      'This machine is busy with another change. Try again shortly.';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable =>
+      'Could not reach Nous Portal. Check the gateway connection and try again.';
+
+  @override
+  String get ng_h1cp_billing_usage_title => 'Usage';
+
+  @override
+  String get ng_h1cp_billing_usage_plan => 'Plan';
+
+  @override
+  String get ng_h1cp_billing_usage_topup => 'Top-up';
+
+  @override
+  String ng_h1cp_billing_usage_bar_summary(
+    String remaining,
+    String total,
+    String spent,
+  ) {
+    return '$remaining remaining of $total ($spent spent)';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_pct_used(int pct) {
+    return '$pct% used';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_total_spendable(String amount) {
+    return 'Total spendable: $amount';
+  }
+
+  @override
+  String ng_h1cp_billing_usage_renews(String when) {
+    return 'Renews $when';
+  }
+
+  @override
+  String get ng_h1cp_billing_usage_load => 'Check usage';
+
+  @override
+  String get ng_h1cp_billing_usage_refresh => 'Refresh usage';
+
+  @override
+  String get ng_h1cp_billing_step_up_title => 'Approve remote spending';
+
+  @override
+  String get ng_h1cp_billing_step_up_needed =>
+      'This action needs billing approval on Nous Portal before it can run.';
+
+  @override
+  String get ng_h1cp_billing_step_up_start => 'Approve in browser';
+
+  @override
+  String get ng_h1cp_billing_step_up_waiting =>
+      'Waiting for verification code from the gateway…';
+
+  @override
+  String ng_h1cp_billing_step_up_enter_code(String code) {
+    return 'Open Nous Portal and enter code $code to approve billing access.';
+  }
+
+  @override
+  String get ng_h1cp_billing_step_up_open => 'Open approval page';
+
+  @override
+  String get ng_h1cp_billing_step_up_copy_code => 'Copy code';
+
+  @override
+  String get ng_h1cp_billing_step_up_code_copied => 'Verification code copied.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancel => 'Cancel approval';
+
+  @override
+  String get ng_h1cp_billing_step_up_granted =>
+      'Remote spending approved. You can now retry your change.';
+
+  @override
+  String get ng_h1cp_billing_step_up_denied =>
+      'Remote spending approval was not granted. Make sure you are an admin and allow remote spending in Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_step_up_expired =>
+      'The approval code expired before it was confirmed. Start approval again.';
+
+  @override
+  String get ng_h1cp_billing_step_up_cancelled =>
+      'Remote spending approval was cancelled.';
+
+  @override
+  String get ng_h1cp_billing_step_up_unsupported =>
+      'This gateway does not support in-app billing approval. Manage billing on Nous Portal.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_ready =>
+      'This upgrade charges your card immediately. Review the amount before confirming.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_action => 'Upgrade plan now';
+
+  @override
+  String get ng_h1cp_billing_upgrade_confirm_title => 'Confirm plan upgrade';
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount(
+    String plan,
+    String price,
+    String amount,
+  ) {
+    return 'Upgrade to $plan ($price/month) and charge $amount now to your card on file?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated(String plan, String price) {
+    return 'Upgrade to $plan ($price/month) and charge the prorated amount now to your card on file?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_amount_no_price(
+    String plan,
+    String amount,
+  ) {
+    return 'Upgrade to $plan and charge $amount now to your card on file?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_confirm_prorated_no_price(String plan) {
+    return 'Upgrade to $plan and charge the prorated amount now to your card on file?';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_credits_delta(String delta) {
+    return 'Monthly credits change: $delta';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_done(String plan) {
+    return 'Upgraded to $plan.';
+  }
+
+  @override
+  String ng_h1cp_billing_upgrade_already(String plan) {
+    return 'Already on $plan.';
+  }
+
+  @override
+  String get ng_h1cp_billing_upgrade_requires_action =>
+      'Additional payment confirmation is required in your browser to finish upgrading.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_open_recovery =>
+      'Complete confirmation in browser';
+
+  @override
+  String get ng_h1cp_billing_upgrade_payment_failed =>
+      'The upgrade payment failed. Update your payment method on Nous Portal and try again.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unknown =>
+      'The upgrade status could not be confirmed. Refresh status before retrying so you are not charged twice.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry => 'Retry same upgrade';
+
+  @override
+  String get ng_h1cp_billing_upgrade_retry_body =>
+      'Retry the same upgrade request using the same idempotency key? This does not start a second upgrade.';
+
+  @override
+  String get ng_h1cp_billing_upgrade_unsupported =>
+      'This gateway does not support in-app plan upgrades. Upgrade on Nous Portal.';
+
+  @override
+  String ng_h1cp_billing_pending_cancel(String plan, String when) {
+    return 'Your $plan plan is set to cancel on $when.';
+  }
+
+  @override
+  String ng_h1cp_billing_pending_downgrade(String plan, String when) {
+    return 'Your plan is scheduled to switch to $plan on $when.';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_action => 'Resume subscription';
+
+  @override
+  String get ng_h1cp_billing_keep_plan_action => 'Keep current plan';
+
+  @override
+  String get ng_h1cp_billing_resume_confirm_title => 'Resume subscription?';
+
+  @override
+  String ng_h1cp_billing_resume_confirm_price(String plan, String price) {
+    return 'Cancel the scheduled change and keep $plan ($price/month) renewing automatically?';
+  }
+
+  @override
+  String ng_h1cp_billing_resume_confirm(String plan) {
+    return 'Cancel the scheduled change and keep $plan renewing automatically?';
+  }
+
+  @override
+  String get ng_h1cp_billing_resume_done =>
+      'Subscription resumed. Your current plan remains active.';
+
+  @override
+  String get ng_h1cp_billing_auth_expired =>
+      'Your Nous Portal billing session has expired or been revoked. Reconnect on Nous Portal and refresh.';
+
+  @override
+  String get ng_h1cp_billing_open_portal => 'Open Nous Portal';
+
+  @override
+  String get ng_h1cp_billing_recheck_status => 'Refresh status';
 }
