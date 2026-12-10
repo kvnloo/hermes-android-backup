@@ -29775,6 +29775,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Queued messages stay paused until you resume or send a new message.'**
   String get ng_h1se_queue_held_subtitle;
+
+  /// No description provided for @ng_h1tt_show_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get ng_h1tt_show_all;
+
+  /// No description provided for @ng_h1tt_show_all_with_size.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({size})'**
+  String ng_h1tt_show_all_with_size(String size);
+
+  /// No description provided for @ng_h1tt_loading_full_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading full message…'**
+  String get ng_h1tt_loading_full_message;
+
+  /// No description provided for @ng_h1tt_full_message_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load full message'**
+  String get ng_h1tt_full_message_failed;
+
+  /// No description provided for @ng_h1tt_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get ng_h1tt_retry;
+
+  /// No description provided for @ng_h1tt_load_more_prompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more prompts'**
+  String get ng_h1tt_load_more_prompts;
+
+  /// No description provided for @ng_h1tt_viewing_earlier_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing earlier history'**
+  String get ng_h1tt_viewing_earlier_history;
+
+  /// No description provided for @ng_h1tt_jump_to_latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to latest'**
+  String get ng_h1tt_jump_to_latest;
+
+  /// No description provided for @ng_h1tt_timeline_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{loaded} of {total} prompts'**
+  String ng_h1tt_timeline_count(int loaded, int total);
+
+  /// No description provided for @ng_h1tt_timeline_loading_page.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumping to prompt…'**
+  String get ng_h1tt_timeline_loading_page;
+
+  /// No description provided for @ng_h1tt_timeline_jump_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load that part of the transcript'**
+  String get ng_h1tt_timeline_jump_failed;
+
+  /// No description provided for @ng_h1tt_sticky_prompt_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to prompt: {preview}'**
+  String ng_h1tt_sticky_prompt_label(String preview);
+
+  /// No description provided for @ng_h1tt_timeline_rail_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation timeline'**
+  String get ng_h1tt_timeline_rail_label;
+
+  /// No description provided for @ng_h1tt_timeline_marker_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt {index} of {total}: {preview}'**
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview);
+
+  /// No description provided for @ng_h1tt_timeline_position.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} / {total}'**
+  String ng_h1tt_timeline_position(int index, int total);
 }
 
 class _AppLocalizationsDelegate

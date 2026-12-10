@@ -18188,4 +18188,59 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_h1se_queue_held_subtitle =>
       'تبقى الرسائل المنتظرة متوقفة مؤقتاً حتى تستأنف أو ترسل رسالة جديدة.';
+
+  @override
+  String get ng_h1tt_show_all => 'عرض الكل';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return 'عرض الكل ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => 'جارٍ تحميل الرسالة الكاملة…';
+
+  @override
+  String get ng_h1tt_full_message_failed => 'تعذّر تحميل الرسالة الكاملة';
+
+  @override
+  String get ng_h1tt_retry => 'إعادة المحاولة';
+
+  @override
+  String get ng_h1tt_load_more_prompts => 'تحميل المزيد من المطالبات';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => 'عرض السجل السابق';
+
+  @override
+  String get ng_h1tt_jump_to_latest => 'الانتقال إلى الأحدث';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '$loaded من $total مطالبة';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => 'جارٍ الانتقال إلى المطالبة…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed => 'تعذّر تحميل هذا الجزء من النص';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'الانتقال إلى المطالبة: $preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => 'الجدول الزمني للمحادثة';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'المطالبة $index من $total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

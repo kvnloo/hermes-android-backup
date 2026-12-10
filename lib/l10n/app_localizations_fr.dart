@@ -18515,4 +18515,62 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_h1se_queue_held_subtitle =>
       'Les messages en file restent en pause jusqu’à la reprise ou l’envoi d’un nouveau message.';
+
+  @override
+  String get ng_h1tt_show_all => 'Tout afficher';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return 'Tout afficher ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => 'Chargement du message complet…';
+
+  @override
+  String get ng_h1tt_full_message_failed =>
+      'Impossible de charger le message complet';
+
+  @override
+  String get ng_h1tt_retry => 'Réessayer';
+
+  @override
+  String get ng_h1tt_load_more_prompts => 'Charger plus de requêtes';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history =>
+      'Affichage de l\'historique antérieur';
+
+  @override
+  String get ng_h1tt_jump_to_latest => 'Aller au plus récent';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '$loaded sur $total requêtes';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => 'Accès à la requête…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed =>
+      'Impossible de charger cette partie de la transcription';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'Aller à la requête : $preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => 'Chronologie de la conversation';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'Requête $index sur $total : $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

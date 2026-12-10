@@ -18440,4 +18440,63 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1se_queue_held_subtitle =>
       'Wartende Nachrichten bleiben pausiert, bis du fortsetzt oder eine neue Nachricht sendest.';
+
+  @override
+  String get ng_h1tt_show_all => 'Alles anzeigen';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return 'Alles anzeigen ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message =>
+      'Vollständige Nachricht wird geladen…';
+
+  @override
+  String get ng_h1tt_full_message_failed =>
+      'Vollständige Nachricht konnte nicht geladen werden';
+
+  @override
+  String get ng_h1tt_retry => 'Erneut versuchen';
+
+  @override
+  String get ng_h1tt_load_more_prompts => 'Weitere Eingaben laden';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history =>
+      'Älterer Verlauf wird angezeigt';
+
+  @override
+  String get ng_h1tt_jump_to_latest => 'Zum Neuesten springen';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '$loaded von $total Eingaben';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => 'Springe zur Eingabe…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed =>
+      'Dieser Teil des Verlaufs konnte nicht geladen werden';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'Zur Eingabe springen: $preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => 'Gesprächsverlauf';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'Eingabe $index von $total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

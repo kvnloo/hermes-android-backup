@@ -18423,4 +18423,61 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1se_queue_held_subtitle =>
       'Сообщения в очереди останутся на паузе, пока вы не возобновите её или не отправите новое сообщение.';
+
+  @override
+  String get ng_h1tt_show_all => 'Показать всё';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return 'Показать всё ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => 'Загрузка полного сообщения…';
+
+  @override
+  String get ng_h1tt_full_message_failed =>
+      'Не удалось загрузить полное сообщение';
+
+  @override
+  String get ng_h1tt_retry => 'Повторить';
+
+  @override
+  String get ng_h1tt_load_more_prompts => 'Загрузить ещё запросы';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => 'Просмотр более ранней истории';
+
+  @override
+  String get ng_h1tt_jump_to_latest => 'Перейти к последнему';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '$loaded из $total запросов';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => 'Переход к запросу…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed =>
+      'Не удалось загрузить эту часть переписки';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'Перейти к запросу: $preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => 'Лента разговора';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'Запрос $index из $total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

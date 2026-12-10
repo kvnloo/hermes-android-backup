@@ -17313,6 +17313,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1se_queue_held_subtitle => '排队消息将保持暂停，直到你恢复队列或发送新消息。';
+
+  @override
+  String get ng_h1tt_show_all => '显示全部';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return '显示全部 ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => '正在加载完整消息…';
+
+  @override
+  String get ng_h1tt_full_message_failed => '无法加载完整消息';
+
+  @override
+  String get ng_h1tt_retry => '重试';
+
+  @override
+  String get ng_h1tt_load_more_prompts => '加载更多提问';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => '正在查看较早记录';
+
+  @override
+  String get ng_h1tt_jump_to_latest => '跳至最新';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '已加载 $loaded/$total 条提问';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => '正在跳转至提问…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed => '无法加载该段对话记录';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return '跳转至提问：$preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => '对话时间线';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return '第 $index/$total 条提问：$preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34624,6 +34679,61 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1se_queue_held_subtitle => '排队消息将保持暂停，直到你恢复队列或发送新消息。';
+
+  @override
+  String get ng_h1tt_show_all => '显示全部';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return '显示全部 ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => '正在加载完整消息…';
+
+  @override
+  String get ng_h1tt_full_message_failed => '无法加载完整消息';
+
+  @override
+  String get ng_h1tt_retry => '重试';
+
+  @override
+  String get ng_h1tt_load_more_prompts => '加载更多提问';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => '正在查看较早记录';
+
+  @override
+  String get ng_h1tt_jump_to_latest => '跳至最新';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '已加载 $loaded/$total 条提问';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => '正在跳转至提问…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed => '无法加载该段对话记录';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return '跳转至提问：$preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => '对话时间线';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return '第 $index/$total 条提问：$preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51944,4 +52054,59 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1se_queue_held_subtitle => '排隊中的訊息將維持暫停，直到您恢復佇列或傳送新訊息。';
+
+  @override
+  String get ng_h1tt_show_all => '顯示全部';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return '顯示全部 ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => '正在載入完整訊息…';
+
+  @override
+  String get ng_h1tt_full_message_failed => '無法載入完整訊息';
+
+  @override
+  String get ng_h1tt_retry => '重試';
+
+  @override
+  String get ng_h1tt_load_more_prompts => '載入更多提問';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => '正在檢視較早紀錄';
+
+  @override
+  String get ng_h1tt_jump_to_latest => '跳至最新';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '已載入 $loaded/$total 則提問';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => '正在跳轉至提問…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed => '無法載入該段對話紀錄';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return '跳轉至提問：$preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => '對話時間軸';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return '第 $index/$total 則提問：$preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }

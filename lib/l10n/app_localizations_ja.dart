@@ -17678,4 +17678,59 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_h1se_queue_held_subtitle =>
       '再開するか新しいメッセージを送信するまで、待機中のメッセージは一時停止したままになります。';
+
+  @override
+  String get ng_h1tt_show_all => 'すべて表示';
+
+  @override
+  String ng_h1tt_show_all_with_size(String size) {
+    return 'すべて表示 ($size)';
+  }
+
+  @override
+  String get ng_h1tt_loading_full_message => 'メッセージ全文を読み込み中…';
+
+  @override
+  String get ng_h1tt_full_message_failed => 'メッセージ全文を読み込めませんでした';
+
+  @override
+  String get ng_h1tt_retry => '再試行';
+
+  @override
+  String get ng_h1tt_load_more_prompts => 'さらにプロンプトを読み込む';
+
+  @override
+  String get ng_h1tt_viewing_earlier_history => '過去の履歴を表示中';
+
+  @override
+  String get ng_h1tt_jump_to_latest => '最新へ移動';
+
+  @override
+  String ng_h1tt_timeline_count(int loaded, int total) {
+    return '$total 件中 $loaded 件のプロンプト';
+  }
+
+  @override
+  String get ng_h1tt_timeline_loading_page => 'プロンプトへ移動中…';
+
+  @override
+  String get ng_h1tt_timeline_jump_failed => '履歴のその部分を読み込めませんでした';
+
+  @override
+  String ng_h1tt_sticky_prompt_label(String preview) {
+    return 'プロンプトへ移動: $preview';
+  }
+
+  @override
+  String get ng_h1tt_timeline_rail_label => '会話のタイムライン';
+
+  @override
+  String ng_h1tt_timeline_marker_label(int index, int total, String preview) {
+    return 'プロンプト $index/$total: $preview';
+  }
+
+  @override
+  String ng_h1tt_timeline_position(int index, int total) {
+    return '$index / $total';
+  }
 }
