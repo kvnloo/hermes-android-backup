@@ -9,6 +9,7 @@ import 'package:hermes_android/core/agent_browser/agent_browser_annotate_bridge.
 import 'package:hermes_android/core/agent_browser/agent_browser_annotate_models.dart';
 import 'package:hermes_android/core/agent_browser/agent_browser_annotate_script.dart';
 import 'package:hermes_android/core/agent_browser/agent_browser_controller.dart';
+import 'package:hermes_android/core/agent_browser/agent_browser_engine.dart';
 import 'package:hermes_android/core/agent_browser/agent_browser_platform.dart';
 import 'package:hermes_android/core/models/attachment_draft.dart';
 import 'package:hermes_android/core/services/attachment_draft_service.dart';
@@ -1836,4 +1837,372 @@ process.stdout.write(JSON.stringify(results));
       },
     );
   });
+
+  // ── Native WKWebView lifecycle regression (stateful persistent DOM) ────
+  group('Annotate native install/teardown lifecycle (stateful DOM)', () {
+    test(
+      'ordinary immediate and async install survives microtask ordering with overlay intact',
+      () async {
+        // 1. Immediate microtask completion (default FakeAgentBrowserEngine timing).
+        final domImmediate = _StatefulAnnotateDom();
+        final immediateSetup = _createStatefulAnnotateController(domImmediate);
+        addTearDown(immediateSetup.controller.dispose);
+
+        await immediateSetup.controller.openUrl('https://example.com/immediate');
+        expect(await immediateSetup.controller.startAnnotate(), isTrue);
+        // Flush microtasks and zero-duration timers to ensure no deferred
+        // listener tears down the freshly installed overlay.
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(immediateSetup.controller.isAnnotating, isTrue);
+        expect(domImmediate.overlayInstalled, isTrue);
+        expect(domImmediate.hostCount, 1);
+        expect(domImmediate.teardownCalls, 0);
+
+        // 2. Async delayed completion (simulating real WKWebView platform channel).
+        final domAsync = _StatefulAnnotateDom(
+          onInstallAfterDom: (_) =>
+              Future<void>.delayed(const Duration(milliseconds: 15)),
+        );
+        final asyncSetup = _createStatefulAnnotateController(
+          domAsync,
+          pollInterval: const Duration(milliseconds: 10),
+        );
+        addTearDown(asyncSetup.controller.dispose);
+
+        await asyncSetup.controller.openUrl('https://example.com/async');
+        expect(await asyncSetup.controller.startAnnotate(), isTrue);
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+
+        expect(asyncSetup.controller.isAnnotating, isTrue);
+        expect(domAsync.overlayInstalled, isTrue);
+        expect(domAsync.hostCount, 1);
+        expect(domAsync.teardownCalls, 0);
+
+        // Verify the surviving overlay actually accepts and delivers picks.
+        domAsync.queuedEvents.add(<String, Object?>{
+          'type': 'pick-element',
+          'rect': <String, Object?>{
+            'x': 12,
+            'y': 16,
+            'width': 120,
+            'height': 36,
+          },
+          'coversSecret': false,
+          'identity': <String, Object?>{
+            'tag': 'button',
+            'selector': '#start-btn',
+            'text': 'Start Trial',
+            'html': '<button id="start-btn">Start Trial</button>',
+            'css': <String, Object?>{},
+          },
+        });
+        await Future<void>.delayed(const Duration(milliseconds: 35));
+        expect(asyncSetup.controller.annotatePinCount, 1);
+        expect(
+          asyncSetup.controller.annotatePins.single.identity?.selector,
+          '#start-btn',
+        );
+      },
+    );
+
+    test(
+      'install timeout followed by late completion tears down orphan overlay',
+      () async {
+        final lateGate = Completer<void>();
+        final dom = _StatefulAnnotateDom(
+          onInstallBeforeDom: (_) => lateGate.future,
+        );
+        final setup = _createStatefulAnnotateController(
+          dom,
+          installTimeout: const Duration(milliseconds: 25),
+        );
+        addTearDown(setup.controller.dispose);
+
+        await setup.controller.openUrl('https://example.com/slow');
+        expect(await setup.controller.startAnnotate(), isFalse);
+        expect(setup.controller.isAnnotating, isFalse);
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        expect(dom.overlayInstalled, isFalse);
+        expect(dom.hostCount, 0);
+        expect(dom.teardownCalls, 1);
+
+        // Late JS install finally executes and inserts an orphan host; Dart's
+        // late-install cleanup must detach it automatically.
+        lateGate.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(setup.controller.isAnnotating, isFalse);
+        expect(dom.overlayInstalled, isFalse);
+        expect(dom.hostCount, 0);
+        expect(dom.teardownCalls, greaterThanOrEqualTo(2));
+      },
+    );
+
+    test(
+      'cancel and restart: stale install completion never destroys newer active or starting overlay',
+      () async {
+        final gate1 = Completer<void>();
+        final gate2 = Completer<void>();
+        var callIndex = 0;
+        final dom = _StatefulAnnotateDom(
+          onInstallAfterDom: (_) {
+            callIndex++;
+            if (callIndex == 1) return gate1.future;
+            if (callIndex == 2) return Future<void>.value();
+            return gate2.future;
+          },
+        );
+        final setup = _createStatefulAnnotateController(
+          dom,
+          installTimeout: const Duration(milliseconds: 200),
+        );
+        addTearDown(setup.controller.dispose);
+
+        await setup.controller.openUrl('https://example.com/restart');
+
+        // 1. Start attempt 1, cancel with stopAnnotate, restart attempt 2 (succeeds).
+        final attempt1 = setup.controller.startAnnotate();
+        await setup.controller.stopAnnotate();
+        expect(dom.overlayInstalled, isFalse);
+
+        final attempt2Ok = await setup.controller.startAnnotate();
+        expect(attempt2Ok, isTrue);
+        expect(setup.controller.isAnnotating, isTrue);
+        expect(dom.overlayInstalled, isTrue);
+        expect(dom.hostCount, 1);
+        final session2 = dom.installedSession;
+        expect(session2, isNotNull);
+
+        // Now stale attempt 1 completes -> must NOT destroy attempt 2's overlay!
+        gate1.complete();
+        expect(await attempt1, isFalse);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(setup.controller.isAnnotating, isTrue);
+        expect(dom.overlayInstalled, isTrue);
+        expect(dom.hostCount, 1);
+        expect(dom.installedSession, session2);
+
+        // 2. Also verify timeout of stale attempt while a newer attempt is
+        // currently starting/active never clobbers the newer overlay.
+        await setup.controller.stopAnnotate();
+        callIndex = 0;
+        final timeoutGate1 = Completer<void>();
+        final startGate2 = Completer<void>();
+        final domTimeoutRace = _StatefulAnnotateDom(
+          onInstallAfterDom: (session) {
+            callIndex++;
+            if (callIndex == 1) return timeoutGate1.future;
+            return startGate2.future;
+          },
+        );
+        final raceSetup = _createStatefulAnnotateController(
+          domTimeoutRace,
+          installTimeout: const Duration(milliseconds: 25),
+        );
+        addTearDown(raceSetup.controller.dispose);
+
+        await raceSetup.controller.openUrl('https://example.com/timeout-race');
+        expect(await raceSetup.controller.startAnnotate(), isFalse);
+        expect(raceSetup.controller.isAnnotating, isFalse);
+
+        // Start newer attempt (still pending), then let timed-out attempt 1 finish.
+        final newerAttempt = raceSetup.controller.startAnnotate();
+        timeoutGate1.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+
+        // Now complete newer attempt -> overlay must survive.
+        startGate2.complete();
+        expect(await newerAttempt, isTrue);
+        await Future<void>.delayed(const Duration(milliseconds: 15));
+        expect(raceSetup.controller.isAnnotating, isTrue);
+        expect(domTimeoutRace.overlayInstalled, isTrue);
+        expect(domTimeoutRace.hostCount, 1);
+      },
+    );
+
+    test(
+      'navigation, background, unmount, and dispose detach late install overlays safely',
+      () async {
+        // 1. Navigation while install is pending detaches late overlay.
+        final navGate = Completer<void>();
+        final navDom = _StatefulAnnotateDom(
+          onInstallBeforeDom: (_) => navGate.future,
+        );
+        final navSetup = _createStatefulAnnotateController(navDom);
+        addTearDown(navSetup.controller.dispose);
+
+        await navSetup.controller.openUrl('https://example.com/page1');
+        final navAttempt = navSetup.controller.startAnnotate();
+        navSetup.engine.emitNav(
+          const AgentBrowserNavEvent(
+            kind: AgentBrowserNavEventKind.started,
+            url: 'https://example.com/page2',
+          ),
+        );
+        navGate.complete();
+        expect(await navAttempt, isFalse);
+        await Future<void>.delayed(const Duration(milliseconds: 15));
+        expect(navSetup.controller.isAnnotating, isFalse);
+        expect(navDom.overlayInstalled, isFalse);
+        expect(navDom.hostCount, 0);
+
+        // 2. Background & unmount while install is pending detach late overlay.
+        final bgGate = Completer<void>();
+        final bgDom = _StatefulAnnotateDom(
+          onInstallBeforeDom: (_) => bgGate.future,
+        );
+        final bgSetup = _createStatefulAnnotateController(bgDom);
+        addTearDown(bgSetup.controller.dispose);
+
+        await bgSetup.controller.openUrl('https://example.com/bg');
+        final bgAttempt = bgSetup.controller.startAnnotate();
+        bgSetup.controller.setAppForeground(false);
+        bgGate.complete();
+        expect(await bgAttempt, isFalse);
+        await Future<void>.delayed(const Duration(milliseconds: 15));
+        expect(bgSetup.controller.isAnnotating, isFalse);
+        expect(bgDom.overlayInstalled, isFalse);
+        expect(bgDom.hostCount, 0);
+
+        final unmountGate = Completer<void>();
+        final unmountDom = _StatefulAnnotateDom(
+          onInstallBeforeDom: (_) => unmountGate.future,
+        );
+        final unmountSetup = _createStatefulAnnotateController(unmountDom);
+        addTearDown(unmountSetup.controller.dispose);
+
+        await unmountSetup.controller.openUrl('https://example.com/unmount');
+        final unmountAttempt = unmountSetup.controller.startAnnotate();
+        unmountSetup.controller.setViewMounted(false);
+        unmountGate.complete();
+        expect(await unmountAttempt, isFalse);
+        await Future<void>.delayed(const Duration(milliseconds: 15));
+        expect(unmountSetup.controller.isAnnotating, isFalse);
+        expect(unmountDom.overlayInstalled, isFalse);
+        expect(unmountDom.hostCount, 0);
+
+        // 3. Dispose while install is pending returns false without post-dispose JS calls.
+        final disposeGate = Completer<void>();
+        final disposeDom = _StatefulAnnotateDom(
+          onInstallBeforeDom: (_) => disposeGate.future,
+        );
+        final disposeSetup = _createStatefulAnnotateController(disposeDom);
+
+        await disposeSetup.controller.openUrl('https://example.com/dispose');
+        final disposeAttempt = disposeSetup.controller.startAnnotate();
+        disposeSetup.controller.dispose();
+        disposeGate.complete();
+        expect(await disposeAttempt, isFalse);
+        await Future<void>.delayed(const Duration(milliseconds: 15));
+        expect(disposeSetup.controller.isDisposed, isTrue);
+        expect(disposeSetup.controller.isAnnotating, isFalse);
+        expect(disposeSetup.engine.disposed, isTrue);
+        expect(disposeDom.postDisposeJsCalls, 0);
+      },
+    );
+  });
+}
+
+class _StatefulAnnotateDom {
+  _StatefulAnnotateDom({
+    this.onInstallBeforeDom,
+    this.onInstallAfterDom,
+  });
+
+  final Future<void> Function(int session)? onInstallBeforeDom;
+  final Future<void> Function(int session)? onInstallAfterDom;
+
+  bool overlayInstalled = false;
+  int hostCount = 0;
+  int? installedSession;
+  int installCalls = 0;
+  int teardownCalls = 0;
+  int drainCalls = 0;
+  int postDisposeJsCalls = 0;
+  final List<Map<String, Object?>> queuedEvents = <Map<String, Object?>>[];
+  final List<int> syncedMarkers = <int>[];
+}
+
+({AgentBrowserController controller, FakeAgentBrowserEngine engine})
+_createStatefulAnnotateController(
+  _StatefulAnnotateDom dom, {
+  Duration installTimeout = const Duration(seconds: 4),
+  Duration pollInterval = Duration.zero,
+}) {
+  final originalPlatform = AgentBrowserPlatform.instance;
+  addTearDown(() => AgentBrowserPlatform.instance = originalPlatform);
+
+  late final FakeAgentBrowserEngine engine;
+  engine = FakeAgentBrowserEngine(
+    supportsRegionScreenshot: false,
+    jsHandler: (script) async {
+      if (engine.disposed) {
+        dom.postDisposeJsCalls++;
+        return null;
+      }
+      if (script.contains('api.install()')) {
+        final match = RegExp(r'session:(\d+)').firstMatch(script);
+        final session = match != null ? int.parse(match.group(1)!) : 0;
+        if (dom.onInstallBeforeDom != null) {
+          await dom.onInstallBeforeDom!(session);
+        }
+        dom.installCalls++;
+        dom.overlayInstalled = true;
+        dom.hostCount = 1;
+        dom.installedSession = session;
+        dom.queuedEvents.clear();
+        dom.syncedMarkers.clear();
+        if (dom.onInstallAfterDom != null) {
+          await dom.onInstallAfterDom!(session);
+        }
+        return jsonEncode(<String, Object?>{
+          'ok': true,
+          'installed': true,
+          'session': session,
+        });
+      }
+      if (script.contains('.teardown()')) {
+        dom.teardownCalls++;
+        dom.overlayInstalled = false;
+        dom.hostCount = 0;
+        dom.installedSession = null;
+        dom.queuedEvents.clear();
+        dom.syncedMarkers.clear();
+        return jsonEncode(<String, Object?>{'ok': true});
+      }
+      if (script.contains('.drain()')) {
+        dom.drainCalls++;
+        if (!dom.overlayInstalled) {
+          return jsonEncode(<String, Object?>{'events': const <Object?>[]});
+        }
+        final drained = List<Map<String, Object?>>.from(dom.queuedEvents);
+        dom.queuedEvents.clear();
+        return jsonEncode(<String, Object?>{'events': drained});
+      }
+      if (script.contains('.showPins(')) {
+        if (!dom.overlayInstalled) {
+          return jsonEncode(<String, Object?>{'ok': false});
+        }
+        return jsonEncode(<String, Object?>{
+          'ok': true,
+          'markers': dom.syncedMarkers,
+        });
+      }
+      return jsonEncode(<String, Object?>{'ok': true});
+    },
+  );
+
+  AgentBrowserPlatform.instance = AgentBrowserPlatform(
+    engineFactory: () => engine,
+    supportedOverride: true,
+    linuxOverride: false,
+  );
+  final controller = AgentBrowserController(
+    initiallyMounted: true,
+    initiallyForeground: true,
+    annotateInstallTimeout: installTimeout,
+    annotatePollInterval: pollInterval,
+  );
+  return (controller: controller, engine: engine);
 }

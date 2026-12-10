@@ -361,6 +361,27 @@ class AgentBrowserController extends ChangeNotifier {
       _annotateSessionId == session &&
       _pageGeneration == startGen;
 
+  bool _isAnnotateStartAttemptCurrent(
+    int session,
+    int startGen,
+    AgentBrowserEngine engine,
+  ) =>
+      !_disposed &&
+      _isOpen &&
+      identical(_engine, engine) &&
+      _annotateStarting &&
+      !_annotateMode &&
+      _annotateSessionId == session &&
+      _pageGeneration == startGen &&
+      _appForeground &&
+      _viewMounted;
+
+  void _teardownOrphanAnnotateInstallIfIdle(AgentBrowserEngine engine) {
+    if (_disposed || !identical(_engine, engine)) return;
+    if (_annotateMode || _annotateStarting) return;
+    unawaited(_teardownAnnotateOverlay(_annotateSessionId));
+  }
+
   /// Turns Annotate mode on, injects the in-page overlay, syncs any existing
   /// same-origin pin markers, and begins polling for user element/area picks.
   Future<bool> startAnnotate() async {
@@ -372,28 +393,16 @@ class AgentBrowserController extends ChangeNotifier {
 
     final session = ++_annotateSessionId;
     final startGen = _pageGeneration;
+    final engine = _engine!;
     _annotateStarting = true;
 
-    final engine = _engine!;
-    final rawInstallFuture = engine.runJavaScriptReturningResult(
-      AgentBrowserAnnotateScript.buildInstallCall(session),
-    );
-    // If JS install finishes late after a timeout, cancellation, navigation, or
-    // failure, unconditionally tear down the overlay so it is never left behind.
-    unawaited(
-      rawInstallFuture.then((_) {
-        if (!_disposed &&
-            (!_annotateMode ||
-                _annotateSessionId != session ||
-                _pageGeneration != startGen)) {
-          unawaited(_teardownAnnotateOverlay(_annotateSessionId));
-        }
-      }, onError: (Object _) {}),
-    );
-
+    Future<Object?>? rawInstallFuture;
     Map<String, dynamic>? installData;
     var timedOut = false;
     try {
+      rawInstallFuture = engine.runJavaScriptReturningResult(
+        AgentBrowserAnnotateScript.buildInstallCall(session),
+      );
       final raw = await rawInstallFuture.timeout(annotateInstallTimeout);
       installData = AgentBrowserRules.decodeJsJsonResult(raw);
     } on TimeoutException {
@@ -402,17 +411,21 @@ class AgentBrowserController extends ChangeNotifier {
       installData = null;
     }
 
-    if (_disposed ||
-        !_annotateStarting ||
-        _annotateSessionId != session ||
-        _pageGeneration != startGen ||
-        !_appForeground ||
-        !_viewMounted) {
-      _annotateStarting = false;
-      _annotateMode = false;
-      final teardownSession = ++_annotateSessionId;
-      _notify();
-      unawaited(_teardownAnnotateOverlay(teardownSession));
+    if (timedOut && rawInstallFuture != null) {
+      // If JS install finishes late after a timeout, tear down any orphan
+      // overlay only when no newer annotate session owns or is starting it.
+      unawaited(
+        rawInstallFuture.then(
+          (_) => _teardownOrphanAnnotateInstallIfIdle(engine),
+          onError: (Object _) {},
+        ),
+      );
+    }
+
+    if (!_isAnnotateStartAttemptCurrent(session, startGen, engine)) {
+      if (!timedOut && rawInstallFuture != null) {
+        _teardownOrphanAnnotateInstallIfIdle(engine);
+      }
       return false;
     }
 
@@ -454,6 +467,7 @@ class AgentBrowserController extends ChangeNotifier {
     final session = ++_annotateSessionId;
     _annotatePollTimer?.cancel();
     _annotatePollTimer = null;
+    _annotateSessionId++;
     _annotateMode = false;
     _annotateStarting = false;
     _annotateStagingFrozen = false;
@@ -566,6 +580,7 @@ class AgentBrowserController extends ChangeNotifier {
     final session = ++_annotateSessionId;
     _annotatePollTimer?.cancel();
     _annotatePollTimer = null;
+    _annotateSessionId++;
     _annotateMode = false;
     _annotateStarting = false;
     _annotateStagingFrozen = false;
@@ -1355,6 +1370,7 @@ class AgentBrowserController extends ChangeNotifier {
     _disposed = true;
     _annotatePollTimer?.cancel();
     _annotatePollTimer = null;
+    _annotateSessionId++;
     _annotateMode = false;
     _annotateStarting = false;
     _annotateStagingFrozen = false;
