@@ -19802,4 +19802,38 @@ class AppLocalizationsKo extends AppLocalizations {
   String ng_discover_source_drifted(String name) {
     return '전송 전 $name의 카탈로그 소스가 변경되었습니다. 새로고침 후 다시 확인하세요.';
   }
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return '입력 $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return '출력 $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도구 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      '이미지 첨부에는 활성 게이트웨이 세션이 필요합니다.';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      '이미지를 업로드하지 못했습니다. 제거하거나 다시 시도하세요.';
+
+  @override
+  String get ng_gap_clarify_request_expired => '이 질문은 더 이상 활성 상태가 아닙니다.';
+
+  @override
+  String get ng_gap_clarify_picker_busy => '다른 이미지 선택을 열기 전에 현재 선택을 완료하세요.';
 }

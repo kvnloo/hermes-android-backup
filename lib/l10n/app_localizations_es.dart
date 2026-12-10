@@ -20678,4 +20678,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String ng_discover_source_drifted(String name) {
     return 'La fuente del catálogo para $name cambió antes del envío. Actualiza y confirma de nuevo.';
   }
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return 'entrada $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return 'salida $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count herramientas',
+      one: '1 herramienta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      'Los adjuntos de imagen requieren una sesión de gateway activa.';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      'No se pudo subir la imagen. Quítala o inténtalo de nuevo.';
+
+  @override
+  String get ng_gap_clarify_request_expired =>
+      'Esta pregunta ya no está activa.';
+
+  @override
+  String get ng_gap_clarify_picker_busy =>
+      'Termina la selección de imagen actual antes de abrir otra.';
 }

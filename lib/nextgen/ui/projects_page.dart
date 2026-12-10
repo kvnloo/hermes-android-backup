@@ -10,9 +10,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/hermes_project.dart';
 import '../../core/models/session.dart';
+import '../../core/services/chat_space_store.dart';
 import '../../core/services/live_change_refresher.dart';
 import '../../core/services/project_folder_discovery.dart';
 import '../../core/services/projects_repository.dart';
+import '../../core/services/server_profile_switcher.dart';
 import '../../core/widgets/project_detail_screen.dart';
 import '../../core/widgets/projects_pane.dart';
 import '../data/nextgen_gateway.dart';
@@ -72,6 +74,7 @@ class _ProjectsBrowserState extends State<_ProjectsBrowser>
   final _navigator = GlobalKey<NavigatorState>();
   late final ProjectsRepository _repository;
   late final ProjectFolderDiscovery _folderDiscovery;
+  late final ChatSpaceStore _spaceStore;
   final _broadcasts = BroadcastIdDeduper();
   StreamSubscription<dynamic>? _eventsSub;
   LiveChangeRefresher? _refresher;
@@ -87,6 +90,13 @@ class _ProjectsBrowserState extends State<_ProjectsBrowser>
     final projects = widget.gateway.projects(widget.preferences);
     _repository = projects.repository;
     _folderDiscovery = projects.folderDiscovery;
+    _spaceStore = ChatSpaceStore(
+      widget.preferences,
+      connectionId: connectionProfileScopeKey(
+        widget.gateway.connection.id,
+        widget.gateway.profile,
+      ),
+    );
     _refresher = LiveChangeRefresher(
       refresh: () async {
         if (!_isCurrent) return;
@@ -206,6 +216,7 @@ class _ProjectsBrowserState extends State<_ProjectsBrowser>
               workspace: widget.gateway.workspace,
               repository: _repository,
               folderDiscovery: _folderDiscovery,
+              spaceStore: _spaceStore,
               onProjectSelected: _openProject,
             ),
           ),

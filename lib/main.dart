@@ -39,6 +39,7 @@ import 'core/services/hermes_deeplink.dart';
 import 'core/services/hermes_sign_in.dart';
 import 'core/services/keep_awake.dart';
 import 'core/services/locale_preference.dart';
+import 'core/services/verbose_mode_preference.dart';
 import 'core/services/connector_push.dart';
 import 'core/services/mobile_push_service.dart';
 import 'core/services/notification_approval_authority.dart';
@@ -143,6 +144,7 @@ class _StartupAppState extends State<StartupApp> {
           prefs,
         ).catchError((Object _) {});
         NextGenPreferences.load(prefs);
+        VerboseModePreferenceStore.read(prefs);
 
         if (defaultTargetPlatform == TargetPlatform.windows) {
           await NotificationPrefsStore.load();

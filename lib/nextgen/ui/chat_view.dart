@@ -88,6 +88,7 @@ import '../../core/services/streaming_tts_speaker.dart';
 import '../../core/services/connection_mutation_barrier.dart';
 import '../../core/services/gateway_wake_word.dart';
 import '../../core/services/gpt_live_conversation.dart';
+import '../../core/services/verbose_mode_preference.dart';
 import '../../core/services/voice_live_engine.dart';
 import '../../core/services/voice_live_mode.dart';
 import '../../core/services/wake_voice_request.dart';
@@ -538,6 +539,18 @@ class _NgChatViewState extends State<NgChatView>
       : null;
   bool _preparing = false;
   final _imagePicker = ImagePicker();
+  bool _chatPrefsLoaded = false;
+  final Map<String, bool> _reasoningExpansions = {};
+  final Map<String, bool> _toolsGroupExpansions = {};
+  final Map<String, bool> _toolRowExpansions = {};
+
+  void _onChatDisplayPrefChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _pinExpansion(Map<String, bool> map, String key, bool value) {
+    setState(() => map[key] = value);
+  }
 
   late final VoiceComposerController _voiceComposer;
   bool _voiceComposerBound = false;
@@ -745,6 +758,7 @@ class _NgChatViewState extends State<NgChatView>
     super.initState();
     _input.sessionLabelResolver = _resolveSessionLabel;
     WidgetsBinding.instance.addObserver(this);
+    verboseModeEnabled.addListener(_onChatDisplayPrefChanged);
     CompanionDraft.pending.addListener(_applyCompanionDraft);
     _openDraft();
     _voiceComposer = VoiceComposerController(
@@ -898,6 +912,14 @@ class _NgChatViewState extends State<NgChatView>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (!_chatPrefsLoaded) {
+      _chatPrefsLoaded = true;
+      final scope = context.getInheritedWidgetOfExactType<NgScope>();
+      if (scope != null &&
+          scope.prefs.containsKey(VerboseModePreferenceStore.storageKey)) {
+        VerboseModePreferenceStore.read(scope.prefs);
+      }
+    }
     final isCurrent = ModalRoute.isCurrentOf(context) != false;
     chat.agentBrowser.setViewMounted(isCurrent);
     // ModalRoute makes this depend on visibility. As Classic's _revokeVoice:
@@ -915,6 +937,9 @@ class _NgChatViewState extends State<NgChatView>
     super.didUpdateWidget(old);
     if (old.chat != chat) {
       _transcriptSelection.clear();
+      _reasoningExpansions.clear();
+      _toolsGroupExpansions.clear();
+      _toolRowExpansions.clear();
       _showSessionFiles = false;
       _preview.close();
       _imageDraftRevision++;
@@ -1646,6 +1671,7 @@ class _NgChatViewState extends State<NgChatView>
     }
     _wake.setPausedForVoice(false);
     WidgetsBinding.instance.removeObserver(this);
+    verboseModeEnabled.removeListener(_onChatDisplayPrefChanged);
     CompanionDraft.pending.removeListener(_applyCompanionDraft);
     chat.removeListener(_onChat);
     chat.agentBrowser.removeListener(_onAgentBrowserChanged);
@@ -4269,6 +4295,7 @@ class _NgChatViewState extends State<NgChatView>
 
   Widget _row(NgColors c, NgItem item, int i, int lastUserIndex) {
     final items = chat.items;
+    final verbose = verboseModeEnabled.value;
     return switch (item) {
       NgUserItem() => _UserBubble(
         item: item,
@@ -4293,6 +4320,17 @@ class _NgChatViewState extends State<NgChatView>
         children: [
           _AssistantBlock(
             item: item,
+            verbose: verbose,
+            showThinking: _reasoningExpansions[item.key] ?? verbose,
+            onToggleThinking: (next) =>
+                _pinExpansion(_reasoningExpansions, item.key, next),
+            showTools: _toolsGroupExpansions[item.key] ?? verbose,
+            onToggleTools: (next) =>
+                _pinExpansion(_toolsGroupExpansions, item.key, next),
+            isToolOpen: (toolId) =>
+                _toolRowExpansions['${item.key}:$toolId'] ?? verbose,
+            onToggleTool: (toolId, next) =>
+                _pinExpansion(_toolRowExpansions, '${item.key}:$toolId', next),
             files: _filesClient,
             filesIdentity: (NgScope.of(context).gateway, chat.storedId),
             last: i == items.length - 1,
@@ -4337,7 +4375,7 @@ class _NgChatViewState extends State<NgChatView>
             ),
         ],
       ),
-      NgSystemItem() => _SystemCard(item: item),
+      NgSystemItem() => _SystemCard(item: item, verbose: verbose),
       NgCommandItem() => _CommandCard(item: item),
       NgNoticeItem() => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -4901,19 +4939,31 @@ class _NgChatViewState extends State<NgChatView>
 /// A background result or runtime notice, collapsed to one line. Tap to
 /// read the whole message; long-press copies it.
 class _SystemCard extends StatefulWidget {
-  const _SystemCard({required this.item});
+  const _SystemCard({required this.item, this.verbose = false});
 
   final NgSystemItem item;
+  final bool verbose;
 
   @override
   State<_SystemCard> createState() => _SystemCardState();
 }
 
 class _SystemCardState extends State<_SystemCard> {
+  bool? _expandedOverride;
+
+  @override
+  void didUpdateWidget(covariant _SystemCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.key != widget.item.key) {
+      _expandedOverride = null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = NgColors.of(context);
     final item = widget.item;
+    final expanded = _expandedOverride ?? (item.expanded || widget.verbose);
     final (icon, title) = switch (item.kind) {
       NgSystemKind.task => (Icons.task_alt, ngL.ng_background_task_finished),
       NgSystemKind.process => (
@@ -4932,7 +4982,11 @@ class _SystemCardState extends State<_SystemCard> {
         borderRadius: BorderRadius.circular(NgRadii.md),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => setState(() => item.expanded = !item.expanded),
+          onTap: () => setState(() {
+            final next = !expanded;
+            item.expanded = next;
+            _expandedOverride = next;
+          }),
           onLongPress: () {
             Clipboard.setData(ClipboardData(text: item.body));
             ngToast(context, ngL.ng_copied);
@@ -4963,13 +5017,13 @@ class _SystemCardState extends State<_SystemCard> {
                         ),
                       ),
                     Icon(
-                      item.expanded ? Icons.expand_less : Icons.expand_more,
+                      expanded ? Icons.expand_less : Icons.expand_more,
                       size: 18,
                       color: c.text3,
                     ),
                   ],
                 ),
-                if (!item.expanded && preview.isNotEmpty) ...[
+                if (!expanded && preview.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Padding(
                     padding: const EdgeInsets.only(left: 24, right: 8),
@@ -4981,7 +5035,7 @@ class _SystemCardState extends State<_SystemCard> {
                     ),
                   ),
                 ],
-                if (item.expanded) ...[
+                if (expanded) ...[
                   const SizedBox(height: 8),
                   TranscriptSelectableText(
                     ngCapShown(item.body),
@@ -5447,6 +5501,13 @@ class _AssistantBlock extends StatefulWidget {
     required this.files,
     required this.filesIdentity,
     required this.readAloud,
+    this.verbose = false,
+    required this.showThinking,
+    required this.onToggleThinking,
+    required this.showTools,
+    required this.onToggleTools,
+    required this.isToolOpen,
+    required this.onToggleTool,
     this.readHtml,
     this.readBoard,
     this.readBoardMarkdown,
@@ -5455,6 +5516,13 @@ class _AssistantBlock extends StatefulWidget {
     this.onShowAllAssistant,
     this.onShowAllTool,
   });
+  final bool verbose;
+  final bool showThinking;
+  final ValueChanged<bool> onToggleThinking;
+  final bool showTools;
+  final ValueChanged<bool> onToggleTools;
+  final bool Function(String toolId) isToolOpen;
+  final void Function(String toolId, bool open) onToggleTool;
   final WidgetHtmlReader? readHtml;
   final GenuiBoardReader? readBoard;
   final GenuiMarkdownReader? readBoardMarkdown;
@@ -5478,8 +5546,6 @@ class _AssistantBlock extends StatefulWidget {
 
 class _AssistantBlockState extends State<_AssistantBlock> {
   final _previewOwner = GlobalKey<InlineMediaPreviewOwner>();
-  bool _showThinking = false;
-  bool _showTools = false;
 
   /// Rendered content by source text. Returning the same widget lets Flutter
   /// skip it, so typing, the turn timer and streamed tokens re-parse only
@@ -5718,8 +5784,8 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                 label: item.open && item.text.isEmpty
                     ? ngL.ng_thinking
                     : ngL.ng_thought,
-                open: _showThinking,
-                onTap: () => setState(() => _showThinking = !_showThinking),
+                open: widget.showThinking,
+                onTap: () => widget.onToggleThinking(!widget.showThinking),
                 child: Text(
                   item.reasoning.trim(),
                   style: NgType.bodySmall.copyWith(color: c.text3),
@@ -5739,13 +5805,15 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                     ? ngL.ng_used(tools.first.name)
                     : ngL.ng_used_tools(tools.length),
                 busy: runningTool != null,
-                open: _showTools,
-                onTap: () => setState(() => _showTools = !_showTools),
+                open: widget.showTools,
+                onTap: () => widget.onToggleTools(!widget.showTools),
                 child: Column(
                   children: [
                     for (final t in tools)
                       _ToolRow(
                         tool: t,
+                        open: widget.isToolOpen(t.id),
+                        onToggle: (next) => widget.onToggleTool(t.id, next),
                         onShowAll:
                             t.truncated &&
                                 t.rowId != null &&
@@ -5846,6 +5914,32 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                             ngCompactNumber(item.outputTokens!),
                           ),
                           style: NgType.caption.copyWith(color: c.textMuted),
+                        ),
+                      ),
+                    if (widget.verbose &&
+                        ((item.inputTokens != null && item.inputTokens! > 0) ||
+                            (item.outputTokens != null &&
+                                item.outputTokens! > 0) ||
+                            item.tools.isNotEmpty))
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Text(
+                          [
+                            if (item.inputTokens != null &&
+                                item.inputTokens! > 0)
+                              ngL.ng_gap_verbose_in_tokens(
+                                ngCompactNumber(item.inputTokens!),
+                              ),
+                            if (item.outputTokens != null &&
+                                item.outputTokens! > 0)
+                              ngL.ng_gap_verbose_out_tokens(
+                                ngCompactNumber(item.outputTokens!),
+                              ),
+                            if (item.tools.isNotEmpty)
+                              ngL.ng_gap_verbose_tools_count(item.tools.length),
+                          ].join(' · '),
+                          key: ValueKey('ng-verbose-meta-${item.key}'),
+                          style: NgType.caption.copyWith(color: c.text3),
                         ),
                       ),
                     if (item.time != null)
@@ -5973,23 +6067,23 @@ class _Disclosure extends StatelessWidget {
   }
 }
 
-class _ToolRow extends StatefulWidget {
-  const _ToolRow({required this.tool, this.onShowAll});
+class _ToolRow extends StatelessWidget {
+  const _ToolRow({
+    required this.tool,
+    required this.open,
+    required this.onToggle,
+    this.onShowAll,
+  });
   final NgTool tool;
+  final bool open;
+  final ValueChanged<bool> onToggle;
   final VoidCallback? onShowAll;
-
-  @override
-  State<_ToolRow> createState() => _ToolRowState();
-}
-
-class _ToolRowState extends State<_ToolRow> {
-  bool _open = false;
 
   @override
   Widget build(BuildContext context) {
     final c = NgColors.of(context);
-    final t = widget.tool;
-    final detail = t.summary ?? (t.running || _open ? t.detail : null);
+    final t = tool;
+    final detail = t.summary ?? (t.running || open ? t.detail : null);
     final hasBody =
         (t.input?.isNotEmpty ?? false) || (t.output?.isNotEmpty ?? false);
     final canToggle =
@@ -5999,7 +6093,7 @@ class _ToolRowState extends State<_ToolRow> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-          onTap: canToggle ? () => setState(() => _open = !_open) : null,
+          onTap: canToggle ? () => onToggle(!open) : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
@@ -6073,13 +6167,13 @@ class _ToolRowState extends State<_ToolRow> {
             ),
           ),
         ),
-        if (_open) ...[
+        if (open) ...[
           if (t.input?.isNotEmpty ?? false) _codeBlock(c, t.input!),
           if (t.output?.isNotEmpty ?? false)
             _codeBlock(c, t.output!, full: t.fullLoaded),
-          if (widget.onShowAll != null)
+          if (onShowAll != null)
             NgShowAllButton(
-              onShowAll: widget.onShowAll!,
+              onShowAll: onShowAll!,
               contentBytes: t.contentBytes,
               loading: t.loadingFull,
               error: t.fullLoadError,

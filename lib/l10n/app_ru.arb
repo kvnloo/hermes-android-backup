@@ -8007,7 +8007,13 @@
   "ng_h1se_inbox_running": "Выполняется",
   "ng_h1se_inbox_unread": "Непрочитано",
   "ng_h1se_inbox_unread_count": "Непрочитано: {count}",
-  "@ng_h1se_inbox_unread_count": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_inbox_unread_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_inbox_no_preview": "Предпросмотр недоступен",
   "ng_h1se_inbox_empty_title": "Входящие пусты",
   "ng_h1se_inbox_empty_body": "Здесь появятся запланированные задачи с доставкой во входящие.",
@@ -8026,14 +8032,38 @@
   "ng_h1se_hk_stat_messages": "Сообщения",
   "ng_h1se_hk_actions_section": "Обслуживание",
   "ng_h1se_hk_delete_empty": "Удалить пустые чаты ({count})",
-  "@ng_h1se_hk_delete_empty": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_delete_empty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_delete_empty_none": "Нет пустых чатов для удаления",
   "ng_h1se_hk_delete_empty_confirm_title": "Удалить пустые чаты ({count})?",
-  "@ng_h1se_hk_delete_empty_confirm_title": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_delete_empty_confirm_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_delete_empty_confirm_body": "Будет безвозвратно удалено завершённых пустых чатов: {count}. Активные и архивные чаты сохранятся.",
-  "@ng_h1se_hk_delete_empty_confirm_body": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_delete_empty_confirm_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_deleted_empty_result": "Удалено пустых чатов: {count}.",
-  "@ng_h1se_hk_deleted_empty_result": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_deleted_empty_result": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_prune": "Очистить старые чаты",
   "ng_h1se_hk_prune_subtitle": "Удалить завершённые чаты старше указанного числа дней",
   "ng_h1se_hk_prune_days_label": "Старше (дней)",
@@ -8042,17 +8072,53 @@
   "ng_h1se_hk_prune_invalid_days": "Укажите минимум 1 день.",
   "ng_h1se_hk_prune_none_matched": "Нет завершённых чатов старше указанного срока.",
   "ng_h1se_hk_prune_confirm_title": "Очистить чаты ({count})?",
-  "@ng_h1se_hk_prune_confirm_title": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_prune_confirm_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_prune_confirm_body": "Завершённых чатов старше {days} дн. будет удалено безвозвратно: {count}.",
-  "@ng_h1se_hk_prune_confirm_body": {"placeholders": {"count": {"type": "int"}, "days": {"type": "int"}}},
+  "@ng_h1se_hk_prune_confirm_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_prune_confirm_skipped": "Активных чатов будет пропущено: {skipped}.",
-  "@ng_h1se_hk_prune_confirm_skipped": {"placeholders": {"skipped": {"type": "int"}}},
+  "@ng_h1se_hk_prune_confirm_skipped": {
+    "placeholders": {
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_prune_done": "Очищено чатов: {count}.",
-  "@ng_h1se_hk_prune_done": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_prune_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_import": "Импорт чатов (JSON)",
   "ng_h1se_hk_import_subtitle": "Восстановить экспортированные JSON-файлы сессий в этот профиль",
   "ng_h1se_hk_import_done": "Импортировано чатов: {imported} (пропущено: {skipped}).",
-  "@ng_h1se_hk_import_done": {"placeholders": {"imported": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@ng_h1se_hk_import_done": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_import_invalid": "Этот файл не является корректным JSON-экспортом сессии.",
   "ng_h1se_hk_export_chat": "Экспортировать чат в JSON",
   "ng_h1se_hk_export_saved": "Чат экспортирован в JSON.",
@@ -8060,34 +8126,85 @@
   "ng_h1se_hk_select_all": "Выбрать все",
   "ng_h1se_hk_clear_selection": "Сбросить",
   "ng_h1se_hk_delete_selected": "Удалить выбранные ({count})",
-  "@ng_h1se_hk_delete_selected": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_delete_selected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_bulk_confirm_title": "Удалить чаты ({count})?",
-  "@ng_h1se_hk_bulk_confirm_title": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_bulk_confirm_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_bulk_confirm_body": "Выбранных чатов будет удалено безвозвратно: {count}.",
-  "@ng_h1se_hk_bulk_confirm_body": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_bulk_confirm_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_bulk_deleted": "Удалено чатов: {count}.",
-  "@ng_h1se_hk_bulk_deleted": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_bulk_deleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_bulk_deleted_with_skipped": "Удалено чатов: {deleted} (активных пропущено: {skipped}).",
-  "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@ng_h1se_hk_bulk_deleted_with_skipped": {
+    "placeholders": {
+      "deleted": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_unavailable": "Обслуживание сессий недоступно",
   "ng_h1se_hk_unavailable_body": "Этот сервер Hermes не поддерживает маршруты обслуживания сессий.",
   "ng_h1se_hk_load_failed": "Не удалось загрузить данные обслуживания сессий",
   "ng_h1se_undo_last_turn": "Отменить последний шаг",
   "ng_h1se_undo_done": "Последний шаг отменён (удалено сообщений: {count}).",
-  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_undo_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_undo_nothing": "Нечего отменять.",
   "ng_h1se_undo_usage": "Использование: /undo [N] (положительное целое число шагов).",
   "ng_h1se_undo_busy_running": "Сначала остановите текущий ответ, затем отмените.",
   "ng_h1se_undo_busy_compressing": "Выполняется /compress; попробуйте отменить после завершения.",
   "ng_h1se_queue_held_banner": "Очередь приостановлена после остановки",
   "ng_h1se_queue_held_count": "Очередь приостановлена после остановки (ожидает: {count})",
-  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_queue_held_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_queue_resume": "Возобновить очередь",
   "ng_h1se_queue_resumed": "Очередь возобновлена.",
   "ng_h1se_queue_held_subtitle": "Сообщения в очереди останутся на паузе, пока вы не возобновите её или не отправите новое сообщение.",
   "ng_h1tt_show_all": "Показать всё",
   "ng_h1tt_show_all_with_size": "Показать всё ({size})",
-  "@ng_h1tt_show_all_with_size": {"placeholders": {"size": {"type": "String"}}},
+  "@ng_h1tt_show_all_with_size": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1tt_loading_full_message": "Загрузка полного сообщения…",
   "ng_h1tt_full_message_failed": "Не удалось загрузить полное сообщение",
   "ng_h1tt_retry": "Повторить",
@@ -8095,44 +8212,137 @@
   "ng_h1tt_viewing_earlier_history": "Просмотр более ранней истории",
   "ng_h1tt_jump_to_latest": "Перейти к последнему",
   "ng_h1tt_timeline_count": "{loaded} из {total} запросов",
-  "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
+  "@ng_h1tt_timeline_count": {
+    "placeholders": {
+      "loaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1tt_timeline_loading_page": "Переход к запросу…",
   "ng_h1tt_timeline_jump_failed": "Не удалось загрузить эту часть переписки",
   "ng_h1tt_sticky_prompt_label": "Перейти к запросу: {preview}",
-  "@ng_h1tt_sticky_prompt_label": {"placeholders": {"preview": {"type": "String"}}},
+  "@ng_h1tt_sticky_prompt_label": {
+    "placeholders": {
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1tt_timeline_rail_label": "Лента разговора",
   "ng_h1tt_timeline_marker_label": "Запрос {index} из {total}: {preview}",
-  "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
+  "@ng_h1tt_timeline_marker_label": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1tt_timeline_position": "{index} / {total}",
-  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "@ng_h1tt_timeline_position": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1pa_search_hint": "Найдите команду или вставьте идентификатор сеанса",
   "ng_h1pa_cache_warm": "Кеш запроса активен ещё {time}",
-  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "@ng_h1pa_cache_warm": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1pa_cache_cold": "Кеш запроса устарел",
   "ng_h1pa_turn_time": "Время хода: {time}",
-  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}},
+  "@ng_h1pa_turn_time": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_remove_server_title": "Удалить {name}?",
-  "@ng_h1ad_mcp_remove_server_title": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_remove_server_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_remove_server_body": "Это удалит {name} из списка MCP-серверов этого профиля.",
-  "@ng_h1ad_mcp_remove_server_body": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_remove_server_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_sign_in": "Войти",
   "ng_h1ad_mcp_oauth_title": "Вход в {name}",
-  "@ng_h1ad_mcp_oauth_title": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_oauth_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_oauth_starting": "Запуск входа через OAuth...",
   "ng_h1ad_mcp_oauth_waiting": "Завершите вход в браузере, затем вернитесь сюда.",
   "ng_h1ad_mcp_oauth_open_browser": "Открыть в браузере",
   "ng_h1ad_mcp_oauth_browser_failed": "Не удалось автоматически открыть браузер. Откройте эту ссылку вручную:",
   "ng_h1ad_mcp_oauth_approved": "Выполнен вход в {name}.",
-  "@ng_h1ad_mcp_oauth_approved": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_oauth_approved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_oauth_approved_tools": "Выполнен вход в {name} (доступно инструментов: {count}).",
-  "@ng_h1ad_mcp_oauth_approved_tools": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "@ng_h1ad_mcp_oauth_approved_tools": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_mcp_oauth_failed": "Ошибка входа: {error}",
-  "@ng_h1ad_mcp_oauth_failed": {"placeholders": {"error": {"type": "String"}}},
+  "@ng_h1ad_mcp_oauth_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_oauth_timeout": "Истекло время ожидания авторизации в браузере.",
   "ng_h1ad_mcp_oauth_cancelled": "Вход отменён.",
   "ng_h1ad_mcp_tool_filter": "Фильтр инструментов",
   "ng_h1ad_mcp_tool_filter_title": "Фильтр инструментов для {name}",
-  "@ng_h1ad_mcp_tool_filter_title": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_tool_filter_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_filter_mode": "Режим фильтрации",
   "ng_h1ad_mcp_filter_all": "Все инструменты",
   "ng_h1ad_mcp_filter_include": "Включить только указанные инструменты",
@@ -8140,11 +8350,29 @@
   "ng_h1ad_mcp_filter_names_label": "Имена инструментов (по одному на строку или через запятую)",
   "ng_h1ad_mcp_filter_load_tools": "Загрузить инструменты сервера",
   "ng_h1ad_mcp_filter_summary_include": "Включено: {count}",
-  "@ng_h1ad_mcp_filter_summary_include": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1ad_mcp_filter_summary_include": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_mcp_filter_summary_exclude": "Исключено: {count}",
-  "@ng_h1ad_mcp_filter_summary_exclude": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1ad_mcp_filter_summary_exclude": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_mcp_plugin_badge": "Плагин: {plugin}",
-  "@ng_h1ad_mcp_plugin_badge": {"placeholders": {"plugin": {"type": "String"}}},
+  "@ng_h1ad_mcp_plugin_badge": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_oauth_badge": "OAuth",
   "ng_h1ad_mcp_error_not_removed": "Сервер не был удалён.",
   "ng_h1ad_mcp_error_oauth_missing": "Шлюз не вернул поток OAuth.",
@@ -8169,7 +8397,13 @@
   "ng_h1ad_hub_check_updates": "Проверить обновления",
   "ng_h1ad_hub_checking_updates": "Проверка обновлений...",
   "ng_h1ad_hub_updates_available": "Доступно обновлений навыков: {count}",
-  "@ng_h1ad_hub_updates_available": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1ad_hub_updates_available": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_hub_no_updates": "Все навыки из хаба актуальны.",
   "ng_h1ad_hub_update_badge": "Доступно обновление",
   "ng_h1ad_hub_section_title": "Skills Hub",
@@ -8178,24 +8412,54 @@
   "ng_h1ad_hub_source_label": "Источник",
   "ng_h1ad_hub_source_all": "Все источники",
   "ng_h1ad_hub_source_rate_limited": "{label} (ограничение запросов)",
-  "@ng_h1ad_hub_source_rate_limited": {"placeholders": {"label": {"type": "String"}}},
+  "@ng_h1ad_hub_source_rate_limited": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_hub_search_label": "Поиск навыков",
   "ng_h1ad_hub_search_button": "Найти",
   "ng_h1ad_hub_featured": "Рекомендуемые",
   "ng_h1ad_hub_no_results": "Подходящие навыки не найдены.",
   "ng_h1ad_hub_empty_official": "Официальные дополнительные навыки не найдены.",
   "ng_h1ad_hub_timed_out": "Превышено время ожидания источников: {sources}",
-  "@ng_h1ad_hub_timed_out": {"placeholders": {"sources": {"type": "String"}}},
+  "@ng_h1ad_hub_timed_out": {
+    "placeholders": {
+      "sources": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_hub_preview": "Предпросмотр",
   "ng_h1ad_hub_preview_loading": "Загрузка предпросмотра навыка...",
   "ng_h1ad_hub_preview_files": "Файлы ({count})",
-  "@ng_h1ad_hub_preview_files": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1ad_hub_preview_files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_hub_preview_empty_md": "У этого навыка нет содержимого SKILL.md.",
   "ng_h1ad_hub_installed": "Установлен",
   "ng_h1ad_hub_uninstall_title": "Удалить {name}?",
-  "@ng_h1ad_hub_uninstall_title": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_hub_uninstall_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_hub_uninstall_body": "Это удалит навык из хаба {name} из этого профиля.",
-  "@ng_h1ad_hub_uninstall_body": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_hub_uninstall_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_hub_uninstall": "Удалить",
   "ng_h1ad_hub_error_preview_missing": "Предпросмотр навыка не был возвращён.",
   "ng_h1ad_mcp_edit_config": "Редактировать конфигурацию",
@@ -8209,17 +8473,47 @@
   "ng_h1ad_mcp_config_keep_editing": "Продолжить редактирование",
   "ng_h1ad_mcp_config_discard": "Отменить изменения",
   "ng_h1ad_mcp_config_parse_error": "Некорректный JSON в строке {line}, столбце {column}: {error}",
-  "@ng_h1ad_mcp_config_parse_error": {"placeholders": {"line": {"type": "int"}, "column": {"type": "int"}, "error": {"type": "String"}}},
+  "@ng_h1ad_mcp_config_parse_error": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_config_root_object": "Конфигурация должна быть JSON-объектом.",
   "ng_h1ad_mcp_config_wrap_server": "Поместите запись сервера внутрь mcpServers с именем сервера.",
   "ng_h1ad_mcp_config_wrapper_object": "mcpServers должен быть JSON-объектом, сопоставляющим имена серверов их настройкам.",
   "ng_h1ad_mcp_config_entry_name_empty": "У каждого сервера MCP должно быть непустое имя.",
   "ng_h1ad_mcp_config_entry_object": "Сервер '{name}' должен быть JSON-объектом.",
-  "@ng_h1ad_mcp_config_entry_object": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_config_entry_object": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_config_redacted_notice": "Некоторые значения учётных данных были скрыты при загрузке ({fields}). Перед сохранением замените каждое скрытое значение реальным секретом или ссылкой на переменную окружения.",
-  "@ng_h1ad_mcp_config_redacted_notice": {"placeholders": {"fields": {"type": "String"}}},
+  "@ng_h1ad_mcp_config_redacted_notice": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_config_redacted_refuse": "Нельзя сохранить скрытые учётные данные ({fields}). Замените их реальным секретом или ссылкой на переменную окружения.",
-  "@ng_h1ad_mcp_config_redacted_refuse": {"placeholders": {"fields": {"type": "String"}}},
+  "@ng_h1ad_mcp_config_redacted_refuse": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_error_config_not_saved": "Конфигурация MCP не была сохранена.",
   "ng_h1ad_mcp_error_redacted_credentials": "Нельзя сохранить скрытые учётные данные. Замените их реальным секретом или ссылкой на переменную окружения.",
   "ng_h1ad_skill_new": "Новый навык",
@@ -8238,20 +8532,50 @@
   "ng_h1ad_skill_discard_body": "Черновик навыка ещё не создан.",
   "ng_h1ad_skill_err_name_required": "Укажите имя навыка.",
   "ng_h1ad_skill_err_name_too_long": "Имя навыка не должно превышать {max} символов.",
-  "@ng_h1ad_skill_err_name_too_long": {"placeholders": {"max": {"type": "int"}}},
+  "@ng_h1ad_skill_err_name_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_skill_err_name_invalid": "Используйте строчные латинские буквы, цифры, дефисы, точки и подчёркивания; имя должно начинаться с буквы или цифры.",
   "ng_h1ad_skill_err_category_too_long": "Категория не должна превышать {max} символов.",
-  "@ng_h1ad_skill_err_category_too_long": {"placeholders": {"max": {"type": "int"}}},
+  "@ng_h1ad_skill_err_category_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_skill_err_category_invalid": "Категория должна быть одним именем из строчных букв, цифр, дефисов, точек и подчёркиваний.",
   "ng_h1ad_skill_err_description_required": "Укажите описание.",
   "ng_h1ad_skill_err_description_too_long": "Описание не должно превышать {max} символов.",
-  "@ng_h1ad_skill_err_description_too_long": {"placeholders": {"max": {"type": "int"}}},
+  "@ng_h1ad_skill_err_description_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_skill_err_body_required": "Введите инструкции для навыка.",
   "ng_h1ad_skill_err_content_too_long": "Содержимое SKILL.md превышает {max} символов.",
-  "@ng_h1ad_skill_err_content_too_long": {"placeholders": {"max": {"type": "int"}}},
+  "@ng_h1ad_skill_err_content_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_skill_error_not_created": "Навык не был создан.",
   "ng_h1cr_remove_reference": "Удалить {label}",
-  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
+  "@ng_h1cr_remove_reference": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cr_mention_session_meta": "Связать прошлый чат",
   "ng_h1cr_no_matching_sessions": "Подходящих чатов нет",
   "ng_h1cr_untitled_chat": "Чат без названия",
@@ -8265,17 +8589,50 @@
   "ng_h1ba_annotate_stop": "Остановить аннотации",
   "ng_h1ba_annotate_banner_hint": "Нажмите на элемент или выделите область рамкой",
   "ng_h1ba_annotate_add_to_chat": "Добавить в чат ({count})",
-  "@ng_h1ba_annotate_add_to_chat": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1ba_annotate_add_to_chat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ba_annotate_pin_area": "Область ({width}×{height})",
-  "@ng_h1ba_annotate_pin_area": {"placeholders": {"width": {"type": "int"}, "height": {"type": "int"}}},
+  "@ng_h1ba_annotate_pin_area": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ba_annotate_remove_pin": "Удалить метку {number}",
-  "@ng_h1ba_annotate_remove_pin": {"placeholders": {"number": {"type": "int"}}},
+  "@ng_h1ba_annotate_remove_pin": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ba_annotate_pin_dialog_title": "Метка {number}",
-  "@ng_h1ba_annotate_pin_dialog_title": {"placeholders": {"number": {"type": "int"}}},
+  "@ng_h1ba_annotate_pin_dialog_title": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ba_annotate_note_hint": "Добавьте комментарий для Hermes…",
   "ng_h1ba_annotate_save_note": "Сохранить",
   "ng_h1ba_annotate_cap_reached": "Достигнут лимит меток ({max})",
-  "@ng_h1ba_annotate_cap_reached": {"placeholders": {"max": {"type": "int"}}},
+  "@ng_h1ba_annotate_cap_reached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ba_annotate_no_screenshot_platform": "Снимок экрана недоступен на этой платформе",
   "ng_h1ba_annotate_no_screenshot_secret": "Снимок пропущен (конфиденциальное поле)",
   "ng_h1ba_annotate_no_screenshot_failed": "Снимок экрана недоступен",
@@ -8298,7 +8655,13 @@
   "ng_h1mg_wa_qr_semantics": "QR-код привязки WhatsApp",
   "ng_h1mg_wa_connected": "WhatsApp привязан",
   "ng_h1mg_wa_linked_account": "Привязанный аккаунт: {account}",
-  "@ng_h1mg_wa_linked_account": {"placeholders": {"account": {"type": "String"}}},
+  "@ng_h1mg_wa_linked_account": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_wa_apply": "Сохранить и включить WhatsApp",
   "ng_h1mg_wa_expired": "Срок действия этого QR-кода WhatsApp истёк. Начните новую привязку, чтобы повторить попытку.",
   "ng_h1mg_wa_start_again": "Начать снова",
@@ -8314,7 +8677,13 @@
   "ng_h1mg_room_members_max_reached": "Выбрано максимум 6 участников.",
   "ng_h1mg_room_pending_actions_title": "Ожидающие действия комнаты",
   "ng_h1mg_room_approval_prompt": "{name} запрашивает подтверждение",
-  "@ng_h1mg_room_approval_prompt": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_approval_prompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_approval_action_label": "Действие",
   "ng_h1mg_room_approval_command_label": "Команда",
   "ng_h1mg_room_approval_details_missing": "Сведения о подтверждении неполные. Обновите перед разрешением.",
@@ -8322,16 +8691,40 @@
   "ng_h1mg_room_approval_deny": "Отклонить",
   "ng_h1mg_room_approval_blocks_send": "Обработайте ожидающее подтверждение перед отправкой нового сообщения.",
   "ng_h1mg_room_retry_prompt": "{name} требует подтверждения для повтора",
-  "@ng_h1mg_room_retry_prompt": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_retry_prompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_retry_action": "Повторить",
   "ng_h1mg_room_discard_prompt": "У {name} незавершённый ход с неизвестным результатом",
-  "@ng_h1mg_room_discard_prompt": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_discard_prompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_discard_action": "Отбросить",
   "ng_h1mg_room_discard_confirm_title": "Отбросить ход с неизвестным результатом?",
   "ng_h1mg_room_discard_confirm_body": "Ход для {name}, возможно, уже начался. Отбрасывание уберёт его из этой комнаты.",
-  "@ng_h1mg_room_discard_confirm_body": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_discard_confirm_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_continue_paused": "Пауза после {count} сообщений",
-  "@ng_h1mg_room_continue_paused": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1mg_room_continue_paused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1mg_room_continue_action": "Продолжить",
   "ng_h1mg_room_continued_notice": "Обсуждение продолжено",
   "ng_h1mg_room_attach_file": "Прикрепить файл",
@@ -8340,14 +8733,38 @@
   "ng_h1mg_room_attachment_limit_reached": "До 8 вложений в одном сообщении.",
   "ng_h1mg_room_attachment_upload_failed": "Не удалось загрузить вложение.",
   "ng_h1mg_room_attachment_download": "Скачать {name}",
-  "@ng_h1mg_room_attachment_download": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_attachment_download": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_attachment_saved": "Файл {name} сохранён.",
-  "@ng_h1mg_room_attachment_saved": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_attachment_saved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_attachment_download_failed": "Не удалось скачать вложение.",
   "ng_h1mg_room_remove_attachment": "Удалить {name}",
-  "@ng_h1mg_room_remove_attachment": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_remove_attachment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_action_failed": "Ошибка действия комнаты: {detail}",
-  "@ng_h1mg_room_action_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "@ng_h1mg_room_action_failed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_disbanded_notice": "Эта комната расформирована и доступна только для чтения.",
   "ng_h1mg_channel_test_action": "Проверить подключение",
   "ng_h1mg_channel_testing": "Проверка…",
@@ -8361,15 +8778,48 @@
   "ng_h1mg_catalog_install_action": "Установить",
   "ng_h1mg_catalog_installing": "Установка…",
   "ng_h1mg_catalog_install_confirm_title": "Установить {title}?",
-  "@ng_h1mg_catalog_install_confirm_title": {"placeholders": {"title": {"type": "String"}}},
+  "@ng_h1mg_catalog_install_confirm_title": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_catalog_install_confirm_body": "Установить и включить плагин сообщений {title} в {scope}?",
-  "@ng_h1mg_catalog_install_confirm_body": {"placeholders": {"title": {"type": "String"}, "scope": {"type": "String"}}},
+  "@ng_h1mg_catalog_install_confirm_body": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_catalog_blocked_command": "Установите из терминала: {command}",
-  "@ng_h1mg_catalog_blocked_command": {"placeholders": {"command": {"type": "String"}}},
+  "@ng_h1mg_catalog_blocked_command": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_catalog_installed_success": "Плагин {title} установлен и включён.",
-  "@ng_h1mg_catalog_installed_success": {"placeholders": {"title": {"type": "String"}}},
+  "@ng_h1mg_catalog_installed_success": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_catalog_install_failed": "Не удалось установить {title}.",
-  "@ng_h1mg_catalog_install_failed": {"placeholders": {"title": {"type": "String"}}},
+  "@ng_h1mg_catalog_install_failed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_section_title": "Messaging Relay",
   "ng_h1mg_relay_section_subtitle": "Привяжите учётные записи чата к общему боту этого шлюза.",
   "ng_h1mg_relay_not_ready": "Messaging Relay ещё не готов. Убедитесь, что шлюз запущен, и повторите попытку.",
@@ -8379,27 +8829,66 @@
   "ng_h1mg_relay_linked_accounts": "Привязанные учётные записи",
   "ng_h1mg_relay_no_linked_accounts": "Привязанных учётных записей пока нет.",
   "ng_h1mg_relay_link_action": "Привязать {platform}",
-  "@ng_h1mg_relay_link_action": {"placeholders": {"platform": {"type": "String"}}},
+  "@ng_h1mg_relay_link_action": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_link_another": "Привязать ещё один аккаунт {platform}",
-  "@ng_h1mg_relay_link_another": {"placeholders": {"platform": {"type": "String"}}},
+  "@ng_h1mg_relay_link_another": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_send_command_hint": "Отправьте эту одноразовую команду общему боту:",
   "ng_h1mg_relay_copy_command": "Скопировать команду",
   "ng_h1mg_relay_copied": "Команда скопирована.",
   "ng_h1mg_relay_open_bot": "Открыть общего бота",
   "ng_h1mg_relay_qr_semantics": "QR-код для открытия общего бота {platform}",
-  "@ng_h1mg_relay_qr_semantics": {"placeholders": {"platform": {"type": "String"}}},
+  "@ng_h1mg_relay_qr_semantics": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_waiting": "Ожидание подтверждения привязки…",
   "ng_h1mg_relay_linked_success": "Аккаунт {platform} привязан.",
-  "@ng_h1mg_relay_linked_success": {"placeholders": {"platform": {"type": "String"}}},
+  "@ng_h1mg_relay_linked_success": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_link_expired": "Срок действия кода привязки истёк. Начните снова, чтобы получить новый код.",
   "ng_h1mg_relay_link_refused": "Запрос на привязку отклонён.",
   "ng_h1mg_relay_link_no_new_account": "Новый аккаунт {platform} не был привязан.",
-  "@ng_h1mg_relay_link_no_new_account": {"placeholders": {"platform": {"type": "String"}}},
+  "@ng_h1mg_relay_link_no_new_account": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_cancel_link": "Отменить привязку",
   "ng_h1mg_relay_unlink_action": "Отвязать",
   "ng_h1mg_relay_unlink_confirm_title": "Отвязать аккаунт?",
   "ng_h1mg_relay_unlink_confirm_body": "Удалить {account} из {platform}? Он перестанет доставлять сообщения этому агенту до повторной привязки.",
-  "@ng_h1mg_relay_unlink_confirm_body": {"placeholders": {"account": {"type": "String"}, "platform": {"type": "String"}}},
+  "@ng_h1mg_relay_unlink_confirm_body": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_unlinked_success": "Аккаунт отвязан.",
   "ng_h1mg_relay_open_url_failed": "Не удалось открыть ссылку в браузере.",
   "ng_h1mg_relay_request_failed": "Не удалось выполнить операцию ретранслятора.",
@@ -8426,23 +8915,71 @@
   "ng_h1cp_cloud_reconnect": "Переподключить",
   "ng_h1cp_cloud_start_confirm_title": "Запустить облачную машину?",
   "ng_h1cp_cloud_start_confirm_body": "Запуск пробудит {name} в Hermes Cloud и будет расходовать баланс Nous Cloud во время работы.",
-  "@ng_h1cp_cloud_start_confirm_body": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1cp_cloud_start_confirm_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_start_min_balance": "Минимальный требуемый баланс по данным сервера: {amount}.",
-  "@ng_h1cp_cloud_start_min_balance": {"placeholders": {"amount": {"type": "String"}}},
+  "@ng_h1cp_cloud_start_min_balance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_started": "{name} работает.",
-  "@ng_h1cp_cloud_started": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1cp_cloud_started": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_starting_notice": "{name} запускается. Обновите список чуть позже, чтобы подключиться, когда машина будет готова.",
-  "@ng_h1cp_cloud_starting_notice": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1cp_cloud_starting_notice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_connected": "Машина {name} сохранена и авторизована.",
-  "@ng_h1cp_cloud_connected": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1cp_cloud_connected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_reconnected": "Машина {name} переподключена.",
-  "@ng_h1cp_cloud_reconnected": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1cp_cloud_reconnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_err_insufficient_balance": "Недостаточно средств для запуска этой машины. Пополните баланс на Nous Portal и повторите попытку.",
   "ng_h1cp_cloud_err_insufficient_balance_min": "Для запуска этой машины требуется баланс не менее {amount}. Пополните баланс на Nous Portal и повторите попытку.",
-  "@ng_h1cp_cloud_err_insufficient_balance_min": {"placeholders": {"amount": {"type": "String"}}},
+  "@ng_h1cp_cloud_err_insufficient_balance_min": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_err_rate_limited": "Слишком много запросов к Hermes Cloud. Подождите немного и повторите попытку.",
   "ng_h1cp_cloud_err_rate_limited_wait": "Hermes Cloud ограничивает частоту запросов. Повторите через {seconds} с.",
-  "@ng_h1cp_cloud_err_rate_limited_wait": {"placeholders": {"seconds": {"type": "int"}}},
+  "@ng_h1cp_cloud_err_rate_limited_wait": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1cp_cloud_err_signin_required": "Срок входа в Nous Portal истёк. Войдите снова на шлюзе.",
   "ng_h1cp_cloud_err_forbidden": "У вашей учётной записи нет прав на это действие с данной машиной.",
   "ng_h1cp_cloud_err_not_ready": "Эта машина ещё не готова. Обновите список и повторите попытку.",
@@ -8453,13 +8990,43 @@
   "ng_h1cp_billing_usage_plan": "Тариф",
   "ng_h1cp_billing_usage_topup": "Пополнение",
   "ng_h1cp_billing_usage_bar_summary": "Осталось {remaining} из {total} (потрачено {spent})",
-  "@ng_h1cp_billing_usage_bar_summary": {"placeholders": {"remaining": {"type": "String"}, "total": {"type": "String"}, "spent": {"type": "String"}}},
+  "@ng_h1cp_billing_usage_bar_summary": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_usage_pct_used": "Использовано {pct}%",
-  "@ng_h1cp_billing_usage_pct_used": {"placeholders": {"pct": {"type": "int"}}},
+  "@ng_h1cp_billing_usage_pct_used": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1cp_billing_usage_total_spendable": "Всего доступно: {amount}",
-  "@ng_h1cp_billing_usage_total_spendable": {"placeholders": {"amount": {"type": "String"}}},
+  "@ng_h1cp_billing_usage_total_spendable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_usage_renews": "Продление: {when}",
-  "@ng_h1cp_billing_usage_renews": {"placeholders": {"when": {"type": "String"}}},
+  "@ng_h1cp_billing_usage_renews": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_usage_load": "Проверить использование",
   "ng_h1cp_billing_usage_refresh": "Обновить использование",
   "ng_h1cp_billing_step_up_title": "Подтвердить удалённые списания",
@@ -8467,7 +9034,13 @@
   "ng_h1cp_billing_step_up_start": "Подтвердить в браузере",
   "ng_h1cp_billing_step_up_waiting": "Ожидание кода подтверждения от шлюза…",
   "ng_h1cp_billing_step_up_enter_code": "Откройте Nous Portal и введите код {code}, чтобы разрешить доступ к биллингу.",
-  "@ng_h1cp_billing_step_up_enter_code": {"placeholders": {"code": {"type": "String"}}},
+  "@ng_h1cp_billing_step_up_enter_code": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_step_up_open": "Открыть страницу подтверждения",
   "ng_h1cp_billing_step_up_copy_code": "Копировать код",
   "ng_h1cp_billing_step_up_code_copied": "Код подтверждения скопирован.",
@@ -8481,19 +9054,73 @@
   "ng_h1cp_billing_upgrade_action": "Перейти на тариф сейчас",
   "ng_h1cp_billing_upgrade_confirm_title": "Подтвердить переход на тариф",
   "ng_h1cp_billing_upgrade_confirm_amount": "Перейти на {plan} ({price}/мес.) и списать {amount} сейчас с привязанной карты?",
-  "@ng_h1cp_billing_upgrade_confirm_amount": {"placeholders": {"plan": {"type": "String"}, "price": {"type": "String"}, "amount": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_confirm_amount": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_confirm_prorated": "Перейти на {plan} ({price}/мес.) и списать пропорциональную сумму сейчас с привязанной карты?",
-  "@ng_h1cp_billing_upgrade_confirm_prorated": {"placeholders": {"plan": {"type": "String"}, "price": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_confirm_prorated": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_confirm_amount_no_price": "Перейти на {plan} и списать {amount} сейчас с привязанной карты?",
-  "@ng_h1cp_billing_upgrade_confirm_amount_no_price": {"placeholders": {"plan": {"type": "String"}, "amount": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_confirm_amount_no_price": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_confirm_prorated_no_price": "Перейти на {plan} и списать пропорциональную сумму сейчас с привязанной карты?",
-  "@ng_h1cp_billing_upgrade_confirm_prorated_no_price": {"placeholders": {"plan": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_confirm_prorated_no_price": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_credits_delta": "Изменение ежемесячных кредитов: {delta}",
-  "@ng_h1cp_billing_upgrade_credits_delta": {"placeholders": {"delta": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_credits_delta": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_done": "Выполнен переход на {plan}.",
-  "@ng_h1cp_billing_upgrade_done": {"placeholders": {"plan": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_done": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_already": "Тариф {plan} уже активен.",
-  "@ng_h1cp_billing_upgrade_already": {"placeholders": {"plan": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_already": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_requires_action": "Для завершения перехода требуется дополнительное подтверждение оплаты в браузере.",
   "ng_h1cp_billing_upgrade_open_recovery": "Завершить подтверждение в браузере",
   "ng_h1cp_billing_upgrade_payment_failed": "Оплата перехода не прошла. Обновите способ оплаты в Nous Portal и повторите попытку.",
@@ -8502,16 +9129,49 @@
   "ng_h1cp_billing_upgrade_retry_body": "Повторить тот же запрос на переход с тем же ключом идемпотентности? Новый переход создан не будет.",
   "ng_h1cp_billing_upgrade_unsupported": "Этот шлюз не поддерживает смену тарифа с доплатой в приложении. Перейдите в Nous Portal.",
   "ng_h1cp_billing_pending_cancel": "Отмена вашего тарифа {plan} запланирована на {when}.",
-  "@ng_h1cp_billing_pending_cancel": {"placeholders": {"plan": {"type": "String"}, "when": {"type": "String"}}},
+  "@ng_h1cp_billing_pending_cancel": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_pending_downgrade": "Переход вашего тарифа на {plan} запланирован на {when}.",
-  "@ng_h1cp_billing_pending_downgrade": {"placeholders": {"plan": {"type": "String"}, "when": {"type": "String"}}},
+  "@ng_h1cp_billing_pending_downgrade": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_resume_action": "Возобновить подписку",
   "ng_h1cp_billing_keep_plan_action": "Оставить текущий тариф",
   "ng_h1cp_billing_resume_confirm_title": "Возобновить подписку?",
   "ng_h1cp_billing_resume_confirm_price": "Отменить запланированное изменение и оставить автоматическое продление {plan} ({price}/мес.)?",
-  "@ng_h1cp_billing_resume_confirm_price": {"placeholders": {"plan": {"type": "String"}, "price": {"type": "String"}}},
+  "@ng_h1cp_billing_resume_confirm_price": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_resume_confirm": "Отменить запланированное изменение и оставить автоматическое продление {plan}?",
-  "@ng_h1cp_billing_resume_confirm": {"placeholders": {"plan": {"type": "String"}}},
+  "@ng_h1cp_billing_resume_confirm": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_resume_done": "Подписка возобновлена. Текущий тариф остаётся активным.",
   "ng_h1cp_billing_auth_expired": "Сеанс биллинга Nous Portal истёк или был отозван. Подключитесь повторно в Nous Portal и обновите.",
   "ng_h1cp_billing_open_portal": "Открыть Nous Portal",
@@ -8522,12 +9182,36 @@
   "ng_h1xm_peer_discover_action": "Найти ботов на шлюзе",
   "ng_h1xm_peer_discovering": "Проверка возможностей парного шлюза…",
   "ng_h1xm_peer_discover_failed": "Не удалось проверить {gateway}: {reason}",
-  "@ng_h1xm_peer_discover_failed": {"placeholders": {"gateway": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ng_h1xm_peer_discover_failed": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_no_bots": "На {gateway} не найдено ботов.",
-  "@ng_h1xm_peer_no_bots": {"placeholders": {"gateway": {"type": "String"}}},
+  "@ng_h1xm_peer_no_bots": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_ready_badge": "Готов",
   "ng_h1xm_peer_setup_needed": "{gateway} пока не может предоставить этого бота: {reason}",
-  "@ng_h1xm_peer_setup_needed": {"placeholders": {"gateway": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ng_h1xm_peer_setup_needed": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_setup_api_server": "Включите API-сервер (gateway.platforms.api_server) и перезапустите Hermes там.",
   "ng_h1xm_peer_setup_run_storage": "Убедитесь, что Hermes может сохранять журналы запусков на том компьютере, и перезапустите его.",
   "ng_h1xm_peer_setup_room_key": "Убедитесь, что Hermes может создать ключ RoomLink на том компьютере.",
@@ -8538,35 +9222,110 @@
   "ng_h1xm_peer_setup_generic": "Обновите Hermes там, включите API-сервер с gateway.room_link_url и оставьте подтверждения включёнными.",
   "ng_h1xm_peer_grant_confirm_title": "Авторизовать межмашинный доступ к комнате?",
   "ng_h1xm_peer_grant_confirm_body": "Выпустить ограниченные комнатой гранты RoomLink на выбранных парных шлюзах и зарегистрировать их на {home}: {targets}",
-  "@ng_h1xm_peer_grant_confirm_body": {"placeholders": {"home": {"type": "String"}, "targets": {"type": "String"}}},
+  "@ng_h1xm_peer_grant_confirm_body": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "targets": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_grant_confirm_action": "Авторизовать и добавить",
   "ng_h1xm_peer_created_unjoined": "Комната создана, но {names} ещё не присоединился. Используйте повторное подключение в комнате.",
-  "@ng_h1xm_peer_created_unjoined": {"placeholders": {"names": {"type": "String"}}},
+  "@ng_h1xm_peer_created_unjoined": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_room_authority_line": "Владелец: {gateway} · эпоха {epoch}",
-  "@ng_h1xm_room_authority_line": {"placeholders": {"gateway": {"type": "String"}, "epoch": {"type": "String"}}},
+  "@ng_h1xm_room_authority_line": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      },
+      "epoch": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_badge_ready": "подключён",
   "ng_h1xm_peer_badge_missing": "не подключён",
   "ng_h1xm_peer_badge_reauth": "доступ истёк",
   "ng_h1xm_peer_badge_offline": "офлайн",
   "ng_h1xm_peer_join_section": "Участники с других машин",
   "ng_h1xm_peer_status_missing": "{name} ещё не присоединился к этой комнате.",
-  "@ng_h1xm_peer_status_missing": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_status_missing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_status_reauth": "Срок доступа {name} истёк. Выберите его шлюз и подтвердите выпуск нового гранта.",
-  "@ng_h1xm_peer_status_reauth": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_status_reauth": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_status_offline": "Шлюз {name} недоступен. Следующее сообщение попробует снова, либо можно переподключить его вручную.",
-  "@ng_h1xm_peer_status_offline": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_status_offline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_rejoin_action": "Переподключить участника",
   "ng_h1xm_peer_rejoin_select_gateway": "Выберите сохранённый шлюз для {name}",
-  "@ng_h1xm_peer_rejoin_select_gateway": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_rejoin_select_gateway": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_rejoin_no_saved": "Сначала добавьте шлюз этого участника и войдите в него, затем повторите.",
   "ng_h1xm_peer_rejoin_failed": "Не удалось подключить {name}: {reason}",
-  "@ng_h1xm_peer_rejoin_failed": {"placeholders": {"name": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ng_h1xm_peer_rejoin_failed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_rejoin_success": "{name} присоединился к комнате.",
-  "@ng_h1xm_peer_rejoin_success": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_rejoin_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_start_without_action": "Создать новую комнату без {name}",
-  "@ng_h1xm_peer_start_without_action": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_start_without_action": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_start_without_confirm_title": "Создать новую комнату без {name}?",
-  "@ng_h1xm_peer_start_without_confirm_title": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_start_without_confirm_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_start_without_confirm_body": "Создаст новую комнату с оставшимися участниками. Исходная комната будет распущена только после того, как все оставшиеся участники подключатся и подтвердят остановку и отзыв доступа. Прежние сообщения не копируются.",
   "ng_h1xm_peer_start_without_confirm_button": "Создать новую комнату",
   "ng_h1xm_peer_start_without_kept": "Новая комната создана, но исходная сохранена, так как не все участники завершили перенос.",
@@ -8582,7 +9341,13 @@
   "ng_h1xm_waits_approval": "Ждёт вас — одобрите или отклоните",
   "ng_h1xm_waits_clarify": "Ждёт вас — ответьте на вопрос",
   "ng_h1xm_waits_failed": "Ошибка: {reason}",
-  "@ng_h1xm_waits_failed": {"placeholders": {"reason": {"type": "String"}}},
+  "@ng_h1xm_waits_failed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_waits_unknown_outcome": "Исход неизвестен",
   "ng_h1xm_waits_never_resent": "Ничто отсюда не пересылается автоматически. Неизвестный исход означает, что коллега уже мог выполнить запрос — откройте его чат перед повторной просьбой.",
   "ng_h1xm_waits_stale": "Не удалось обновить — показано последнее известное состояние.",
@@ -8593,31 +9358,109 @@
   "ng_h1xm_dm_target_bot": "Целевой бот",
   "ng_h1xm_dm_message_label": "Сообщение",
   "ng_h1xm_dm_message_hint": "Отправить прямое сообщение от @{sender} боту на выбранном парном шлюзе",
-  "@ng_h1xm_dm_message_hint": {"placeholders": {"sender": {"type": "String"}}},
+  "@ng_h1xm_dm_message_hint": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_dm_send_action": "Отправить межшлюзовое ЛС",
   "ng_h1xm_dm_confirm_title": "Отправить межшлюзовое ЛС боту?",
   "ng_h1xm_dm_confirm_body": "Доставить это сообщение от @{sender} ({home}) боту @{target} на {peer}?",
-  "@ng_h1xm_dm_confirm_body": {"placeholders": {"sender": {"type": "String"}, "home": {"type": "String"}, "target": {"type": "String"}, "peer": {"type": "String"}}},
+  "@ng_h1xm_dm_confirm_body": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "home": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "peer": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_dm_settled": "Доставлено @{target}: {reply}",
-  "@ng_h1xm_dm_settled": {"placeholders": {"target": {"type": "String"}, "reply": {"type": "String"}}},
+  "@ng_h1xm_dm_settled": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "reply": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_dm_in_progress": "Принято @{target} ({status}). Проверьте его чат для ответа.",
-  "@ng_h1xm_dm_in_progress": {"placeholders": {"target": {"type": "String"}, "status": {"type": "String"}}},
+  "@ng_h1xm_dm_in_progress": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_dm_failed": "Доставка @{target} не удалась: {reason}",
-  "@ng_h1xm_dm_failed": {"placeholders": {"target": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ng_h1xm_dm_failed": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_dm_unknown": "Исход доставки @{target} неизвестен. Не отправляйте повторно автоматически — сначала проверьте чат целевого бота.",
-  "@ng_h1xm_dm_unknown": {"placeholders": {"target": {"type": "String"}}},
+  "@ng_h1xm_dm_unknown": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_relay_ops_section": "Синхронизация списков и ретрансляция исходящих",
   "ng_h1xm_relay_sync_action": "Синхронизировать списки",
   "ng_h1xm_relay_sync_confirm_title": "Синхронизировать списки агентов между шлюзами?",
   "ng_h1xm_relay_sync_confirm_body": "Обменяться хэндлами и именами агентов между {home} и {peer}, чтобы боты могли обращаться друг к другу через шлюзы?",
-  "@ng_h1xm_relay_sync_confirm_body": {"placeholders": {"home": {"type": "String"}, "peer": {"type": "String"}}},
+  "@ng_h1xm_relay_sync_confirm_body": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "peer": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_relay_sync_done": "Синхронизировано локальных агентов: {homeCount}, парных: {peerCount}.",
-  "@ng_h1xm_relay_sync_done": {"placeholders": {"homeCount": {"type": "String"}, "peerCount": {"type": "String"}}},
+  "@ng_h1xm_relay_sync_done": {
+    "placeholders": {
+      "homeCount": {
+        "type": "String"
+      },
+      "peerCount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_relay_drain_action": "Переслать исходящие",
   "ng_h1xm_relay_outbox_pending_badge": "Есть исходящие сообщения",
   "ng_h1xm_relay_drain_empty": "В исходящих нет ожидающих межшлюзовых конвертов.",
   "ng_h1xm_relay_drain_summary": "Обработано исходящих конвертов: {count}.",
-  "@ng_h1xm_relay_drain_summary": {"placeholders": {"count": {"type": "String"}}},
+  "@ng_h1xm_relay_drain_summary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_relay_no_peers": "Добавьте ещё одно авторизованное подключение шлюза, чтобы использовать межшлюзовые комнаты и ретрансляцию.",
   "ng_h1xm_peer_changed_refresh": "Сохранённые пир-подключения изменились. Выберите и подтвердите обновлённый пир снова.",
   "ng_h1xm_relay_sync_unavailable": "Попарная синхронизация списков отключена, так как при синхронизации шлюзы полностью перезаписывают удалённый список и удаляют других пиров.",
@@ -8758,18 +9601,91 @@
   "ng_discover_pending_install": "Ожидание…",
   "ng_discover_outcome_unknown_button": "Результат неизвестен",
   "ng_discover_install_spawned_pending": "Установка выполняется на {target}. Обновите для проверки.",
-  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "@ng_discover_install_spawned_pending": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "ng_discover_install_failed": "Ошибка установки: {detail}",
-  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "@ng_discover_install_failed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "ng_discover_skill_caution_unavailable": "Установка при предупреждении недоступна через этот шлюз (--yes не передаёт --force).\n\nПроверьте результаты на хосте и при доверии выполните вручную:\n{command}",
-  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "@ng_discover_skill_caution_unavailable": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "ng_discover_disable_still_running": "{name} отключён в конфигурации; активные обработчики продолжат работу до ручного перезапуска шлюза.",
-  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_discover_disable_still_running": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_discover_disabled_still_running_note": "Отключён в конфигурации; активные обработчики работают до ручного перезапуска.",
   "ng_discover_missing_deps_banner": "{name} на диске, но из-за отсутствующих зависимостей требуется ручной перезапуск шлюза: {deps}",
-  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "@ng_discover_missing_deps_banner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "deps": {
+        "type": "String"
+      }
+    }
+  },
   "ng_discover_update_restart_banner": "{name} обновлён на диске. Перезапустите шлюз вручную для активации.",
-  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_discover_update_restart_banner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_discover_source_drifted": "Источник каталога для {name} изменился до отправки. Обновите и подтвердите снова.",
-  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
+  "@ng_discover_source_drifted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_in_tokens": "вход {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "выход {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, one{{count} инструмент} few{{count} инструмента} many{{count} инструментов} other{{count} инструмента}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "Для вложения изображений требуется активная сессия шлюза.",
+  "ng_gap_clarify_image_upload_failed": "Не удалось загрузить изображение. Удалите его или повторите попытку.",
+  "ng_gap_clarify_request_expired": "Этот вопрос больше не активен.",
+  "ng_gap_clarify_picker_busy": "Завершите текущий выбор изображения перед открытием нового."
 }

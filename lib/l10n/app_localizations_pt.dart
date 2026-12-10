@@ -20678,6 +20678,43 @@ class AppLocalizationsPt extends AppLocalizations {
   String ng_discover_source_drifted(String name) {
     return 'A origem do catálogo para $name mudou antes do envio. Atualize e confirme novamente.';
   }
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return 'entrada $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return 'saída $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ferramentas',
+      one: '1 ferramenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      'Os anexos de imagem requerem uma sessão de gateway ativa.';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      'Não foi possível carregar a imagem. Remova-a ou tente novamente.';
+
+  @override
+  String get ng_gap_clarify_request_expired =>
+      'Esta pergunta já não está ativa.';
+
+  @override
+  String get ng_gap_clarify_picker_busy =>
+      'Conclua a seleção de imagem atual antes de abrir outra.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -41325,4 +41362,41 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String ng_discover_source_drifted(String name) {
     return 'A fonte do catálogo para $name mudou antes do envio. Atualize e confirme novamente.';
   }
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return 'entrada $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return 'saída $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ferramentas',
+      one: '1 ferramenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      'Anexos de imagem exigem uma sessão de gateway ativa.';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      'Não foi possível enviar a imagem. Remova-a ou tente novamente.';
+
+  @override
+  String get ng_gap_clarify_request_expired =>
+      'Esta pergunta não está mais ativa.';
+
+  @override
+  String get ng_gap_clarify_picker_busy =>
+      'Conclua a seleção de imagem atual antes de abrir outra.';
 }

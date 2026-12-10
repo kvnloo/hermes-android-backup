@@ -19797,4 +19797,38 @@ class AppLocalizationsJa extends AppLocalizations {
   String ng_discover_source_drifted(String name) {
     return '送信前に $name のカタログソースが変更されました。更新して再確認してください。';
   }
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return '入力 $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return '出力 $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のツール',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      '画像の添付にはアクティブなゲートウェイセッションが必要です。';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      '画像をアップロードできませんでした。削除するかやり直してください。';
+
+  @override
+  String get ng_gap_clarify_request_expired => 'この質問はすでに終了しています。';
+
+  @override
+  String get ng_gap_clarify_picker_busy => '別の画像選択を開く前に現在の選択を完了してください。';
 }

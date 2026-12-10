@@ -20382,4 +20382,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String ng_discover_source_drifted(String name) {
     return 'Catalog source for $name changed before dispatch. Refresh and confirm the updated source.';
   }
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return 'in $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return 'out $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tools',
+      one: '1 tool',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      'Image attachments require an active gateway session.';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      'Could not upload image. Remove it or try again.';
+
+  @override
+  String get ng_gap_clarify_request_expired =>
+      'This question is no longer active.';
+
+  @override
+  String get ng_gap_clarify_picker_busy =>
+      'Finish the active image selection before opening another.';
 }
