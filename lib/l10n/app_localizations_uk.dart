@@ -18910,4 +18910,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String ng_h1cr_remove_reference(String label) {
     return 'Вилучити $label';
   }
+
+  @override
+  String get ng_h1cr_mention_session_meta => 'Пов’язати попередній чат';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => 'Немає відповідних чатів';
+
+  @override
+  String get ng_h1cr_untitled_chat => 'Чат без назви';
 }

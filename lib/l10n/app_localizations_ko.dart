@@ -18156,4 +18156,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String ng_h1cr_remove_reference(String label) {
     return '$label 제거';
   }
+
+  @override
+  String get ng_h1cr_mention_session_meta => '이전 채팅 연결';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => '일치하는 채팅이 없습니다';
+
+  @override
+  String get ng_h1cr_untitled_chat => '제목 없는 채팅';
 }

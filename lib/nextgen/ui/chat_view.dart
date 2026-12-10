@@ -50,6 +50,7 @@ import '../../core/composer/os_intake.dart';
 import '../../core/services/ws_client.dart' show JsonRpcError;
 import '../../core/composer/context_status.dart';
 import '../../core/composer/reference_completion.dart';
+import '../../core/composer/session_mentions.dart';
 import '../../core/bots/mention_directory.dart';
 import '../../core/composer/failure_recovery.dart';
 import '../../core/widgets/composer_context_status.dart';
@@ -101,6 +102,7 @@ import '../../core/services/voice_composer_adapter.dart';
 import '../data/chat_controller.dart';
 import '../data/nextgen_gateway.dart';
 import '../data/read_aloud.dart';
+import '../data/sidebar_agents.dart';
 import '../data/slash_catalog.dart';
 import '../data/slash_exec.dart';
 import '../theme/nextgen_theme.dart';
@@ -160,6 +162,7 @@ class NgChatView extends StatefulWidget {
     this.onOpenSidebar,
     this.onClose,
     this.sessions,
+    this.sidebarAgents,
     this.loadSessions,
     this.onNewChat,
     this.onOpenSessionId,
@@ -186,6 +189,10 @@ class NgChatView extends StatefulWidget {
 
   /// The sidebar's list, for a dot on its button while other chats are unread.
   final NgSessionsModel? sessions;
+
+  /// Already-loaded cross-agent sessions from `profiles.list`, read-only for
+  /// `@session:` mentions without dialing a new RPC.
+  final NgSidebarAgentsModel? sidebarAgents;
 
   /// The connection's chats for `/resume`, read when the picker opens, for a
   /// view with no sidebar list of its own (a parallel pane, a pop-out).
@@ -690,9 +697,24 @@ class _NgChatViewState extends State<NgChatView>
     }
   }
 
+  List<SessionMentionCandidate> _sessionMentionCandidates() {
+    final agents = widget.sidebarAgents?.agentSessions ?? const [];
+    return collectSessionMentionCandidates(
+      currentSessions: widget.sessions?.sessions ?? const [],
+      currentProfile: chat.gateway.profile,
+      agentSessions: [
+        for (final entry in agents) (bot: entry.bot, session: entry.session),
+      ],
+    );
+  }
+
+  String? _resolveSessionLabel(String wireValue) =>
+      resolveSessionMentionLabel(wireValue, _sessionMentionCandidates());
+
   @override
   void initState() {
     super.initState();
+    _input.sessionLabelResolver = _resolveSessionLabel;
     WidgetsBinding.instance.addObserver(this);
     CompanionDraft.pending.addListener(_applyCompanionDraft);
     _openDraft();
@@ -4246,6 +4268,11 @@ class _NgChatViewState extends State<NgChatView>
                         controller: _input,
                         cacheScope: (chat.gateway, chat.storedId),
                         mentions: _mentionDirectory(chat),
+                        sessionMentions: chat.gateway.sessionAuthority
+                            ? _sessionMentionCandidates
+                            : null,
+                        activeSessionId: chat.storedId,
+                        activeSessionProfile: chat.gateway.profile,
                         inlineChipsInEditor: true,
                         completePath: (query) async {
                           final owner = chat;

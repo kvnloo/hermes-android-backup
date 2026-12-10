@@ -8251,5 +8251,8 @@
   "@ng_h1ad_skill_err_content_too_long": {"placeholders": {"max": {"type": "int"}}},
   "ng_h1ad_skill_error_not_created": "スキルを作成できませんでした。",
   "ng_h1cr_remove_reference": "{label} を削除",
-  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}}
+  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
+  "ng_h1cr_mention_session_meta": "過去のチャットをリンク",
+  "ng_h1cr_no_matching_sessions": "一致するチャットはありません",
+  "ng_h1cr_untitled_chat": "無題のチャット"
 }

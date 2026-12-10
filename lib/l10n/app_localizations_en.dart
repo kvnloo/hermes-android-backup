@@ -18694,4 +18694,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String ng_h1cr_remove_reference(String label) {
     return 'Remove $label';
   }
+
+  @override
+  String get ng_h1cr_mention_session_meta => 'Link a past chat';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => 'No matching chats';
+
+  @override
+  String get ng_h1cr_untitled_chat => 'Untitled chat';
 }

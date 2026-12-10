@@ -18678,4 +18678,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String ng_h1cr_remove_reference(String label) {
     return 'إزالة $label';
   }
+
+  @override
+  String get ng_h1cr_mention_session_meta => 'ربط محادثة سابقة';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => 'لا توجد محادثات مطابقة';
+
+  @override
+  String get ng_h1cr_untitled_chat => 'محادثة بدون عنوان';
 }

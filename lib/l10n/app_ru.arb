@@ -8251,5 +8251,8 @@
   "@ng_h1ad_skill_err_content_too_long": {"placeholders": {"max": {"type": "int"}}},
   "ng_h1ad_skill_error_not_created": "Навык не был создан.",
   "ng_h1cr_remove_reference": "Удалить {label}",
-  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}}
+  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
+  "ng_h1cr_mention_session_meta": "Связать прошлый чат",
+  "ng_h1cr_no_matching_sessions": "Подходящих чатов нет",
+  "ng_h1cr_untitled_chat": "Чат без названия"
 }

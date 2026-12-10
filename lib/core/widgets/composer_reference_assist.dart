@@ -12,6 +12,7 @@ import '../../nextgen/theme/nextgen_theme.dart';
 import '../composer/emoji_completion.dart';
 import '../composer/inline_refs.dart';
 import '../composer/reference_completion.dart';
+import '../composer/session_mentions.dart';
 import '../composer/composer_commands.dart';
 
 /// Chips for references already in the draft, plus @ / : / argument rows.
@@ -33,6 +34,9 @@ class ComposerReferenceAssist extends StatefulWidget {
     this.completeSlash,
     this.cacheScope,
     this.mentions,
+    this.sessionMentions,
+    this.activeSessionId,
+    this.activeSessionProfile,
     this.inlineChipsInEditor = false,
     this.debounce = const Duration(milliseconds: 60),
   });
@@ -46,6 +50,17 @@ class ComposerReferenceAssist extends StatefulWidget {
 
   /// The agents `@` can tag, listed above every other `@` row.
   final BotMentionDirectory? mentions;
+
+  /// Supplies chats for `@session:` mentions when the gateway supports
+  /// Hermes 1.0 `@session:<profile>/<id>` resolution (`session_search`).
+  /// Null hides `@session:` on older gateways with no error noise.
+  final List<SessionMentionCandidate> Function()? sessionMentions;
+
+  /// Currently open chat id, omitted from `@session:` suggestions.
+  final String? activeSessionId;
+
+  /// Currently open chat's profile name, paired with [activeSessionId].
+  final String? activeSessionProfile;
 
   /// True when the editor renders wire references (`@file:`, `@folder:`, ...)
   /// inline via its own [TextEditingController.buildTextSpan]. Accepted
@@ -143,7 +158,11 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
     final generation = ++_generation;
     _debounce?.cancel();
     _syncMentions(at != null);
-    final references = at == null
+    final sessionSearch =
+        at != null &&
+        widget.sessionMentions != null &&
+        isSessionMentionQuery(at.query);
+    final references = at == null || sessionSearch
         ? const <ReferenceSuggestion>[]
         : _pathCache[at.query] ?? starterSuggestions(at.query);
     final emojiHits = emoji == null
@@ -173,6 +192,7 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
     final complete = widget.completePath;
     final needPath =
         at != null &&
+        !sessionSearch &&
         complete != null &&
         !_pathRpcUnsupported &&
         !_pathCache.containsKey(at.query);
@@ -283,19 +303,52 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
     final at = activeTrigger(value.text, caret, '@');
     final emoji = at == null ? activeTrigger(value.text, caret, ':') : null;
     final mentions = widget.mentions;
-    final bots = at == null || mentions == null
+    final sessionProvider = widget.sessionMentions;
+    final inSessionQuery =
+        at != null &&
+        sessionProvider != null &&
+        isSessionMentionQuery(at.query);
+    final sessionHits = inSessionQuery
+        ? filterSessionMentions(
+            sessionProvider(),
+            sessionMentionSearchText(at.query),
+            excludeSessionId: widget.activeSessionId,
+            excludeProfile: widget.activeSessionProfile,
+          )
+        : const <SessionMentionCandidate>[];
+    final bots = at == null || mentions == null || inSessionQuery
         ? const <MentionBot>[]
         : matchMentionBots(mentions.bots, at.query);
     // The gateway lists agents among its own `@` rows; they show above.
-    final references = mentions != null && mentions.loaded
+    final baseReferences = inSessionQuery
+        ? const <ReferenceSuggestion>[]
+        : mentions != null && mentions.loaded
         ? [
             for (final row in _references)
               if (!mentions.isRosterMention(row.insert)) row,
           ]
         : _references;
+    final includeSessionStarter =
+        at != null &&
+        sessionProvider != null &&
+        !inSessionQuery &&
+        matchesSessionStarter(at.query) &&
+        !baseReferences.any((r) => r.insert == '@session:');
+    final references = includeSessionStarter
+        ? [
+            ...baseReferences,
+            ReferenceSuggestion(
+              insert: '@session:',
+              label: '@session:',
+              meta: l10n.ng_h1cr_mention_session_meta,
+              kind: 'session',
+            ),
+          ]
+        : baseReferences;
     if (chips.isEmpty &&
         bots.isEmpty &&
         references.isEmpty &&
+        !inSessionQuery &&
         _emoji.isEmpty &&
         arguments.isEmpty) {
       return const SizedBox.shrink();
@@ -328,6 +381,7 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
                 board: mentions!.board,
                 onTap: () => _apply(at.start, at.end, '${bot.insert} '),
               ),
+          if (inSessionQuery) _sessionRows(context, l10n, at, sessionHits),
           if (references.isNotEmpty && at != null)
             _rows(
               references.map(
@@ -428,6 +482,67 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
     } else if (action == 'remove') {
       _remove(chip);
     }
+  }
+
+  Widget _sessionRows(
+    BuildContext context,
+    AppLocalizations l10n,
+    ActiveToken token,
+    List<SessionMentionCandidate> sessions,
+  ) {
+    final c = NgColors.of(context);
+    if (sessions.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Text(
+          l10n.ng_h1cr_no_matching_sessions,
+          style: NgType.caption.copyWith(color: c.text3),
+        ),
+      );
+    }
+    return Column(
+      children: [
+        for (final session in sessions)
+          ListTile(
+            key: ValueKey('composer-session-${session.wireValue}'),
+            dense: true,
+            visualDensity: VisualDensity.compact,
+            leading: Icon(Icons.forum_outlined, size: 18, color: c.accentText),
+            title: Text(
+              session.displayTitle(
+                untitledFallback: l10n.ng_h1cr_untitled_chat,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: _sessionSubtitle(session) == null
+                ? null
+                : Text(
+                    _sessionSubtitle(session)!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+            onTap: () => _apply(
+              token.start,
+              token.end,
+              widget.inlineChipsInEditor
+                  ? formatSuggestionInsertForInlineChip(
+                      '@session:${session.wireValue}',
+                    )
+                  : '${session.serializedRef} ',
+            ),
+          ),
+      ],
+    );
+  }
+
+  String? _sessionSubtitle(SessionMentionCandidate session) {
+    final shortId = sessionRefFallbackLabel(session.wireValue);
+    final agent = session.agentLabel;
+    if (agent != null && agent.isNotEmpty) {
+      return '$agent · $shortId';
+    }
+    return shortId;
   }
 
   Widget _rows(Iterable<(String, String, VoidCallback)> rows) {

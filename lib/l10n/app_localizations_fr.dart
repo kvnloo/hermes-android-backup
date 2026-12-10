@@ -19027,4 +19027,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String ng_h1cr_remove_reference(String label) {
     return 'Retirer $label';
   }
+
+  @override
+  String get ng_h1cr_mention_session_meta => 'Lier une discussion précédente';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => 'Aucune discussion correspondante';
+
+  @override
+  String get ng_h1cr_untitled_chat => 'Discussion sans titre';
 }

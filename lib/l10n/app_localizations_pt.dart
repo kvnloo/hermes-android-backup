@@ -18968,6 +18968,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String ng_h1cr_remove_reference(String label) {
     return 'Remover $label';
   }
+
+  @override
+  String get ng_h1cr_mention_session_meta => 'Associar um chat anterior';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => 'Sem chats correspondentes';
+
+  @override
+  String get ng_h1cr_untitled_chat => 'Chat sem título';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -37907,4 +37916,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String ng_h1cr_remove_reference(String label) {
     return 'Remover $label';
   }
+
+  @override
+  String get ng_h1cr_mention_session_meta => 'Vincular um chat anterior';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => 'Nenhum chat correspondente';
+
+  @override
+  String get ng_h1cr_untitled_chat => 'Chat sem título';
 }

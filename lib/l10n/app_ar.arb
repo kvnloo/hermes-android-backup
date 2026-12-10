@@ -9197,5 +9197,8 @@
   "@ng_h1ad_skill_err_content_too_long": {"placeholders": {"max": {"type": "int"}}},
   "ng_h1ad_skill_error_not_created": "لم يتم إنشاء المهارة.",
   "ng_h1cr_remove_reference": "إزالة {label}",
-  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}}
+  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
+  "ng_h1cr_mention_session_meta": "ربط محادثة سابقة",
+  "ng_h1cr_no_matching_sessions": "لا توجد محادثات مطابقة",
+  "ng_h1cr_untitled_chat": "محادثة بدون عنوان"
 }
