@@ -18722,4 +18722,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ng_h1vs_stop_speaking => 'Stop speaking';
+
+  @override
+  String get ng_h1ba_annotate_button => 'Annotate';
+
+  @override
+  String get ng_h1ba_annotate_stop => 'Stop annotating';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint =>
+      'Tap an element or drag a box to pin it';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return 'Add to chat ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return 'Area ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return 'Remove pin $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return 'Pin $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => 'Add a comment for Hermes…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => 'Save';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return 'Pin limit reached ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      'No screenshot on this platform';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret =>
+      'Screenshot skipped (sensitive field)';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed => 'Screenshot unavailable';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => 'Added to chat draft';
+
+  @override
+  String get ng_h1ba_annotate_failed => 'Could not start annotate mode';
+
+  @override
+  String get ng_h1ba_annotate_done => 'Done';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Screenshot skipped (page zoom or viewport mismatch)';
 }

@@ -17816,6 +17816,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1vs_stop_speaking => '停止朗读';
+
+  @override
+  String get ng_h1ba_annotate_button => '批注';
+
+  @override
+  String get ng_h1ba_annotate_stop => '停止批注';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint => '点按元素或拖拽选框以添加标记';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return '添加到聊天 ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return '区域 ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return '移除标记 $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return '标记 $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => '为 Hermes 添加批注说明…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => '保存';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return '已达到标记上限 ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform => '此平台不支持区域截图';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret => '已跳过截图（包含敏感字段）';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed => '截图不可用';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => '已添加到聊天草稿';
+
+  @override
+  String get ng_h1ba_annotate_failed => '无法启动批注模式';
+
+  @override
+  String get ng_h1ba_annotate_done => '完成';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom => '已跳过截图（页面缩放或视口不匹配）';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35630,6 +35691,67 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1vs_stop_speaking => '停止朗读';
+
+  @override
+  String get ng_h1ba_annotate_button => '批注';
+
+  @override
+  String get ng_h1ba_annotate_stop => '停止批注';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint => '点按元素或拖拽选框以添加标记';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return '添加到聊天 ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return '区域 ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return '移除标记 $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return '标记 $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => '为 Hermes 添加批注说明…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => '保存';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return '已达到标记上限 ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform => '此平台不支持区域截图';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret => '已跳过截图（包含敏感字段）';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed => '截图不可用';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => '已添加到聊天草稿';
+
+  @override
+  String get ng_h1ba_annotate_failed => '无法启动批注模式';
+
+  @override
+  String get ng_h1ba_annotate_done => '完成';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom => '已跳过截图（页面缩放或视口不匹配）';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53453,4 +53575,65 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1vs_stop_speaking => '停止朗讀';
+
+  @override
+  String get ng_h1ba_annotate_button => '標註';
+
+  @override
+  String get ng_h1ba_annotate_stop => '停止標註';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint => '點按元素或拖曳選框以新增標記';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return '加入聊天 ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return '區域 ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return '移除標記 $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return '標記 $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => '為 Hermes 新增標註說明…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => '儲存';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return '已達標記上限 ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform => '此平台不支援區域截圖';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret => '已略過截圖（含敏感欄位）';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed => '無法取得截圖';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => '已加入聊天草稿';
+
+  @override
+  String get ng_h1ba_annotate_failed => '無法啟動標註模式';
+
+  @override
+  String get ng_h1ba_annotate_done => '完成';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom => '已略過截圖（頁面縮放或檢視區不符）';
 }

@@ -95,8 +95,34 @@ the current route and Ares is in the foreground**:
   delegate.
 - **Isolation:** the page receives no Ares bridge object, no JavaScript
   channels, no app credentials or gateway handles, and no file/universal-access
-  flags. It uses the platform WebView's own storage, which can be wiped from
+  flags. Annotate mode uses the same pull-only `runJavaScriptReturningResult`
+  boundary (`drain()`), ignores all messages while Annotate is off, accepts
+  only the fixed `pick-element`, `pick-area`, and `end` shapes, caps pins at
+  20, and never lets page script trigger **Add to chat** or send a turn. It
+  uses the platform WebView's own storage, which can be wiped from
   **Settings → Device → Agent browser → Clear browsing data**.
+- **Annotate mode & secret redaction:** while Annotate mode is on (only while
+  the owning chat view is mounted and Ares is in the foreground), tapping an
+  element or dragging a box adds a numbered pin (up to 20) recording the CSS
+  selector, tag, bounded visible text, bounded redacted HTML, bounding box,
+  recorded page URL/origin, and Hermes Desktop's 27 computed styles. Values of
+  detected password, hidden, OTP, card, `data-secret`, and secret-named fields
+  or attributes are redacted to `[redacted]` on a clone in the page and
+  re-checked with a bounded linear scanner in Dart. On Windows WebView2, region
+  screenshots fail closed (and report the omission in the pin and prompt)
+  whenever the padded capture rectangle overlaps a detected visible sensitive
+  control, an embedded surface (`<iframe>`, `<frame>`, `<embed>`, `<object>`), a
+  custom element, or a shadow DOM host/tree, or when page zoom, visual viewport
+  scaling/offset, or paint readiness is ambiguous. This is best-effort
+  heuristic and structural protection, not blanket leak prevention: arbitrary
+  plaintext secrets rendered in ordinary text nodes, unlabelled inputs, images,
+  or `<canvas>` cannot be detected automatically and must be reviewed by the
+  user before sending. Pin markers are synced only into pages matching the pin's
+  recorded `http:`/`https:` origin (never across origins, and invalid/opaque
+  origins fail closed). **Add to chat** freezes annotation, re-validates live
+  composer draft count and byte caps before commit, stages the Desktop-format
+  prompt (preserving per-pin page attribution) and `Comment_<N>.png` crops into
+  the composer, and exits Annotate mode without submitting the turn.
 - **Popups, downloads & permissions:** popups/new windows are denied, external
   apps are never auto-launched, and page permission requests (camera,
   microphone, geolocation) are unconditionally denied.
@@ -111,13 +137,13 @@ the current route and Ares is in the foreground**:
 
 ## Platform matrix
 
-| Platform | Engine | Status |
-| --- | --- | --- |
-| Android | `webview_flutter` (Android WebView) | Supported (Google Play build compatible; hidden in parked-automotive builds) |
-| iOS | `webview_flutter` (WKWebView) | Supported (respects existing ATS configuration; blocked `http:` loads surface the WebView error) |
-| macOS | `webview_flutter` (WKWebView) | Supported (`com.apple.security.network.client` present in Debug and Release entitlements) |
-| Windows | `webview_windows` (WebView2) | Supported |
-| Linux | None | Unsupported — Settings shows *"Not available on Linux"*, `preview.open` shows a notice with **Open in system browser**, and `preview.act`/`preview.read` answer `agent_browser_unsupported`. |
+| Platform | Engine | Status | Annotate region screenshot |
+| --- | --- | --- | --- |
+| Android | `webview_flutter` (Android WebView) | Supported (Google Play build compatible; hidden in parked-automotive builds) | Degrades honestly to selector + text + box + styles (`webview_flutter` 4.x PlatformView has no region snapshot API) |
+| iOS | `webview_flutter` (WKWebView) | Supported (respects existing ATS configuration; blocked `http:` loads surface the WebView error) | Degrades honestly to selector + text + box + styles |
+| macOS | `webview_flutter` (WKWebView) | Supported (`com.apple.security.network.client` present in Debug and Release entitlements) | Degrades honestly to selector + text + box + styles |
+| Windows | `webview_windows` (WebView2) | Supported | Supported (cropped PNG captured from Texture-backed WebView2, skipped for secret regions) |
+| Linux | None | Unsupported — Settings shows *"Not available on Linux"*, `preview.open` shows a notice with **Open in system browser**, and `preview.act`/`preview.read` answer `agent_browser_unsupported`. | Hidden (no WebView) |
 
 ## Current limits
 

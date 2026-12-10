@@ -19056,4 +19056,71 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ng_h1vs_stop_speaking => 'Arrêter la lecture';
+
+  @override
+  String get ng_h1ba_annotate_button => 'Annoter';
+
+  @override
+  String get ng_h1ba_annotate_stop => 'Arrêter d\'annoter';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint =>
+      'Touchez un élément ou tracez un cadre pour l\'épingler';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return 'Ajouter au chat ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return 'Zone ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return 'Supprimer l\'épingle $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return 'Épingle $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint =>
+      'Ajouter un commentaire pour Hermes…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => 'Enregistrer';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return 'Limite d\'épingles atteinte ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      'Pas de capture d\'écran sur cette plateforme';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret =>
+      'Capture ignorée (champ sensible)';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed => 'Capture indisponible';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => 'Ajouté au brouillon du chat';
+
+  @override
+  String get ng_h1ba_annotate_failed =>
+      'Impossible de démarrer le mode annotation';
+
+  @override
+  String get ng_h1ba_annotate_done => 'Terminé';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Capture ignorée (zoom ou décalage de la fenêtre d\'affichage)';
 }

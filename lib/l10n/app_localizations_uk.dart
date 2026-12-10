@@ -18938,4 +18938,70 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ng_h1vs_stop_speaking => 'Зупинити озвучування';
+
+  @override
+  String get ng_h1ba_annotate_button => 'Анотувати';
+
+  @override
+  String get ng_h1ba_annotate_stop => 'Зупинити анотації';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint =>
+      'Торкніться елемента або виділіть область рамкою';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return 'Додати до чату ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return 'Область ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return 'Видалити мітку $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return 'Мітка $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => 'Додайте коментар для Hermes…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => 'Зберегти';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return 'Досягнуто ліміт міток ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      'Знімок екрана недоступний на цій платформі';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret =>
+      'Знімок пропущено (конфіденційне поле)';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed =>
+      'Знімок екрана недоступний';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => 'Додано до чернетки чату';
+
+  @override
+  String get ng_h1ba_annotate_failed => 'Не вдалося запустити режим анотацій';
+
+  @override
+  String get ng_h1ba_annotate_done => 'Готово';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Знімок пропущено (масштаб сторінки або невідповідність області перегляду)';
 }

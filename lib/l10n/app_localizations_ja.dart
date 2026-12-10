@@ -18182,4 +18182,67 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1vs_stop_speaking => '読み上げを停止';
+
+  @override
+  String get ng_h1ba_annotate_button => '注釈';
+
+  @override
+  String get ng_h1ba_annotate_stop => '注釈を終了';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint => '要素をタップするか範囲をドラッグしてピン留め';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return 'チャットに追加 ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return '範囲 ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return 'ピン $number を削除';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return 'ピン $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => 'Hermesへのコメントを入力…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => '保存';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return 'ピンの上限に達しました ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      'このプラットフォームではスクリーンショット未対応';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret => '機密フィールドのためスクリーンショットを省略';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed => 'スクリーンショットを取得できません';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => 'チャットの下書きに追加しました';
+
+  @override
+  String get ng_h1ba_annotate_failed => '注釈モードを開始できませんでした';
+
+  @override
+  String get ng_h1ba_annotate_done => '完了';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'ズームまたは表示領域の不一致のためスクリーンショットを省略';
 }

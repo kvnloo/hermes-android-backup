@@ -18997,6 +18997,74 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ng_h1vs_stop_speaking => 'Parar de falar';
+
+  @override
+  String get ng_h1ba_annotate_button => 'Anotar';
+
+  @override
+  String get ng_h1ba_annotate_stop => 'Parar de anotar';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint =>
+      'Toque num elemento ou arraste uma caixa para afixar';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return 'Adicionar ao chat ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return 'Área ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return 'Remover marcador $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return 'Marcador $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint =>
+      'Adicionar um comentário para Hermes…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => 'Guardar';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return 'Limite de marcadores atingido ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      'Sem captura de ecrã nesta plataforma';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret =>
+      'Captura omitida (campo sensível)';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed =>
+      'Captura de ecrã indisponível';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => 'Adicionado ao rascunho do chat';
+
+  @override
+  String get ng_h1ba_annotate_failed =>
+      'Não foi possível iniciar o modo de anotação';
+
+  @override
+  String get ng_h1ba_annotate_done => 'Concluído';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Captura omitida (zoom ou diferença na área visível)';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -37965,4 +38033,72 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_h1vs_stop_speaking => 'Parar de falar';
+
+  @override
+  String get ng_h1ba_annotate_button => 'Anotar';
+
+  @override
+  String get ng_h1ba_annotate_stop => 'Parar de anotar';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint =>
+      'Toque em um elemento ou arraste uma caixa para fixar';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return 'Adicionar ao chat ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return 'Área ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return 'Remover marcador $number';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return 'Marcador $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint =>
+      'Adicionar um comentário para o Hermes…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => 'Salvar';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return 'Limite de marcadores atingido ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      'Sem captura de tela nesta plataforma';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret =>
+      'Captura ignorada (campo sensível)';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed =>
+      'Captura de tela indisponível';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => 'Adicionado ao rascunho do chat';
+
+  @override
+  String get ng_h1ba_annotate_failed =>
+      'Não foi possível iniciar o modo de anotação';
+
+  @override
+  String get ng_h1ba_annotate_done => 'Concluído';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Captura ignorada (zoom ou diferença na área visível)';
 }

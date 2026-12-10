@@ -18183,4 +18183,67 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1vs_stop_speaking => '읽기 중지';
+
+  @override
+  String get ng_h1ba_annotate_button => '주석';
+
+  @override
+  String get ng_h1ba_annotate_stop => '주석 중지';
+
+  @override
+  String get ng_h1ba_annotate_banner_hint => '요소를 탭하거나 영역을 드래그해 핀을 추가하세요';
+
+  @override
+  String ng_h1ba_annotate_add_to_chat(int count) {
+    return '채팅에 추가 ($count)';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_area(int width, int height) {
+    return '영역 ($width×$height)';
+  }
+
+  @override
+  String ng_h1ba_annotate_remove_pin(int number) {
+    return '핀 $number 제거';
+  }
+
+  @override
+  String ng_h1ba_annotate_pin_dialog_title(int number) {
+    return '핀 $number';
+  }
+
+  @override
+  String get ng_h1ba_annotate_note_hint => 'Hermes에게 남길 메모를 입력하세요…';
+
+  @override
+  String get ng_h1ba_annotate_save_note => '저장';
+
+  @override
+  String ng_h1ba_annotate_cap_reached(int max) {
+    return '핀 한도에 도달했습니다 ($max)';
+  }
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_platform =>
+      '이 플랫폼에서는 스크린샷을 지원하지 않습니다';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_secret => '민감한 필드로 인해 스크린샷 생략됨';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_failed => '스크린샷을 사용할 수 없음';
+
+  @override
+  String get ng_h1ba_annotate_added_to_chat => '채팅 초안에 추가됨';
+
+  @override
+  String get ng_h1ba_annotate_failed => '주석 모드를 시작할 수 없습니다';
+
+  @override
+  String get ng_h1ba_annotate_done => '완료';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      '페이지 확대/축소 또는 뷰포트 불일치로 스크린샷 생략됨';
 }
