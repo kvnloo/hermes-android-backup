@@ -237,6 +237,91 @@ class NextGenGateway extends ChangeNotifier {
   bool get supportsClarifyBatch => _ws?.supportsClarifyBatch ?? false;
   bool get supportsProjectSessionsPaging =>
       _ws?.supportsProjectSessionsPaging ?? false;
+  bool get isApprovalReceivedUnsupported =>
+      _ws?.isApprovalReceivedUnsupported ?? false;
+  bool get isRequestAnswerUnsupported =>
+      _ws?.isRequestAnswerUnsupported ?? false;
+
+  /// Sends `approval.received` once an approval card is actually rendered on
+  /// screen (`prompt_voice.py:328`), starting the server's timeout clock.
+  Future<bool> acknowledgeApprovalReceived({
+    required String sessionId,
+    required String requestId,
+  }) async {
+    final ws = _ws;
+    if (_disposed || ws == null || !ws.isConnected) return false;
+    return ws.acknowledgeApprovalReceived(
+      sessionId: sessionId,
+      requestId: requestId,
+    );
+  }
+
+  /// Answers an open server→client request whose original live frame this
+  /// client missed (`request.answer`, `prompt_voice.py:301`). Settles local
+  /// open-request bookkeeping when the server answers `ok` or `expired`.
+  Future<OpenRequestAnswerStatus> answerOpenRequest({
+    required String id,
+    required Map<String, dynamic> result,
+  }) async {
+    final ws = _ws;
+    if (_disposed || ws == null || !ws.isConnected) {
+      return OpenRequestAnswerStatus.unsupported;
+    }
+    try {
+      final status = await ws.answerOpenRequest(id: id, result: result);
+      if (!_disposed &&
+          (status == OpenRequestAnswerStatus.ok ||
+              status == OpenRequestAnswerStatus.expired)) {
+        resolveRequest(id);
+      }
+      return status;
+    } catch (_) {
+      return OpenRequestAnswerStatus.unsupported;
+    }
+  }
+
+  /// Surfaces an open server→client request whose live frame this client never
+  /// received (for example from a snapshot or `approval.pending`), wiring its
+  /// response through `request.answer`. Never clobbers an already-open live
+  /// request carrying the same [id].
+  bool surfaceMissedOpenRequest({
+    required String id,
+    required String method,
+    Map<String, dynamic> params = const <String, dynamic>{},
+  }) {
+    final requestId = id.trim();
+    if (_disposed ||
+        requestId.isEmpty ||
+        !answerableMethods.contains(method) ||
+        openRequests.containsKey(requestId)) {
+      return false;
+    }
+    final request = GatewayServerRequest.synthetic(
+      id: requestId,
+      method: method,
+      params: Map<String, dynamic>.from(params),
+      respond: (result) {
+        final ws = _ws;
+        if (_disposed ||
+            ws == null ||
+            !ws.isConnected ||
+            ws.isRequestAnswerUnsupported) {
+          return false;
+        }
+        unawaited(answerOpenRequest(id: requestId, result: result));
+        return true;
+      },
+    );
+    final wrapped = NgServerRequest(request);
+    _dropped.remove(requestId);
+    openRequests[requestId] = wrapped;
+    if (!_requests.isClosed) _requests.add(wrapped);
+    if (!_disposed) {
+      notifyListeners();
+      noteChatActivityChanged();
+    }
+    return true;
+  }
 
   /// Reads canonical authority capabilities via `runtime.describe`, notifying
   /// listeners once resolved. Returns `null` cleanly on older gateways.

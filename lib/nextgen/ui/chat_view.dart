@@ -96,6 +96,7 @@ import '../../core/services/attachment_draft_service.dart';
 import '../../core/services/composer_draft_store.dart';
 import '../../core/widgets/client_held_queue_bar.dart';
 import '../../core/widgets/prepared_image_recovery.dart';
+import '../../core/services/live_change_refresher.dart';
 import '../../core/services/prepared_image_store.dart';
 import '../../core/services/voice_composer_adapter.dart';
 import '../data/chat_controller.dart';
@@ -5558,16 +5559,19 @@ class _InputPanel extends StatefulWidget {
   State<_InputPanel> createState() => _InputPanelState();
 }
 
-class _InputPanelState extends State<_InputPanel> {
+class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
   final _text = TextEditingController();
   final _user = TextEditingController();
   late List<Set<String>> _picked;
   late List<TextEditingController> _answers;
+  bool _appActive = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _reset();
+    _scheduleApprovalReceipt();
   }
 
   @override
@@ -5580,7 +5584,34 @@ class _InputPanelState extends State<_InputPanel> {
       _text.clear();
       _user.clear();
       _reset();
+      _scheduleApprovalReceipt();
     }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appActive = state == AppLifecycleState.resumed;
+    if (_appActive) _scheduleApprovalReceipt();
+  }
+
+  void _scheduleApprovalReceipt() {
+    final target = widget.request;
+    if (target.kind != NgRequestKind.approval ||
+        target.request.method != 'approval') {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !identical(widget.request, target) ||
+          !isWidgetRouteVisible(
+            context,
+            mounted: mounted,
+            appActive: _appActive,
+          )) {
+        return;
+      }
+      unawaited(widget.chat.acknowledgeApprovalVisible(target));
+    });
   }
 
   void _reset() {
@@ -5592,6 +5623,7 @@ class _InputPanelState extends State<_InputPanel> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _text.dispose();
     _user.dispose();
     for (final a in _answers) {

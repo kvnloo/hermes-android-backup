@@ -161,6 +161,10 @@ class StreamEvent {
        envelope = _deepFreezeJsonMap(envelope ?? const <String, dynamic>{});
 }
 
+/// Outcome of answering an open server→client request via `request.answer`
+/// (`hermes-agent/tui_gateway/contracts/prompt_voice.py:291-302`).
+enum OpenRequestAnswerStatus { ok, expired, unsupported }
+
 /// Gateway-side file reference returned by `file.attach`.
 class RemoteFileAttachment {
   final String name;
@@ -475,6 +479,10 @@ class WsClient {
   GatewayCapabilities? get gatewayCapabilities => _gatewayCapabilities;
   bool _gatewayCapabilitiesUnsupported = false;
   Future<GatewayCapabilities?>? _gatewayCapabilitiesFlight;
+  bool _approvalReceivedUnsupported = false;
+  bool get isApprovalReceivedUnsupported => _approvalReceivedUnsupported;
+  bool _requestAnswerUnsupported = false;
+  bool get isRequestAnswerUnsupported => _requestAnswerUnsupported;
   String? _skinEtag;
   String? get skinEtag => _skinEtag ?? readyFrameSkinEtag(_gatewayReadyFrame);
   Future<void>? _handshakeFlight;
@@ -652,6 +660,8 @@ class WsClient {
     _gatewayCapabilities = null;
     _gatewayCapabilitiesUnsupported = false;
     _gatewayCapabilitiesFlight = null;
+    _approvalReceivedUnsupported = false;
+    _requestAnswerUnsupported = false;
     _skinEtag = null;
     _handshakeFlight = null;
     final readyCompleter = Completer<Map<String, dynamic>>();
@@ -775,6 +785,8 @@ class WsClient {
     _gatewayCapabilities = null;
     _gatewayCapabilitiesUnsupported = false;
     _gatewayCapabilitiesFlight = null;
+    _approvalReceivedUnsupported = false;
+    _requestAnswerUnsupported = false;
     _skinEtag = null;
     _handshakeFlight = null;
     final ready = _gatewayReadyCompleter;
@@ -2427,6 +2439,90 @@ class WsClient {
         fallbackMessage: 'Gateway interrupt failed',
       );
     }
+  }
+
+  /// Tells the backend that an approval card is actually on screen so its
+  /// timeout clock starts (`approval.received`,
+  /// `hermes-agent/tui_gateway/contracts/prompt_voice.py:320-329`,
+  /// `gateway/session_ancillary.py:203-225`).
+  ///
+  /// Returns whether the gateway acknowledged the receipt. Swallows `-32601`
+  /// (older gateway) and session-gone/transport errors with no error noise.
+  Future<bool> acknowledgeApprovalReceived({
+    required String sessionId,
+    required String requestId,
+    Duration timeout = const Duration(seconds: 10),
+  }) async {
+    final sid = sessionId.trim();
+    final rid = requestId.trim();
+    if (sid.isEmpty ||
+        rid.isEmpty ||
+        !_connected ||
+        _approvalReceivedUnsupported) {
+      return false;
+    }
+    final generation = _connectionGeneration;
+    try {
+      final reply = await send('approval.received', {
+        'session_id': sid,
+        'request_id': rid,
+      }, timeout: timeout);
+      if (_connectionGeneration != generation) return false;
+      final error = reply['error'];
+      if (error != null) {
+        if (_isUnknownMethodError(error)) {
+          _approvalReceivedUnsupported = true;
+        }
+        return false;
+      }
+      final result = reply['result'];
+      return result is Map && result['acknowledged'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Answers an open server→client request from a client that missed the
+  /// original request frame (`request.answer`,
+  /// `hermes-agent/tui_gateway/contracts/prompt_voice.py:291-302`,
+  /// `tui_gateway/methods_prompt.py:1337-1350`).
+  ///
+  /// Returns [OpenRequestAnswerStatus.unsupported] cleanly (with no throw)
+  /// when the gateway answers `-32601` or is disconnected.
+  Future<OpenRequestAnswerStatus> answerOpenRequest({
+    required String id,
+    required Map<String, dynamic> result,
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    final requestId = id.trim();
+    if (requestId.isEmpty || !_connected || _requestAnswerUnsupported) {
+      return OpenRequestAnswerStatus.unsupported;
+    }
+    final generation = _connectionGeneration;
+    final reply = await send('request.answer', {
+      'id': requestId,
+      'result': result,
+    }, timeout: timeout);
+    if (_connectionGeneration != generation) {
+      return OpenRequestAnswerStatus.expired;
+    }
+    final error = reply['error'];
+    if (error != null) {
+      if (_isUnknownMethodError(error)) {
+        _requestAnswerUnsupported = true;
+        return OpenRequestAnswerStatus.unsupported;
+      }
+      throw _gatewayResponseError(
+        'request.answer',
+        error,
+        fallbackMessage: 'Gateway request.answer failed',
+      );
+    }
+    final body = reply['result'];
+    final status = body is Map ? body['status']?.toString() : null;
+    return status == 'ok'
+        ? OpenRequestAnswerStatus.ok
+        : OpenRequestAnswerStatus.expired;
   }
 
   /// Resolves the single in-flight Hermes approval for one gateway session.

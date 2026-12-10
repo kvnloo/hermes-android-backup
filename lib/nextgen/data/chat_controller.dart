@@ -4165,12 +4165,65 @@ class NgChatController extends ChangeNotifier
   bool _answer(Map<String, dynamic> result) {
     final current = request;
     if (current == null) return false;
-    final ok = current.request.raw.respond(result);
+    var ok = current.request.raw.respond(result);
+    if (!ok &&
+        gateway.socket?.isConnected == true &&
+        !gateway.isRequestAnswerUnsupported) {
+      // Fallback for an open request whose original frame/socket was missed:
+      // proxy the response via `request.answer` (`prompt_voice.py:301`).
+      unawaited(
+        gateway.answerOpenRequest(id: current.request.id, result: result),
+      );
+      ok = true;
+    }
     gateway.forgetRequest(current.request.id);
     request = null;
     gateway.noteChatActivityChanged();
     _changed();
     return ok;
+  }
+
+  final Set<String> _acknowledgedApprovals = <String>{};
+  static const int _maxAcknowledgedApprovals = 128;
+
+  /// Sends `approval.received` (`prompt_voice.py:328`) once [visible] is
+  /// actually rendered on screen in the foreground, deduplicated per socket
+  /// epoch and approval request id. Local phone-use approvals and older
+  /// gateways (`-32601`) are skipped cleanly with no error noise.
+  Future<bool> acknowledgeApprovalVisible(NgInputRequest visible) async {
+    if (_disposed ||
+        !identical(request, visible) ||
+        visible.kind != NgRequestKind.approval ||
+        visible.request.method != 'approval' ||
+        PhoneToolRequestBroker.handles(visible.request) ||
+        gateway.isApprovalReceivedUnsupported) {
+      return false;
+    }
+    final sid = (visible.request.sessionId?.trim().isNotEmpty == true)
+        ? visible.request.sessionId!.trim()
+        : (runtimeId?.trim() ?? '');
+    final queueId = visible.request.params['request_id']?.toString().trim();
+    final reqId = (queueId != null && queueId.isNotEmpty)
+        ? queueId
+        : visible.request.id.trim();
+    if (sid.isEmpty || reqId.isEmpty) return false;
+    final epoch = gateway.socket?.socketEpoch ?? 0;
+    final key = '$epoch|$reqId';
+    if (!_acknowledgedApprovals.add(key)) return false;
+    while (_acknowledgedApprovals.length > _maxAcknowledgedApprovals) {
+      _acknowledgedApprovals.remove(_acknowledgedApprovals.first);
+    }
+    final ack = await gateway.acknowledgeApprovalReceived(
+      sessionId: sid,
+      requestId: reqId,
+    );
+    if (!ack &&
+        !_disposed &&
+        !gateway.isApprovalReceivedUnsupported &&
+        gateway.socket?.isConnected != true) {
+      _acknowledgedApprovals.remove(key);
+    }
+    return ack;
   }
 
   bool answerApproval(String choice, {NgInputRequest? expected}) {
