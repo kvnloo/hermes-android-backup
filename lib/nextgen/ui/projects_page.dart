@@ -87,11 +87,13 @@ class _ProjectsBrowserState extends State<_ProjectsBrowser>
         if (!_isCurrent) return;
         await _repository.refresh();
       },
-      isVisible: () => isWidgetRouteVisible(
-        context,
-        mounted: mounted,
-        appActive: _appActive,
-      ),
+      isVisible: () =>
+          _navigator.currentState?.canPop() != true &&
+          isWidgetRouteVisible(
+            context,
+            mounted: mounted,
+            appActive: _appActive,
+          ),
     );
     _eventsSub = widget.gateway.events.listen((event) {
       if (event.type != 'projects.changed') return;

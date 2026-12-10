@@ -122,6 +122,17 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
   }
 
   @override
+  void didUpdateWidget(covariant _SkillsTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.events != widget.events) {
+      unawaited(_eventsSub?.cancel());
+      _eventsSub = widget.events?.listen((event) {
+        if (event.type == 'skills.changed') _refresher?.notify();
+      });
+    }
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appActive = state == AppLifecycleState.resumed;
     if (!_appActive) _refresher?.cancelPending();

@@ -48,6 +48,17 @@ class _SkillsScreenState extends State<SkillsScreen>
   }
 
   @override
+  void didUpdateWidget(covariant SkillsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.events != widget.events) {
+      unawaited(_eventsSub?.cancel());
+      _eventsSub = widget.events?.listen((event) {
+        if (event.type == 'skills.changed') _refresher?.notify();
+      });
+    }
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appActive = state == AppLifecycleState.resumed;
     if (!_appActive) _refresher?.cancelPending();

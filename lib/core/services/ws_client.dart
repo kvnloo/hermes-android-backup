@@ -5,6 +5,7 @@
 // After submitting a prompt, the server pushes stream events and finally
 // a JSON-RPC response with the same id.
 import 'dart:async';
+import 'dart:collection';
 
 import 'preview_peer.dart';
 import 'dart:convert';
@@ -352,6 +353,24 @@ final class WorkspaceRuntime {
   final String? backend;
 }
 
+/// Callback for registering a live event listener on a [WsClient].
+typedef GatewayEventWatch = void Function() Function(StreamCallback listener);
+
+/// Sockets that serve gateway push events: each [WsClient] constructed by this
+/// library, until [WsClient.close] tears it down. Kept outside the class (like
+/// [DesktopGatewayVoice]) so a closed socket or a test stand-in implementing
+/// [WsClient] for RPCs only reports live events as absent (`null`) without
+/// throwing.
+final Expando<bool> _servesEvents = Expando('WsClient events');
+
+/// Optional live push-event seam on [WsClient].
+extension WsClientLiveEvents on WsClient {
+  /// Subscribes to gateway push events on this socket, or `null` when this
+  /// transport does not offer live event streaming (closed or a stand-in).
+  GatewayEventWatch? get liveEventWatcher =>
+      _servesEvents[this] == true ? watchEvents : null;
+}
+
 /// WebSocket client for the Hermes JSON-RPC gateway.
 class WsClient {
   final previewPeers = PreviewPeers();
@@ -401,6 +420,7 @@ class WsClient {
   final String? _ticket;
   final String? _profile;
   WebSocketChannel? _channel;
+  StreamSubscription<dynamic>? _channelSubscription;
 
   /// Test seam: dials the gateway socket in place of the platform
   /// WebSocket, so a test can put an in-memory gateway under the real
@@ -467,8 +487,13 @@ class WsClient {
   String? _gatewayReadyCanonical;
   JsonRpcError? _gatewayReadyFailure;
   bool _serverRequestsAdvertised = false;
+  bool _helloAttempted = false;
+  bool _handshakeInFlight = false;
   bool _activityAccepted = false;
   bool get acceptsWindowActivity => _connected && _activityAccepted;
+  final LinkedHashSet<String> _openServerRequestIds = LinkedHashSet<String>();
+  final Map<String, String> _openServerRequestSessions = {};
+  static const int _maxOpenServerRequests = kMaxHelloSessions;
   ClientCapabilities? _clientCapabilities;
   ClientCapabilities? get clientCapabilities => _clientCapabilities;
   RuntimeDescription? _runtimeDescription;
@@ -588,6 +613,7 @@ class WsClient {
     TlsClientFactory tlsClientFactory = const TlsClientFactory(),
     Duration heartbeatInterval = defaultHeartbeatInterval,
     Duration heartbeatDeadline = defaultHeartbeatDeadline,
+    Duration helloTimeout = defaultHelloTimeout,
     bool ticketInSubprotocol = false,
   }) {
     return WsClient._(
@@ -600,6 +626,7 @@ class WsClient {
       tlsClientFactory,
       heartbeatInterval,
       heartbeatDeadline,
+      helloTimeout,
       ticketInSubprotocol,
     );
   }
@@ -614,8 +641,11 @@ class WsClient {
     this._tlsClientFactory,
     this.heartbeatInterval,
     this.heartbeatDeadline,
+    this.helloTimeout,
     this.ticketInSubprotocol,
-  );
+  ) {
+    _servesEvents[this] = true;
+  }
 
   /// Send the single-use ticket as the `hermes-gateway-ticket.<ticket>`
   /// subprotocol (as Hermes Desktop does) so it never lands in URLs or proxy
@@ -635,8 +665,14 @@ class WsClient {
   static const defaultHeartbeatInterval = Duration(seconds: 15);
   static const defaultHeartbeatDeadline = Duration(seconds: 45);
 
+  /// Bound on the folded `client.hello` handshake (and its fallback
+  /// `client.capabilities`), matching Desktop's `REPLAY_REQUEST_TIMEOUT_MS`
+  /// (`apps/shared/src/json-rpc-gateway.ts:84`).
+  static const defaultHelloTimeout = Duration(seconds: 10);
+
   final Duration heartbeatInterval;
   final Duration heartbeatDeadline;
+  final Duration helloTimeout;
   Timer? _heartbeatTimer;
   int _heartbeatSeq = 0;
   int _lastLivenessMs = 0;
@@ -648,11 +684,16 @@ class WsClient {
       throw StateError('A WebSocket connection is already in progress');
     }
     final generation = ++_connectionGeneration;
+    _servesEvents[this] = true;
     _gatewayReadyFrame = null;
     _gatewayReadyCanonical = null;
     _gatewayReadyFailure = null;
     _serverRequestsAdvertised = false;
+    _helloAttempted = false;
+    _handshakeInFlight = false;
     _activityAccepted = false;
+    _openServerRequestIds.clear();
+    _openServerRequestSessions.clear();
     _clientCapabilities = null;
     _runtimeDescription = null;
     _runtimeDescribeUnsupported = false;
@@ -699,7 +740,7 @@ class WsClient {
                 : null,
           );
     _channel = channel;
-    channel.stream.listen(
+    _channelSubscription = channel.stream.listen(
       (message) => _handleMessage(message, generation),
       onError: (_) => _handleClosedConnection(generation),
       onDone: () {
@@ -717,7 +758,7 @@ class WsClient {
       }
       _connected = true;
       _startHeartbeat(generation);
-      if (_gatewayReadyFrame != null && !_serverRequestsAdvertised) {
+      if (_gatewayReadyFrame != null) {
         _advertiseServerRequestSupport();
       }
       try {
@@ -747,6 +788,11 @@ class WsClient {
     _stopHeartbeat();
     final wasConnected = _connected || _channel != null;
     _connected = false;
+    final sub = _channelSubscription;
+    _channelSubscription = null;
+    if (sub != null) {
+      unawaited(sub.cancel());
+    }
     _channel = null;
     _workspaceBindings.clear();
     _notifyWorkspaceBindings();
@@ -777,7 +823,11 @@ class WsClient {
     _gatewayReadyFrame = null;
     _gatewayReadyCanonical = null;
     _serverRequestsAdvertised = false;
+    _helloAttempted = false;
+    _handshakeInFlight = false;
     _activityAccepted = false;
+    _openServerRequestIds.clear();
+    _openServerRequestSessions.clear();
     _clientCapabilities = null;
     _runtimeDescription = null;
     _runtimeDescribeUnsupported = false;
@@ -971,7 +1021,6 @@ class WsClient {
     if (method == 'event' && id == null && params is Map<String, dynamic>) {
       if (params['type'] == 'gateway.ready') {
         _handleGatewayReady(data, generation);
-        _advertiseServerRequestSupport();
         return;
       }
       final event = parseGatewayEvent(params);
@@ -1011,14 +1060,13 @@ class WsClient {
     // this client immediately rejects with -32601.
     final canAnswerRequests =
         onServerRequest != null || _requestHandlers.isNotEmpty;
-    if (_serverRequestsAdvertised ||
-        !_connected ||
-        (!canAnswerRequests && buildHelloRequest == null)) {
-      return;
-    }
-    _serverRequestsAdvertised = true;
+    if (!_connected) return;
     final generation = _connectionGeneration;
-    if (resumedHandshake) {
+    if (resumedHandshake && !_helloAttempted) {
+      if (!canAnswerRequests && buildHelloRequest == null) return;
+      _helloAttempted = true;
+      if (canAnswerRequests) _serverRequestsAdvertised = true;
+      _handshakeInFlight = true;
       _handshakeFlight = _runFoldedHello(
         generation,
         canAnswerRequests: canAnswerRequests,
@@ -1026,7 +1074,8 @@ class WsClient {
       unawaited(_handshakeFlight);
       return;
     }
-    if (!canAnswerRequests) return;
+    if (_serverRequestsAdvertised || !canAnswerRequests) return;
+    _serverRequestsAdvertised = true;
     _handshakeFlight = _sendClientCapabilities(generation);
     unawaited(_handshakeFlight);
   }
@@ -1035,7 +1084,8 @@ class WsClient {
   /// combines `client.capabilities`, every session's replay window and
   /// `open_requests` into ONE round trip when `gateway.ready` advertised
   /// `resumed_handshake: true`. Falls back to `client.capabilities` on the
-  /// same socket (never redialing) if the backend refuses `client.hello`.
+  /// same socket (never redialing) if the backend refuses or times out
+  /// `client.hello`.
   Future<void> _runFoldedHello(
     int generation, {
     required bool canAnswerRequests,
@@ -1043,18 +1093,24 @@ class WsClient {
     final request =
         buildHelloRequest?.call() ??
         ClientHelloRequest(serverRequests: canAnswerRequests);
+    if (request.serverRequests) {
+      _serverRequestsAdvertised = true;
+    }
     try {
       final reply = await send(
         'client.hello',
         request.toParams(),
+        timeout: helloTimeout,
         includeProfile: false,
       );
       if (_connectionGeneration != generation) return;
       if (reply['error'] != null) {
-        onHelloUnsupported?.call();
         if (canAnswerRequests) {
-          await _sendClientCapabilities(generation);
+          await _sendClientCapabilities(generation, timeout: helloTimeout);
         }
+        if (_connectionGeneration != generation) return;
+        _handshakeInFlight = false;
+        onHelloUnsupported?.call();
         return;
       }
       final result = reply['result'];
@@ -1069,25 +1125,38 @@ class WsClient {
       if (handshake.openRequests.isNotEmpty) {
         deliverOpenRequests(handshake.openRequests);
       }
+      _handshakeInFlight = false;
       onHelloResult?.call(handshake);
     } catch (_) {
       if (_connectionGeneration != generation) return;
-      onHelloUnsupported?.call();
       if (canAnswerRequests) {
-        await _sendClientCapabilities(generation);
+        await _sendClientCapabilities(generation, timeout: helloTimeout);
+      }
+      if (_connectionGeneration != generation) return;
+      _handshakeInFlight = false;
+      onHelloUnsupported?.call();
+    } finally {
+      if (_connectionGeneration == generation) {
+        _handshakeInFlight = false;
       }
     }
   }
 
   /// Legacy handshake (`client.capabilities`, `liveness.py:137`): kept byte
   /// for byte for gateways that do not advertise `resumed_handshake: true`.
-  Future<void> _sendClientCapabilities(int generation) async {
+  Future<void> _sendClientCapabilities(
+    int generation, {
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
     // This method is connection-scoped, not profile-scoped. Older gateways
     // answer -32601; deliberately ignore that response so they keep working.
     try {
-      final reply = await send('client.capabilities', const {
-        'server_requests': true,
-      }, includeProfile: false);
+      final reply = await send(
+        'client.capabilities',
+        const {'server_requests': true},
+        timeout: timeout,
+        includeProfile: false,
+      );
       if (_connectionGeneration != generation) return;
       if (reply['error'] != null) return;
       _adoptClientCapabilities(reply['result'], generation);
@@ -1218,6 +1287,35 @@ class WsClient {
     }, includeProfile: false).then<void>((_) {}, onError: (_, _) {});
   }
 
+  void _rememberOpenServerRequest(String id, {String? sessionId}) {
+    _openServerRequestIds.remove(id);
+    _openServerRequestIds.add(id);
+    if (sessionId != null && sessionId.isNotEmpty) {
+      _openServerRequestSessions[id] = sessionId;
+    }
+    while (_openServerRequestIds.length > _maxOpenServerRequests) {
+      final oldest = _openServerRequestIds.first;
+      _openServerRequestIds.remove(oldest);
+      _openServerRequestSessions.remove(oldest);
+    }
+  }
+
+  void _forgetOpenServerRequest(String id) {
+    _openServerRequestIds.remove(id);
+    _openServerRequestSessions.remove(id);
+  }
+
+  void _forgetOpenServerRequestsForSession(String sessionId) {
+    if (sessionId.isEmpty) return;
+    final stale = [
+      for (final entry in _openServerRequestSessions.entries)
+        if (entry.value == sessionId) entry.key,
+    ];
+    for (final id in stale) {
+      _forgetOpenServerRequest(id);
+    }
+  }
+
   /// Whether a view took the request.
   bool _deliverServerRequest(
     String id,
@@ -1237,21 +1335,36 @@ class WsClient {
       params: Map<String, dynamic>.from(params),
       replayed: replayed,
       respond: prompt
-          ? (result) =>
-                _connectionGeneration == generation &&
-                _answerCanonicalPrompt(id, method, result)
-          : (result) => _sendServerResponse(
-              id,
-              result: result,
-              expectedGeneration: generation,
-            ),
+          ? (result) {
+              if (_connectionGeneration != generation) return false;
+              final sent = _answerCanonicalPrompt(id, method, result);
+              if (sent) _forgetOpenServerRequest(id);
+              return sent;
+            }
+          : (result) {
+              final sent = _sendServerResponse(
+                id,
+                result: result,
+                expectedGeneration: generation,
+              );
+              if (sent) _forgetOpenServerRequest(id);
+              return sent;
+            },
       fail: prompt
-          ? (_, _) => _connectionGeneration == generation
-          : (code, message) => _sendServerResponse(
-              id,
-              error: {'code': code, 'message': message},
-              expectedGeneration: generation,
-            ),
+          ? (_, _) {
+              if (_connectionGeneration != generation) return false;
+              _forgetOpenServerRequest(id);
+              return true;
+            }
+          : (code, message) {
+              final sent = _sendServerResponse(
+                id,
+                error: {'code': code, 'message': message},
+                expectedGeneration: generation,
+              );
+              if (sent) _forgetOpenServerRequest(id);
+              return sent;
+            },
     );
     if (method == 'preview.read' || method == 'preview.act') {
       try {
@@ -1277,6 +1390,7 @@ class WsClient {
       }
       return true;
     }
+    _rememberOpenServerRequest(id, sessionId: params['session_id']?.toString());
     for (final handler in List.of(_requestHandlers[method] ?? const [])) {
       try {
         if (handler(request)) return true;
@@ -1286,16 +1400,19 @@ class WsClient {
     }
     final listener = onServerRequest;
     if (listener == null) {
+      _forgetOpenServerRequest(id);
       request.fail(-32601, 'no handler for server request: $method');
       return false;
     }
     try {
       if (!listener(request)) {
+        _forgetOpenServerRequest(id);
         request.fail(-32601, 'no handler for server request: $method');
         return false;
       }
       return true;
     } catch (_) {
+      _forgetOpenServerRequest(id);
       request.fail(-32603, 'server request handler crashed: $method');
       return false;
     }
@@ -1335,8 +1452,11 @@ class WsClient {
     return true;
   }
 
-  /// Re-deliver unanswered requests returned by `session.resume` or event
-  /// replay after the caller has restored its runtime-to-local session map.
+  /// Re-deliver unanswered requests returned by `session.resume`, `client.hello`
+  /// or event replay after the caller has restored its runtime-to-local session
+  /// map. Entries already open on this socket generation are skipped so a
+  /// request delivered by `client.hello` is never delivered a second time by a
+  /// follow-up replay or resume on the same socket.
   void deliverOpenRequests(Iterable<dynamic> snapshots) {
     for (final raw in snapshots) {
       if (raw is! Map) continue;
@@ -1345,6 +1465,7 @@ class WsClient {
       final method = entry['method'];
       final rawParams = entry['params'];
       if (id is! String || method is! String) continue;
+      if (_openServerRequestIds.contains(id)) continue;
       _deliverServerRequest(
         id,
         method,
@@ -1384,6 +1505,10 @@ class WsClient {
     if (pinned == null) {
       _gatewayReadyCanonical = canonical;
       _gatewayReadyFrame = frame;
+      // Start the post-ready handshake (`client.hello` or `client.capabilities`)
+      // before notifying ready observers so `client.hello` is always the first
+      // frame on the wire and `handshakeCompleted` tracks it immediately.
+      _advertiseServerRequestSupport();
       final ready = _gatewayReadyCompleter;
       if (ready != null && !ready.isCompleted) ready.complete(frame);
       try {
@@ -1556,13 +1681,32 @@ class WsClient {
       event.envelope['execution_generation'],
     );
     _sessionRevisions.noteEvent(event.type, event.sessionId, event.data);
+    if (event.type == 'request.cancel') {
+      final cancelledId =
+          (event.data['id'] ??
+                  event.data['request_id'] ??
+                  event.data['prompt_id'])
+              ?.toString();
+      if (cancelledId != null && cancelledId.isNotEmpty) {
+        _forgetOpenServerRequest(cancelledId);
+      }
+    }
     if (event.type == 'approval.cancelled') {
       final cancelled = ApprovalCancelledEvent.fromEvent(event);
-      if (cancelled != null && sessionAuthority) {
-        _canonical.cancelApprovals(
-          sessionId: cancelled.sessionId,
-          requestIds: cancelled.requestIds,
-        );
+      if (cancelled != null) {
+        if (cancelled.requestIds.isNotEmpty) {
+          for (final id in cancelled.requestIds) {
+            _forgetOpenServerRequest(id);
+          }
+        } else {
+          _forgetOpenServerRequestsForSession(cancelled.sessionId);
+        }
+        if (sessionAuthority) {
+          _canonical.cancelApprovals(
+            sessionId: cancelled.sessionId,
+            requestIds: cancelled.requestIds,
+          );
+        }
       }
       _dispatchToListeners(event);
       return;
@@ -1571,6 +1715,7 @@ class WsClient {
       final reclaimed = SessionReclaimedEvent.fromEvent(event);
       if (reclaimed != null && reclaimed.sessionId.isNotEmpty) {
         final runtimeId = reclaimed.sessionId;
+        _forgetOpenServerRequestsForSession(runtimeId);
         _executionGenerations.remove(runtimeId);
         _sessionRevisions.forget(runtimeId);
         if (sessionAuthority) {
@@ -1613,6 +1758,7 @@ class WsClient {
       }
       final settled = canonical.settlePromptEvent(event.type, event.data);
       if (settled != null) {
+        _forgetOpenServerRequest(settled);
         _dispatchToListeners(event);
         // Answered here or by another viewer: the card comes down.
         _dispatchToListeners(
@@ -1653,7 +1799,10 @@ class WsClient {
     final type = event.type;
     if (type == 'approval.request' || type == 'clarify.request') {
       final id = event.data['prompt_id'];
-      if (id is String && canonical.holdsPrompt(id)) return true;
+      if (id is String &&
+          (canonical.holdsPrompt(id) || _openServerRequestIds.contains(id))) {
+        return true;
+      }
       final prompt = canonical.adoptPromptEvent(
         type,
         event.sessionId,
@@ -1671,6 +1820,7 @@ class WsClient {
     }
     final settled = canonical.settlePromptEvent(type, event.data);
     if (settled == null) return false;
+    _forgetOpenServerRequest(settled);
     _dispatchToListeners(
       StreamEvent(
         type: 'request.cancel',
@@ -1805,6 +1955,58 @@ class WsClient {
     Duration timeout = const Duration(seconds: 30),
     void Function()? onSent,
     bool includeProfile = true,
+  }) {
+    if (resumedHandshake &&
+        _handshakeInFlight &&
+        method != 'client.hello' &&
+        method != 'client.capabilities') {
+      return _sendAfterHandshake(
+        method,
+        params,
+        timeout: timeout,
+        onSent: onSent,
+        includeProfile: includeProfile,
+      );
+    }
+    return _sendNow(
+      method,
+      params,
+      timeout: timeout,
+      onSent: onSent,
+      includeProfile: includeProfile,
+    );
+  }
+
+  Future<Map<String, dynamic>> _sendAfterHandshake(
+    String method,
+    Map<String, dynamic> params, {
+    required Duration timeout,
+    required void Function()? onSent,
+    required bool includeProfile,
+  }) async {
+    final generation = _connectionGeneration;
+    final flight = _handshakeFlight;
+    if (flight != null) {
+      await flight;
+    }
+    if (_connectionGeneration != generation || !_connected) {
+      throw Exception('Not connected');
+    }
+    return _sendNow(
+      method,
+      params,
+      timeout: timeout,
+      onSent: onSent,
+      includeProfile: includeProfile,
+    );
+  }
+
+  Future<Map<String, dynamic>> _sendNow(
+    String method,
+    Map<String, dynamic> params, {
+    required Duration timeout,
+    required void Function()? onSent,
+    required bool includeProfile,
   }) {
     if (!sessionAuthority) {
       return _sendRequest(
@@ -3001,6 +3203,7 @@ class WsClient {
 
   /// Close the connection.
   void close() {
+    _servesEvents[this] = null;
     if (!_connected && _channel == null) return;
     final generation = _connectionGeneration;
     final channel = _channel;

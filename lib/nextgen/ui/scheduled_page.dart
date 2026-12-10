@@ -106,6 +106,7 @@ class _NgScheduledPageState extends State<NgScheduledPage>
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     try {
       final jobs = await NgScope.of(context).gateway.dashboard.getCronJobs();
       if (mounted) {
@@ -330,6 +331,7 @@ class _JobPageState extends State<_JobPage> with WidgetsBindingObserver {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     final d = NgScope.of(context).gateway.dashboard;
     try {
       final results = await Future.wait([

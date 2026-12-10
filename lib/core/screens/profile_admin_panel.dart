@@ -155,21 +155,16 @@ class _ProfileAdminPanelState extends State<ProfileAdminPanel>
 
   void _attachWatch() {
     _unwatchEvents?.call();
-    _unwatchEvents = null;
-    try {
-      _unwatchEvents = a.watchEvents(
-        const {'platforms.changed', 'pairing.changed'},
-        (event) {
-          if (event.type == 'platforms.changed') {
-            _platformsRefresher?.notify();
-          } else if (event.type == 'pairing.changed') {
-            _pairingRefresher?.notify();
-          }
-        },
-      );
-    } on UnimplementedError {
-      _unwatchEvents = null;
-    }
+    _unwatchEvents = a.liveEventWatcher?.call(
+      const {'platforms.changed', 'pairing.changed'},
+      (event) {
+        if (event.type == 'platforms.changed') {
+          _platformsRefresher?.notify();
+        } else if (event.type == 'pairing.changed') {
+          _pairingRefresher?.notify();
+        }
+      },
+    );
   }
 
   @override

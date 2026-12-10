@@ -2049,16 +2049,23 @@ class NgChatController extends ChangeNotifier
     if (rt != null && gateway.sessionAuthority) {
       final cursor = _cursor;
       if (cursor != null) {
+        // Folded `client.hello` windows belong to the reconnect that produced
+        // them; a later foreground resume on the same socket discards any
+        // leftover window and reads live `session.events.since` instead.
         final folded = gateway.takeFoldedReplay(rt);
-        if (folded != null) {
-          if (folded.error == 'not_found') {
-            // Mirror Desktop's json-rpc-gateway.ts:964: drop gone cursor so
-            // future reconnects stop asking for it.
+        if (!foreground && folded != null) {
+          final epochMismatch =
+              folded.replayEpoch.isNotEmpty &&
+              folded.replayEpoch != cursor.epoch;
+          if (folded.error == 'not_found' ||
+              folded.snapshotRequired ||
+              epochMismatch) {
+            // Mirror Desktop's json-rpc-gateway.ts:964,1065,1198: drop a gone
+            // or epoch-mismatched cursor so future reconnects stop presenting
+            // it, and never apply a replay window across an epoch boundary.
             _dropCursor(true);
             missed = null;
-          } else if (folded.error != null ||
-              folded.truncated ||
-              folded.snapshotRequired) {
+          } else if (folded.error != null || folded.truncated) {
             missed = null;
           } else {
             missed = ngParseCanonicalReplay(
@@ -4778,7 +4785,13 @@ List<StreamEvent>? ngParseCanonicalReplay(
   if (reply['snapshot_required'] != false || reply['truncated'] != false) {
     return null;
   }
-  final replyEpoch = reply['replay_epoch'] ?? reply['epoch'];
+  final rawReplayEpoch = reply['replay_epoch'];
+  final rawLegacyEpoch = reply['epoch'];
+  final replyEpoch = rawReplayEpoch is String && rawReplayEpoch.isNotEmpty
+      ? rawReplayEpoch
+      : rawLegacyEpoch is String && rawLegacyEpoch.isNotEmpty
+      ? rawLegacyEpoch
+      : null;
   if (replyEpoch != epoch) return null;
   final latest = reply['last_sequence'] ?? reply['latest_seq'];
   final events = reply['events'];

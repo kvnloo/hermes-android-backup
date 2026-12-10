@@ -242,6 +242,9 @@ class NextGenGateway extends ChangeNotifier {
   bool get isRequestAnswerUnsupported =>
       _ws?.isRequestAnswerUnsupported ?? false;
 
+  @visibleForTesting
+  Duration helloTimeout = WsClient.defaultHelloTimeout;
+
   /// Sends `approval.received` once an approval card is actually rendered on
   /// screen (`prompt_voice.py:328`), starting the server's timeout clock.
   Future<bool> acknowledgeApprovalReceived({
@@ -351,7 +354,8 @@ class NextGenGateway extends ChangeNotifier {
   }
 
   /// Per-session replay windows delivered by the latest folded `client.hello`
-  /// handshake, consumed once per session by `_catchUp`.
+  /// handshake, consumed once per session by `_catchUp` and bounded to
+  /// [kMaxHelloSessions].
   final Map<String, SessionReplaySnapshot> _foldedReplays = {};
 
   /// Consumes and returns the folded `client.hello` replay window for
@@ -359,6 +363,23 @@ class NextGenGateway extends ChangeNotifier {
   /// already consumed).
   SessionReplaySnapshot? takeFoldedReplay(String sessionId) =>
       _foldedReplays.remove(sessionId);
+
+  @visibleForTesting
+  int get foldedReplayCount => _foldedReplays.length;
+
+  /// Records a folded `client.hello` replay batch, capping the per-session map
+  /// at [kMaxHelloSessions] so an oversized server answer cannot grow it
+  /// unboundedly.
+  void _storeFoldedReplays(List<SessionReplaySnapshot> snapshots) {
+    _foldedReplays.clear();
+    for (final snap in snapshots) {
+      if (_foldedReplays.length >= kMaxHelloSessions &&
+          !_foldedReplays.containsKey(snap.sessionId)) {
+        break;
+      }
+      _foldedReplays[snap.sessionId] = snap;
+    }
+  }
 
   ClientHelloRequest _buildHelloRequest() {
     final cursors = <HelloReplayCursor>[];
@@ -745,7 +766,16 @@ class NextGenGateway extends ChangeNotifier {
         if (listsPrompts || socket == null || !socket.holdsCanonicalPrompt(id))
           id,
     });
-    if (open.isNotEmpty) socket?.deliverOpenRequests(open);
+    // Skip entries already open on this live socket (for example already
+    // delivered by `client.hello`'s top-level `open_requests` or a live frame).
+    final fresh = [
+      for (final raw in open)
+        if (raw is Map &&
+            raw['id'] is String &&
+            !openRequests.containsKey(raw['id']))
+          raw,
+    ];
+    if (fresh.isNotEmpty) socket?.deliverOpenRequests(fresh);
   }
 
   void _dropUnlisted(Object? open, Set<String> known) {
@@ -902,6 +932,7 @@ class NextGenGateway extends ChangeNotifier {
     final reclaimed = SessionReclaimedEvent.fromEvent(event);
     if (reclaimed == null || reclaimed.sessionId.isEmpty) return;
     final runtimeId = reclaimed.sessionId;
+    _foldedReplays.remove(runtimeId);
     final toResolve = <String>[
       for (final entry in openRequests.entries)
         if (entry.value.sessionId == runtimeId) entry.key,
@@ -1130,6 +1161,7 @@ class NextGenGateway extends ChangeNotifier {
                 profile: profile,
                 clientCertificate: connection.clientCertificate,
                 customHeaders: connection.customHeaders,
+                helloTimeout: helloTimeout,
               )
             : WsClient(
                 dashboard.baseUrl,
@@ -1137,6 +1169,7 @@ class NextGenGateway extends ChangeNotifier {
                 profile: profile,
                 clientCertificate: connection.clientCertificate,
                 customHeaders: connection.customHeaders,
+                helloTimeout: helloTimeout,
                 ticketInSubprotocol: true,
               );
         final closed = Completer<void>();
@@ -1145,10 +1178,7 @@ class NextGenGateway extends ChangeNotifier {
         client.onAgentBrowserRequest = acceptPreviewRequest;
         client.buildHelloRequest = _buildHelloRequest;
         client.onHelloResult = (handshake) {
-          _foldedReplays.clear();
-          for (final snap in handshake.perSessionReplay) {
-            _foldedReplays[snap.sessionId] = snap;
-          }
+          _storeFoldedReplays(handshake.perSessionReplay);
           if (!_disposed) notifyListeners();
         };
         client.onHelloUnsupported = () {
@@ -1164,16 +1194,18 @@ class NextGenGateway extends ChangeNotifier {
           return;
         }
         readyFrame = ready;
-        _ws = client;
         if (client.resumedHandshake) {
-          await client.handshakeCompleted.timeout(
-            const Duration(seconds: 5),
-            onTimeout: () {},
-          );
-          if (!_running || _disposed || !identical(_ws, client)) {
+          // Wait for `client.hello` (and any `client.capabilities` fallback on
+          // refusal or timeout) BEFORE publishing `_ws` or firing `_reconnected`
+          // so no caller sends a request ahead of capability declaration.
+          await client.handshakeCompleted;
+          if (!_running || _disposed || !client.isConnected) {
             client.close();
             return;
           }
+        }
+        _ws = client;
+        if (client.resumedHandshake) {
           unawaited(describeRuntime());
           unawaited(fetchGatewayCapabilities());
         }
@@ -1374,6 +1406,7 @@ class NextGenGateway extends ChangeNotifier {
     if (wake != null && !wake.isCompleted) wake.complete();
     _ws?.close();
     _ws = null;
+    _foldedReplays.clear();
     _set(const NgConnectionState(NgConnectionPhase.idle));
   }
 

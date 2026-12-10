@@ -251,7 +251,13 @@ class SessionReplaySnapshot {
         ? rawError.trim()
         : null;
     final latest = map['latest_seq'] ?? map['last_sequence'];
-    final ep = map['replay_epoch'] ?? map['epoch'];
+    final rawReplayEpoch = map['replay_epoch'];
+    final rawLegacyEpoch = map['epoch'];
+    final ep = rawReplayEpoch is String && rawReplayEpoch.isNotEmpty
+        ? rawReplayEpoch
+        : rawLegacyEpoch is String && rawLegacyEpoch.isNotEmpty
+        ? rawLegacyEpoch
+        : '';
     return SessionReplaySnapshot(
       sessionId: sid,
       raw: map,
@@ -259,7 +265,7 @@ class SessionReplaySnapshot {
       truncated: map['truncated'] == true,
       snapshotRequired: map['snapshot_required'] == true,
       latestSeq: latest is num ? latest.toInt() : 0,
-      replayEpoch: ep is String ? ep : '',
+      replayEpoch: ep,
     );
   }
 }

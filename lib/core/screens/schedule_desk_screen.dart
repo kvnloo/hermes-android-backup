@@ -85,14 +85,11 @@ class _ScheduleDeskScreenState extends State<ScheduleDeskScreen>
     _pane?.close();
     final pane = _pane = widget.owner.pane();
     final target = await pane.bind(widget.route);
+    if (!mounted || !identical(pane, _pane)) return target;
     _catalog = target;
-    try {
-      _unwatchEvents = target.watchGatewayEvents(const {'cron.changed'}, (_) {
-        _cronRefresher?.notify();
-      });
-    } on UnimplementedError {
-      _unwatchEvents = null;
-    }
+    _unwatchEvents = target.liveEventWatcher?.call(const {'cron.changed'}, (_) {
+      _cronRefresher?.notify();
+    });
     return target;
   }
 

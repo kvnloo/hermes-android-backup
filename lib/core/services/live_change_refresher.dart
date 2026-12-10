@@ -104,10 +104,15 @@ bool isWidgetRouteVisible(
   required bool mounted,
   bool appActive = true,
 }) {
-  if (!mounted || !appActive) return false;
-  final route = ModalRoute.of(context);
-  if (route != null && !route.isCurrent) return false;
-  return TickerMode.valuesOf(context).enabled;
+  if (!mounted || !appActive || !context.mounted) return false;
+  try {
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return false;
+    return TickerMode.valuesOf(context).enabled;
+  } on FlutterError {
+    // Called before initState finished or while the element is inactive.
+    return false;
+  }
 }
 
 /// Bounded LRU deduplicator for `broadcast_id` values carried on watcher

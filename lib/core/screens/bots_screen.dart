@@ -400,36 +400,30 @@ class _BotsScreenState extends State<BotsScreen> with WidgetsBindingObserver {
     _pane?.close();
     final pane = _pane = widget.owner.pane();
     final bound = await pane.bind(widget.route);
+    if (!mounted || !identical(pane, _pane)) return bound;
     _target = bound;
-    try {
-      _unwatchLiveEvents = bound.watchGatewayEvents(
-        const {
-          'groups.changed',
-          'cron.changed',
-          'display.status',
-          'display.lease',
-        },
-        (event) {
-          switch (event.type) {
-            case 'groups.changed':
-              if (_groupsBroadcasts.accept(event.data['broadcast_id'])) {
-                _roomsRefresher?.notify();
-              }
-            case 'cron.changed':
-              _routinesRefresher?.notify();
-            case 'display.status' || 'display.lease':
-              if (matchesDisplayProfile(
-                event.data,
-                profileKey: _screenProfile,
-              )) {
-                _screenRefresher?.notify();
-              }
-          }
-        },
-      );
-    } on UnimplementedError {
-      _unwatchLiveEvents = null;
-    }
+    _unwatchLiveEvents = bound.liveEventWatcher?.call(
+      const {
+        'groups.changed',
+        'cron.changed',
+        'display.status',
+        'display.lease',
+      },
+      (event) {
+        switch (event.type) {
+          case 'groups.changed':
+            if (_groupsBroadcasts.accept(event.data['broadcast_id'])) {
+              _roomsRefresher?.notify();
+            }
+          case 'cron.changed':
+            _routinesRefresher?.notify();
+          case 'display.status' || 'display.lease':
+            if (matchesDisplayProfile(event.data, profileKey: _screenProfile)) {
+              _screenRefresher?.notify();
+            }
+        }
+      },
+    );
     return bound;
   }
 
@@ -4405,18 +4399,15 @@ class _BotRoomScreenState extends State<BotRoomScreen>
     _pane?.close();
     final pane = _pane = widget.owner.pane();
     final bound = await pane.bind(widget.route);
+    if (!mounted || !identical(pane, _pane)) return bound;
     _target = bound;
-    try {
-      _unwatchGroups = bound.watchGatewayEvents(const {'groups.changed'}, (
-        event,
-      ) {
-        if (!_groupsBroadcasts.accept(event.data['broadcast_id'])) return;
-        if (!matchesGroupsChanged(event.data, roomId: _room.roomId)) return;
-        _roomRefresher?.notify();
-      });
-    } on UnimplementedError {
-      _unwatchGroups = null;
-    }
+    _unwatchGroups = bound.liveEventWatcher?.call(const {'groups.changed'}, (
+      event,
+    ) {
+      if (!_groupsBroadcasts.accept(event.data['broadcast_id'])) return;
+      if (!matchesGroupsChanged(event.data, roomId: _room.roomId)) return;
+      _roomRefresher?.notify();
+    });
     return bound;
   }
 
