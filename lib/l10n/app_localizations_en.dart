@@ -18689,4 +18689,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => 'The skill was not created.';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return 'Remove $label';
+  }
+
+  @override
+  String get ng_h1cr_mention_session_meta => 'Link a past chat';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => 'No matching chats';
+
+  @override
+  String get ng_h1cr_untitled_chat => 'Untitled chat';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'Add to chat';
 }

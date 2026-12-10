@@ -17784,6 +17784,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => '未能创建技能。';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return '移除 $label';
+  }
+
+  @override
+  String get ng_h1cr_mention_session_meta => '关联历史对话';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => '没有匹配的对话';
+
+  @override
+  String get ng_h1cr_untitled_chat => '未命名对话';
+
+  @override
+  String get ng_h1cr_add_to_chat => '添加到对话';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35566,6 +35583,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1ad_skill_error_not_created => '未能创建技能。';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return '移除 $label';
+  }
+
+  @override
+  String get ng_h1cr_mention_session_meta => '关联历史对话';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => '没有匹配的对话';
+
+  @override
+  String get ng_h1cr_untitled_chat => '未命名对话';
+
+  @override
+  String get ng_h1cr_add_to_chat => '添加到对话';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53357,4 +53391,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1ad_skill_error_not_created => '無法建立技能。';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return '移除 $label';
+  }
+
+  @override
+  String get ng_h1cr_mention_session_meta => '連結先前的對話';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => '沒有符合的對話';
+
+  @override
+  String get ng_h1cr_untitled_chat => '未命名對話';
+
+  @override
+  String get ng_h1cr_add_to_chat => '新增至對話';
 }

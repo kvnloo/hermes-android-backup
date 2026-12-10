@@ -18944,4 +18944,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1ad_skill_error_not_created =>
       'Der Skill wurde nicht erstellt.';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return '$label entfernen';
+  }
+
+  @override
+  String get ng_h1cr_mention_session_meta => 'Früheren Chat verknüpfen';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => 'Keine passenden Chats';
+
+  @override
+  String get ng_h1cr_untitled_chat => 'Unbenannter Chat';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'Zum Chat hinzufügen';
 }

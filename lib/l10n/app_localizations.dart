@@ -30579,6 +30579,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The skill was not created.'**
   String get ng_h1ad_skill_error_not_created;
+
+  /// No description provided for @ng_h1cr_remove_reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {label}'**
+  String ng_h1cr_remove_reference(String label);
+
+  /// No description provided for @ng_h1cr_mention_session_meta.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a past chat'**
+  String get ng_h1cr_mention_session_meta;
+
+  /// No description provided for @ng_h1cr_no_matching_sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching chats'**
+  String get ng_h1cr_no_matching_sessions;
+
+  /// No description provided for @ng_h1cr_untitled_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled chat'**
+  String get ng_h1cr_untitled_chat;
+
+  /// No description provided for @ng_h1cr_add_to_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to chat'**
+  String get ng_h1cr_add_to_chat;
 }
 
 class _AppLocalizationsDelegate

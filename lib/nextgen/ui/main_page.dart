@@ -1552,6 +1552,7 @@ class _NgMainPageState extends State<_NgMainContent>
             initialSharedPayload: _sharedPayload,
             onOpenSidebar: toggleSidebar,
             sessions: _sessions,
+            sidebarAgents: _sidebarAgents,
             onNewChat: _newChat,
             onOpenSessionId: (id, {title}) {
               unawaited(_sessions?.refresh());

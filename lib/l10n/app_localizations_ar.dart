@@ -18673,4 +18673,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => 'لم يتم إنشاء المهارة.';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return 'إزالة $label';
+  }
+
+  @override
+  String get ng_h1cr_mention_session_meta => 'ربط محادثة سابقة';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => 'لا توجد محادثات مطابقة';
+
+  @override
+  String get ng_h1cr_untitled_chat => 'محادثة بدون عنوان';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'إضافة للمحادثة';
 }

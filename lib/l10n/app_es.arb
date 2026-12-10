@@ -8249,5 +8249,11 @@
   "ng_h1ad_skill_err_body_required": "Las instrucciones de la habilidad son obligatorias.",
   "ng_h1ad_skill_err_content_too_long": "El contenido de SKILL.md supera los {max} caracteres.",
   "@ng_h1ad_skill_err_content_too_long": {"placeholders": {"max": {"type": "int"}}},
-  "ng_h1ad_skill_error_not_created": "No se creó la habilidad."
+  "ng_h1ad_skill_error_not_created": "No se creó la habilidad.",
+  "ng_h1cr_remove_reference": "Quitar {label}",
+  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
+  "ng_h1cr_mention_session_meta": "Vincular un chat anterior",
+  "ng_h1cr_no_matching_sessions": "No hay chats que coincidan",
+  "ng_h1cr_untitled_chat": "Chat sin título",
+  "ng_h1cr_add_to_chat": "Añadir al chat"
 }

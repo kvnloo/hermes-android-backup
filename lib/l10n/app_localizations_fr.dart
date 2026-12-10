@@ -19022,4 +19022,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_h1ad_skill_error_not_created =>
       'La compétence n\'a pas été créée.';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return 'Retirer $label';
+  }
+
+  @override
+  String get ng_h1cr_mention_session_meta => 'Lier une discussion précédente';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => 'Aucune discussion correspondante';
+
+  @override
+  String get ng_h1cr_untitled_chat => 'Discussion sans titre';
+
+  @override
+  String get ng_h1cr_add_to_chat => 'Ajouter à la discussion';
 }

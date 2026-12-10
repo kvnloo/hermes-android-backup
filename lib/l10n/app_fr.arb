@@ -8249,5 +8249,11 @@
   "ng_h1ad_skill_err_body_required": "Les instructions de la compétence sont requises.",
   "ng_h1ad_skill_err_content_too_long": "Le contenu de SKILL.md dépasse {max} caractères.",
   "@ng_h1ad_skill_err_content_too_long": {"placeholders": {"max": {"type": "int"}}},
-  "ng_h1ad_skill_error_not_created": "La compétence n'a pas été créée."
+  "ng_h1ad_skill_error_not_created": "La compétence n'a pas été créée.",
+  "ng_h1cr_remove_reference": "Retirer {label}",
+  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
+  "ng_h1cr_mention_session_meta": "Lier une discussion précédente",
+  "ng_h1cr_no_matching_sessions": "Aucune discussion correspondante",
+  "ng_h1cr_untitled_chat": "Discussion sans titre",
+  "ng_h1cr_add_to_chat": "Ajouter à la discussion"
 }

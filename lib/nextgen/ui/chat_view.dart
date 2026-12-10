@@ -50,6 +50,7 @@ import '../../core/composer/os_intake.dart';
 import '../../core/services/ws_client.dart' show JsonRpcError;
 import '../../core/composer/context_status.dart';
 import '../../core/composer/reference_completion.dart';
+import '../../core/composer/session_mentions.dart';
 import '../../core/bots/mention_directory.dart';
 import '../../core/composer/failure_recovery.dart';
 import '../../core/widgets/composer_context_status.dart';
@@ -65,7 +66,6 @@ import '../../core/widgets/markdown_link_handler.dart';
 import '../../core/widgets/media_artifact_card.dart';
 import '../../core/widgets/attachment_audio_preview.dart';
 import '../../core/utils/audio_file_references.dart';
-import '../../core/widgets/slash_command_highlight.dart';
 import '../../core/presentation/companion_draft.dart';
 import '../../core/presentation/petdex.dart';
 import '../../core/presentation/presentation_chrome.dart';
@@ -95,6 +95,7 @@ import '../../core/widgets/voice_live_controls.dart';
 import '../../core/services/attachment_controller.dart' show attachmentMimeType;
 import '../../core/services/attachment_draft_service.dart';
 import '../../core/services/composer_draft_store.dart';
+import '../../core/services/shortcuts_store.dart';
 import '../../core/widgets/client_held_queue_bar.dart';
 import '../../core/widgets/prepared_image_recovery.dart';
 import '../../core/services/prepared_image_store.dart';
@@ -102,9 +103,11 @@ import '../../core/services/voice_composer_adapter.dart';
 import '../data/chat_controller.dart';
 import '../data/nextgen_gateway.dart';
 import '../data/read_aloud.dart';
+import '../data/sidebar_agents.dart';
 import '../data/slash_catalog.dart';
 import '../data/slash_exec.dart';
 import '../theme/nextgen_theme.dart';
+import 'composer_inline_refs.dart';
 import 'model_sheet.dart';
 import 'provider_logos.dart';
 import '../data/model_capabilities.dart';
@@ -119,6 +122,7 @@ import 'agent_browser_pane.dart';
 import 'sticky_prompt_header.dart';
 import 'timeline_scrubber.dart';
 import 'transcript_history_banner.dart';
+import 'transcript_selection_to_composer.dart';
 import 'widgets.dart';
 import '../nextgen_l10n.dart';
 import 'generation_speed_scope.dart';
@@ -160,6 +164,7 @@ class NgChatView extends StatefulWidget {
     this.onOpenSidebar,
     this.onClose,
     this.sessions,
+    this.sidebarAgents,
     this.loadSessions,
     this.onNewChat,
     this.onOpenSessionId,
@@ -186,6 +191,10 @@ class NgChatView extends StatefulWidget {
 
   /// The sidebar's list, for a dot on its button while other chats are unread.
   final NgSessionsModel? sessions;
+
+  /// Already-loaded cross-agent sessions from `profiles.list`, read-only for
+  /// `@session:` mentions without dialing a new RPC.
+  final NgSidebarAgentsModel? sidebarAgents;
 
   /// The connection's chats for `/resume`, read when the picker opens, for a
   /// view with no sidebar list of its own (a parallel pane, a pop-out).
@@ -329,7 +338,8 @@ class _NgChatViewState extends State<NgChatView>
   static const _breakdownPollInterval = Duration(seconds: 5);
   static const _maxBreakdownPollErrors = 3;
 
-  final _input = SlashCommandHighlightController();
+  final _input = NgComposerController();
+  final _transcriptSelection = TranscriptSelectionController();
   bool _showSessionFiles = false;
   final _promptRecall = ComposerPromptRecall();
   StatusBarLayout _status = StatusBarLayout.defaults();
@@ -690,9 +700,29 @@ class _NgChatViewState extends State<NgChatView>
     }
   }
 
+  List<SessionMentionCandidate> _sessionMentionCandidates() {
+    final agents = widget.sidebarAgents?.agentSessions ?? const [];
+    return collectSessionMentionCandidates(
+      currentSessions: widget.sessions?.sessions ?? const [],
+      currentProfile: chat.gateway.profile,
+      agentSessions: [
+        for (final entry in agents) (bot: entry.bot, session: entry.session),
+      ],
+    );
+  }
+
+  String? _resolveSessionLabel(String wireValue) =>
+      resolveSessionMentionLabel(wireValue, _sessionMentionCandidates());
+
+  void _addSelectionToComposer(String selection) {
+    if (!insertQuotedSelectionIntoComposer(_input, selection)) return;
+    _focus.requestFocus();
+  }
+
   @override
   void initState() {
     super.initState();
+    _input.sessionLabelResolver = _resolveSessionLabel;
     WidgetsBinding.instance.addObserver(this);
     CompanionDraft.pending.addListener(_applyCompanionDraft);
     _openDraft();
@@ -839,6 +869,7 @@ class _NgChatViewState extends State<NgChatView>
   void didUpdateWidget(covariant NgChatView old) {
     super.didUpdateWidget(old);
     if (old.chat != chat) {
+      _transcriptSelection.clear();
       _showSessionFiles = false;
       _preview.close();
       _imageDraftRevision++;
@@ -3245,7 +3276,15 @@ class _NgChatViewState extends State<NgChatView>
     );
     // Item keys restart in every chat controller, so reactions live with
     // this chat's controller and never in a map shared by all chats.
-    return ReactionScope(chat: chat, child: transcriptShortcuts(_reader, view));
+    return ReactionScope(
+      chat: chat,
+      child: TranscriptSelectionShortcutHost(
+        controller: _transcriptSelection,
+        shortcutsStore: ShortcutsStore(NgScope.of(context).prefs),
+        onAddToChat: _addSelectionToComposer,
+        child: transcriptShortcuts(_reader, view),
+      ),
+    );
   }
 
   /// The dock, the cards and the composer below the transcript. The
@@ -4246,6 +4285,12 @@ class _NgChatViewState extends State<NgChatView>
                         controller: _input,
                         cacheScope: (chat.gateway, chat.storedId),
                         mentions: _mentionDirectory(chat),
+                        sessionMentions: chat.gateway.sessionAuthority
+                            ? _sessionMentionCandidates
+                            : null,
+                        activeSessionId: chat.storedId,
+                        activeSessionProfile: chat.gateway.profile,
+                        inlineChipsInEditor: true,
                         completePath: (query) async {
                           final owner = chat;
                           final result = await owner.gateway.call(
@@ -4327,6 +4372,7 @@ class _NgChatViewState extends State<NgChatView>
                               contentInsertionConfiguration:
                                   composerImageInsertion(_acceptImageBytes),
                               inputFormatters: [
+                                InlineRefTextInputFormatter(_input),
                                 // Detects a paste only; it is handled after the
                                 // text is committed ([_onDraftEdit]), never from
                                 // here.
@@ -4652,7 +4698,7 @@ class _SystemCardState extends State<_SystemCard> {
                 ],
                 if (item.expanded) ...[
                   const SizedBox(height: 8),
-                  SelectableText(
+                  TranscriptSelectableText(
                     ngCapShown(item.body),
                     style: NgType.caption.copyWith(
                       color: c.text2,
@@ -4769,7 +4815,10 @@ class _CommandCardState extends State<_CommandCard> {
                   ),
                   if (hasOutput && item.expanded) ...[
                     const SizedBox(height: 8),
-                    SelectableText(ngCapShown(output), style: bodyStyle),
+                    TranscriptSelectableText(
+                      ngCapShown(output),
+                      style: bodyStyle,
+                    ),
                   ] else if (hasOutput) ...[
                     const SizedBox(height: 4),
                     Padding(
@@ -4848,7 +4897,7 @@ class _UserBubble extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       transcriptBody(
-                        SelectableText(
+                        TranscriptSelectableText(
                           item.fullLoaded ? item.text : ngCapShown(item.text),
                           style: chatTypeface(
                             context,
@@ -5426,7 +5475,7 @@ class _AssistantBlockState extends State<_AssistantBlock> {
               // One SelectionArea spans the whole reply so a single drag can
               // select across paragraphs, lists and code fences — as much of
               // the response as the user wants, not just one block.
-              SelectionArea(
+              TranscriptSelectionArea(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -5738,7 +5787,7 @@ class _ToolRowState extends State<_ToolRow> {
       color: c.well,
       borderRadius: BorderRadius.circular(NgRadii.sm),
     ),
-    child: SelectableText(
+    child: TranscriptSelectableText(
       !full && text.length > 4000 ? '${text.substring(0, 4000)}…' : text,
       style: NgType.code.copyWith(color: c.text2, fontSize: 11.5),
     ),

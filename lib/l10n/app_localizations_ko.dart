@@ -18151,4 +18151,21 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => '스킬을 생성하지 못했습니다.';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return '$label 제거';
+  }
+
+  @override
+  String get ng_h1cr_mention_session_meta => '이전 채팅 연결';
+
+  @override
+  String get ng_h1cr_no_matching_sessions => '일치하는 채팅이 없습니다';
+
+  @override
+  String get ng_h1cr_untitled_chat => '제목 없는 채팅';
+
+  @override
+  String get ng_h1cr_add_to_chat => '채팅에 추가';
 }
