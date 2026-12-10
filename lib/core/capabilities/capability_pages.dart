@@ -387,7 +387,7 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
       return;
     }
     if (outcome == _SkillPreviewOutcome.install) {
-      await _install(force: false, identifier: identifier);
+      await _install(identifier: identifier);
     }
   }
 
@@ -428,15 +428,10 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
     }
   }
 
-  String? _cautionFor;
-
-  Future<void> _install({required bool force, String? identifier}) async {
+  Future<void> _install({String? identifier}) async {
     final requested = (identifier ?? _identifier.text).trim();
     try {
-      final result = await widget.admin.installHubSkill(
-        requested,
-        force: force,
-      );
+      final result = await widget.admin.installHubSkill(requested);
       if (!mounted) return;
       if (!result.installed) {
         final verdict = _capabilityValue(context, result.scan.verdict);
@@ -445,18 +440,18 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
           _identifier.text = requested;
         }
         setState(() {
-          _cautionFor = result.scan.caution ? requested : null;
           _error = result.scan.blocked
               ? context.sharedL10n.rel_ops_cap_install_blocked(verdict, detail)
               : result.scan.caution
-              ? context.sharedL10n.rel_ops_cap_scan_confirm(verdict, requested)
+              ? context.sharedL10n.ng_discover_skill_caution_unavailable(
+                  'hermes skills install $requested --force',
+                )
               : context.sharedL10n.rel_ops_cap_install_unconfirmed(requested);
         });
         return;
       }
       _identifier.clear();
       setState(() {
-        _cautionFor = null;
         _error = null;
       });
       await _load();
@@ -601,8 +596,7 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
               else
                 TextButton(
                   key: Key('hub-install-${entry.identifier}'),
-                  onPressed: () =>
-                      _install(force: false, identifier: entry.identifier),
+                  onPressed: () => _install(identifier: entry.identifier),
                   child: Text(l10n.rel_ops_cap_install),
                 ),
             ],
@@ -822,7 +816,7 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
               ),
             TextButton(
               key: const Key('hub-install'),
-              onPressed: () => _install(force: false),
+              onPressed: () => _install(),
               child: Text(l10n.rel_ops_cap_install),
             ),
             if (_previewSupported && _identifier.text.trim().isNotEmpty)
@@ -833,12 +827,6 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
                   alreadyInstalled: false,
                 ),
                 child: Text(l10n.ng_h1ad_hub_preview),
-              ),
-            if (_cautionFor != null && _identifier.text.trim() == _cautionFor)
-              TextButton(
-                key: const Key('hub-force'),
-                onPressed: () => _install(force: true, identifier: _cautionFor),
-                child: Text(l10n.rel_ops_cap_install_anyway(_cautionFor!)),
               ),
             if (_updatesSupported)
               TextButton(

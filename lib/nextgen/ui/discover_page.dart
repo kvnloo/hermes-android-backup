@@ -26,20 +26,7 @@ class NgDiscoverPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gateway = NgScope.of(context).gateway;
-    final admin = CapabilityAdmin.fromDashboard(
-      gateway.dashboard,
-      profile: gateway.profile,
-      rpc: (method, params) async {
-        await gateway.connected();
-        return gateway.call(
-          method,
-          params,
-          timeout: method == 'plugins.manage'
-              ? const Duration(seconds: 120)
-              : const Duration(seconds: 45),
-        );
-      },
-    );
+    final admin = gateway.capabilityAdmin();
     final owner = DiscoverOwnerSnapshot.fromConnection(
       gateway.connection,
       gatewayIdentity: gateway,

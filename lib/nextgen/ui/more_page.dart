@@ -26,6 +26,7 @@ import '../../core/screens/skills_screen.dart';
 import '../../core/services/provider_oauth_flow_store.dart';
 import '../../core/capabilities/capability_admin.dart';
 import '../../core/capabilities/capability_pages.dart';
+import '../../core/capabilities/discover_models.dart';
 import '../../core/screens/workspace_profiles_screen.dart';
 import '../../core/services/chat_assets_client.dart';
 import '../../core/screens/workspace_workers_screen.dart';
@@ -53,23 +54,8 @@ import 'skate_game.dart';
 import 'widgets.dart';
 import '../nextgen_l10n.dart';
 
-CapabilityAdmin _capabilityAdmin(BuildContext context) {
-  final gateway = NgScope.of(context).gateway;
-  return CapabilityAdmin.fromDashboard(
-    gateway.dashboard,
-    profile: gateway.profile,
-    rpc: (method, params) async {
-      await gateway.connected();
-      return gateway.call(
-        method,
-        params,
-        timeout: method == 'plugins.manage'
-            ? const Duration(seconds: 120)
-            : const Duration(seconds: 45),
-      );
-    },
-  );
-}
+CapabilityAdmin _capabilityAdmin(BuildContext context) =>
+    NgScope.of(context).gateway.capabilityAdmin();
 
 class NgMorePage extends StatelessWidget {
   const NgMorePage({
@@ -307,6 +293,11 @@ class NgMorePage extends StatelessWidget {
                     CapabilityAdminScreen(
                       admin: _capabilityAdmin(context),
                       events: scope.gateway.events,
+                      discoverOwner: DiscoverOwnerSnapshot.fromConnection(
+                        scope.gateway.connection,
+                        gatewayIdentity: scope.gateway,
+                        profileOverride: scope.gateway.profile,
+                      ),
                     ),
                   ),
                 ),

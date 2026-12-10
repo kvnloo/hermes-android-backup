@@ -8754,5 +8754,22 @@
   "ng_discover_removed_blocked": "Bloqué du catalogue : {reason}",
   "ng_discover_owner_changed": "La passerelle ou le compte sélectionné a changé. Les détails en attente ont été fermés.",
   "ng_discover_skill_scan_caution_title": "Avertissement de sécurité pour {name}",
-  "ng_discover_skill_scan_caution_body": "Passerelle cible : {target}\nObservations : {findings}\n\nInstaller quand même ?"
+  "ng_discover_skill_scan_caution_body": "Passerelle cible : {target}\nObservations : {findings}\n\nInstaller quand même ?",
+  "ng_discover_pending_install": "En attente…",
+  "ng_discover_outcome_unknown_button": "Résultat inconnu",
+  "ng_discover_install_spawned_pending": "Installation en cours sur {target}. Actualisez pour vérifier.",
+  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "ng_discover_install_failed": "Échec de l’installation : {detail}",
+  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "ng_discover_skill_caution_unavailable": "L’installation malgré avertissement est indisponible via cette passerelle (--yes n’envoie pas --force).\n\nVérifiez les résultats et exécutez manuellement sur l’hôte si fiable :\n{command}",
+  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "ng_discover_disable_still_running": "{name} désactivé dans la configuration ; les gestionnaires actifs restent exécutés jusqu’au redémarrage manuel de la passerelle.",
+  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_disabled_still_running_note": "Désactivé dans la configuration ; les gestionnaires actifs continuent de tourner jusqu’au redémarrage manuel.",
+  "ng_discover_missing_deps_banner": "{name} est sur le disque, mais des dépendances manquantes nécessitent un redémarrage manuel de la passerelle : {deps}",
+  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "ng_discover_update_restart_banner": "{name} mis à jour sur le disque. Redémarrez manuellement la passerelle pour l’activer.",
+  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_source_drifted": "La source du catalogue pour {name} a changé avant l’envoi. Actualisez et confirmez à nouveau.",
+  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
 }

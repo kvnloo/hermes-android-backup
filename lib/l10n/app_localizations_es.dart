@@ -20633,4 +20633,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return 'Gateway de destino: $target\nHallazgos: $findings\n\n¿Instalar de todos modos?';
   }
+
+  @override
+  String get ng_discover_pending_install => 'Pendiente…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => 'Resultado desconocido';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return 'Instalación en curso en $target. Actualiza para comprobar.';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return 'Error de instalación: $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return 'La instalación con advertencia no está disponible en esta puerta de enlace (--yes no envía --force).\n\nRevisa los hallazgos y ejecuta manualmente en el host si es de confianza:\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '$name desactivado en la configuración; los controladores siguen activos hasta reiniciar manualmente la puerta de enlace.';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      'Desactivado en configuración; los controladores siguen ejecutándose hasta reiniciar manualmente.';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name está en disco, pero las dependencias faltantes requieren reiniciar manualmente la puerta de enlace: $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name actualizado en disco. Reinicia manualmente la puerta de enlace para activarlo.';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return 'La fuente del catálogo para $name cambió antes del envío. Actualiza y confirma de nuevo.';
+  }
 }

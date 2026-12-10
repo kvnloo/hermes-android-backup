@@ -8870,5 +8870,22 @@
   "ng_discover_removed_blocked": "Заблоковано в каталозі: {reason}",
   "ng_discover_owner_changed": "Вибраний шлюз або обліковий запис змінився. Відкриті деталі закрито.",
   "ng_discover_skill_scan_caution_title": "Попередження безпеки для {name}",
-  "ng_discover_skill_scan_caution_body": "Цільовий шлюз: {target}\nВиявлено: {findings}\n\nВсе одно встановити?"
+  "ng_discover_skill_scan_caution_body": "Цільовий шлюз: {target}\nВиявлено: {findings}\n\nВсе одно встановити?",
+  "ng_discover_pending_install": "Очікування…",
+  "ng_discover_outcome_unknown_button": "Результат невідомий",
+  "ng_discover_install_spawned_pending": "Встановлення триває на {target}. Оновіть для перевірки.",
+  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "ng_discover_install_failed": "Помилка встановлення: {detail}",
+  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "ng_discover_skill_caution_unavailable": "Встановлення з попередженням недоступне через цей шлюз (--yes не передає --force).\n\nПеревірте результати на хості та за довіри виконайте вручну:\n{command}",
+  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "ng_discover_disable_still_running": "{name} вимкнено в конфігурації; активні обробники працюватимуть до ручного перезапуску шлюзу.",
+  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_disabled_still_running_note": "Вимкнено в конфігурації; активні обробники працюють до ручного перезапуску.",
+  "ng_discover_missing_deps_banner": "{name} на диску, але через відсутні залежності потрібен ручний перезапуск шлюзу: {deps}",
+  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "ng_discover_update_restart_banner": "{name} оновлено на диску. Перезапустіть шлюз вручну для активації.",
+  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_source_drifted": "Джерело каталогу для {name} змінилося перед надсиланням. Оновіть і підтвердьте знову.",
+  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
 }

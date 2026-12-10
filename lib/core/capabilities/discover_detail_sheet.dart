@@ -389,7 +389,19 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
                 .firstOrNull ??
             widget.item;
         final busy = widget.controller.isItemBusy(current.keyId);
-        final uncertain = widget.controller.uncertainMessageFor(current.keyId);
+        final installState =
+            current.installState ??
+            widget.controller.installRecordFor(current.keyId);
+        final blocked =
+            widget.controller.isInstallBlocked(current.keyId) ||
+            (installState?.blocksNewInstall ?? false);
+        final uncertain =
+            widget.controller.uncertainMessageFor(current.keyId) ??
+            (installState?.status == DiscoverInstallStatus.outcomeUnknown
+                ? (installState?.errorMessage ?? 'Outcome unknown')
+                : null);
+        final isSpawned = installState?.status == DiscoverInstallStatus.spawned;
+        final isFailed = installState?.status == DiscoverInstallStatus.failed;
         final preview = _preview;
         final markdownText = preview?.skillMd ?? _localContent ?? '';
         final viewportHeight = MediaQuery.sizeOf(context).height;
@@ -449,12 +461,31 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
                   style: NgType.caption.copyWith(color: c.text3),
                 ),
               ],
-              if (uncertain != null) ...[
+              if (isSpawned) ...[
+                const SizedBox(height: 8),
+                _StatusCallout(
+                  text: l10n.ng_discover_install_spawned_pending(
+                    widget.controller.owner.targetLabel,
+                  ),
+                  color: c.accentText,
+                  bg: c.accentSoft,
+                ),
+              ] else if (uncertain != null) ...[
                 const SizedBox(height: 8),
                 _StatusCallout(
                   text: l10n.ng_discover_install_outcome_unknown,
                   color: c.warning,
                   bg: c.warningSoft,
+                ),
+              ] else if (isFailed &&
+                  (installState?.errorMessage?.isNotEmpty ?? false)) ...[
+                const SizedBox(height: 8),
+                _StatusCallout(
+                  text: l10n.ng_discover_install_failed(
+                    installState!.errorMessage!,
+                  ),
+                  color: c.danger,
+                  bg: c.dangerSoft,
                 ),
               ],
               if (preview != null && preview.files.isNotEmpty) ...[
@@ -538,10 +569,14 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
                   if (!current.installed)
                     FilledButton(
                       key: const Key('discover-detail-install'),
-                      onPressed: busy ? null : () => widget.onInstall(current),
+                      onPressed: blocked
+                          ? null
+                          : () => widget.onInstall(current),
                       child: Text(
-                        busy
-                            ? l10n.ng_discover_installing
+                        uncertain != null
+                            ? l10n.ng_discover_outcome_unknown_button
+                            : (busy || isSpawned)
+                            ? l10n.ng_discover_pending_install
                             : l10n.ng_discover_install,
                       ),
                     )
@@ -608,7 +643,16 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
                 .firstOrNull ??
             item;
         final busy = controller.isItemBusy(current.keyId);
-        final uncertain = controller.uncertainMessageFor(current.keyId);
+        final installState =
+            current.installState ?? controller.installRecordFor(current.keyId);
+        final blocked =
+            controller.isInstallBlocked(current.keyId) ||
+            (installState?.blocksNewInstall ?? false);
+        final uncertain =
+            controller.uncertainMessageFor(current.keyId) ??
+            (installState?.status == DiscoverInstallStatus.outcomeUnknown
+                ? (installState?.errorMessage ?? 'Outcome unknown')
+                : null);
         final note = current.postInstallNote;
         final missingEnv = <String>{
           ...current.requiresEnv,
@@ -745,6 +789,36 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
                 l10n.ng_discover_not_running_note,
                 style: NgType.caption.copyWith(color: c.text3),
               ),
+              if (current.disabledStillRunning) ...[
+                const SizedBox(height: 8),
+                _StatusCallout(
+                  key: const Key('discover-detail-disabled-still-running'),
+                  text: l10n.ng_discover_disabled_still_running_note,
+                  color: c.warning,
+                  bg: c.warningSoft,
+                ),
+              ],
+              if (note != null && note.missingDependencies.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _StatusCallout(
+                  key: const Key('discover-detail-missing-deps'),
+                  text: l10n.ng_discover_missing_deps_banner(
+                    current.displayName,
+                    note.missingDependencies.join(', '),
+                  ),
+                  color: c.warning,
+                  bg: c.warningSoft,
+                ),
+              ],
+              if (note?.loadError?.isNotEmpty ?? false) ...[
+                const SizedBox(height: 8),
+                _StatusCallout(
+                  key: const Key('discover-detail-load-error'),
+                  text: note!.loadError!,
+                  color: c.danger,
+                  bg: c.dangerSoft,
+                ),
+              ],
               if (uncertain != null) ...[
                 const SizedBox(height: 8),
                 _StatusCallout(
@@ -779,10 +853,12 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
                   if (!current.installed)
                     FilledButton(
                       key: const Key('discover-detail-install'),
-                      onPressed: busy ? null : () => onInstall(current),
+                      onPressed: blocked ? null : () => onInstall(current),
                       child: Text(
-                        busy
-                            ? l10n.ng_discover_installing
+                        uncertain != null
+                            ? l10n.ng_discover_outcome_unknown_button
+                            : busy
+                            ? l10n.ng_discover_pending_install
                             : l10n.ng_discover_install,
                       ),
                     )

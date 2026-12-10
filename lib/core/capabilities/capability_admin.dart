@@ -25,6 +25,28 @@ typedef CapabilityRpc =
       Map<String, dynamic> params,
     );
 
+/// Live admission check evaluated immediately before physical dispatch.
+typedef CapabilityMaySend = bool Function();
+
+/// Guarded REST transport forwarding [maySend] into lower-level auth/send gates.
+typedef CapabilityGuardedRest =
+    Future<CapabilityResponse> Function(
+      String method,
+      String path, {
+      Map<String, String>? query,
+      Object? body,
+      Duration? timeout,
+      CapabilityMaySend? maySend,
+    });
+
+/// Guarded JSON-RPC transport forwarding [maySend] across socket reconnects.
+typedef CapabilityGuardedRpc =
+    Future<Map<String, dynamic>> Function(
+      String method,
+      Map<String, dynamic> params, {
+      CapabilityMaySend? maySend,
+    });
+
 class CapabilityResponse {
   const CapabilityResponse(this.statusCode, this.body);
 
@@ -204,6 +226,7 @@ class CapabilityException implements Exception {
     this.statusCode,
     this.rpcCode,
     this.outcomeUnknown = false,
+    this.superseded = false,
   }) : _message = message,
        reason = null,
        method = null;
@@ -214,7 +237,18 @@ class CapabilityException implements Exception {
     this.rpcCode,
     this.method,
     this.outcomeUnknown = false,
+    this.superseded = false,
   }) : _message = null;
+
+  const CapabilityException.superseded([
+    String message = 'Selected gateway changed.',
+  ]) : _message = message,
+       reason = null,
+       method = null,
+       statusCode = null,
+       rpcCode = null,
+       outcomeUnknown = false,
+       superseded = true;
 
   final String? _message;
   final CapabilityFailure? reason;
@@ -222,6 +256,7 @@ class CapabilityException implements Exception {
   final int? statusCode;
   final int? rpcCode;
   final bool outcomeUnknown;
+  final bool superseded;
   String get message =>
       _message ??
       _failureEnglish(reason!, statusCode: statusCode, method: method);
@@ -472,11 +507,63 @@ class HubInstallResult {
     required this.installed,
     required this.scan,
     this.action,
+    this.pid,
   });
 
   final bool installed;
   final SkillScan scan;
   final String? action;
+  final int? pid;
+}
+
+/// Result from `GET /api/actions/{name}/status`
+/// (`hermes_cli/web_routers/actions.py:603-662`).
+class ActionStatusRecord {
+  const ActionStatusRecord({
+    required this.name,
+    required this.running,
+    this.exitCode,
+    this.pid,
+    this.lines = const [],
+  });
+
+  final String name;
+  final bool running;
+  final int? exitCode;
+  final int? pid;
+  final List<String> lines;
+}
+
+/// Parses `hermes skills install` scan-block tail lines matching Desktop's
+/// `parseInstallBlocked` (`apps/desktop/src/store/hub-actions.ts:201-227`).
+String? parseSkillInstallBlockedLines(List<String> lines) {
+  if (lines.isEmpty) return null;
+  final text = lines.join('\n');
+  final current = RegExp(
+    r'Not installed:\s+the security scan found\s+(?:(\d+)\s+)?high-risk\s+pattern',
+    caseSensitive: false,
+  ).firstMatch(text);
+  if (current != null) {
+    return lines.reversed
+        .take(3)
+        .toList()
+        .reversed
+        .join('\n')
+        .trim();
+  }
+  final legacy = RegExp(
+    r'Installation blocked:.*?\(([a-z_-]+) source \+ ([a-z_]+) verdict, (\d+) findings?\)',
+    caseSensitive: false,
+  ).firstMatch(text);
+  if (legacy != null) {
+    return lines.reversed
+        .take(3)
+        .toList()
+        .reversed
+        .join('\n')
+        .trim();
+  }
+  return null;
 }
 
 /// One configured hub source from `GET /api/skills/hub/sources`
@@ -879,6 +966,19 @@ class PluginMutation {
     required this.ok,
     this.consentRequired = false,
     this.scanBlocked = false,
+    this.unchanged = false,
+    this.restartRequired = false,
+    this.gatewayReloaded = false,
+    this.name,
+    this.sha,
+    this.warnings = const [],
+    this.pythonDependencies = const [],
+    this.missingDependencies = const [],
+    this.missingIn = const [],
+    this.loadError,
+    this.liveSkills = const [],
+    this.liveMcpServers = const [],
+    this.deferredKinds = const [],
     this.lines = const [],
     this.message,
   });
@@ -886,6 +986,19 @@ class PluginMutation {
   final bool ok;
   final bool consentRequired;
   final bool scanBlocked;
+  final bool unchanged;
+  final bool restartRequired;
+  final bool gatewayReloaded;
+  final String? name;
+  final String? sha;
+  final List<String> warnings;
+  final List<String> pythonDependencies;
+  final List<String> missingDependencies;
+  final List<String> missingIn;
+  final String? loadError;
+  final List<String> liveSkills;
+  final List<String> liveMcpServers;
+  final List<String> deferredKinds;
   final List<String> lines;
   final String? message;
 }
@@ -1669,33 +1782,73 @@ class SharedMetricsConsent {
 }
 
 class CapabilityAdmin {
-  CapabilityAdmin({required this._rest, this._rpc, String? profile})
-    : profile = _clean(profile);
+  CapabilityAdmin({
+    required this._rest,
+    this._rpc,
+    this._guardedRest,
+    this._guardedRpc,
+    this._maySend,
+    String? profile,
+  }) : profile = _clean(profile);
 
   factory CapabilityAdmin.fromDashboard(
     DashboardClient dashboard, {
     CapabilityRpc? rpc,
+    CapabilityGuardedRpc? guardedRpc,
+    CapabilityMaySend? maySend,
     String? profile,
   }) {
+    Future<CapabilityResponse> sendDashboard(
+      String method,
+      String path, {
+      Map<String, String>? query,
+      Object? body,
+      Duration? timeout,
+      CapabilityMaySend? maySend,
+    }) async {
+      final response = await dashboard.apiRequest(
+        method,
+        path,
+        queryParameters: query,
+        body: body,
+        timeout: timeout ?? ApiClient.requestTimeout,
+        maySend: maySend,
+      );
+      return CapabilityResponse(response.statusCode, response.body);
+    }
+
     return CapabilityAdmin(
       profile: profile,
       rpc: rpc,
-      rest: (method, path, {query, body, timeout}) async {
-        final response = await dashboard.apiRequest(
-          method,
-          path,
-          queryParameters: query,
-          body: body,
-          timeout: timeout ?? ApiClient.requestTimeout,
-        );
-        return CapabilityResponse(response.statusCode, response.body);
-      },
+      guardedRpc: guardedRpc,
+      maySend: maySend,
+      guardedRest: sendDashboard,
+      rest: (method, path, {query, body, timeout}) => sendDashboard(
+        method,
+        path,
+        query: query,
+        body: body,
+        timeout: timeout,
+        maySend: maySend,
+      ),
     );
   }
 
   final CapabilityRest _rest;
   final CapabilityRpc? _rpc;
+  final CapabilityGuardedRest? _guardedRest;
+  final CapabilityGuardedRpc? _guardedRpc;
+  final CapabilityMaySend? _maySend;
   final String? profile;
+
+  static CapabilityMaySend? _combineMaySend(
+    CapabilityMaySend? a,
+    CapabilityMaySend? b,
+  ) {
+    if (a == null) return b;
+    if (b == null) return a;
+    return () => a() && b();
+  }
 
   static String? _clean(String? value) {
     final trimmed = value?.trim();
@@ -1732,18 +1885,36 @@ class CapabilityAdmin {
     Map<String, String>? query,
     Object? body,
     Duration? timeout,
+    CapabilityMaySend? maySend,
   }) async {
+    final gate = _combineMaySend(_maySend, maySend);
+    if (gate != null && !gate()) {
+      throw const CapabilityException.superseded();
+    }
     final CapabilityResponse response;
     try {
-      response = await _rest(
-        method,
-        path,
-        query: _query(query),
-        body: body,
-        timeout: timeout,
-      );
+      final guarded = _guardedRest;
+      response = guarded != null
+          ? await guarded(
+              method,
+              path,
+              query: _query(query),
+              body: body,
+              timeout: timeout,
+              maySend: gate,
+            )
+          : await _rest(
+              method,
+              path,
+              query: _query(query),
+              body: body,
+              timeout: timeout,
+            );
     } catch (error) {
       if (error is CapabilityException) rethrow;
+      if (error is StateError && error.message == 'Request superseded') {
+        throw const CapabilityException.superseded();
+      }
       if (_looksLikeLostReply(error)) {
         throw CapabilityException(
           redactLogText('$error'),
@@ -1806,20 +1977,30 @@ class CapabilityAdmin {
     String method,
     Map<String, dynamic> params, {
     Iterable<String> secrets = const [],
+    CapabilityMaySend? maySend,
   }) async {
+    final guarded = _guardedRpc;
     final rpc = _rpc;
-    if (rpc == null) {
+    if (guarded == null && rpc == null) {
       throw CapabilityException.reason(
         CapabilityFailure.thisConnectionHasNoGatewaySocketSoMethodIsUnavailable,
         method: method,
       );
+    }
+    final gate = _combineMaySend(_maySend, maySend);
+    if (gate != null && !gate()) {
+      throw const CapabilityException.superseded();
     }
     final selected = profile;
     final payload = selected == null || params.containsKey('profile')
         ? params
         : {...params, 'profile': selected};
     try {
-      return await rpc(method, payload);
+      return guarded != null
+          ? await guarded(method, payload, maySend: gate)
+          : await rpc!(method, payload);
+    } on CapabilityException {
+      rethrow;
     } on JsonRpcError catch (error) {
       throw CapabilityException(
         scrubSecrets(error.message, secrets),
@@ -1827,6 +2008,9 @@ class CapabilityAdmin {
         outcomeUnknown: _looksLikeLostReply(error.message),
       );
     } catch (error) {
+      if (error is StateError && error.message == 'Request superseded') {
+        throw const CapabilityException.superseded();
+      }
       throw CapabilityException(
         scrubSecrets('$error', secrets),
         outcomeUnknown: _looksLikeLostReply(error),
@@ -1874,7 +2058,11 @@ class CapabilityAdmin {
     return content;
   }
 
-  Future<void> setSkillEnabled(String name, bool enabled) async {
+  Future<void> setSkillEnabled(
+    String name,
+    bool enabled, {
+    CapabilityMaySend? maySend,
+  }) async {
     await _send(
       'PUT',
       'skills/toggle',
@@ -1882,6 +2070,7 @@ class CapabilityAdmin {
         'name': _name(name, CapabilityFailure.chooseASkill),
         'enabled': enabled,
       },
+      maySend: maySend,
     );
   }
 
@@ -1973,51 +2162,118 @@ class CapabilityAdmin {
     _requireOk(decoded, CapabilityFailure.theSkillWasNotSaved);
   }
 
-  Future<void> archiveSkill(String name) async {
+  Future<void> archiveSkill(
+    String name, {
+    CapabilityMaySend? maySend,
+  }) async {
     final decoded = await _send(
       'DELETE',
       'learning/node',
       body: {'id': _name(name, CapabilityFailure.chooseASkill)},
+      maySend: maySend,
     );
     _requireOk(decoded, CapabilityFailure.theSkillWasNotArchived);
   }
 
-  Future<SkillScan> scanHubSkill(String identifier) async {
+  Future<SkillScan> scanHubSkill(
+    String identifier, {
+    CapabilityMaySend? maySend,
+  }) async {
     final id = _identifier(identifier);
     final decoded = await _send(
       'GET',
       'skills/hub/scan',
       query: {'identifier': id},
       timeout: const Duration(seconds: 45),
+      maySend: maySend,
     );
     return _scan(decoded);
   }
 
+  /// Installs a hub skill via `POST /api/skills/hub/install`
+  /// (`SkillInstallRequest` declares only `identifier` and `profile`, and
+  /// `web_routers/skills.py:99-106` spawns `skills install <id> --yes` without
+  /// `--force`). Both `policy=block` and `policy=ask` (`caution`) refuse
+  /// remote install without dispatching `POST /api/skills/hub/install`.
   Future<HubInstallResult> installHubSkill(
     String identifier, {
     bool force = false,
+    CapabilityMaySend? maySend,
+    Future<void> Function()? beforeMutation,
   }) async {
-    final scan = await scanHubSkill(identifier);
-    // policy=block never installs, including when the caller passes force.
-    // policy=ask installs only after an explicit confirmation, and that
-    // confirmation is the stock install's force flag.
-    if (scan.blocked || (scan.caution && !force)) {
+    final id = _identifier(identifier);
+    final scan = await scanHubSkill(id, maySend: maySend);
+    if (scan.blocked || scan.caution) {
       return HubInstallResult(installed: false, scan: scan);
+    }
+    if (force) {
+      // No supported remote caution-override contract exists on the gateway.
+      return HubInstallResult(installed: false, scan: scan);
+    }
+    final gate = _combineMaySend(_maySend, maySend);
+    if (gate != null && !gate()) {
+      throw const CapabilityException.superseded();
+    }
+    if (beforeMutation != null) {
+      await beforeMutation();
     }
     final decoded = await _send(
       'POST',
       'skills/hub/install',
-      body: {'identifier': _identifier(identifier), if (force) 'force': true},
+      body: {'identifier': id},
       timeout: const Duration(seconds: 45),
+      maySend: maySend,
     );
     _requireOk(decoded, CapabilityFailure.theSkillWasNotInstalled);
     final action = decoded is Map
         ? (decoded['name'] ?? decoded['action'])?.toString()
         : null;
+    final rawPid = decoded is Map ? decoded['pid'] : null;
+    final pid = rawPid is num ? rawPid.toInt() : null;
     return HubInstallResult(
       installed: _installConfirmed(decoded),
       scan: scan,
       action: action,
+      pid: pid,
+    );
+  }
+
+  /// Polls `GET /api/actions/{name}/status`
+  /// (`hermes_cli/web_routers/actions.py:603-662`).
+  Future<ActionStatusRecord> actionStatus(
+    String name, {
+    int lines = 200,
+    CapabilityMaySend? maySend,
+  }) async {
+    final actionName = name.trim();
+    if (actionName.isEmpty ||
+        actionName.contains('/') ||
+        actionName.contains('\\') ||
+        actionName.contains('..')) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.theGatewayReturnedAResponseThatCouldNotBeRead,
+      );
+    }
+    final decoded = await _send(
+      'GET',
+      'actions/${Uri.encodeComponent(actionName)}/status',
+      query: {'lines': '${lines.clamp(1, 2000)}'},
+      timeout: const Duration(seconds: 30),
+      maySend: maySend,
+    );
+    if (decoded is! Map) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.theGatewayReturnedAResponseThatCouldNotBeRead,
+      );
+    }
+    final rawExit = decoded['exit_code'];
+    final rawPid = decoded['pid'];
+    return ActionStatusRecord(
+      name: _clean(decoded['name']?.toString()) ?? actionName,
+      running: decoded['running'] == true,
+      exitCode: rawExit is num ? rawExit.toInt() : null,
+      pid: rawPid is num ? rawPid.toInt() : null,
+      lines: _stringList(decoded['lines']),
     );
   }
 
@@ -2031,21 +2287,26 @@ class CapabilityAdmin {
         status == 'success';
   }
 
-  Future<void> updateHubSkills() async {
+  Future<void> updateHubSkills({CapabilityMaySend? maySend}) async {
     final decoded = await _send(
       'POST',
       'skills/hub/update',
       body: const {},
       timeout: const Duration(seconds: 120),
+      maySend: maySend,
     );
     _requireOk(decoded, CapabilityFailure.skillUpdatesDidNotStart);
   }
 
-  Future<void> uninstallHubSkill(String name) async {
+  Future<void> uninstallHubSkill(
+    String name, {
+    CapabilityMaySend? maySend,
+  }) async {
     final decoded = await _send(
       'POST',
       'skills/hub/uninstall',
       body: {'name': _name(name, CapabilityFailure.chooseASkill)},
+      maySend: maySend,
     );
     _requireOk(decoded, CapabilityFailure.theSkillWasNotRemoved);
   }
@@ -2341,11 +2602,14 @@ class CapabilityAdmin {
   /// Fetches the gateway's curated plugin catalogue merged with installed state
   /// (`GET /api/dashboard/plugins/catalog`,
   /// `hermes_cli/web_routers/dashboard_ui.py:161-183`).
-  Future<PluginCatalogFeed> dashboardPluginCatalog() async {
+  Future<PluginCatalogFeed> dashboardPluginCatalog({
+    CapabilityMaySend? maySend,
+  }) async {
     final decoded = await _send(
       'GET',
       'dashboard/plugins/catalog',
       timeout: const Duration(seconds: 30),
+      maySend: maySend,
     );
     if (decoded is! Map) {
       throw const CapabilityException.reason(
@@ -2439,9 +2703,16 @@ class CapabilityAdmin {
 
   /// Looks up one curated plugin-catalog entry by name via
   /// `plugins.catalog.lookup` (`tui_gateway/methods_plugin_catalog.py:21-41`).
-  Future<PluginCatalogLookupResult> lookupCatalogPlugin(String name) async {
+  Future<PluginCatalogLookupResult> lookupCatalogPlugin(
+    String name, {
+    CapabilityMaySend? maySend,
+  }) async {
     final trimmed = _name(name, CapabilityFailure.chooseAPlugin);
-    final decoded = await _call('plugins.catalog.lookup', {'name': trimmed});
+    final decoded = await _call(
+      'plugins.catalog.lookup',
+      {'name': trimmed},
+      maySend: maySend,
+    );
     final status = _clean(decoded['status']?.toString()) ?? 'unavailable';
     final rawEntry = decoded['entry'];
     final entry = rawEntry is Map && _clean(rawEntry['name']?.toString()) != null
@@ -2455,6 +2726,7 @@ class CapabilityAdmin {
   Future<PluginInspection> inspectPlugin(
     String identifier, {
     String? catalogName,
+    CapabilityMaySend? maySend,
   }) async {
     final trimmedId = identifier.trim();
     final trimmedCatalog = _clean(catalogName);
@@ -2468,7 +2740,7 @@ class CapabilityAdmin {
         'action': 'inspect',
         'identifier': trimmedId,
         'catalog_name': ?trimmedCatalog,
-      });
+      }, maySend: maySend);
       final ok = decoded['ok'] == true;
       final rawSha = _clean(decoded['sha']?.toString());
       return PluginInspection(
@@ -2496,8 +2768,44 @@ class CapabilityAdmin {
     }
   }
 
+  _ParsedPluginActivation _parsePluginActivation(Object? rawActivation) {
+    final activation = rawActivation is Map ? rawActivation : null;
+    final liveNow = activation?['live_now'] is Map
+        ? activation!['live_now'] as Map
+        : null;
+    final deferredRaw = activation?['deferred'] is Map
+        ? activation!['deferred'] as Map
+        : const {};
+    return _ParsedPluginActivation(
+      missingDependencies: _stringList(activation?['missing_dependencies']),
+      missingIn: _stringList(activation?['missing_in']),
+      loadError: _clean(activation?['load_error']?.toString()),
+      liveSkills: [
+        if (liveNow?['skills'] is List)
+          for (final s in liveNow!['skills'] as List)
+            if (s is Map && _clean(s['name']?.toString()) != null)
+              _clean(s['name']?.toString())!,
+      ],
+      liveMcpServers: [
+        if (liveNow?['mcp_servers'] is List)
+          for (final s in liveNow!['mcp_servers'] as List)
+            if (s is Map && _clean(s['name']?.toString()) != null)
+              _clean(s['name']?.toString())!,
+      ],
+      deferredKinds: [
+        for (final entry in deferredRaw.entries)
+          if (entry.value is List && (entry.value as List).isNotEmpty)
+            '${entry.key}',
+      ],
+    );
+  }
+
   /// Detailed `plugins.manage install` preserving profile, 40-char commit `ref`,
   /// `inspected_sha`, activation details, `missing_env`, and restart status.
+  ///
+  /// When [identifier] is non-empty, `catalog_name` is intentionally omitted so
+  /// the gateway cannot overwrite the confirmed `repo#subdir` server-side
+  /// (`hermes_cli/plugins_cmd_install.py:947-952`).
   Future<PluginInstallOutcome> installPluginDetailed({
     String identifier = '',
     String? catalogName,
@@ -2505,6 +2813,7 @@ class CapabilityAdmin {
     String? inspectedSha,
     bool force = false,
     bool enable = true,
+    CapabilityMaySend? maySend,
   }) async {
     final trimmedCatalog = _clean(catalogName);
     final trimmedId = identifier.trim();
@@ -2525,42 +2834,18 @@ class CapabilityAdmin {
         CapabilityFailure.pluginRefMustBeFullSha,
       );
     }
+    final effectiveCatalog = trimmedId.isNotEmpty ? null : trimmedCatalog;
     final decoded = await _call('plugins.manage', {
       'action': 'install',
       'identifier': trimmedId,
-      'catalog_name': ?trimmedCatalog,
+      'catalog_name': ?effectiveCatalog,
       if (cleanRef != null) 'ref': cleanRef.toLowerCase(),
       if (cleanRef == null && cleanInspected != null)
         'inspected_sha': cleanInspected.toLowerCase(),
       'force': force,
       'enable': enable,
-    });
-    final activation = decoded['activation'] is Map
-        ? decoded['activation'] as Map
-        : null;
-    final liveNow = activation?['live_now'] is Map
-        ? activation!['live_now'] as Map
-        : null;
-    final deferredRaw = activation?['deferred'] is Map
-        ? activation!['deferred'] as Map
-        : const {};
-    final deferredKinds = <String>[
-      for (final entry in deferredRaw.entries)
-        if (entry.value is List && (entry.value as List).isNotEmpty)
-          '${entry.key}',
-    ];
-    final liveSkills = <String>[
-      if (liveNow?['skills'] is List)
-        for (final s in liveNow!['skills'] as List)
-          if (s is Map && _clean(s['name']?.toString()) != null)
-            _clean(s['name']?.toString())!,
-    ];
-    final liveMcpServers = <String>[
-      if (liveNow?['mcp_servers'] is List)
-        for (final s in liveNow!['mcp_servers'] as List)
-          if (s is Map && _clean(s['name']?.toString()) != null)
-            _clean(s['name']?.toString())!,
-    ];
+    }, maySend: maySend);
+    final parsedActivation = _parsePluginActivation(decoded['activation']);
     final lines = <String>[
       for (final line
           in decoded['delta_lines'] is List
@@ -2593,10 +2878,10 @@ class CapabilityAdmin {
       warnings: _stringList(decoded['warnings']),
       knownIssues: _stringList(decoded['known_issues']),
       pythonDependencies: _stringList(decoded['python_dependencies']),
-      missingDependencies: _stringList(activation?['missing_dependencies']),
-      liveSkills: liveSkills,
-      liveMcpServers: liveMcpServers,
-      deferredKinds: deferredKinds,
+      missingDependencies: parsedActivation.missingDependencies,
+      liveSkills: parsedActivation.liveSkills,
+      liveMcpServers: parsedActivation.liveMcpServers,
+      deferredKinds: parsedActivation.deferredKinds,
       consentRequired: consentRequired,
       scanBlocked: scanBlocked,
       sourceMoved: lowerMsg.contains('moved'),
@@ -2610,8 +2895,9 @@ class CapabilityAdmin {
   /// gateway restart is required.
   Future<PluginToggleOutcome> togglePluginDetailed(
     String key,
-    bool enable,
-  ) async {
+    bool enable, {
+    CapabilityMaySend? maySend,
+  }) async {
     final pluginKey = key.trim();
     if (pluginKey.isEmpty) {
       throw const CapabilityException.reason(
@@ -2622,18 +2908,16 @@ class CapabilityAdmin {
       'action': 'toggle',
       'key': pluginKey,
       'enable': enable,
-    });
+    }, maySend: maySend);
     _requireOk(decoded, CapabilityFailure.thePluginWasNotChanged);
-    final activation = decoded['activation'] is Map
-        ? decoded['activation'] as Map
-        : null;
+    final parsedActivation = _parsePluginActivation(decoded['activation']);
     return PluginToggleOutcome(
       ok: decoded['ok'] != false,
       unchanged: decoded['unchanged'] == true,
       restartRequired: decoded['restart_required'] == true,
       gatewayReloaded: decoded['gateway_reloaded'] == true,
       name: _clean(decoded['name']?.toString()),
-      missingDependencies: _stringList(activation?['missing_dependencies']),
+      missingDependencies: parsedActivation.missingDependencies,
     );
   }
 
@@ -2699,20 +2983,24 @@ class CapabilityAdmin {
     String name, {
     bool force = false,
     bool acceptCapabilities = false,
+    CapabilityMaySend? maySend,
   }) {
     return _pluginAction({
       'action': 'update',
       'name': _name(name, CapabilityFailure.chooseAPlugin),
       'force': force,
       if (acceptCapabilities) 'accept_capabilities': true,
-    });
+    }, maySend: maySend);
   }
 
-  Future<void> removePlugin(String name) async {
+  Future<void> removePlugin(
+    String name, {
+    CapabilityMaySend? maySend,
+  }) async {
     final decoded = await _call('plugins.manage', {
       'action': 'remove',
       'name': _name(name, CapabilityFailure.chooseAPlugin),
-    });
+    }, maySend: maySend);
     _requireOk(decoded, CapabilityFailure.thePluginWasNotRemoved);
   }
 
@@ -2742,8 +3030,12 @@ class CapabilityAdmin {
   Future<PluginMutation> updateAllPlugins() =>
       _pluginAction({'action': 'update_all'});
 
-  Future<PluginMutation> _pluginAction(Map<String, dynamic> params) async {
-    final decoded = await _call('plugins.manage', params);
+  Future<PluginMutation> _pluginAction(
+    Map<String, dynamic> params, {
+    CapabilityMaySend? maySend,
+  }) async {
+    final decoded = await _call('plugins.manage', params, maySend: maySend);
+    final parsedActivation = _parsePluginActivation(decoded['activation']);
     final lines = <String>[
       for (final line
           in decoded['delta_lines'] is List
@@ -2754,7 +3046,9 @@ class CapabilityAdmin {
           in decoded['scan_findings'] is List
               ? decoded['scan_findings'] as List
               : const [])
-        finding is Map ? '${finding['pattern_id'] ?? finding}' : '$finding',
+        finding is Map
+            ? '${finding['description'] ?? finding['pattern_id'] ?? finding}'
+            : '$finding',
     ];
     return PluginMutation(
       ok:
@@ -2763,6 +3057,19 @@ class CapabilityAdmin {
           decoded['scan_blocked'] != true,
       consentRequired: decoded['consent_required'] == true,
       scanBlocked: decoded['scan_blocked'] == true,
+      unchanged: decoded['unchanged'] == true,
+      restartRequired: decoded['restart_required'] == true,
+      gatewayReloaded: decoded['gateway_reloaded'] == true,
+      name: _clean((decoded['plugin_name'] ?? decoded['name'])?.toString()),
+      sha: _clean(decoded['sha']?.toString()),
+      warnings: _stringList(decoded['warnings']),
+      pythonDependencies: _stringList(decoded['python_dependencies']),
+      missingDependencies: parsedActivation.missingDependencies,
+      missingIn: parsedActivation.missingIn,
+      loadError: parsedActivation.loadError,
+      liveSkills: parsedActivation.liveSkills,
+      liveMcpServers: parsedActivation.liveMcpServers,
+      deferredKinds: parsedActivation.deferredKinds,
       lines: lines,
       message: decoded['error']?.toString(),
     );
@@ -3622,4 +3929,22 @@ List<Map> _rows(Object? decoded, List<String> keys) {
     }
   }
   return const [];
+}
+
+class _ParsedPluginActivation {
+  const _ParsedPluginActivation({
+    this.missingDependencies = const [],
+    this.missingIn = const [],
+    this.loadError,
+    this.liveSkills = const [],
+    this.liveMcpServers = const [],
+    this.deferredKinds = const [],
+  });
+
+  final List<String> missingDependencies;
+  final List<String> missingIn;
+  final String? loadError;
+  final List<String> liveSkills;
+  final List<String> liveMcpServers;
+  final List<String> deferredKinds;
 }

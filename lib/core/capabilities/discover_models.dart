@@ -1,9 +1,14 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/foundation.dart';
 
 import '../services/connection_manager.dart';
 import '../services/connection_mutation_barrier.dart';
+import '../services/desktop_gateway_client.dart';
+import '../services/gateway_headers.dart';
+import '../services/hermes_sign_in.dart';
 import 'capability_admin.dart';
 
 /// Top-level catalogue category shown in Discover.
@@ -49,14 +54,22 @@ class DiscoverOwnerSnapshot {
     String? profileOverride,
   }) {
     final profile = (profileOverride ?? connection.gatewayProfile)?.trim();
+    final resolvedBaseUrl = DesktopGatewayClient.normalizedGatewayBaseUrl(
+      connection,
+    );
     return DiscoverOwnerSnapshot(
       connectionId: connection.id,
       label: connection.label.trim().isEmpty
           ? connection.host
           : connection.label.trim(),
-      baseUrl: connection.baseUrl,
+      baseUrl: resolvedBaseUrl.isNotEmpty ? resolvedBaseUrl : connection.baseUrl,
       profile: (profile == null || profile.isEmpty) ? null : profile,
-      authFingerprint: _authFingerprint(connection),
+      authFingerprint: _authFingerprint(
+        connection,
+        resolvedOrigin: resolvedBaseUrl.isNotEmpty
+            ? resolvedBaseUrl
+            : connection.baseUrl,
+      ),
       gatewayIdentity: gatewayIdentity,
       barrierEpoch: ConnectionMutationBarrier.capture(connection.id),
     );
@@ -76,7 +89,7 @@ class DiscoverOwnerSnapshot {
           : cleanProfile,
       authFingerprint: '',
       gatewayIdentity: gatewayIdentity,
-      barrierEpoch: null,
+      barrierEpoch: ConnectionMutationBarrier.capture('local-admin'),
     );
   }
 
@@ -93,6 +106,22 @@ class DiscoverOwnerSnapshot {
     return (p != null && p.isNotEmpty) ? '$label · $p' : label;
   }
 
+  /// Deterministic, collision-resistant owner namespace key for durable local
+  /// install state across connection ID, origin, profile, credentials,
+  /// effective custom/vault headers, and mTLS certificate identity.
+  String get durableOwnerKey => sha256
+      .convert(
+        utf8.encode(
+          jsonEncode([
+            connectionId,
+            baseUrl,
+            profile ?? '',
+            authFingerprint,
+          ]),
+        ),
+      )
+      .toString();
+
   bool sameTargetAs(DiscoverOwnerSnapshot other) =>
       connectionId == other.connectionId &&
       baseUrl == other.baseUrl &&
@@ -108,13 +137,195 @@ class DiscoverOwnerSnapshot {
     return ConnectionMutationBarrier.isCurrent(connectionId, barrierEpoch);
   }
 
-  static String _authFingerprint(SavedConnection c) {
-    final headers = c.customHeaders.entries.toList()
-      ..sort((a, b) => a.key.compareTo(b.key));
-    final headerDigest = [
-      for (final e in headers) '${e.key}=${e.value}',
-    ].join('\n');
-    return '${Object.hashAll([c.apiKey, c.dashboardUsername, c.dashboardPassword, c.singleLoginUrl, c.clientCertificate?.label, c.clientCertificate?.certificatePemPath, c.clientCertificate?.privateKeyPemPath, c.desktopGatewayUrl, c.dashboardPortOverride, c.dashboardProxied, c.signInMethod, c.deploymentToken, headerDigest])}';
+  static String _authFingerprint(
+    SavedConnection c, {
+    required String resolvedOrigin,
+  }) {
+    final effectiveHeaders = <String, String>{};
+    for (final entry in normalizeRemoteHeaders(c.customHeaders).entries) {
+      effectiveHeaders[entry.key.toLowerCase()] = entry.value;
+    }
+    final vault = HermesSignInVault.instance;
+    final originUri = Uri.tryParse(resolvedOrigin);
+    if (originUri != null && originUri.hasAuthority) {
+      for (final entry in vault.accessHeadersFor(originUri).entries) {
+        effectiveHeaders[entry.key.toLowerCase()] = entry.value;
+      }
+    }
+    final singleUrl = c.singleLoginUrl;
+    final session =
+        (singleUrl != null ? vault.sessionFor(singleUrl) : null) ??
+        (resolvedOrigin.isNotEmpty ? vault.sessionFor(resolvedOrigin) : null);
+    final principal = session == null
+        ? null
+        : [
+            session.provider,
+            session.userId ?? '',
+            if (session.userId?.isNotEmpty != true) session.accessToken,
+          ];
+    final sortedHeaders = [
+      for (final key in effectiveHeaders.keys.toList()..sort())
+        [key, effectiveHeaders[key]!],
+    ];
+    final mtls = c.clientCertificate;
+    final mtlsIdentity = mtls == null
+        ? null
+        : [
+            mtls.label,
+            mtls.certificatePemPath,
+            mtls.privateKeyPemPath,
+            mtls.privateKeyPassword ?? '',
+            _fileDigestOrMissing(mtls.certificatePemPath),
+            _fileDigestOrMissing(mtls.privateKeyPemPath),
+          ];
+    return sha256
+        .convert(
+          utf8.encode(
+            jsonEncode([
+              c.apiKey,
+              c.dashboardUsername ?? '',
+              c.dashboardPassword ?? '',
+              c.singleLoginUrl ?? '',
+              c.singleLogin,
+              c.desktopGatewayUrl ?? '',
+              c.dashboardPortOverride ?? 0,
+              c.dashboardProxied,
+              c.signInMethod ?? '',
+              c.deploymentToken ?? '',
+              c.gatewayPrefix ?? '',
+              principal,
+              sortedHeaders,
+              mtlsIdentity,
+            ]),
+          ),
+        )
+        .toString();
+  }
+
+  static String _fileDigestOrMissing(String path) {
+    if (path.trim().isEmpty) return '';
+    try {
+      final file = File(path);
+      if (!file.existsSync()) return 'missing';
+      return sha256.convert(file.readAsBytesSync()).toString();
+    } catch (_) {
+      return 'unreadable';
+    }
+  }
+}
+
+/// Durable install lifecycle state tracked per-owner in local persistence so
+/// acknowledged async spawns and lost-reply mutations cannot be duplicated
+/// across refreshes or route close/reopen.
+enum DiscoverInstallStatus { pendingDispatch, spawned, outcomeUnknown, failed }
+
+/// Durable install record for a skill or plugin bound to a specific owner.
+@immutable
+class DiscoverInstallRecord {
+  const DiscoverInstallRecord({
+    required this.keyId,
+    required this.kind,
+    required this.itemName,
+    required this.identifier,
+    required this.status,
+    this.catalogName,
+    this.actionName,
+    this.pid,
+    this.errorMessage,
+    this.updatedAtMs = 0,
+  });
+
+  factory DiscoverInstallRecord.fromJson(Map<String, dynamic> json) {
+    final statusName = '${json['status'] ?? ''}';
+    final status = DiscoverInstallStatus.values.firstWhere(
+      (s) => s.name == statusName,
+      orElse: () => DiscoverInstallStatus.outcomeUnknown,
+    );
+    final rawPid = json['pid'];
+    return DiscoverInstallRecord(
+      keyId: '${json['keyId'] ?? ''}',
+      kind: '${json['kind'] ?? ''}',
+      itemName: '${json['itemName'] ?? ''}',
+      identifier: '${json['identifier'] ?? ''}',
+      status: status,
+      catalogName: json['catalogName'] as String?,
+      actionName: json['actionName'] as String?,
+      pid: rawPid is num ? rawPid.toInt() : null,
+      errorMessage: json['errorMessage'] as String?,
+      updatedAtMs: (json['updatedAtMs'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  final String keyId;
+  final String kind;
+  final String itemName;
+  final String identifier;
+  final DiscoverInstallStatus status;
+  final String? catalogName;
+  final String? actionName;
+  final int? pid;
+  final String? errorMessage;
+  final int updatedAtMs;
+
+  bool get blocksNewInstall =>
+      status == DiscoverInstallStatus.pendingDispatch ||
+      status == DiscoverInstallStatus.spawned ||
+      status == DiscoverInstallStatus.outcomeUnknown;
+
+  Map<String, dynamic> toJson() => {
+    'keyId': keyId,
+    'kind': kind,
+    'itemName': itemName,
+    'identifier': identifier,
+    'status': status.name,
+    if (catalogName != null) 'catalogName': catalogName,
+    if (actionName != null) 'actionName': actionName,
+    if (pid != null) 'pid': pid,
+    if (errorMessage != null) 'errorMessage': errorMessage,
+    'updatedAtMs': updatedAtMs,
+  };
+}
+
+/// Immutable confirmed plugin source tuple binding exact `repo#subdir` and
+/// 40-char commit SHA so catalogue drift before or during dispatch is refused.
+@immutable
+class DiscoverConfirmedPluginSource {
+  const DiscoverConfirmedPluginSource({
+    required this.catalogName,
+    required this.repo,
+    required this.subdir,
+    required this.identifier,
+    required this.sha,
+  });
+
+  final String catalogName;
+  final String repo;
+  final String subdir;
+  final String identifier;
+  final String sha;
+
+  static String normalizeRepo(String raw) {
+    var value = raw.trim().toLowerCase();
+    value = value.replaceAll(RegExp(r'^https?://'), '');
+    value = value.replaceAll(RegExp(r'^ssh://'), '');
+    value = value.replaceAll(RegExp(r'^git@'), '');
+    value = value.replaceFirst(':', '/');
+    value = value.replaceAll(RegExp(r'\.git$'), '');
+    return value.replaceAll(RegExp(r'/+$'), '');
+  }
+
+  static String normalizeSubdir(String raw) =>
+      raw.trim().replaceAll('\\', '/').replaceAll(RegExp(r'^/+|/+$'), '');
+
+  bool matchesCatalogEntry(PluginCatalogEntry entry) {
+    if (entry.name.trim() != catalogName.trim()) return false;
+    if (normalizeRepo(entry.repo) != normalizeRepo(repo)) return false;
+    if (normalizeSubdir(entry.subdir) != normalizeSubdir(subdir)) return false;
+    final entrySha = entry.sha.trim().toLowerCase();
+    if (entrySha.isNotEmpty && entrySha != sha.trim().toLowerCase()) {
+      return false;
+    }
+    return true;
   }
 }
 
@@ -133,6 +344,7 @@ class DiscoverPostInstallNote {
     this.liveSkills = const [],
     this.liveMcpServers = const [],
     this.deferredKinds = const [],
+    this.loadError,
   });
 
   final String itemName;
@@ -146,8 +358,13 @@ class DiscoverPostInstallNote {
   final List<String> liveSkills;
   final List<String> liveMcpServers;
   final List<String> deferredKinds;
+  final String? loadError;
 
-  bool get needsSetup => missingEnv.isNotEmpty || knownIssues.isNotEmpty;
+  bool get needsSetup =>
+      missingEnv.isNotEmpty ||
+      knownIssues.isNotEmpty ||
+      missingDependencies.isNotEmpty ||
+      (loadError?.isNotEmpty ?? false);
 }
 
 /// Unified view item for a Discover skill row (hub entry and/or installed skill).
@@ -165,6 +382,7 @@ class DiscoverSkillItem {
     this.installedByHubId = false,
     this.updateAvailable = false,
     this.isFeatured = false,
+    this.installState,
   });
 
   final String name;
@@ -179,6 +397,7 @@ class DiscoverSkillItem {
   final bool installedByHubId;
   final bool updateAvailable;
   final bool isFeatured;
+  final DiscoverInstallRecord? installState;
 
   bool get installed => installedRecord != null || installedByHubId;
   bool get enabled => installedRecord?.enabled ?? false;
@@ -216,7 +435,9 @@ class DiscoverPluginItem {
     this.installedSha,
     this.catalogUpdateAvailable = false,
     this.restartRequired = false,
+    this.disabledStillRunning = false,
     this.postInstallNote,
+    this.installState,
   });
 
   final String name;
@@ -242,7 +463,9 @@ class DiscoverPluginItem {
   final String? installedSha;
   final bool catalogUpdateAvailable;
   final bool restartRequired;
+  final bool disabledStillRunning;
   final DiscoverPostInstallNote? postInstallNote;
+  final DiscoverInstallRecord? installState;
 
   String get displayName => title.trim().isNotEmpty ? title.trim() : name;
   bool get installed => installedRecord != null || catalogReportedInstalled;
@@ -253,7 +476,9 @@ class DiscoverPluginItem {
   bool get needsSetup =>
       (installedRecord?.missingRequiredSettings.isNotEmpty ?? false) ||
       (installedRecord?.servers.any((s) => s.state != 'connected') ?? false) ||
-      (postInstallNote?.missingEnv.isNotEmpty ?? false);
+      (postInstallNote?.missingEnv.isNotEmpty ?? false) ||
+      (postInstallNote?.missingDependencies.isNotEmpty ?? false) ||
+      (postInstallNote?.loadError?.isNotEmpty ?? false);
   String get installIdentifier => subdir.isNotEmpty ? '$repo#$subdir' : repo;
   String get keyId => 'plugin:$name';
 }

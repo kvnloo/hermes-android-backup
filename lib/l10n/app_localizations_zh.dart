@@ -19344,6 +19344,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return '目标网关：$target\n检查结果：$findings\n\n仍然安装吗？';
   }
+
+  @override
+  String get ng_discover_pending_install => '等待中…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => '结果未知';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return '正在 $target 上运行安装。刷新以确认完成。';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return '安装失败：$detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return '此网关不支持带风险提示的强制安装（远程 --yes 不会传递 --force）。\n\n请在网关主机上审查扫描结果，确认可信后手动运行：\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '已在配置中禁用 $name；在手动重启网关之前，活动处理程序仍会继续运行。';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      '配置已禁用；活动处理程序在手动重启网关前仍会运行。';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name 已写入磁盘，但缺少依赖项，需要手动重启网关：$deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name 已在磁盘更新。准备好后请手动重启网关以启用。';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return '$name 的目录源在发送前已变更。请刷新并重新确认。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38685,6 +38730,51 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return '目标网关：$target\n检查结果：$findings\n\n仍然安装吗？';
+  }
+
+  @override
+  String get ng_discover_pending_install => '等待中…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => '结果未知';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return '正在 $target 上运行安装。刷新以确认完成。';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return '安装失败：$detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return '此网关不支持带风险提示的强制安装（远程 --yes 不会传递 --force）。\n\n请在网关主机上审查扫描结果，确认可信后手动运行：\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '已在配置中禁用 $name；在手动重启网关之前，活动处理程序仍会继续运行。';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      '配置已禁用；活动处理程序在手动重启网关前仍会运行。';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name 已写入磁盘，但缺少依赖项，需要手动重启网关：$deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name 已在磁盘更新。准备好后请手动重启网关以启用。';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return '$name 的目录源在发送前已变更。请刷新并重新确认。';
   }
 }
 
@@ -58040,5 +58130,50 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return '目標閘道：$target\n檢查結果：$findings\n\n仍要安裝嗎？';
+  }
+
+  @override
+  String get ng_discover_pending_install => '等待中…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => '結果未知';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return '正在 $target 上執行安裝。重新整理以確認完成。';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return '安裝失敗：$detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return '此閘道不支援帶風險提示的強制安裝（遠端 --yes 不會傳遞 --force）。\n\n請在閘道主機上審查掃描結果，確認可信後手動執行：\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '已在設定中停用 $name；在手動重啟閘道之前，活動處理常式仍會繼續執行。';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      '設定已停用；活動處理常式在手動重啟閘道前仍會執行。';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name 已寫入磁碟，但缺少相依套件，需要手動重啟閘道：$deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name 已在磁碟更新。準備好後請手動重啟閘道以啟用。';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return '$name 的目錄來源在傳送前已變更。請重新整理並再次確認。';
   }
 }

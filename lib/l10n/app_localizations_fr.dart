@@ -20697,4 +20697,49 @@ class AppLocalizationsFr extends AppLocalizations {
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return 'Passerelle cible : $target\nObservations : $findings\n\nInstaller quand même ?';
   }
+
+  @override
+  String get ng_discover_pending_install => 'En attente…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => 'Résultat inconnu';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return 'Installation en cours sur $target. Actualisez pour vérifier.';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return 'Échec de l’installation : $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return 'L’installation malgré avertissement est indisponible via cette passerelle (--yes n’envoie pas --force).\n\nVérifiez les résultats et exécutez manuellement sur l’hôte si fiable :\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '$name désactivé dans la configuration ; les gestionnaires actifs restent exécutés jusqu’au redémarrage manuel de la passerelle.';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      'Désactivé dans la configuration ; les gestionnaires actifs continuent de tourner jusqu’au redémarrage manuel.';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name est sur le disque, mais des dépendances manquantes nécessitent un redémarrage manuel de la passerelle : $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name mis à jour sur le disque. Redémarrez manuellement la passerelle pour l’activer.';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return 'La source du catalogue pour $name a changé avant l’envoi. Actualisez et confirmez à nouveau.';
+  }
 }

@@ -20581,4 +20581,49 @@ class AppLocalizationsRu extends AppLocalizations {
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return 'Целевой шлюз: $target\nЗамечания: $findings\n\nВсё равно установить?';
   }
+
+  @override
+  String get ng_discover_pending_install => 'Ожидание…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => 'Результат неизвестен';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return 'Установка выполняется на $target. Обновите для проверки.';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return 'Ошибка установки: $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return 'Установка при предупреждении недоступна через этот шлюз (--yes не передаёт --force).\n\nПроверьте результаты на хосте и при доверии выполните вручную:\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '$name отключён в конфигурации; активные обработчики продолжат работу до ручного перезапуска шлюза.';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      'Отключён в конфигурации; активные обработчики работают до ручного перезапуска.';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name на диске, но из-за отсутствующих зависимостей требуется ручной перезапуск шлюза: $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name обновлён на диске. Перезапустите шлюз вручную для активации.';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return 'Источник каталога для $name изменился до отправки. Обновите и подтвердите снова.';
+  }
 }

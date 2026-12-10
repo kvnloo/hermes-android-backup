@@ -9700,5 +9700,22 @@
   "ng_discover_removed_blocked": "محظور من الدليل: {reason}",
   "ng_discover_owner_changed": "تغيرت البوابة أو الحساب المحدد. تم إغلاق التفاصيل المعلقة.",
   "ng_discover_skill_scan_caution_title": "تنبيه أمني للمهارة {name}",
-  "ng_discover_skill_scan_caution_body": "البوابة المستهدفة: {target}\nالنتائج: {findings}\n\nهل تريد التثبيت على أي حال؟"
+  "ng_discover_skill_scan_caution_body": "البوابة المستهدفة: {target}\nالنتائج: {findings}\n\nهل تريد التثبيت على أي حال؟",
+  "ng_discover_pending_install": "قيد الانتظار…",
+  "ng_discover_outcome_unknown_button": "النتيجة غير معروفة",
+  "ng_discover_install_spawned_pending": "التثبيت قيد التشغيل على {target}. حدّث للتحقق من الاكتمال.",
+  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "ng_discover_install_failed": "فشل التثبيت: {detail}",
+  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "ng_discover_skill_caution_unavailable": "التثبيت مع التحذير غير متاح عبر هذه البوابة (التثبيت عن بُعد يمرر --yes بدون --force).\n\nراجع النتائج وشغّل الأمر يدويًا على المضيف إذا كنت تثق به:\n{command}",
+  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "ng_discover_disable_still_running": "تم تعطيل {name} في الإعدادات؛ تستمر المعالجات النشطة بالعمل حتى تعيد تشغيل البوابة يدويًا.",
+  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_disabled_still_running_note": "معطّل في الإعدادات؛ المعالجات النشطة لا تزال تعمل حتى إعادة تشغيل البوابة يدويًا.",
+  "ng_discover_missing_deps_banner": "المكوّن {name} على القرص، لكن التبعيات المفقودة تتطلب إعادة تشغيل البوابة يدويًا: {deps}",
+  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "ng_discover_update_restart_banner": "تم تحديث {name} على القرص. أعد تشغيل البوابة يدويًا لتفعيله.",
+  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_source_drifted": "تغيّر مصدر الفهرس للمكوّن {name} قبل الإرسال. حدّث وأكّد المصدر الجديد.",
+  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
 }

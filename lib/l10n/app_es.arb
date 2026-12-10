@@ -8754,5 +8754,22 @@
   "ng_discover_removed_blocked": "Bloqueado del catálogo: {reason}",
   "ng_discover_owner_changed": "Cambió el gateway o la cuenta seleccionada. Se cerraron los detalles pendientes.",
   "ng_discover_skill_scan_caution_title": "Advertencia de seguridad para {name}",
-  "ng_discover_skill_scan_caution_body": "Gateway de destino: {target}\nHallazgos: {findings}\n\n¿Instalar de todos modos?"
+  "ng_discover_skill_scan_caution_body": "Gateway de destino: {target}\nHallazgos: {findings}\n\n¿Instalar de todos modos?",
+  "ng_discover_pending_install": "Pendiente…",
+  "ng_discover_outcome_unknown_button": "Resultado desconocido",
+  "ng_discover_install_spawned_pending": "Instalación en curso en {target}. Actualiza para comprobar.",
+  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "ng_discover_install_failed": "Error de instalación: {detail}",
+  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "ng_discover_skill_caution_unavailable": "La instalación con advertencia no está disponible en esta puerta de enlace (--yes no envía --force).\n\nRevisa los hallazgos y ejecuta manualmente en el host si es de confianza:\n{command}",
+  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "ng_discover_disable_still_running": "{name} desactivado en la configuración; los controladores siguen activos hasta reiniciar manualmente la puerta de enlace.",
+  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_disabled_still_running_note": "Desactivado en configuración; los controladores siguen ejecutándose hasta reiniciar manualmente.",
+  "ng_discover_missing_deps_banner": "{name} está en disco, pero las dependencias faltantes requieren reiniciar manualmente la puerta de enlace: {deps}",
+  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "ng_discover_update_restart_banner": "{name} actualizado en disco. Reinicia manualmente la puerta de enlace para activarlo.",
+  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_source_drifted": "La fuente del catálogo para {name} cambió antes del envío. Actualiza y confirma de nuevo.",
+  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
 }

@@ -113,20 +113,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       );
       final nextAdmin = forceAdmin
           ? widget.admin
-          : CapabilityAdmin.fromDashboard(
-              gw.dashboard,
-              profile: gw.profile,
-              rpc: (method, params) async {
-                await gw.connected();
-                return gw.call(
-                  method,
-                  params,
-                  timeout: method == 'plugins.manage'
-                      ? const Duration(seconds: 120)
-                      : const Duration(seconds: 45),
-                );
-              },
-            );
+          : gw.capabilityAdmin();
       _controller.updateBinding(
         admin: nextAdmin,
         nextOwner: nextOwner,
@@ -194,11 +181,11 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     final l10n = context.sharedL10n;
     final capturedEpoch = _controller.epoch;
     final capturedOwner = _controller.owner;
-    if (_controller.isItemBusy(item.keyId)) return;
+    if (_controller.isInstallBlocked(item.keyId)) return;
 
     final sourceLabel = item.identifier.isNotEmpty
         ? item.identifier
-        : item.source;
+        : item.name;
     final confirmed = await showDiscoverInstallConfirmDialog(
       context,
       owner: capturedOwner,
@@ -240,37 +227,27 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
         return;
       }
       if (result.scan.caution) {
-        final forceConfirmed = await _confirmSkillCaution(
+        await _showSkillCautionUnavailableDialog(
           item.name,
+          sourceLabel,
           capturedOwner,
           result.scan.findings,
         );
-        if (!forceConfirmed ||
-            !mounted ||
-            !_controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
-          return;
-        }
-        final forced = await _controller.installSkill(item, force: true);
-        if (!mounted ||
-            forced == null ||
-            !_controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
-          return;
-        }
-        if (forced.installed) {
-          _setBanner(
-            l10n.ng_discover_install_success(
-              item.name,
-              capturedOwner.targetLabel,
-            ),
-          );
-        } else {
-          _setBanner(
-            l10n.ng_discover_install_spawned(capturedOwner.targetLabel),
-          );
-        }
         return;
       }
-      _setBanner(l10n.ng_discover_install_spawned(capturedOwner.targetLabel));
+      final state = _controller.installRecordFor(item.keyId);
+      if (state?.status == DiscoverInstallStatus.failed) {
+        _setBanner(
+          l10n.ng_discover_install_failed(state!.errorMessage ?? ''),
+          isError: true,
+        );
+      } else if (state?.status == DiscoverInstallStatus.outcomeUnknown) {
+        _setBanner(l10n.ng_discover_install_outcome_unknown, isError: true);
+      } else {
+        _setBanner(
+          l10n.ng_discover_install_spawned_pending(capturedOwner.targetLabel),
+        );
+      }
     } catch (error) {
       if (!mounted ||
           !_controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
@@ -284,8 +261,9 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     }
   }
 
-  Future<bool> _confirmSkillCaution(
+  Future<void> _showSkillCautionUnavailableDialog(
     String name,
+    String identifier,
     DiscoverOwnerSnapshot owner,
     List<String> findings,
   ) async {
@@ -294,37 +272,47 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     _registerCloser(() {
       if (!closed && nav.canPop()) {
         closed = true;
-        nav.pop(false);
+        nav.pop();
       }
     });
     final l10n = context.sharedL10n;
-    final confirmed = await showDialog<bool>(
+    final c = NgColors.of(context);
+    final command = 'hermes skills install $identifier --force';
+    await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        key: const Key('discover-skill-caution-unavailable'),
+        backgroundColor: c.surface,
         title: Text(l10n.ng_discover_skill_scan_caution_title(name)),
         content: SingleChildScrollView(
-          child: Text(
-            l10n.ng_discover_skill_scan_caution_body(
-              owner.targetLabel,
-              findings.join('; '),
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.ng_discover_skill_caution_unavailable(command),
+                style: NgType.bodySmall.copyWith(color: c.text2),
+              ),
+              if (findings.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  findings.join('; '),
+                  style: NgType.caption.copyWith(color: c.warning),
+                ),
+              ],
+            ],
           ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('discover-skill-caution-confirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.rel_ops_cap_install_anyway(name)),
+            key: const Key('discover-skill-caution-close'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.close),
           ),
         ],
       ),
     );
     closed = true;
-    return confirmed == true;
   }
 
   Future<void> _toggleSkillFlow(DiscoverSkillItem item, bool enabled) async {
@@ -370,11 +358,18 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     final l10n = context.sharedL10n;
     final capturedEpoch = _controller.epoch;
     final capturedOwner = _controller.owner;
-    if (_controller.isItemBusy(item.keyId)) return;
+    if (_controller.isInstallBlocked(item.keyId)) return;
+
+    final confirmedIdentifier = item.installIdentifier.trim();
+    if (confirmedIdentifier.isEmpty) {
+      _setBanner(l10n.ng_discover_error_title, isError: true);
+      return;
+    }
 
     final removed =
         _controller.findRemovedMatch(item.name) ??
-        _controller.findRemovedMatch(item.repo);
+        _controller.findRemovedMatch(item.repo) ??
+        _controller.findRemovedMatch(confirmedIdentifier);
     if (removed != null) {
       _setBanner(
         l10n.ng_discover_removed_blocked(
@@ -385,10 +380,10 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       return;
     }
 
-    var commitSha = item.sha;
+    var commitSha = item.sha.trim().toLowerCase();
     final components = <String>[];
     final warnings = <String>[
-      if (isInsecurePluginSource(item.installIdentifier))
+      if (isInsecurePluginSource(confirmedIdentifier))
         l10n.ng_discover_insecure_scheme_warning,
       ...item.knownIssues,
     ];
@@ -396,8 +391,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     if (commitSha.isEmpty || !isFullCommitSha(commitSha)) {
       try {
         final inspected = await _controller.inspectPluginSource(
-          item.installIdentifier,
-          catalogName: item.name,
+          confirmedIdentifier,
         );
         if (!mounted ||
             !_controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
@@ -412,7 +406,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           );
           return;
         }
-        commitSha = inspected.sha!;
+        commitSha = inspected.sha!.toLowerCase();
         if (inspected.agent) {
           components.add(l10n.ng_discover_detail_component_agent);
         }
@@ -430,15 +424,21 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       }
     }
 
+    final confirmedSource = DiscoverConfirmedPluginSource(
+      catalogName: item.name,
+      repo: item.repo,
+      subdir: item.subdir,
+      identifier: confirmedIdentifier,
+      sha: commitSha,
+    );
+
     final confirmed = await showDiscoverInstallConfirmDialog(
       context,
       owner: capturedOwner,
       itemName: item.displayName,
-      source: item.installIdentifier.isNotEmpty
-          ? item.installIdentifier
-          : item.name,
+      source: confirmedSource.identifier,
       isPlugin: true,
-      commitSha: commitSha,
+      commitSha: confirmedSource.sha,
       components: components,
       warnings: warnings,
       setupEnv: item.requiresEnv,
@@ -450,13 +450,30 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       return;
     }
 
+    // Re-verify immediately before dispatch so inspect/confirm -> dispatch
+    // catalogue drift or kill-list additions refuse before any install RPC.
+    try {
+      await _controller.verifyCatalogSourceBeforeDispatch(
+        confirmedSource,
+        capturedEpoch: capturedEpoch,
+        capturedOwner: capturedOwner,
+      );
+    } catch (error) {
+      if (!mounted ||
+          !_controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
+        return;
+      }
+      _setBanner('$error', isError: true);
+      return;
+    }
+
     await _executePluginInstall(
       capturedEpoch: capturedEpoch,
       capturedOwner: capturedOwner,
       itemName: item.displayName,
       catalogName: item.name,
-      identifier: item.installIdentifier,
-      ref: commitSha,
+      identifier: confirmedSource.identifier,
+      ref: confirmedSource.sha,
     );
   }
 
@@ -562,10 +579,26 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
   }
 
   Future<void> _togglePluginFlow(DiscoverPluginItem item, bool enabled) async {
+    final l10n = context.sharedL10n;
     final capturedEpoch = _controller.epoch;
     final capturedOwner = _controller.owner;
     try {
-      await _controller.togglePlugin(item, enabled);
+      final outcome = await _controller.togglePlugin(item, enabled);
+      if (!mounted ||
+          outcome == null ||
+          !_controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
+        return;
+      }
+      if (!enabled && outcome.restartRequired) {
+        _setBanner(l10n.ng_discover_disable_still_running(item.displayName));
+      } else if (outcome.missingDependencies.isNotEmpty) {
+        _setBanner(
+          l10n.ng_discover_missing_deps_banner(
+            item.displayName,
+            outcome.missingDependencies.join(', '),
+          ),
+        );
+      }
     } catch (error) {
       if (!mounted ||
           !_controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
@@ -595,7 +628,16 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           if (accept &&
               mounted &&
               _controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
-            await _controller.updatePlugin(item, acceptCapabilities: true);
+            final accepted = await _controller.updatePlugin(
+              item,
+              acceptCapabilities: true,
+            );
+            if (accepted != null &&
+                accepted.ok &&
+                mounted &&
+                _controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
+              _announcePluginUpdateResult(l10n, item.displayName, accepted);
+            }
           }
           return;
         }
@@ -607,7 +649,13 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           if (force &&
               mounted &&
               _controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
-            await _controller.updatePlugin(item, force: true);
+            final forced = await _controller.updatePlugin(item, force: true);
+            if (forced != null &&
+                forced.ok &&
+                mounted &&
+                _controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
+              _announcePluginUpdateResult(l10n, item.displayName, forced);
+            }
           }
           return;
         }
@@ -615,13 +663,38 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           result.message ?? l10n.rel_ops_cap_the_plugin_was_not_changed,
           isError: true,
         );
+        return;
       }
+      _announcePluginUpdateResult(l10n, item.displayName, result);
     } catch (error) {
       if (!mounted ||
           !_controller.isEpochCurrent(capturedEpoch, capturedOwner)) {
         return;
       }
       _setBanner('$error', isError: true);
+    }
+  }
+
+  void _announcePluginUpdateResult(
+    AppLocalizations l10n,
+    String displayName,
+    PluginMutation result,
+  ) {
+    if (result.loadError?.trim().isNotEmpty ?? false) {
+      _setBanner(result.loadError!, isError: true);
+      return;
+    }
+    if (result.missingDependencies.isNotEmpty) {
+      _setBanner(
+        l10n.ng_discover_missing_deps_banner(
+          displayName,
+          result.missingDependencies.join(', '),
+        ),
+      );
+      return;
+    }
+    if (result.restartRequired || (!result.unchanged && !result.gatewayReloaded)) {
+      _setBanner(l10n.ng_discover_update_restart_banner(displayName));
     }
   }
 
@@ -1336,7 +1409,18 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     DiscoverSkillItem item,
   ) {
     final busy = _controller.isItemBusy(item.keyId);
-    final uncertain = _controller.uncertainMessageFor(item.keyId);
+    final installState =
+        item.installState ?? _controller.installRecordFor(item.keyId);
+    final blocked =
+        _controller.isInstallBlocked(item.keyId) ||
+        (installState?.blocksNewInstall ?? false);
+    final uncertain =
+        _controller.uncertainMessageFor(item.keyId) ??
+        (installState?.status == DiscoverInstallStatus.outcomeUnknown
+            ? (installState?.errorMessage ?? 'Outcome unknown')
+            : null);
+    final isSpawned = installState?.status == DiscoverInstallStatus.spawned;
+    final isFailed = installState?.status == DiscoverInstallStatus.failed;
     final cardKey = Key(
       'discover-skill-card-${item.identifier.isNotEmpty ? item.identifier : item.name}',
     );
@@ -1403,12 +1487,29 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                 ),
             ],
           ),
-          if (uncertain != null) ...[
+          if (isSpawned) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.ng_discover_install_spawned_pending(
+                _controller.owner.targetLabel,
+              ),
+              key: Key('discover-pending-${item.name}'),
+              style: NgType.caption.copyWith(color: c.accentText),
+            ),
+          ] else if (uncertain != null) ...[
             const SizedBox(height: 8),
             Text(
               l10n.ng_discover_install_outcome_unknown,
               key: Key('discover-uncertain-${item.name}'),
               style: NgType.caption.copyWith(color: c.warning),
+            ),
+          ] else if (isFailed &&
+              (installState?.errorMessage?.isNotEmpty ?? false)) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.ng_discover_install_failed(installState!.errorMessage!),
+              key: Key('discover-failed-${item.name}'),
+              style: NgType.caption.copyWith(color: c.danger),
             ),
           ],
           const SizedBox(height: 10),
@@ -1432,10 +1533,12 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
               if (!item.installed)
                 FilledButton(
                   key: Key('discover-skill-install-${item.name}'),
-                  onPressed: busy ? null : () => _installSkillFlow(item),
+                  onPressed: blocked ? null : () => _installSkillFlow(item),
                   child: Text(
-                    busy
-                        ? l10n.ng_discover_installing
+                    uncertain != null
+                        ? l10n.ng_discover_outcome_unknown_button
+                        : (busy || isSpawned)
+                        ? l10n.ng_discover_pending_install
                         : l10n.ng_discover_install,
                   ),
                 )
@@ -1598,12 +1701,22 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     DiscoverPluginItem item,
   ) {
     final busy = _controller.isItemBusy(item.keyId);
-    final uncertain = _controller.uncertainMessageFor(item.keyId);
+    final installState =
+        item.installState ?? _controller.installRecordFor(item.keyId);
+    final blocked =
+        _controller.isInstallBlocked(item.keyId) ||
+        (installState?.blocksNewInstall ?? false);
+    final uncertain =
+        _controller.uncertainMessageFor(item.keyId) ??
+        (installState?.status == DiscoverInstallStatus.outcomeUnknown
+            ? (installState?.errorMessage ?? 'Outcome unknown')
+            : null);
     final note = item.postInstallNote;
     final missingEnv = <String>{
       ...?note?.missingEnv,
       ...?item.installedRecord?.missingRequiredSettings,
     }.toList();
+    final missingDeps = note?.missingDependencies ?? const <String>[];
 
     return NgCard(
       key: Key('discover-plugin-card-${item.name}'),
@@ -1677,6 +1790,33 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                 ),
             ],
           ),
+          if (item.disabledStillRunning) ...[
+            const SizedBox(height: 6),
+            Text(
+              l10n.ng_discover_disabled_still_running_note,
+              key: Key('discover-disabled-still-running-${item.name}'),
+              style: NgType.caption.copyWith(color: c.warning),
+            ),
+          ],
+          if (missingDeps.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              l10n.ng_discover_missing_deps_banner(
+                item.displayName,
+                missingDeps.join(', '),
+              ),
+              key: Key('discover-missing-deps-${item.name}'),
+              style: NgType.caption.copyWith(color: c.warning),
+            ),
+          ],
+          if (note?.loadError?.isNotEmpty ?? false) ...[
+            const SizedBox(height: 6),
+            Text(
+              note!.loadError!,
+              key: Key('discover-load-error-${item.name}'),
+              style: NgType.caption.copyWith(color: c.danger),
+            ),
+          ],
           if (missingEnv.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
@@ -1717,10 +1857,12 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
               if (!item.installed)
                 FilledButton(
                   key: Key('discover-plugin-install-${item.name}'),
-                  onPressed: busy ? null : () => _installPluginFlow(item),
+                  onPressed: blocked ? null : () => _installPluginFlow(item),
                   child: Text(
-                    busy
-                        ? l10n.ng_discover_installing
+                    uncertain != null
+                        ? l10n.ng_discover_outcome_unknown_button
+                        : busy
+                        ? l10n.ng_discover_pending_install
                         : l10n.ng_discover_install,
                   ),
                 )

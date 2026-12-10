@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../services/connection_mutation_barrier.dart';
 import 'capability_admin.dart';
+import 'discover_install_registry.dart';
 import 'discover_models.dart';
 
 /// Canonical Desktop public plugin catalogue URL
@@ -49,16 +50,22 @@ class DiscoverController extends ChangeNotifier {
     required this._owner,
     DiscoverCategory initialCategory = DiscoverCategory.skills,
     DiscoverPublicPluginFeedFetcher? publicPluginFeedFetcher,
+    DiscoverInstallRegistryStore? installRegistry,
+    this._actionPollInterval = const Duration(milliseconds: 1200),
     this.onOwnerInvalidated,
   }) : _category = initialCategory,
        _publicPluginFeedFetcher =
-           publicPluginFeedFetcher ?? defaultDesktopPublicPluginFeedFetcher {
+           publicPluginFeedFetcher ?? defaultDesktopPublicPluginFeedFetcher,
+       _installRegistry =
+           installRegistry ?? SharedPreferencesDiscoverInstallStore() {
     ConnectionMutationBarrier.addListener(_onBarrierChanged);
   }
 
   CapabilityAdmin _admin;
   DiscoverOwnerSnapshot _owner;
   DiscoverPublicPluginFeedFetcher _publicPluginFeedFetcher;
+  final DiscoverInstallRegistryStore _installRegistry;
+  final Duration _actionPollInterval;
 
   /// Invoked when the bound gateway/account/profile/barrier epoch changes so
   /// any open detail sheet or confirmation dialog closes immediately.
@@ -120,12 +127,17 @@ class DiscoverController extends ChangeNotifier {
   String? _pluginUpdatesError;
   List<PluginUpdateCheckRow> _pluginCheckRows = const [];
 
-  // Single-flight, lost-reply, restart & post-install tracking (per epoch)
+  // Single-flight, durable pending/spawned/uncertain, restart & post-install tracking (per epoch)
   final Set<String> _inFlightKeys = <String>{};
-  final Map<String, String> _uncertainItems = <String, String>{};
+  final Map<String, DiscoverInstallRecord> _installRecords =
+      <String, DiscoverInstallRecord>{};
+  String? _loadedRegistryOwnerKey;
+  Future<void>? _registryLoadFuture;
+  final Map<String, Timer> _actionPollTimers = <String, Timer>{};
   final Map<String, DiscoverPostInstallNote> _postInstallNotes =
       <String, DiscoverPostInstallNote>{};
   final Set<String> _pendingRestartKeys = <String>{};
+  final Set<String> _disabledPendingRestartKeys = <String>{};
 
   CapabilityAdmin get admin => _admin;
   DiscoverOwnerSnapshot get owner => _owner;
@@ -180,8 +192,28 @@ class DiscoverController extends ChangeNotifier {
   Set<String> get pendingRestartKeys =>
       Set<String>.unmodifiable(_pendingRestartKeys);
 
-  bool isItemBusy(String keyId) => _inFlightKeys.contains(keyId);
-  String? uncertainMessageFor(String keyId) => _uncertainItems[keyId];
+  Set<String> get disabledPendingRestartKeys =>
+      Set<String>.unmodifiable(_disabledPendingRestartKeys);
+
+  DiscoverInstallRecord? installRecordFor(String keyId) => _installRecords[keyId];
+
+  bool isItemBusy(String keyId) =>
+      _inFlightKeys.contains(keyId) ||
+      _installRecords[keyId]?.status == DiscoverInstallStatus.pendingDispatch ||
+      _installRecords[keyId]?.status == DiscoverInstallStatus.spawned;
+
+  bool isInstallBlocked(String keyId) =>
+      _inFlightKeys.contains(keyId) ||
+      (_installRecords[keyId]?.blocksNewInstall ?? false);
+
+  String? uncertainMessageFor(String keyId) {
+    final rec = _installRecords[keyId];
+    if (rec?.status == DiscoverInstallStatus.outcomeUnknown) {
+      return rec!.errorMessage ?? 'Outcome unknown';
+    }
+    return null;
+  }
+
   DiscoverPostInstallNote? postInstallNoteFor(String keyId) =>
       _postInstallNotes[keyId];
 
@@ -224,12 +256,23 @@ class DiscoverController extends ChangeNotifier {
     unawaited(loadInitial());
   }
 
+  void _cancelAllActionPolls() {
+    for (final timer in _actionPollTimers.values) {
+      timer.cancel();
+    }
+    _actionPollTimers.clear();
+  }
+
   void _invalidateOwnerState() {
     _epoch++;
+    _cancelAllActionPolls();
     _inFlightKeys.clear();
-    _uncertainItems.clear();
+    _installRecords.clear();
+    _loadedRegistryOwnerKey = null;
+    _registryLoadFuture = null;
     _postInstallNotes.clear();
     _pendingRestartKeys.clear();
+    _disabledPendingRestartKeys.clear();
 
     _skillsInstalledStatus = DiscoverLoadStatus.loading;
     _skillsInstalledError = null;
@@ -281,6 +324,7 @@ class DiscoverController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _epoch++;
+    _cancelAllActionPolls();
     ConnectionMutationBarrier.removeListener(_onBarrierChanged);
     super.dispose();
   }
@@ -345,7 +389,114 @@ class DiscoverController extends ChangeNotifier {
     _safeNotify();
   }
 
+  Future<void> _ensureRegistryLoaded({bool throwOnError = false}) async {
+    final capturedEpoch = _epoch;
+    final capturedOwner = _owner;
+    final ownerKey = capturedOwner.durableOwnerKey;
+    if (_loadedRegistryOwnerKey == ownerKey) return;
+    final existing = _registryLoadFuture;
+    if (existing != null) {
+      await existing;
+      return;
+    }
+    final completer = Completer<void>();
+    _registryLoadFuture = completer.future;
+    try {
+      final loaded = await _installRegistry.loadForOwner(ownerKey);
+      if (!isEpochCurrent(capturedEpoch, capturedOwner)) {
+        completer.complete();
+        return;
+      }
+      _loadedRegistryOwnerKey = ownerKey;
+      // Preserve any live in-memory records added before load completed.
+      for (final entry in loaded.entries) {
+        _installRecords.putIfAbsent(entry.key, () => entry.value);
+      }
+      _reconcileSkillUncertainStates();
+      _reconcilePluginUncertainStates();
+      _safeNotify();
+      completer.complete();
+    } catch (error, stackTrace) {
+      if (throwOnError) {
+        completer.completeError(error, stackTrace);
+        rethrow;
+      }
+      completer.complete();
+    } finally {
+      if (identical(_registryLoadFuture, completer.future)) {
+        _registryLoadFuture = null;
+      }
+    }
+  }
+
+  Future<void> _persistInstallRecord(
+    String ownerKey,
+    DiscoverInstallRecord record, {
+    required int expectedEpoch,
+    required DiscoverOwnerSnapshot expectedOwner,
+  }) async {
+    await _installRegistry.put(ownerKey, record);
+    if (isEpochCurrent(expectedEpoch, expectedOwner)) {
+      _installRecords[record.keyId] = record;
+      _safeNotify();
+    }
+  }
+
+  Future<void> _clearInstallRecord(
+    String ownerKey,
+    String keyId, {
+    required int expectedEpoch,
+    required DiscoverOwnerSnapshot expectedOwner,
+  }) async {
+    _actionPollTimers.remove(keyId)?.cancel();
+    if (isEpochCurrent(expectedEpoch, expectedOwner)) {
+      _installRecords.remove(keyId);
+      _safeNotify();
+    }
+    try {
+      await _installRegistry.remove(ownerKey, keyId);
+    } catch (_) {
+      // Best-effort durable cleanup after authoritative terminal confirmation.
+    }
+  }
+
+  DiscoverInstallRecord? _matchingSkillRecord(
+    String keyId,
+    String name,
+    String identifier,
+  ) {
+    final direct = _installRecords[keyId];
+    if (direct != null) return direct;
+    for (final rec in _installRecords.values) {
+      if (rec.kind != 'skill') continue;
+      if (rec.itemName == name ||
+          (identifier.isNotEmpty && rec.identifier == identifier)) {
+        return rec;
+      }
+    }
+    return null;
+  }
+
+  DiscoverInstallRecord? _matchingPluginRecord(
+    String keyId,
+    String name,
+    String identifier,
+  ) {
+    final direct = _installRecords[keyId];
+    if (direct != null) return direct;
+    for (final rec in _installRecords.values) {
+      if (rec.kind != 'plugin') continue;
+      if (rec.itemName == name ||
+          rec.catalogName == name ||
+          (identifier.isNotEmpty && rec.identifier == identifier)) {
+        return rec;
+      }
+    }
+    return null;
+  }
+
   Future<void> loadInitial() async {
+    await _ensureRegistryLoaded();
     if (_category == DiscoverCategory.skills) {
       await loadSkills();
     } else {
@@ -354,7 +505,30 @@ class DiscoverController extends ChangeNotifier {
   }
 
   Future<void> loadSkills() async {
+    await _ensureRegistryLoaded();
     await Future.wait([loadSkillsInventory(), loadSkillsCatalogue()]);
+    await _pollActiveSpawnedSkills();
+  }
+
+  Future<void> _pollActiveSpawnedSkills() async {
+    final capturedEpoch = _epoch;
+    final capturedOwner = _owner;
+    final spawned = _installRecords.values
+        .where(
+          (r) =>
+              r.kind == 'skill' &&
+              r.status == DiscoverInstallStatus.spawned &&
+              (r.actionName?.isNotEmpty ?? false),
+        )
+        .toList();
+    for (final rec in spawned) {
+      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+      await _reconcileSkillActionStatus(
+        rec,
+        capturedEpoch: capturedEpoch,
+        capturedOwner: capturedOwner,
+      );
+    }
   }
 
   Future<void> loadSkillsInventory() async {
@@ -550,37 +724,176 @@ class DiscoverController extends ChangeNotifier {
     DiscoverSkillItem item, {
     bool force = false,
   }) async {
+    if (force) return null;
     final keyId = item.keyId;
-    if (_inFlightKeys.contains(keyId)) return null;
-    final capturedEpoch = _epoch;
-    final capturedOwner = _owner;
     final ident = item.identifier.trim().isNotEmpty
         ? item.identifier.trim()
         : item.name.trim();
+    final capturedEpoch = _epoch;
+    final capturedOwner = _owner;
+    if (_inFlightKeys.contains(keyId)) return null;
+
+    final ownerKey = capturedOwner.durableOwnerKey;
+    bool admitted() => isEpochCurrent(capturedEpoch, capturedOwner);
+    var mutationPersisted = false;
+
     _inFlightKeys.add(keyId);
-    _uncertainItems.remove(keyId);
     _safeNotify();
     try {
-      final result = await _admin.installHubSkill(ident, force: force);
+      await _ensureRegistryLoaded(throwOnError: true);
       if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
+      final existingRecord = _matchingSkillRecord(keyId, item.name, ident);
+      if (existingRecord?.blocksNewInstall ?? false) {
+        return null;
+      }
+      final result = await _admin.installHubSkill(
+        ident,
+        maySend: admitted,
+        beforeMutation: () async {
+          if (!admitted()) throw const CapabilityException.superseded();
+          await _persistInstallRecord(
+            ownerKey,
+            DiscoverInstallRecord(
+              keyId: keyId,
+              kind: 'skill',
+              itemName: item.name,
+              identifier: ident,
+              status: DiscoverInstallStatus.pendingDispatch,
+              updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+            ),
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+          mutationPersisted = true;
+        },
+      );
+      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
+      if (result.scan.blocked || result.scan.caution) {
+        return result;
+      }
       if (result.installed) {
-        _postInstallNotes[keyId] = DiscoverPostInstallNote(
-          itemName: item.name,
-          enabled: true,
-        );
         await loadSkills();
-      } else if (!result.scan.blocked && !result.scan.caution) {
-        // Spawned background install: reconcile from server inventory without
-        // claiming completion prematurely.
+        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
+        if (_isSkillInstalledInInventory(item.name, ident)) {
+          await _clearInstallRecord(
+            ownerKey,
+            keyId,
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+          _postInstallNotes[keyId] = DiscoverPostInstallNote(
+            itemName: item.name,
+            enabled: true,
+          );
+        } else {
+          await _persistInstallRecord(
+            ownerKey,
+            DiscoverInstallRecord(
+              keyId: keyId,
+              kind: 'skill',
+              itemName: item.name,
+              identifier: ident,
+              status: DiscoverInstallStatus.outcomeUnknown,
+              errorMessage:
+                  'Install response did not reconcile with installed inventory.',
+              updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+            ),
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+        }
+        return result;
+      }
+
+      // Gateway skill install route returns `{ok: true, pid, name}` for a
+      // spawned background child. Persist `spawned` state and track terminal
+      // action completion before unlocking.
+      final actionName = result.action?.trim();
+      if (actionName != null && actionName.isNotEmpty) {
+        final spawnedRecord = DiscoverInstallRecord(
+          keyId: keyId,
+          kind: 'skill',
+          itemName: item.name,
+          identifier: ident,
+          status: DiscoverInstallStatus.spawned,
+          actionName: actionName,
+          pid: result.pid,
+          updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+        );
+        await _persistInstallRecord(
+          ownerKey,
+          spawnedRecord,
+          expectedEpoch: capturedEpoch,
+          expectedOwner: capturedOwner,
+        );
+        await loadSkillsInventory();
+        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
+        if (_installRecords.containsKey(keyId)) {
+          unawaited(
+            _reconcileSkillActionStatus(
+              spawnedRecord,
+              capturedEpoch: capturedEpoch,
+              capturedOwner: capturedOwner,
+            ),
+          );
+        }
+      } else {
+        await _persistInstallRecord(
+          ownerKey,
+          DiscoverInstallRecord(
+            keyId: keyId,
+            kind: 'skill',
+            itemName: item.name,
+            identifier: ident,
+            status: DiscoverInstallStatus.outcomeUnknown,
+            errorMessage: 'Spawn acknowledgement lacked action status name.',
+            updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+          ),
+          expectedEpoch: capturedEpoch,
+          expectedOwner: capturedOwner,
+        );
         await loadSkillsInventory();
       }
       return result;
     } catch (error) {
+      if (error is CapabilityException && error.superseded) {
+        if (mutationPersisted) {
+          await _clearInstallRecord(
+            ownerKey,
+            keyId,
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+        }
+        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
+        rethrow;
+      }
       if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
-      if (_isOutcomeUnknown(error)) {
-        _uncertainItems[keyId] = _errorText(error);
-        // Safe read-only reconciliation (never retries install!).
-        unawaited(loadSkillsInventory());
+      if (mutationPersisted) {
+        if (_isSynchronousPreSpawnRefusal(error)) {
+          await _clearInstallRecord(
+            ownerKey,
+            keyId,
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+        } else {
+          await _persistInstallRecord(
+            ownerKey,
+            DiscoverInstallRecord(
+              keyId: keyId,
+              kind: 'skill',
+              itemName: item.name,
+              identifier: ident,
+              status: DiscoverInstallStatus.outcomeUnknown,
+              errorMessage: _errorText(error),
+              updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+            ),
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+          unawaited(loadSkillsInventory());
+        }
       }
       rethrow;
     } finally {
@@ -591,6 +904,202 @@ class DiscoverController extends ChangeNotifier {
     }
   }
 
+  Future<void> _reconcileSkillActionStatus(
+    DiscoverInstallRecord record, {
+    required int capturedEpoch,
+    required DiscoverOwnerSnapshot capturedOwner,
+  }) async {
+    final actionName = record.actionName;
+    if (actionName == null || actionName.isEmpty) return;
+    if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+    if (_installRecords[record.keyId]?.status !=
+        DiscoverInstallStatus.spawned) {
+      return;
+    }
+
+    final ownerKey = capturedOwner.durableOwnerKey;
+    bool admitted() => isEpochCurrent(capturedEpoch, capturedOwner);
+    try {
+      final status = await _admin.actionStatus(actionName, maySend: admitted);
+      if (!admitted()) return;
+      if (status.running) {
+        _scheduleSkillActionPoll(
+          record,
+          capturedEpoch: capturedEpoch,
+          capturedOwner: capturedOwner,
+        );
+        return;
+      }
+      if (status.exitCode == 0) {
+        await loadSkillsInventory();
+        await loadSkillsCatalogue();
+        if (!admitted()) return;
+        if (_isSkillInstalledInInventory(record.itemName, record.identifier)) {
+          await _clearInstallRecord(
+            ownerKey,
+            record.keyId,
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+          _postInstallNotes[record.keyId] = DiscoverPostInstallNote(
+            itemName: record.itemName,
+            enabled: true,
+          );
+          _safeNotify();
+        } else {
+          await _persistInstallRecord(
+            ownerKey,
+            DiscoverInstallRecord(
+              keyId: record.keyId,
+              kind: 'skill',
+              itemName: record.itemName,
+              identifier: record.identifier,
+              status: DiscoverInstallStatus.outcomeUnknown,
+              actionName: actionName,
+              pid: record.pid,
+              errorMessage:
+                  'Install process exited 0, but skill did not appear in inventory. Refresh to confirm.',
+              updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+            ),
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+        }
+        return;
+      }
+      if (status.exitCode != null && status.exitCode != 0) {
+        await loadSkillsInventory();
+        if (!admitted()) return;
+        if (_isSkillInstalledInInventory(record.itemName, record.identifier)) {
+          await _clearInstallRecord(
+            ownerKey,
+            record.keyId,
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+          return;
+        }
+        final blocked = parseSkillInstallBlockedLines(status.lines);
+        final tail = status.lines
+            .where((line) => line.trim().isNotEmpty)
+            .toList()
+            .reversed
+            .take(3)
+            .toList()
+            .reversed
+            .join('\n')
+            .trim();
+        final message = blocked ??
+            (tail.isNotEmpty
+                ? tail
+                : 'Skill install failed (exit code ${status.exitCode}).');
+        await _persistInstallRecord(
+          ownerKey,
+          DiscoverInstallRecord(
+            keyId: record.keyId,
+            kind: 'skill',
+            itemName: record.itemName,
+            identifier: record.identifier,
+            status: DiscoverInstallStatus.failed,
+            actionName: actionName,
+            pid: record.pid,
+            errorMessage: message,
+            updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+          ),
+          expectedEpoch: capturedEpoch,
+          expectedOwner: capturedOwner,
+        );
+        return;
+      }
+
+      // `running == false && exitCode == null` means the server has no record of
+      // the action outcome (e.g. restarted). Keep blocked as outcome-unknown.
+      await _persistInstallRecord(
+        ownerKey,
+        DiscoverInstallRecord(
+          keyId: record.keyId,
+          kind: 'skill',
+          itemName: record.itemName,
+          identifier: record.identifier,
+          status: DiscoverInstallStatus.outcomeUnknown,
+          actionName: actionName,
+          pid: record.pid,
+          errorMessage:
+              'Gateway could not confirm skill install completion. Refresh inventory or check host before retrying.',
+          updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+        ),
+        expectedEpoch: capturedEpoch,
+        expectedOwner: capturedOwner,
+      );
+    } catch (error) {
+      if (!admitted()) return;
+      if (error is CapabilityException && error.notSupported) {
+        await _persistInstallRecord(
+          ownerKey,
+          DiscoverInstallRecord(
+            keyId: record.keyId,
+            kind: 'skill',
+            itemName: record.itemName,
+            identifier: record.identifier,
+            status: DiscoverInstallStatus.outcomeUnknown,
+            actionName: actionName,
+            pid: record.pid,
+            errorMessage:
+                'Gateway does not report background install status. Refresh inventory or verify on host.',
+            updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+          ),
+          expectedEpoch: capturedEpoch,
+          expectedOwner: capturedOwner,
+        );
+        return;
+      }
+      _scheduleSkillActionPoll(
+        record,
+        capturedEpoch: capturedEpoch,
+        capturedOwner: capturedOwner,
+      );
+    }
+  }
+
+  void _scheduleSkillActionPoll(
+    DiscoverInstallRecord record, {
+    required int capturedEpoch,
+    required DiscoverOwnerSnapshot capturedOwner,
+  }) {
+    _actionPollTimers.remove(record.keyId)?.cancel();
+    if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+    _actionPollTimers[record.keyId] = Timer(_actionPollInterval, () {
+      _actionPollTimers.remove(record.keyId);
+      unawaited(
+        _reconcileSkillActionStatus(
+          record,
+          capturedEpoch: capturedEpoch,
+          capturedOwner: capturedOwner,
+        ),
+      );
+    });
+  }
+
+  bool _isSkillInstalledInInventory(String name, String identifier) {
+    if (_installedSkills.any((s) => s.name == name)) return true;
+    if (identifier.isNotEmpty &&
+        (_sourcesCatalog?.installedIdentifiers.contains(identifier) ?? false)) {
+      return true;
+    }
+    return _officialSkills.any(
+      (s) => (s.identifier == identifier || s.name == name) && s.installed,
+    );
+  }
+
+  static bool _isSynchronousPreSpawnRefusal(Object error) {
+    if (error is! CapabilityException || error.outcomeUnknown) return false;
+    final code = error.statusCode;
+    if (code != null && code >= 400 && code < 500) {
+      return code != 408 && code != 429;
+    }
+    return false;
+  }
+
   Future<void> setSkillEnabled(DiscoverSkillItem item, bool enabled) async {
     final keyId = item.keyId;
     if (_inFlightKeys.contains(keyId)) return;
@@ -599,7 +1108,11 @@ class DiscoverController extends ChangeNotifier {
     _inFlightKeys.add(keyId);
     _safeNotify();
     try {
-      await _admin.setSkillEnabled(item.name, enabled);
+      await _admin.setSkillEnabled(
+        item.name,
+        enabled,
+        maySend: () => isEpochCurrent(capturedEpoch, capturedOwner),
+      );
       if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
       await loadSkillsInventory();
     } finally {
@@ -618,10 +1131,11 @@ class DiscoverController extends ChangeNotifier {
     _inFlightKeys.add(keyId);
     _safeNotify();
     try {
+      bool admitted() => isEpochCurrent(capturedEpoch, capturedOwner);
       if (item.hubUninstallable) {
-        await _admin.uninstallHubSkill(item.name);
+        await _admin.uninstallHubSkill(item.name, maySend: admitted);
       } else {
-        await _admin.archiveSkill(item.name);
+        await _admin.archiveSkill(item.name, maySend: admitted);
       }
       if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
       _postInstallNotes.remove(keyId);
@@ -642,7 +1156,9 @@ class DiscoverController extends ChangeNotifier {
     _inFlightKeys.add(keyId);
     _safeNotify();
     try {
-      await _admin.updateHubSkills();
+      await _admin.updateHubSkills(
+        maySend: () => isEpochCurrent(capturedEpoch, capturedOwner),
+      );
       if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
       await loadSkillsInventory();
       await checkSkillUpdates();
@@ -657,6 +1173,7 @@ class DiscoverController extends ChangeNotifier {
   // ── Plugins ───────────────────────────────────────────────────────────────
 
   Future<void> loadPlugins() async {
+    await _ensureRegistryLoaded();
     _pluginsLoadedOnce = true;
     await Future.wait([loadPluginsInventory(), loadPluginsCatalogue()]);
   }
@@ -750,13 +1267,20 @@ class DiscoverController extends ChangeNotifier {
   RemovedPluginEntry? findRemovedMatch(String candidate) {
     final normalized = candidate.trim().toLowerCase();
     if (normalized.isEmpty) return null;
+    final candidateRepo = DiscoverConfirmedPluginSource.normalizeRepo(
+      normalized.split('#').first,
+    );
     for (final entry in _removedPlugins) {
       if (entry.name.trim().toLowerCase() == normalized) return entry;
-      if (entry.repo.trim().isNotEmpty &&
-          normalized.contains(
-            entry.repo.trim().toLowerCase().replaceAll(RegExp(r'\.git$'), ''),
-          )) {
-        return entry;
+      final entryRepo = entry.repo.trim();
+      if (entryRepo.isNotEmpty) {
+        final normEntryRepo = DiscoverConfirmedPluginSource.normalizeRepo(
+          entryRepo,
+        );
+        if (normEntryRepo == candidateRepo ||
+            normalized.contains(normEntryRepo)) {
+          return entry;
+        }
       }
     }
     return null;
@@ -771,11 +1295,91 @@ class DiscoverController extends ChangeNotifier {
     final result = await _admin.inspectPlugin(
       identifier,
       catalogName: catalogName,
+      maySend: () => isEpochCurrent(capturedEpoch, capturedOwner),
     );
     if (!isEpochCurrent(capturedEpoch, capturedOwner)) {
-      throw const CapabilityException('Selected gateway changed.');
+      throw const CapabilityException.superseded();
     }
     return result;
+  }
+
+  /// Verifies before confirm or dispatch that a catalog plugin still resolves
+  /// to the exact confirmed `(repo, subdir, sha)` and has not been removed on
+  /// the gateway kill list (`plugins.catalog.lookup` or refreshed gateway
+  /// catalogue). Throws [CapabilityException] on drift or removal.
+  Future<void> verifyCatalogSourceBeforeDispatch(
+    DiscoverConfirmedPluginSource confirmed, {
+    required int capturedEpoch,
+    required DiscoverOwnerSnapshot capturedOwner,
+  }) async {
+    bool admitted() => isEpochCurrent(capturedEpoch, capturedOwner);
+    if (!admitted()) throw const CapabilityException.superseded();
+
+    final localRemoved =
+        findRemovedMatch(confirmed.catalogName) ??
+        findRemovedMatch(confirmed.repo) ??
+        findRemovedMatch(confirmed.identifier);
+    if (localRemoved != null) {
+      throw CapabilityException(
+        localRemoved.reason.isEmpty
+            ? 'Blocked from catalog: ${localRemoved.name}'
+            : localRemoved.reason,
+      );
+    }
+
+    try {
+      final lookup = await _admin.lookupCatalogPlugin(
+        confirmed.catalogName,
+        maySend: admitted,
+      );
+      if (!admitted()) throw const CapabilityException.superseded();
+      if (lookup.status == 'unknown' || lookup.status == 'invalid_name') {
+        unawaited(loadPluginsCatalogue());
+        throw CapabilityException(
+          'Catalog entry "${confirmed.catalogName}" is unavailable or was removed from the gateway catalog.',
+        );
+      }
+      if (lookup.status == 'found') {
+        final entry = lookup.entry;
+        if (entry == null || !confirmed.matchesCatalogEntry(entry)) {
+          unawaited(loadPluginsCatalogue());
+          throw CapabilityException(
+            'Catalog source for "${confirmed.catalogName}" changed since confirmation. Refresh and confirm the updated source.',
+          );
+        }
+        return;
+      }
+    } on CapabilityException catch (error) {
+      if (error.superseded) rethrow;
+      if (!error.pluginActionUnsupported) rethrow;
+    }
+
+    if (_pluginCatalogSource == DiscoverPluginCatalogSource.gateway) {
+      final feed = await _admin.dashboardPluginCatalog(maySend: admitted);
+      if (!admitted()) throw const CapabilityException.superseded();
+      _pluginCatalogEntries = feed.entries;
+      _removedPlugins = feed.removed;
+      _safeNotify();
+      final refreshedRemoved =
+          findRemovedMatch(confirmed.catalogName) ??
+          findRemovedMatch(confirmed.repo) ??
+          findRemovedMatch(confirmed.identifier);
+      if (refreshedRemoved != null) {
+        throw CapabilityException(
+          refreshedRemoved.reason.isEmpty
+              ? 'Blocked from catalog: ${refreshedRemoved.name}'
+              : refreshedRemoved.reason,
+        );
+      }
+      final match = feed.entries
+          .where((e) => e.name == confirmed.catalogName)
+          .firstOrNull;
+      if (match == null || !confirmed.matchesCatalogEntry(match)) {
+        throw CapabilityException(
+          'Catalog source for "${confirmed.catalogName}" changed since confirmation. Refresh and confirm the updated source.',
+        );
+      }
+    }
   }
 
   Future<PluginInstallOutcome?> installPlugin({
@@ -787,29 +1391,64 @@ class DiscoverController extends ChangeNotifier {
     bool enable = true,
   }) async {
     final cleanCatalog = catalogName?.trim();
+    final trimmedId = identifier.trim();
     final itemName = (cleanCatalog != null && cleanCatalog.isNotEmpty)
         ? cleanCatalog
-        : identifier.trim();
+        : trimmedId;
     final keyId = 'plugin:$itemName';
-    if (_inFlightKeys.contains(keyId)) return null;
-
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    if (_inFlightKeys.contains(keyId)) return null;
+
+    final ownerKey = capturedOwner.durableOwnerKey;
+    bool admitted() => isEpochCurrent(capturedEpoch, capturedOwner);
+    var mutationPersisted = false;
+
     _inFlightKeys.add(keyId);
-    _uncertainItems.remove(keyId);
     _safeNotify();
 
     try {
+      await _ensureRegistryLoaded(throwOnError: true);
+      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
+      final existingRecord = _matchingPluginRecord(keyId, itemName, trimmedId);
+      if (existingRecord?.blocksNewInstall ?? false) {
+        return null;
+      }
+      await _persistInstallRecord(
+        ownerKey,
+        DiscoverInstallRecord(
+          keyId: keyId,
+          kind: 'plugin',
+          itemName: itemName,
+          identifier: trimmedId,
+          catalogName: cleanCatalog,
+          status: DiscoverInstallStatus.pendingDispatch,
+          updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+        ),
+        expectedEpoch: capturedEpoch,
+        expectedOwner: capturedOwner,
+      );
+      mutationPersisted = true;
+
+      // When an exact identifier (`repo#subdir`) is known, omit `catalogName`
+      // so the gateway cannot dynamically override `identifier` server-side.
       final outcome = await _admin.installPluginDetailed(
-        identifier: identifier,
-        catalogName: cleanCatalog,
+        identifier: trimmedId,
+        catalogName: trimmedId.isNotEmpty ? null : cleanCatalog,
         ref: ref,
         inspectedSha: inspectedSha,
         force: force,
         enable: enable,
+        maySend: admitted,
       );
       if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
       if (outcome.ok) {
+        await _clearInstallRecord(
+          ownerKey,
+          keyId,
+          expectedEpoch: capturedEpoch,
+          expectedOwner: capturedOwner,
+        );
         final effectiveName = outcome.pluginName ?? itemName;
         final needsRestart =
             outcome.restartRequired || outcome.missingDependencies.isNotEmpty;
@@ -830,17 +1469,63 @@ class DiscoverController extends ChangeNotifier {
         if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
         if (needsRestart) {
           _pendingRestartKeys.add(effectiveName);
+          _pendingRestartKeys.add(itemName);
         }
         _postInstallNotes[keyId] = note;
         _postInstallNotes['plugin:$effectiveName'] = note;
+      } else {
+        await _clearInstallRecord(
+          ownerKey,
+          keyId,
+          expectedEpoch: capturedEpoch,
+          expectedOwner: capturedOwner,
+        );
       }
       return outcome;
     } catch (error) {
+      if (error is CapabilityException && error.superseded) {
+        if (mutationPersisted) {
+          await _clearInstallRecord(
+            ownerKey,
+            keyId,
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+        }
+        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
+        rethrow;
+      }
       if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
-      if (_isOutcomeUnknown(error)) {
-        _uncertainItems[keyId] = _errorText(error);
-        // Reconcile safely from server inventory; never retry install!
-        unawaited(loadPluginsInventory());
+      if (mutationPersisted) {
+        if (error is CapabilityException &&
+            !error.outcomeUnknown &&
+            !_isOutcomeUnknown(error) &&
+            error.rpcCode != null) {
+          await _clearInstallRecord(
+            ownerKey,
+            keyId,
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+        } else {
+          await _persistInstallRecord(
+            ownerKey,
+            DiscoverInstallRecord(
+              keyId: keyId,
+              kind: 'plugin',
+              itemName: itemName,
+              identifier: trimmedId,
+              catalogName: cleanCatalog,
+              status: DiscoverInstallStatus.outcomeUnknown,
+              errorMessage: _errorText(error),
+              updatedAtMs: DateTime.now().millisecondsSinceEpoch,
+            ),
+            expectedEpoch: capturedEpoch,
+            expectedOwner: capturedOwner,
+          );
+          // Reconcile safely from server inventory; never retry install!
+          unawaited(loadPluginsInventory());
+        }
       }
       rethrow;
     } finally {
@@ -869,17 +1554,45 @@ class DiscoverController extends ChangeNotifier {
     _inFlightKeys.add(keyId);
     _safeNotify();
     try {
-      final outcome = await _admin.togglePluginDetailed(key, enable);
+      final outcome = await _admin.togglePluginDetailed(
+        key,
+        enable,
+        maySend: () => isEpochCurrent(capturedEpoch, capturedOwner),
+      );
       if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
       final needsRestart =
-          enable &&
-          (outcome.restartRequired || outcome.missingDependencies.isNotEmpty);
+          outcome.restartRequired || outcome.missingDependencies.isNotEmpty;
+      final resolvedNames = <String>{
+        key,
+        item.name,
+        if (outcome.name != null && outcome.name!.isNotEmpty) outcome.name!,
+      };
       if (needsRestart) {
-        _pendingRestartKeys.add(key);
-        _pendingRestartKeys.add(item.name);
-      } else if (!enable || outcome.gatewayReloaded) {
-        _pendingRestartKeys.remove(key);
-        _pendingRestartKeys.remove(item.name);
+        _pendingRestartKeys.addAll(resolvedNames);
+        if (!enable) {
+          _disabledPendingRestartKeys.addAll(resolvedNames);
+        } else {
+          _disabledPendingRestartKeys.removeAll(resolvedNames);
+        }
+      } else if (outcome.gatewayReloaded) {
+        _pendingRestartKeys.removeAll(resolvedNames);
+        _disabledPendingRestartKeys.removeAll(resolvedNames);
+      }
+      if (outcome.missingDependencies.isNotEmpty || needsRestart) {
+        final priorNote = _postInstallNotes[keyId];
+        _postInstallNotes[keyId] = DiscoverPostInstallNote(
+          itemName: outcome.name ?? item.name,
+          enabled: enable,
+          restartRequired: needsRestart,
+          gatewayReloaded: outcome.gatewayReloaded,
+          missingEnv: priorNote?.missingEnv ?? const [],
+          knownIssues: priorNote?.knownIssues ?? const [],
+          warnings: priorNote?.warnings ?? const [],
+          missingDependencies: outcome.missingDependencies,
+          liveSkills: priorNote?.liveSkills ?? const [],
+          liveMcpServers: priorNote?.liveMcpServers ?? const [],
+          deferredKinds: priorNote?.deferredKinds ?? const [],
+        );
       }
       await loadPluginsInventory();
       return outcome;
@@ -901,11 +1614,17 @@ class DiscoverController extends ChangeNotifier {
     _safeNotify();
     try {
       final targetName = item.installedRecord?.name ?? item.name;
-      await _admin.removePlugin(targetName);
+      await _admin.removePlugin(
+        targetName,
+        maySend: () => isEpochCurrent(capturedEpoch, capturedOwner),
+      );
       if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
       _pendingRestartKeys.remove(item.installedRecord?.key);
       _pendingRestartKeys.remove(targetName);
       _pendingRestartKeys.remove(item.name);
+      _disabledPendingRestartKeys.remove(item.installedRecord?.key);
+      _disabledPendingRestartKeys.remove(targetName);
+      _disabledPendingRestartKeys.remove(item.name);
       _postInstallNotes.remove(keyId);
       _postInstallNotes.remove('plugin:$targetName');
       await loadPluginsInventory();
@@ -963,9 +1682,51 @@ class DiscoverController extends ChangeNotifier {
         targetName,
         force: force,
         acceptCapabilities: acceptCapabilities,
+        maySend: () => isEpochCurrent(capturedEpoch, capturedOwner),
       );
       if (!isEpochCurrent(capturedEpoch, capturedOwner)) return null;
       if (result.ok) {
+        final effectiveName = result.name ?? targetName;
+        final hasLoadError = result.loadError?.trim().isNotEmpty ?? false;
+        final needsRestart =
+            result.restartRequired ||
+            result.missingDependencies.isNotEmpty ||
+            hasLoadError;
+        final resolvedNames = <String>{
+          if ((item.installedRecord?.key ?? '').isNotEmpty)
+            item.installedRecord!.key,
+          targetName,
+          item.name,
+          effectiveName,
+        };
+        if (needsRestart) {
+          _pendingRestartKeys.addAll(resolvedNames);
+        } else if (result.gatewayReloaded &&
+            !result.unchanged &&
+            result.missingDependencies.isEmpty &&
+            !hasLoadError) {
+          _pendingRestartKeys.removeAll(resolvedNames);
+          _disabledPendingRestartKeys.removeAll(resolvedNames);
+        }
+        final priorNote = _postInstallNotes[keyId];
+        final note = DiscoverPostInstallNote(
+          itemName: effectiveName,
+          enabled: item.enabled,
+          restartRequired: needsRestart,
+          gatewayReloaded: result.gatewayReloaded,
+          missingEnv: item.installedRecord?.missingRequiredSettings ??
+              priorNote?.missingEnv ??
+              const [],
+          knownIssues: priorNote?.knownIssues ?? const [],
+          warnings: result.warnings,
+          missingDependencies: result.missingDependencies,
+          liveSkills: result.liveSkills,
+          liveMcpServers: result.liveMcpServers,
+          deferredKinds: result.deferredKinds,
+          loadError: result.loadError,
+        );
+        _postInstallNotes[keyId] = note;
+        _postInstallNotes['plugin:$effectiveName'] = note;
         await loadPluginsInventory();
       }
       return result;
@@ -1007,6 +1768,9 @@ class DiscoverController extends ChangeNotifier {
           entry.installed ||
           (entry.identifier.isNotEmpty &&
               installedHubIds.contains(entry.identifier));
+      final itemKeyId = entry.identifier.isNotEmpty
+          ? 'skill:${entry.identifier}'
+          : 'skill:${entry.name}';
       final item = DiscoverSkillItem(
         name: entry.name,
         description: entry.description,
@@ -1023,6 +1787,11 @@ class DiscoverController extends ChangeNotifier {
             (entry.identifier.isNotEmpty &&
                 updatableIds.contains(entry.identifier)),
         isFeatured: featured,
+        installState: _matchingSkillRecord(
+          itemKeyId,
+          entry.name,
+          entry.identifier,
+        ),
       );
       final mapKey = item.identifier.isNotEmpty
           ? 'id:${item.identifier}'
@@ -1058,6 +1827,7 @@ class DiscoverController extends ChangeNotifier {
         trustLevel: rec.provenance,
         installedRecord: rec,
         updateAvailable: updatableNames.contains(rec.name),
+        installState: _matchingSkillRecord('skill:${rec.name}', rec.name, ''),
       );
     }
 
@@ -1115,6 +1885,12 @@ class DiscoverController extends ChangeNotifier {
               (_pendingRestartKeys.contains(rec.key) ||
                   _pendingRestartKeys.contains(rec.name))) ||
           _pendingRestartKeys.contains(entry.name);
+      final disabledStillRunning =
+          (rec != null &&
+              !rec.enabled &&
+              (_disabledPendingRestartKeys.contains(rec.key) ||
+                  _disabledPendingRestartKeys.contains(rec.name))) ||
+          _disabledPendingRestartKeys.contains(entry.name);
       final note =
           _postInstallNotes['plugin:${entry.name}'] ??
           (rec != null ? _postInstallNotes['plugin:${rec.name}'] : null);
@@ -1153,7 +1929,13 @@ class DiscoverController extends ChangeNotifier {
           catalogUpdateAvailable:
               entry.updateAvailable || (checkUpdates[entry.name] ?? false),
           restartRequired: restartPending,
+          disabledStillRunning: disabledStillRunning,
           postInstallNote: note,
+          installState: _matchingPluginRecord(
+            'plugin:${entry.name}',
+            entry.name,
+            entry.installIdentifier,
+          ),
         ),
       );
     }
@@ -1163,6 +1945,10 @@ class DiscoverController extends ChangeNotifier {
       final restartPending =
           _pendingRestartKeys.contains(rec.key) ||
           _pendingRestartKeys.contains(rec.name);
+      final disabledStillRunning =
+          !rec.enabled &&
+          (_disabledPendingRestartKeys.contains(rec.key) ||
+              _disabledPendingRestartKeys.contains(rec.name));
       merged.add(
         DiscoverPluginItem(
           name: rec.name,
@@ -1177,7 +1963,13 @@ class DiscoverController extends ChangeNotifier {
           installedSha: rec.installedSha ?? rec.pinnedSha,
           catalogUpdateAvailable: checkUpdates[rec.name] ?? false,
           restartRequired: restartPending,
+          disabledStillRunning: disabledStillRunning,
           postInstallNote: _postInstallNotes['plugin:${rec.name}'],
+          installState: _matchingPluginRecord(
+            'plugin:${rec.name}',
+            rec.name,
+            '',
+          ),
         ),
       );
     }
@@ -1215,24 +2007,37 @@ class DiscoverController extends ChangeNotifier {
   }
 
   void _reconcileSkillUncertainStates() {
-    if (_uncertainItems.isEmpty) return;
+    if (_installRecords.isEmpty) return;
     final installedNames = {for (final s in _installedSkills) s.name};
     final installedIds = {...?_sourcesCatalog?.installedIdentifiers};
-    _uncertainItems.removeWhere((keyId, _) {
-      if (!keyId.startsWith('skill:')) return false;
-      final token = keyId.substring('skill:'.length);
-      return installedNames.contains(token) ||
-          installedIds.contains(token) ||
+    final toRemove = <String>[];
+    for (final entry in _installRecords.entries) {
+      final rec = entry.value;
+      if (rec.kind != 'skill') continue;
+      final matched =
+          installedNames.contains(rec.itemName) ||
+          (rec.identifier.isNotEmpty &&
+              installedIds.contains(rec.identifier)) ||
           _officialSkills.any(
             (s) =>
-                s.identifier == token &&
+                (s.identifier == rec.identifier || s.name == rec.itemName) &&
                 (s.installed || installedNames.contains(s.name)),
           );
-    });
+      if (matched) {
+        toRemove.add(entry.key);
+      }
+    }
+    if (toRemove.isEmpty) return;
+    final ownerKey = _owner.durableOwnerKey;
+    for (final keyId in toRemove) {
+      _actionPollTimers.remove(keyId)?.cancel();
+      _installRecords.remove(keyId);
+      unawaited(_installRegistry.remove(ownerKey, keyId).catchError((_) {}));
+    }
   }
 
   void _reconcilePluginUncertainStates() {
-    if (_uncertainItems.isEmpty) return;
+    if (_installRecords.isEmpty) return;
     final installedNames = <String>{
       for (final p in _installedPlugins) ...[
         p.name,
@@ -1240,11 +2045,23 @@ class DiscoverController extends ChangeNotifier {
         if (p.catalogName != null) p.catalogName!,
       ],
     };
-    _uncertainItems.removeWhere((keyId, _) {
-      if (!keyId.startsWith('plugin:')) return false;
-      final token = keyId.substring('plugin:'.length);
-      return installedNames.contains(token);
-    });
+    final toRemove = <String>[];
+    for (final entry in _installRecords.entries) {
+      final rec = entry.value;
+      if (rec.kind != 'plugin') continue;
+      final matched =
+          installedNames.contains(rec.itemName) ||
+          (rec.catalogName != null && installedNames.contains(rec.catalogName));
+      if (matched) {
+        toRemove.add(entry.key);
+      }
+    }
+    if (toRemove.isEmpty) return;
+    final ownerKey = _owner.durableOwnerKey;
+    for (final keyId in toRemove) {
+      _installRecords.remove(keyId);
+      unawaited(_installRegistry.remove(ownerKey, keyId).catchError((_) {}));
+    }
   }
 
   static DiscoverLoadStatus _classifyError(Object error) {

@@ -8754,5 +8754,22 @@
   "ng_discover_removed_blocked": "Bloqueado no catálogo: {reason}",
   "ng_discover_owner_changed": "O gateway ou conta selecionada mudou. Os detalhes pendentes foram fechados.",
   "ng_discover_skill_scan_caution_title": "Aviso de segurança para {name}",
-  "ng_discover_skill_scan_caution_body": "Gateway de destino: {target}\nResultados: {findings}\n\nInstalar mesmo assim?"
+  "ng_discover_skill_scan_caution_body": "Gateway de destino: {target}\nResultados: {findings}\n\nInstalar mesmo assim?",
+  "ng_discover_pending_install": "Pendente…",
+  "ng_discover_outcome_unknown_button": "Resultado desconhecido",
+  "ng_discover_install_spawned_pending": "Instalação em execução em {target}. Atualize para verificar.",
+  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "ng_discover_install_failed": "Falha na instalação: {detail}",
+  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "ng_discover_skill_caution_unavailable": "A instalação com aviso não está disponível neste gateway (--yes não envia --force).\n\nRevise os achados e execute manualmente no host se confiar:\n{command}",
+  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "ng_discover_disable_still_running": "{name} desativado na configuração; os manipuladores ativos continuam rodando até você reiniciar manualmente o gateway.",
+  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_disabled_still_running_note": "Desativado na configuração; manipuladores ativos continuam em execução até o reinício manual.",
+  "ng_discover_missing_deps_banner": "{name} está no disco, mas dependências ausentes exigem reiniciar manualmente o gateway: {deps}",
+  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "ng_discover_update_restart_banner": "{name} atualizado no disco. Reinicie manualmente o gateway para ativá-lo.",
+  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_source_drifted": "A fonte do catálogo para {name} mudou antes do envio. Atualize e confirme novamente.",
+  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
 }

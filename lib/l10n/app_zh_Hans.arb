@@ -8754,5 +8754,22 @@
   "ng_discover_removed_blocked": "已被目录屏蔽：{reason}",
   "ng_discover_owner_changed": "所选网关或账户已切换，已关闭待处理详情。",
   "ng_discover_skill_scan_caution_title": "{name} 的安全提示",
-  "ng_discover_skill_scan_caution_body": "目标网关：{target}\n检查结果：{findings}\n\n仍然安装吗？"
+  "ng_discover_skill_scan_caution_body": "目标网关：{target}\n检查结果：{findings}\n\n仍然安装吗？",
+  "ng_discover_pending_install": "等待中…",
+  "ng_discover_outcome_unknown_button": "结果未知",
+  "ng_discover_install_spawned_pending": "正在 {target} 上运行安装。刷新以确认完成。",
+  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "ng_discover_install_failed": "安装失败：{detail}",
+  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "ng_discover_skill_caution_unavailable": "此网关不支持带风险提示的强制安装（远程 --yes 不会传递 --force）。\n\n请在网关主机上审查扫描结果，确认可信后手动运行：\n{command}",
+  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "ng_discover_disable_still_running": "已在配置中禁用 {name}；在手动重启网关之前，活动处理程序仍会继续运行。",
+  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_disabled_still_running_note": "配置已禁用；活动处理程序在手动重启网关前仍会运行。",
+  "ng_discover_missing_deps_banner": "{name} 已写入磁盘，但缺少依赖项，需要手动重启网关：{deps}",
+  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "ng_discover_update_restart_banner": "{name} 已在磁盘更新。准备好后请手动重启网关以启用。",
+  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_source_drifted": "{name} 的目录源在发送前已变更。请刷新并重新确认。",
+  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
 }

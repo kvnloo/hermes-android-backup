@@ -12,6 +12,7 @@ import 'package:hermes_android/core/models/connection.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
 import 'package:hermes_android/nextgen/nextgen_preferences.dart';
 import 'package:hermes_android/nextgen/theme/nextgen_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _shaAlpha = '1111111111111111111111111111111111111111';
 const _shaBeta = '2222222222222222222222222222222222222222';
@@ -45,11 +46,11 @@ Future<void> _loadFonts() async {
 }
 
 String _artifactsDir() {
-  final sibling = Directory('../../artifacts/discover-catalogue');
+  final sibling = Directory('../../artifacts/discover-fixed');
   if (Directory('../..').existsSync()) {
     return sibling.path;
   }
-  return '/Volumes/Storage/Hermes/workspace/ares-h1-parity/artifacts/discover-catalogue';
+  return '/Volumes/Storage/Hermes/workspace/ares-h1-parity/artifacts/discover-fixed';
 }
 
 Future<void> _captureBoundary(
@@ -84,10 +85,24 @@ SavedConnection _fixtureConn() => SavedConnection(
   gatewayProfile: 'work',
 );
 
-CapabilityAdmin _fixtureAdmin({bool kanbanInstalled = false}) {
+CapabilityAdmin _fixtureAdmin({
+  bool kanbanInstalled = false,
+  bool cautionScan = false,
+}) {
+  var kanbanStatus = 'enabled';
+  var kanbanVersion = '1.2.0';
+  var kanbanUpdateAvailable = true;
   return CapabilityAdmin(
     profile: 'work',
     rest: (method, path, {query, body, timeout}) async {
+      if (path == 'skills/hub/scan') {
+        return CapabilityResponse(
+          200,
+          cautionScan
+              ? '{"verdict":"caution","policy":"ask","findings":[{"description":"Network fetch pattern flagged"}]}'
+              : '{"verdict":"safe","policy":"allow","findings":[]}',
+        );
+      }
       if (path == 'skills') {
         return const CapabilityResponse(
           200,
@@ -140,16 +155,16 @@ CapabilityAdmin _fixtureAdmin({bool kanbanInstalled = false}) {
               {
                 'name': 'kanban',
                 'key': 'kanban',
-                'version': '1.2.0',
+                'version': kanbanVersion,
                 'description':
                     'Visual kanban boards and task handoff inside Hermes.',
                 'source': 'user',
-                'status': 'enabled',
+                'status': kanbanStatus,
                 'has_desktop_half': false,
                 'catalog_name': 'kanban',
                 'catalog_tier': 'official',
                 'installed_sha': _shaAlpha,
-                'update_available': true,
+                'update_available': kanbanUpdateAvailable,
                 'settings_schema': [
                   {
                     'key': 'KANBAN_TOKEN',
@@ -187,11 +202,39 @@ CapabilityAdmin _fixtureAdmin({bool kanbanInstalled = false}) {
         };
       }
       if (action == 'toggle') {
+        if ('${params['key']}' == 'kanban') {
+          kanbanStatus = params['enable'] == true ? 'enabled' : 'disabled';
+        }
         return {
           'ok': true,
           'name': '${params['key']}',
           'restart_required': true,
           'gateway_reloaded': false,
+        };
+      }
+      if (action == 'update') {
+        kanbanVersion = '2.0.0';
+        kanbanUpdateAvailable = false;
+        return {
+          'ok': true,
+          'unchanged': false,
+          'name': 'kanban',
+          'sha': _shaBeta,
+          'warnings': const <String>[],
+          'gateway_reloaded': false,
+          'restart_required': true,
+          'activation': {
+            'name': 'kanban',
+            'key': 'kanban',
+            'activated_now': const <String, Object?>{},
+            'live_now': null,
+            'deferred': {
+              'tools': ['kanban_board'],
+            },
+            'missing_dependencies': ['kanban-sdk'],
+            'missing_in': ['gateway'],
+            'load_error': null,
+          },
         };
       }
       return {'ok': true};
@@ -207,6 +250,7 @@ void main() {
   });
 
   testWidgets('Render Discover catalogue PNG screenshots', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     final captureKey = GlobalKey();
     final owner = DiscoverOwnerSnapshot.fromConnection(_fixtureConn());
 
@@ -344,6 +388,70 @@ void main() {
       tester,
       captureKey,
       '04_desktop_dark_plugins_installed_restart.png',
+    );
+
+    // 5. Mobile Dark — Caution skill install shows CLI guidance (no unsupported force)
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: captureKey,
+        child: MaterialApp(
+          key: const ValueKey('app-5'),
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+          home: DiscoverCatalogueScreen(
+            key: const ValueKey('mobile-caution'),
+            admin: _fixtureAdmin(cautionScan: true),
+            owner: owner,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('discover-skill-install-git-review')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('discover-confirm-install')));
+    await tester.pumpAndSettle();
+    await _captureBoundary(
+      tester,
+      captureKey,
+      '05_mobile_dark_caution_unavailable_cli.png',
+    );
+    await tester.tap(find.byKey(const Key('discover-skill-caution-close')));
+    await tester.pumpAndSettle();
+
+    // 6. Desktop 1280x800 Dark — Disabled still-running + update missing_dependencies
+    tester.view.physicalSize = const Size(1280, 800);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: captureKey,
+        child: MaterialApp(
+          key: const ValueKey('app-6'),
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+          home: DiscoverCatalogueScreen(
+            key: const ValueKey('desktop-disable-missing-deps'),
+            admin: _fixtureAdmin(kanbanInstalled: true),
+            owner: owner,
+            initialCategory: DiscoverCategory.plugins,
+            onOpenHost: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('discover-plugin-toggle-kanban')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('discover-plugin-update-kanban')));
+    await tester.pumpAndSettle();
+    await _captureBoundary(
+      tester,
+      captureKey,
+      '06_desktop_dark_disable_still_running_missing_deps.png',
     );
   });
 }

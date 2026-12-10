@@ -19757,4 +19757,49 @@ class AppLocalizationsKo extends AppLocalizations {
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return '대상 게이트웨이: $target\n탐지 내용: $findings\n\n그래도 설치할까요?';
   }
+
+  @override
+  String get ng_discover_pending_install => '대기 중…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => '결과 알 수 없음';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return '$target에서 설치가 실행 중입니다. 새로고침하여 완료를 확인하세요.';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return '설치 실패: $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return '이 게이트웨이에서는 주의 강제 설치를 지원하지 않습니다(--yes는 --force를 전달하지 않음).\n\n호스트에서 결과를 검토한 후 신뢰할 수 있는 경우 직접 실행하세요:\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '설정에서 $name을(를) 비활성화했지만 게이트웨이를 수동으로 재시작할 때까지 활성 핸들러가 계속 실행됩니다.';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      '설정에서 비활성화됨; 수동 게이트웨이 재시작 전까지 활성 핸들러가 계속 실행됩니다.';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name이(가) 디스크에 있지만 누락된 종속성 때문에 수동 게이트웨이 재시작이 필요합니다: $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name이(가) 디스크에 업데이트되었습니다. 활성화하려면 게이트웨이를 수동으로 재시작하세요.';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return '전송 전 $name의 카탈로그 소스가 변경되었습니다. 새로고침 후 다시 확인하세요.';
+  }
 }

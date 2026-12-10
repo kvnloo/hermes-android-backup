@@ -20610,4 +20610,49 @@ class AppLocalizationsDe extends AppLocalizations {
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return 'Ziel-Gateway: $target\nBefunde: $findings\n\nTrotzdem installieren?';
   }
+
+  @override
+  String get ng_discover_pending_install => 'Ausstehend…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => 'Ergebnis unbekannt';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return 'Installation läuft auf $target. Zum Prüfen aktualisieren.';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return 'Installation fehlgeschlagen: $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return 'Installation trotz Warnhinweis ist über dieses Gateway nicht verfügbar (--yes setzt kein --force).\n\nPrüfen Sie die Befunde auf dem Host und führen Sie bei Vertrauen manuell aus:\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '$name in der Konfiguration deaktiviert; laufende Handler bleiben bis zum manuellen Gateway-Neustart aktiv.';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      'In Konfiguration deaktiviert; aktive Handler laufen bis zum manuellen Neustart weiter.';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name liegt auf dem Datenträger, aber fehlende Abhängigkeiten erfordern einen manuellen Gateway-Neustart: $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name auf Datenträger aktualisiert. Starten Sie das Gateway manuell neu, um es zu aktivieren.';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return 'Die Katalogquelle für $name hat sich vor dem Versand geändert. Aktualisieren und erneut bestätigen.';
+  }
 }

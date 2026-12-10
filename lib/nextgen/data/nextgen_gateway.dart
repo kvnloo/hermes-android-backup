@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/capabilities/capability_admin.dart';
 import '../../core/services/connection_manager.dart';
 import '../../core/services/dashboard_api_client.dart';
 import '../../core/services/desktop_gateway_client.dart';
@@ -1310,17 +1311,94 @@ class NextGenGateway extends ChangeNotifier {
     }
   }
 
+  /// Builds an owner- and barrier-fenced [CapabilityAdmin] bound to this
+  /// gateway's immutable [connection] and [profile] snapshot.
+  CapabilityAdmin capabilityAdmin({CapabilityMaySend? maySend}) {
+    final capturedConnection = connection;
+    final capturedProfile = profile;
+    final capturedEpoch = _draftAccount;
+    bool gate() =>
+        !_disposed &&
+        identical(connection, capturedConnection) &&
+        profile == capturedProfile &&
+        ConnectionMutationBarrier.isCurrent(
+          capturedConnection.id,
+          capturedEpoch,
+        ) &&
+        (maySend == null || maySend());
+
+    return CapabilityAdmin.fromDashboard(
+      dashboard,
+      profile: capturedProfile,
+      maySend: gate,
+      guardedRpc: (method, params, {CapabilityMaySend? maySend}) async {
+        bool rpcGate() => gate() && (maySend == null || maySend());
+        if (!rpcGate()) throw const CapabilityException.superseded();
+        await connected();
+        if (!rpcGate()) {
+          throw const CapabilityException.superseded();
+        }
+        return callGuarded(
+          method,
+          params,
+          timeout: method == 'plugins.manage'
+              ? const Duration(seconds: 120)
+              : const Duration(seconds: 45),
+          maySend: rpcGate,
+        );
+      },
+    );
+  }
+
   /// Sends one JSON-RPC call on the live socket and returns its `result`.
   Future<Map<String, dynamic>> call(
     String method,
     Map<String, dynamic> params, {
     Duration timeout = const Duration(seconds: 30),
+  }) => _callDirect(method, params, timeout: timeout);
+
+  /// Sends one JSON-RPC call while enforcing [maySend] immediately before
+  /// physical socket write (including after any resume handshake await).
+  Future<Map<String, dynamic>> callGuarded(
+    String method,
+    Map<String, dynamic> params, {
+    Duration timeout = const Duration(seconds: 30),
+    bool Function()? maySend,
   }) async {
+    if (maySend != null && !maySend()) {
+      throw const CapabilityException.superseded();
+    }
+    if (_ws != null) {
+      return _callDirect(
+        method,
+        params,
+        timeout: timeout,
+        maySend: maySend,
+      );
+    }
+    // Preserve compatibility with test subclasses that override `call`.
+    return call(method, params, timeout: timeout);
+  }
+
+  Future<Map<String, dynamic>> _callDirect(
+    String method,
+    Map<String, dynamic> params, {
+    Duration timeout = const Duration(seconds: 30),
+    bool Function()? maySend,
+  }) async {
+    if (maySend != null && !maySend()) {
+      throw const CapabilityException.superseded();
+    }
     final ws = _ws;
     if (ws == null || !ws.isConnected) {
       throw StateError(ngL.ng_release_gateway_not_connected);
     }
-    final response = await ws.send(method, params, timeout: timeout);
+    final response = await ws.sendGuarded(
+      method,
+      params,
+      timeout: timeout,
+      maySend: maySend,
+    );
     final error = response['error'];
     if (error != null) {
       throw JsonRpcError.fromGateway(

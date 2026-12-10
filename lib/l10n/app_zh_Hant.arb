@@ -9712,5 +9712,22 @@
   "ng_discover_removed_blocked": "已被目錄封鎖：{reason}",
   "ng_discover_owner_changed": "所選閘道或帳戶已變更，已關閉待處理詳情。",
   "ng_discover_skill_scan_caution_title": "{name} 的安全提示",
-  "ng_discover_skill_scan_caution_body": "目標閘道：{target}\n檢查結果：{findings}\n\n仍要安裝嗎？"
+  "ng_discover_skill_scan_caution_body": "目標閘道：{target}\n檢查結果：{findings}\n\n仍要安裝嗎？",
+  "ng_discover_pending_install": "等待中…",
+  "ng_discover_outcome_unknown_button": "結果未知",
+  "ng_discover_install_spawned_pending": "正在 {target} 上執行安裝。重新整理以確認完成。",
+  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "ng_discover_install_failed": "安裝失敗：{detail}",
+  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "ng_discover_skill_caution_unavailable": "此閘道不支援帶風險提示的強制安裝（遠端 --yes 不會傳遞 --force）。\n\n請在閘道主機上審查掃描結果，確認可信後手動執行：\n{command}",
+  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "ng_discover_disable_still_running": "已在設定中停用 {name}；在手動重啟閘道之前，活動處理常式仍會繼續執行。",
+  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_disabled_still_running_note": "設定已停用；活動處理常式在手動重啟閘道前仍會執行。",
+  "ng_discover_missing_deps_banner": "{name} 已寫入磁碟，但缺少相依套件，需要手動重啟閘道：{deps}",
+  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "ng_discover_update_restart_banner": "{name} 已在磁碟更新。準備好後請手動重啟閘道以啟用。",
+  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_source_drifted": "{name} 的目錄來源在傳送前已變更。請重新整理並再次確認。",
+  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
 }

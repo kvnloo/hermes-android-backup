@@ -8754,5 +8754,22 @@
   "ng_discover_removed_blocked": "Заблокировано в каталоге: {reason}",
   "ng_discover_owner_changed": "Выбранный шлюз или учётная запись изменились. Открытые детали закрыты.",
   "ng_discover_skill_scan_caution_title": "Предупреждение безопасности для {name}",
-  "ng_discover_skill_scan_caution_body": "Целевой шлюз: {target}\nЗамечания: {findings}\n\nВсё равно установить?"
+  "ng_discover_skill_scan_caution_body": "Целевой шлюз: {target}\nЗамечания: {findings}\n\nВсё равно установить?",
+  "ng_discover_pending_install": "Ожидание…",
+  "ng_discover_outcome_unknown_button": "Результат неизвестен",
+  "ng_discover_install_spawned_pending": "Установка выполняется на {target}. Обновите для проверки.",
+  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "ng_discover_install_failed": "Ошибка установки: {detail}",
+  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "ng_discover_skill_caution_unavailable": "Установка при предупреждении недоступна через этот шлюз (--yes не передаёт --force).\n\nПроверьте результаты на хосте и при доверии выполните вручную:\n{command}",
+  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "ng_discover_disable_still_running": "{name} отключён в конфигурации; активные обработчики продолжат работу до ручного перезапуска шлюза.",
+  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_disabled_still_running_note": "Отключён в конфигурации; активные обработчики работают до ручного перезапуска.",
+  "ng_discover_missing_deps_banner": "{name} на диске, но из-за отсутствующих зависимостей требуется ручной перезапуск шлюза: {deps}",
+  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "ng_discover_update_restart_banner": "{name} обновлён на диске. Перезапустите шлюз вручную для активации.",
+  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_source_drifted": "Источник каталога для {name} изменился до отправки. Обновите и подтвердите снова.",
+  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
 }

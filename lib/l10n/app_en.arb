@@ -14943,5 +14943,22 @@
   "ng_discover_skill_scan_caution_title": "Security caution for {name}",
   "@ng_discover_skill_scan_caution_title": {"placeholders": {"name": {"type": "String"}}},
   "ng_discover_skill_scan_caution_body": "Target gateway: {target}\nFindings: {findings}\n\nInstall anyway?",
-  "@ng_discover_skill_scan_caution_body": {"placeholders": {"target": {"type": "String"}, "findings": {"type": "String"}}}
+  "@ng_discover_skill_scan_caution_body": {"placeholders": {"target": {"type": "String"}, "findings": {"type": "String"}}},
+  "ng_discover_pending_install": "Pending…",
+  "ng_discover_outcome_unknown_button": "Outcome unknown",
+  "ng_discover_install_spawned_pending": "Install running on {target}. Refresh to check completion.",
+  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "ng_discover_install_failed": "Install failed: {detail}",
+  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "ng_discover_skill_caution_unavailable": "Caution install is unavailable via this gateway (remote install passes --yes without --force).\n\nReview findings and run manually on the gateway host if trusted:\n{command}",
+  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "ng_discover_disable_still_running": "{name} disabled in config; active handlers keep running until you manually restart the gateway.",
+  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_disabled_still_running_note": "Disabled in config; active handlers remain running until manual gateway restart.",
+  "ng_discover_missing_deps_banner": "{name} is on disk, but missing dependencies require a manual gateway restart: {deps}",
+  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "ng_discover_update_restart_banner": "{name} updated on disk. Manually restart the gateway when ready to activate it.",
+  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_source_drifted": "Catalog source for {name} changed before dispatch. Refresh and confirm the updated source.",
+  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
 }

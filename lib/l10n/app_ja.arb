@@ -8754,5 +8754,22 @@
   "ng_discover_removed_blocked": "カタログからブロックされています: {reason}",
   "ng_discover_owner_changed": "選択中のゲートウェイまたはアカウントが変更されました。保留中の詳細は閉じられました。",
   "ng_discover_skill_scan_caution_title": "{name} のセキュリティ警告",
-  "ng_discover_skill_scan_caution_body": "対象ゲートウェイ: {target}\n検出内容: {findings}\n\nそれでもインストールしますか？"
+  "ng_discover_skill_scan_caution_body": "対象ゲートウェイ: {target}\n検出内容: {findings}\n\nそれでもインストールしますか？",
+  "ng_discover_pending_install": "保留中…",
+  "ng_discover_outcome_unknown_button": "結果不明",
+  "ng_discover_install_spawned_pending": "{target} でインストールを実行中です。更新して完了を確認してください。",
+  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
+  "ng_discover_install_failed": "インストールに失敗しました: {detail}",
+  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "ng_discover_skill_caution_unavailable": "このゲートウェイでは警告付き強制インストールは利用できません（--yes は --force を渡しません）。\n\nホストで内容を確認し、信頼できる場合のみ手動で実行してください:\n{command}",
+  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
+  "ng_discover_disable_still_running": "{name} を設定で無効化しましたが、手動でゲートウェイを再起動するまで実行中のハンドラーは停止しません。",
+  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_disabled_still_running_note": "設定では無効ですが、手動でゲートウェイを再起動するまでハンドラーは動作し続けます。",
+  "ng_discover_missing_deps_banner": "{name} はディスク上にありますが、不足している依存関係のため手動でのゲートウェイ再起動が必要です: {deps}",
+  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
+  "ng_discover_update_restart_banner": "{name} をディスク上で更新しました。有効化するには手動でゲートウェイを再起動してください。",
+  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
+  "ng_discover_source_drifted": "送信前に {name} のカタログソースが変更されました。更新して再確認してください。",
+  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
 }

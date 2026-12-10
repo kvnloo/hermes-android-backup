@@ -361,8 +361,16 @@ class _SyntheticGatewayServer {
       }
       final cat = '${params['catalog_name'] ?? ''}'.trim();
       final ident = '${params['identifier'] ?? ''}'.trim();
+      final matchedEntry = pluginCatalogEntries.where((e) {
+        final repo = '${e['repo'] ?? ''}';
+        final subdir = '${e['subdir'] ?? ''}';
+        final entryId = subdir.isNotEmpty ? '$repo#$subdir' : repo;
+        return entryId == ident || repo == ident;
+      }).firstOrNull;
       final name = cat.isNotEmpty
           ? cat
+          : matchedEntry != null
+          ? '${matchedEntry['name']}'
           : ident.split('/').last.split('#').first;
       installedPlugins = [
         ...installedPlugins.where((p) => p['name'] != name),
@@ -695,7 +703,11 @@ void main() {
           (r) =>
               r.method == 'plugins.manage' && r.params['action'] == 'install',
         );
-        expect(pluginInstallRpc.params['catalog_name'], 'kanban');
+        expect(
+          pluginInstallRpc.params['identifier'],
+          'https://github.com/NousResearch/hermes-plugin-kanban',
+        );
+        expect(pluginInstallRpc.params.containsKey('catalog_name'), isFalse);
         expect(pluginInstallRpc.params['ref'], _shaAlpha);
         expect(pluginInstallRpc.params['profile'], 'work');
         expect(find.textContaining('Needs setup'), findsWidgets);

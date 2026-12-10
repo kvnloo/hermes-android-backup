@@ -3309,9 +3309,10 @@ class DashboardClient {
     bool retried = false,
     bool Function()? maySend,
   }) async {
+    if (maySend != null && !maySend()) throw StateError('Request superseded');
     final authGeneration = _authGeneration;
     final headers = await _authHeaders();
-    // Search consent may have been revoked while signing in or after a 401.
+    // Search consent or owner admission may have been revoked while signing in or after a 401.
     if (maySend != null && !maySend()) throw StateError('Request superseded');
     final uri = Uri.parse(
       '$_baseUrl/api/$endpoint',

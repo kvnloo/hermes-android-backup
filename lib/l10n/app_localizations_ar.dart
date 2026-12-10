@@ -20316,4 +20316,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return 'البوابة المستهدفة: $target\nالنتائج: $findings\n\nهل تريد التثبيت على أي حال؟';
   }
+
+  @override
+  String get ng_discover_pending_install => 'قيد الانتظار…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => 'النتيجة غير معروفة';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return 'التثبيت قيد التشغيل على $target. حدّث للتحقق من الاكتمال.';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return 'فشل التثبيت: $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return 'التثبيت مع التحذير غير متاح عبر هذه البوابة (التثبيت عن بُعد يمرر --yes بدون --force).\n\nراجع النتائج وشغّل الأمر يدويًا على المضيف إذا كنت تثق به:\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return 'تم تعطيل $name في الإعدادات؛ تستمر المعالجات النشطة بالعمل حتى تعيد تشغيل البوابة يدويًا.';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      'معطّل في الإعدادات؛ المعالجات النشطة لا تزال تعمل حتى إعادة تشغيل البوابة يدويًا.';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return 'المكوّن $name على القرص، لكن التبعيات المفقودة تتطلب إعادة تشغيل البوابة يدويًا: $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return 'تم تحديث $name على القرص. أعد تشغيل البوابة يدويًا لتفعيله.';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return 'تغيّر مصدر الفهرس للمكوّن $name قبل الإرسال. حدّث وأكّد المصدر الجديد.';
+  }
 }

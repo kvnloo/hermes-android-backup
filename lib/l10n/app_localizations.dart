@@ -33184,6 +33184,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Target gateway: {target}\nFindings: {findings}\n\nInstall anyway?'**
   String ng_discover_skill_scan_caution_body(String target, String findings);
+
+  /// No description provided for @ng_discover_pending_install.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending…'**
+  String get ng_discover_pending_install;
+
+  /// No description provided for @ng_discover_outcome_unknown_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome unknown'**
+  String get ng_discover_outcome_unknown_button;
+
+  /// No description provided for @ng_discover_install_spawned_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Install running on {target}. Refresh to check completion.'**
+  String ng_discover_install_spawned_pending(String target);
+
+  /// No description provided for @ng_discover_install_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Install failed: {detail}'**
+  String ng_discover_install_failed(String detail);
+
+  /// No description provided for @ng_discover_skill_caution_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Caution install is unavailable via this gateway (remote install passes --yes without --force).\n\nReview findings and run manually on the gateway host if trusted:\n{command}'**
+  String ng_discover_skill_caution_unavailable(String command);
+
+  /// No description provided for @ng_discover_disable_still_running.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} disabled in config; active handlers keep running until you manually restart the gateway.'**
+  String ng_discover_disable_still_running(String name);
+
+  /// No description provided for @ng_discover_disabled_still_running_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled in config; active handlers remain running until manual gateway restart.'**
+  String get ng_discover_disabled_still_running_note;
+
+  /// No description provided for @ng_discover_missing_deps_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is on disk, but missing dependencies require a manual gateway restart: {deps}'**
+  String ng_discover_missing_deps_banner(String name, String deps);
+
+  /// No description provided for @ng_discover_update_restart_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} updated on disk. Manually restart the gateway when ready to activate it.'**
+  String ng_discover_update_restart_banner(String name);
+
+  /// No description provided for @ng_discover_source_drifted.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog source for {name} changed before dispatch. Refresh and confirm the updated source.'**
+  String ng_discover_source_drifted(String name);
 }
 
 class _AppLocalizationsDelegate

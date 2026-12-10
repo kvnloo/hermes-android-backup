@@ -19752,4 +19752,49 @@ class AppLocalizationsJa extends AppLocalizations {
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return '対象ゲートウェイ: $target\n検出内容: $findings\n\nそれでもインストールしますか？';
   }
+
+  @override
+  String get ng_discover_pending_install => '保留中…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => '結果不明';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return '$target でインストールを実行中です。更新して完了を確認してください。';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return 'インストールに失敗しました: $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return 'このゲートウェイでは警告付き強制インストールは利用できません（--yes は --force を渡しません）。\n\nホストで内容を確認し、信頼できる場合のみ手動で実行してください:\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '$name を設定で無効化しましたが、手動でゲートウェイを再起動するまで実行中のハンドラーは停止しません。';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      '設定では無効ですが、手動でゲートウェイを再起動するまでハンドラーは動作し続けます。';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name はディスク上にありますが、不足している依存関係のため手動でのゲートウェイ再起動が必要です: $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name をディスク上で更新しました。有効化するには手動でゲートウェイを再起動してください。';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return '送信前に $name のカタログソースが変更されました。更新して再確認してください。';
+  }
 }

@@ -20337,4 +20337,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String ng_discover_skill_scan_caution_body(String target, String findings) {
     return 'Target gateway: $target\nFindings: $findings\n\nInstall anyway?';
   }
+
+  @override
+  String get ng_discover_pending_install => 'Pending…';
+
+  @override
+  String get ng_discover_outcome_unknown_button => 'Outcome unknown';
+
+  @override
+  String ng_discover_install_spawned_pending(String target) {
+    return 'Install running on $target. Refresh to check completion.';
+  }
+
+  @override
+  String ng_discover_install_failed(String detail) {
+    return 'Install failed: $detail';
+  }
+
+  @override
+  String ng_discover_skill_caution_unavailable(String command) {
+    return 'Caution install is unavailable via this gateway (remote install passes --yes without --force).\n\nReview findings and run manually on the gateway host if trusted:\n$command';
+  }
+
+  @override
+  String ng_discover_disable_still_running(String name) {
+    return '$name disabled in config; active handlers keep running until you manually restart the gateway.';
+  }
+
+  @override
+  String get ng_discover_disabled_still_running_note =>
+      'Disabled in config; active handlers remain running until manual gateway restart.';
+
+  @override
+  String ng_discover_missing_deps_banner(String name, String deps) {
+    return '$name is on disk, but missing dependencies require a manual gateway restart: $deps';
+  }
+
+  @override
+  String ng_discover_update_restart_banner(String name) {
+    return '$name updated on disk. Manually restart the gateway when ready to activate it.';
+  }
+
+  @override
+  String ng_discover_source_drifted(String name) {
+    return 'Catalog source for $name changed before dispatch. Refresh and confirm the updated source.';
+  }
 }
