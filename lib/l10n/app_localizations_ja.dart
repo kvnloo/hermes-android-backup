@@ -18173,4 +18173,141 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1ev_restore_history_failed => 'チャット履歴を復元できませんでした。';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => 'Cloud マシン';
+
+  @override
+  String get ng_h1cp_cloud_refresh => '更新';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      'Hermes で Nous Portal にサインインすると、ここに Cloud マシンが表示されます。';
+
+  @override
+  String get ng_h1cp_cloud_no_machines => 'このチームにはまだ Cloud マシンがありません。';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      'このサインインは Hermes Cloud アクセスより前のものです。Cloud マシンを管理するには Nous に再サインインしてください。';
+
+  @override
+  String get ng_h1cp_cloud_list_stale => 'マシン一覧を更新できませんでした。前回のキャッシュ一覧を表示しています。';
+
+  @override
+  String get ng_h1cp_cloud_load_failed => 'Hermes Cloud マシンを読み込めませんでした。';
+
+  @override
+  String get ng_h1cp_cloud_status_running => '実行中';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => 'スリープ中';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => '起動中';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => '停止';
+
+  @override
+  String get ng_h1cp_cloud_status_error => 'エラー';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => '低下';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => '異常';
+
+  @override
+  String get ng_h1cp_cloud_this_device => 'このデバイス';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc => '現在接続しているゲートウェイです。';
+
+  @override
+  String get ng_h1cp_cloud_missing => 'このチームにはもうありません';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => '切断済み';
+
+  @override
+  String get ng_h1cp_cloud_connect => '接続';
+
+  @override
+  String get ng_h1cp_cloud_start => '起動';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => '再接続';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => 'Cloud マシンを起動しますか？';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return '$name を起動すると Hermes Cloud 上で復帰し、稼働中は Nous Cloud の残高を消費します。';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return 'サーバーが報告した最低必要残高: $amount。';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name は実行中です。';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name を起動しています。準備ができたら更新して接続してください。';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '$name を保存し認証しました。';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '$name に再接続しました。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      '残高不足のためこのマシンを起動できません。Nous Portal でクレジットを追加して再試行してください。';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return 'このマシンを起動するには少なくとも $amount の残高が必要です。Nous Portal でクレジットを追加して再試行してください。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited =>
+      'Hermes Cloud へのリクエストが多すぎます。しばらく待ってから再試行してください。';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud でレート制限中です。$seconds 秒後に再試行してください。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      'Nous Portal のサインインが期限切れです。ゲートウェイで再度サインインしてください。';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden => 'このアカウントにはこのマシンでこの操作を実行する権限がありません。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready =>
+      'このマシンはまだ準備ができていません。一覧を更新して再試行してください。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found => 'このマシンはもうこのチームにありません。一覧を更新してください。';
+
+  @override
+  String get ng_h1cp_cloud_err_busy => 'このマシンは別の変更を処理中です。しばらくしてから再試行してください。';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable =>
+      'Nous Portal に接続できませんでした。ゲートウェイの接続を確認して再試行してください。';
 }

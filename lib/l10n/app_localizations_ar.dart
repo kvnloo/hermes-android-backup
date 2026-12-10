@@ -18696,4 +18696,146 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1ev_restore_history_failed => 'تعذّرت استعادة سجل المحادثة.';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => 'أجهزة السحابة';
+
+  @override
+  String get ng_h1cp_cloud_refresh => 'تحديث';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      'سجّل دخول Hermes إلى Nous Portal لعرض أجهزتك السحابية هنا.';
+
+  @override
+  String get ng_h1cp_cloud_no_machines =>
+      'لا توجد أجهزة سحابية في هذا الفريق بعد.';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      'تسجيل الدخول هذا يسبق صلاحية Hermes Cloud. أعد تسجيل الدخول إلى Nous لإدارة الأجهزة السحابية.';
+
+  @override
+  String get ng_h1cp_cloud_list_stale =>
+      'تعذّر تحديث قائمة الأجهزة. يتم عرض آخر قائمة محفوظة.';
+
+  @override
+  String get ng_h1cp_cloud_load_failed => 'تعذّر تحميل أجهزة Hermes Cloud.';
+
+  @override
+  String get ng_h1cp_cloud_status_running => 'قيد التشغيل';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => 'في وضع السكون';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => 'جارٍ التشغيل';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => 'متوقف';
+
+  @override
+  String get ng_h1cp_cloud_status_error => 'خطأ';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => 'أداء منخفض';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => 'غير سليم';
+
+  @override
+  String get ng_h1cp_cloud_this_device => 'هذا الجهاز';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc => 'البوابة المتصل بها حالياً.';
+
+  @override
+  String get ng_h1cp_cloud_missing => 'لم يعد في هذا الفريق';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => 'غير متصل';
+
+  @override
+  String get ng_h1cp_cloud_connect => 'اتصال';
+
+  @override
+  String get ng_h1cp_cloud_start => 'تشغيل';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => 'إعادة الاتصال';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => 'تشغيل الجهاز السحابي؟';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return 'سيؤدي تشغيل $name إلى إيقاظه على Hermes Cloud واستهلاك رصيد Nous Cloud أثناء تشغيله.';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return 'الحد الأدنى للرصيد المطلوب من الخادم: $amount.';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name قيد التشغيل الآن.';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return 'جارٍ تشغيل $name. حدّث القائمة قريباً للاتصال عندما يصبح جاهزاً.';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return 'تم حفظ وتخويل $name.';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return 'تمت إعادة اتصال $name.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      'رصيدك منخفض جداً لتشغيل هذا الجهاز. أضف رصيداً في Nous Portal ثم أعد المحاولة.';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return 'يتطلب تشغيل هذا الجهاز رصيداً لا يقل عن $amount. أضف رصيداً في Nous Portal ثم أعد المحاولة.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited =>
+      'طلبات كثيرة جداً إلى Hermes Cloud. انتظر لحظة ثم أعد المحاولة.';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'يقوم Hermes Cloud بتقييد الطلبات مؤقتاً. أعد المحاولة بعد $seconds ثانية.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      'انتهت صلاحية تسجيل الدخول إلى Nous Portal. أعد تسجيل الدخول على البوابة.';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden =>
+      'لا يملك حسابك صلاحية تنفيذ هذا الإجراء على هذا الجهاز.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready =>
+      'هذا الجهاز ليس جاهزاً بعد. حدّث القائمة وأعد المحاولة.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found =>
+      'لم يعد هذا الجهاز في هذا الفريق. حدّث القائمة.';
+
+  @override
+  String get ng_h1cp_cloud_err_busy =>
+      'هذا الجهاز مشغول بتغيير آخر. أعد المحاولة قريباً.';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable =>
+      'تعذّر الوصول إلى Nous Portal. تحقّق من اتصال البوابة ثم أعد المحاولة.';
 }

@@ -18988,6 +18988,150 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Não foi possível restaurar o histórico da conversa.';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => 'Máquinas na nuvem';
+
+  @override
+  String get ng_h1cp_cloud_refresh => 'Atualizar';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      'Inicie sessão no Hermes com o Nous Portal para ver as suas máquinas na nuvem aqui.';
+
+  @override
+  String get ng_h1cp_cloud_no_machines =>
+      'Ainda não existem máquinas na nuvem nesta equipa.';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      'Esta sessão é anterior ao acesso ao Hermes Cloud. Inicie sessão novamente na Nous para gerir máquinas na nuvem.';
+
+  @override
+  String get ng_h1cp_cloud_list_stale =>
+      'Não foi possível atualizar a lista de máquinas. A mostrar a última lista em cache.';
+
+  @override
+  String get ng_h1cp_cloud_load_failed =>
+      'Não foi possível carregar as máquinas do Hermes Cloud.';
+
+  @override
+  String get ng_h1cp_cloud_status_running => 'Em execução';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => 'Em suspensão';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => 'A iniciar';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => 'Parada';
+
+  @override
+  String get ng_h1cp_cloud_status_error => 'Erro';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => 'Degradada';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => 'Com falhas';
+
+  @override
+  String get ng_h1cp_cloud_this_device => 'Este dispositivo';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc =>
+      'O gateway ao qual está ligado atualmente.';
+
+  @override
+  String get ng_h1cp_cloud_missing => 'Já não faz parte desta equipa';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => 'Desligada';
+
+  @override
+  String get ng_h1cp_cloud_connect => 'Ligar';
+
+  @override
+  String get ng_h1cp_cloud_start => 'Iniciar';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => 'Religar';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => 'Iniciar máquina na nuvem?';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return 'Iniciar $name acorda-a no Hermes Cloud e consome o seu saldo da Nous Cloud enquanto estiver em execução.';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return 'Saldo mínimo exigido indicado pelo servidor: $amount.';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name está em execução.';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name está a iniciar. Atualize em breve para ligar assim que estiver pronta.';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '$name guardada e autorizada.';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '$name religada.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      'O seu saldo é demasiado baixo para iniciar esta máquina. Adicione créditos no Nous Portal e tente novamente.';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return 'Iniciar esta máquina requer um saldo mínimo de $amount. Adicione créditos no Nous Portal e tente novamente.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited =>
+      'Demasiados pedidos ao Hermes Cloud. Aguarde um momento e tente novamente.';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'O Hermes Cloud está a limitar pedidos. Tente novamente dentro de $seconds s.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      'A sua sessão no Nous Portal expirou. Inicie sessão novamente no gateway.';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden =>
+      'A sua conta não tem permissão para efetuar esta ação nesta máquina.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready =>
+      'Esta máquina ainda não está pronta. Atualize a lista e tente novamente.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found =>
+      'Esta máquina já não faz parte desta equipa. Atualize a lista.';
+
+  @override
+  String get ng_h1cp_cloud_err_busy =>
+      'Esta máquina está ocupada com outra alteração. Tente novamente em breve.';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable =>
+      'Não foi possível contactar o Nous Portal. Verifique a ligação do gateway e tente novamente.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -37947,4 +38091,148 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Não foi possível restaurar o histórico da conversa.';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => 'Máquinas na nuvem';
+
+  @override
+  String get ng_h1cp_cloud_refresh => 'Atualizar';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      'Entre no Hermes com o Nous Portal para ver suas máquinas na nuvem aqui.';
+
+  @override
+  String get ng_h1cp_cloud_no_machines =>
+      'Ainda não há máquinas na nuvem nesta equipe.';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      'Este login é anterior ao acesso ao Hermes Cloud. Entre na Nous novamente para gerenciar máquinas na nuvem.';
+
+  @override
+  String get ng_h1cp_cloud_list_stale =>
+      'Não foi possível atualizar a lista de máquinas. Exibindo a última lista em cache.';
+
+  @override
+  String get ng_h1cp_cloud_load_failed =>
+      'Não foi possível carregar as máquinas do Hermes Cloud.';
+
+  @override
+  String get ng_h1cp_cloud_status_running => 'Em execução';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => 'Em suspensão';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => 'Iniciando';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => 'Parada';
+
+  @override
+  String get ng_h1cp_cloud_status_error => 'Erro';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => 'Degradada';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => 'Com falhas';
+
+  @override
+  String get ng_h1cp_cloud_this_device => 'Este dispositivo';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc =>
+      'O gateway ao qual você está conectado agora.';
+
+  @override
+  String get ng_h1cp_cloud_missing => 'Não está mais nesta equipe';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => 'Desconectada';
+
+  @override
+  String get ng_h1cp_cloud_connect => 'Conectar';
+
+  @override
+  String get ng_h1cp_cloud_start => 'Iniciar';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => 'Reconectar';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => 'Iniciar máquina na nuvem?';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return 'Iniciar $name desperta a máquina no Hermes Cloud e usa seu saldo do Nous Cloud enquanto ela estiver rodando.';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return 'Saldo mínimo exigido informado pelo servidor: $amount.';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name está em execução.';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name está iniciando. Atualize em breve para conectar quando estiver pronta.';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '$name salva e autorizada.';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '$name reconectada.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      'Seu saldo é muito baixo para iniciar esta máquina. Adicione créditos no Nous Portal e tente novamente.';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return 'Iniciar esta máquina exige um saldo de pelo menos $amount. Adicione créditos no Nous Portal e tente novamente.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited =>
+      'Muitas solicitações para o Hermes Cloud. Aguarde um momento e tente novamente.';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'O Hermes Cloud está limitando solicitações. Tente novamente em $seconds s.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      'Seu login no Nous Portal expirou. Entre novamente no gateway.';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden =>
+      'Sua conta não tem permissão para executar esta ação nesta máquina.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready =>
+      'Esta máquina ainda não está pronta. Atualize a lista e tente novamente.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found =>
+      'Esta máquina não está mais nesta equipe. Atualize a lista.';
+
+  @override
+  String get ng_h1cp_cloud_err_busy =>
+      'Esta máquina está ocupada com outra alteração. Tente novamente em breve.';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable =>
+      'Não foi possível alcançar o Nous Portal. Verifique a conexão do gateway e tente novamente.';
 }

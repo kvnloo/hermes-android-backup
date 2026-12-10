@@ -332,6 +332,11 @@ class AccessToken {
 const cfAccessClientIdHeader = 'CF-Access-Client-Id';
 const cfAccessClientSecretHeader = 'CF-Access-Client-Secret';
 
+/// Provider marker for a Hermes Cloud agent bearer minted by RFC 8693 token
+/// exchange (`hermes-agent/apps/desktop/electron/portal-oauth.ts:33`).
+/// Such a session carries no refresh token; `userId` holds the agent id.
+const cloudAgentTokenProvider = 'hermes-cloud-agent';
+
 /// Bearer tokens from a browser sign-in. [expiresAt] is Unix seconds.
 @immutable
 class NativeSession {
@@ -627,6 +632,12 @@ class HermesSignInVault extends ChangeNotifier {
         current.accessToken != expiredAccessToken) {
       // Another caller already refreshed while this one waited.
       return Future.value(current);
+    }
+    if (current.refreshToken.isEmpty) {
+      // Non-refreshable bearer (e.g. an RFC 8693 Cloud agent pass): never send
+      // an empty refresh token to `/auth/native/refresh`; forget the expired
+      // bearer so the caller can re-mint or sign in again.
+      return setSession(key, null).then((_) => null);
     }
     final failed = _refreshFailedAt[current.accessToken];
     if (failed != null &&

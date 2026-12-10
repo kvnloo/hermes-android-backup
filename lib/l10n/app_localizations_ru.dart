@@ -18940,4 +18940,148 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Не удалось восстановить историю чата.';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => 'Облачные машины';
+
+  @override
+  String get ng_h1cp_cloud_refresh => 'Обновить';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      'Войдите в Nous Portal из Hermes, чтобы видеть здесь свои облачные машины.';
+
+  @override
+  String get ng_h1cp_cloud_no_machines =>
+      'В этой команде пока нет облачных машин.';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      'Этот вход выполнен до появления доступа к Hermes Cloud. Войдите в Nous снова, чтобы управлять облачными машинами.';
+
+  @override
+  String get ng_h1cp_cloud_list_stale =>
+      'Не удалось обновить список машин. Показан последний сохранённый список.';
+
+  @override
+  String get ng_h1cp_cloud_load_failed =>
+      'Не удалось загрузить облачные машины Hermes Cloud.';
+
+  @override
+  String get ng_h1cp_cloud_status_running => 'Работает';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => 'Спит';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => 'Запускается';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => 'Остановлена';
+
+  @override
+  String get ng_h1cp_cloud_status_error => 'Ошибка';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => 'Снижена';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => 'Неисправна';
+
+  @override
+  String get ng_h1cp_cloud_this_device => 'Это устройство';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc =>
+      'Шлюз, к которому вы сейчас подключены.';
+
+  @override
+  String get ng_h1cp_cloud_missing => 'Больше нет в этой команде';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => 'Отключена';
+
+  @override
+  String get ng_h1cp_cloud_connect => 'Подключиться';
+
+  @override
+  String get ng_h1cp_cloud_start => 'Запустить';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => 'Переподключить';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => 'Запустить облачную машину?';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return 'Запуск пробудит $name в Hermes Cloud и будет расходовать баланс Nous Cloud во время работы.';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return 'Минимальный требуемый баланс по данным сервера: $amount.';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name работает.';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name запускается. Обновите список чуть позже, чтобы подключиться, когда машина будет готова.';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return 'Машина $name сохранена и авторизована.';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return 'Машина $name переподключена.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      'Недостаточно средств для запуска этой машины. Пополните баланс на Nous Portal и повторите попытку.';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return 'Для запуска этой машины требуется баланс не менее $amount. Пополните баланс на Nous Portal и повторите попытку.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited =>
+      'Слишком много запросов к Hermes Cloud. Подождите немного и повторите попытку.';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud ограничивает частоту запросов. Повторите через $seconds с.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      'Срок входа в Nous Portal истёк. Войдите снова на шлюзе.';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden =>
+      'У вашей учётной записи нет прав на это действие с данной машиной.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready =>
+      'Эта машина ещё не готова. Обновите список и повторите попытку.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found =>
+      'Этой машины больше нет в команде. Обновите список.';
+
+  @override
+  String get ng_h1cp_cloud_err_busy =>
+      'Эта машина занята другим изменением. Повторите попытку чуть позже.';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable =>
+      'Не удалось связаться с Nous Portal. Проверьте подключение шлюза и повторите попытку.';
 }

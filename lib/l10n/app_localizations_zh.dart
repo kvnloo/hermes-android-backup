@@ -17807,6 +17807,140 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1ev_restore_history_failed => '无法恢复聊天记录。';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => '云端机器';
+
+  @override
+  String get ng_h1cp_cloud_refresh => '刷新';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      '让 Hermes 登录 Nous Portal 后即可在此查看你的云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_no_machines => '该团队还没有云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      '此登录早于 Hermes Cloud 权限。请重新登录 Nous 以管理云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_list_stale => '无法刷新机器列表，正在显示上次缓存的列表。';
+
+  @override
+  String get ng_h1cp_cloud_load_failed => '无法加载 Hermes Cloud 机器。';
+
+  @override
+  String get ng_h1cp_cloud_status_running => '运行中';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => '休眠中';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => '启动中';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => '已停止';
+
+  @override
+  String get ng_h1cp_cloud_status_error => '错误';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => '性能下降';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => '异常';
+
+  @override
+  String get ng_h1cp_cloud_this_device => '此设备';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc => '你当前连接的网关。';
+
+  @override
+  String get ng_h1cp_cloud_missing => '已不在此团队中';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => '已断开';
+
+  @override
+  String get ng_h1cp_cloud_connect => '连接';
+
+  @override
+  String get ng_h1cp_cloud_start => '启动';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => '重新连接';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => '启动云端机器？';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return '启动 $name 将在 Hermes Cloud 上唤醒它，并在运行时消耗你的 Nous Cloud 余额。';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return '服务器报告的最低所需余额：$amount。';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name 已运行。';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name 正在启动。请稍后刷新并在就绪后连接。';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '已保存并授权 $name。';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '已重新连接 $name。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      '余额不足，无法启动此机器。请在 Nous Portal 充值后重试。';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return '启动此机器至少需要 $amount 余额。请在 Nous Portal 充值后重试。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited => '向 Hermes Cloud 发送的请求过多，请稍后重试。';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud 正在限流，请在 $seconds 秒后重试。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      '你的 Nous Portal 登录已过期，请在网关上重新登录。';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden => '你的账户无权对此机器执行此操作。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready => '此机器尚未就绪，请刷新列表后重试。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found => '此机器已不在此团队中，请刷新列表。';
+
+  @override
+  String get ng_h1cp_cloud_err_busy => '此机器正在处理另一项更改，请稍后重试。';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable => '无法连接到 Nous Portal，请检查网关连接后重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35612,6 +35746,140 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1ev_restore_history_failed => '无法恢复聊天记录。';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => '云端机器';
+
+  @override
+  String get ng_h1cp_cloud_refresh => '刷新';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      '让 Hermes 登录 Nous Portal 后即可在此查看你的云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_no_machines => '该团队还没有云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      '此登录早于 Hermes Cloud 权限。请重新登录 Nous 以管理云端机器。';
+
+  @override
+  String get ng_h1cp_cloud_list_stale => '无法刷新机器列表，正在显示上次缓存的列表。';
+
+  @override
+  String get ng_h1cp_cloud_load_failed => '无法加载 Hermes Cloud 机器。';
+
+  @override
+  String get ng_h1cp_cloud_status_running => '运行中';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => '休眠中';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => '启动中';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => '已停止';
+
+  @override
+  String get ng_h1cp_cloud_status_error => '错误';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => '性能下降';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => '异常';
+
+  @override
+  String get ng_h1cp_cloud_this_device => '此设备';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc => '你当前连接的网关。';
+
+  @override
+  String get ng_h1cp_cloud_missing => '已不在此团队中';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => '已断开';
+
+  @override
+  String get ng_h1cp_cloud_connect => '连接';
+
+  @override
+  String get ng_h1cp_cloud_start => '启动';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => '重新连接';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => '启动云端机器？';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return '启动 $name 将在 Hermes Cloud 上唤醒它，并在运行时消耗你的 Nous Cloud 余额。';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return '服务器报告的最低所需余额：$amount。';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name 已运行。';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name 正在启动。请稍后刷新并在就绪后连接。';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '已保存并授权 $name。';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '已重新连接 $name。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      '余额不足，无法启动此机器。请在 Nous Portal 充值后重试。';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return '启动此机器至少需要 $amount 余额。请在 Nous Portal 充值后重试。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited => '向 Hermes Cloud 发送的请求过多，请稍后重试。';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud 正在限流，请在 $seconds 秒后重试。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      '你的 Nous Portal 登录已过期，请在网关上重新登录。';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden => '你的账户无权对此机器执行此操作。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready => '此机器尚未就绪，请刷新列表后重试。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found => '此机器已不在此团队中，请刷新列表。';
+
+  @override
+  String get ng_h1cp_cloud_err_busy => '此机器正在处理另一项更改，请稍后重试。';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable => '无法连接到 Nous Portal，请检查网关连接后重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53426,4 +53694,138 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1ev_restore_history_failed => '無法還原聊天記錄。';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => '雲端機器';
+
+  @override
+  String get ng_h1cp_cloud_refresh => '重新整理';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      '讓 Hermes 登入 Nous Portal 後即可在此檢視你的雲端機器。';
+
+  @override
+  String get ng_h1cp_cloud_no_machines => '此團隊尚未有雲端機器。';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      '此登入早於 Hermes Cloud 權限。請重新登入 Nous 以管理雲端機器。';
+
+  @override
+  String get ng_h1cp_cloud_list_stale => '無法重新整理機器清單，目前顯示上次快取的清單。';
+
+  @override
+  String get ng_h1cp_cloud_load_failed => '無法載入 Hermes Cloud 機器。';
+
+  @override
+  String get ng_h1cp_cloud_status_running => '執行中';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => '休眠中';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => '啟動中';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => '已停止';
+
+  @override
+  String get ng_h1cp_cloud_status_error => '錯誤';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => '效能下降';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => '異常';
+
+  @override
+  String get ng_h1cp_cloud_this_device => '此裝置';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc => '你目前連線的閘道器。';
+
+  @override
+  String get ng_h1cp_cloud_missing => '已不在此團隊中';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => '已中斷連線';
+
+  @override
+  String get ng_h1cp_cloud_connect => '連線';
+
+  @override
+  String get ng_h1cp_cloud_start => '啟動';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => '重新連線';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => '啟動雲端機器？';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return '啟動 $name 會在 Hermes Cloud 上喚醒它，並在執行期間消耗你的 Nous Cloud 餘額。';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return '伺服器回報的最低所需餘額：$amount。';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name 已在執行。';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name 正在啟動。請稍後重新整理並在就緒後連線。';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return '已儲存並授權 $name。';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return '已重新連線 $name。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      '餘額不足，無法啟動此機器。請至 Nous Portal 加值後再試。';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return '啟動此機器至少需要 $amount 餘額。請至 Nous Portal 加值後再試。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited => '向 Hermes Cloud 發送的請求過多，請稍後再試。';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud 正在限流，請於 $seconds 秒後再試。';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      '你的 Nous Portal 登入已過期，請在閘道器上重新登入。';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden => '你的帳戶無權對此機器執行此操作。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready => '此機器尚未就緒，請重新整理清單後再試。';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found => '此機器已不在此團隊中，請重新整理清單。';
+
+  @override
+  String get ng_h1cp_cloud_err_busy => '此機器正在處理另一項變更，請稍後再試。';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable => '無法連線至 Nous Portal，請檢查閘道器連線後再試。';
 }

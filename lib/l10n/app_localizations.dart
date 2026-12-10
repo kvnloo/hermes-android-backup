@@ -30621,6 +30621,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t restore chat history.'**
   String get ng_h1ev_restore_history_failed;
+
+  /// No description provided for @ng_h1cp_cloud_machines_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud machines'**
+  String get ng_h1cp_cloud_machines_title;
+
+  /// No description provided for @ng_h1cp_cloud_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get ng_h1cp_cloud_refresh;
+
+  /// No description provided for @ng_h1cp_cloud_no_accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Hermes in to Nous Portal to see your Cloud machines here.'**
+  String get ng_h1cp_cloud_no_accounts;
+
+  /// No description provided for @ng_h1cp_cloud_no_machines.
+  ///
+  /// In en, this message translates to:
+  /// **'No Cloud machines in this team yet.'**
+  String get ng_h1cp_cloud_no_machines;
+
+  /// No description provided for @ng_h1cp_cloud_scope_required.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in predates Hermes Cloud access. Sign in to Nous again to manage Cloud machines.'**
+  String get ng_h1cp_cloud_scope_required;
+
+  /// No description provided for @ng_h1cp_cloud_list_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh the machine list. Showing the last cached list.'**
+  String get ng_h1cp_cloud_list_stale;
+
+  /// No description provided for @ng_h1cp_cloud_load_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load Hermes Cloud machines.'**
+  String get ng_h1cp_cloud_load_failed;
+
+  /// No description provided for @ng_h1cp_cloud_status_running.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get ng_h1cp_cloud_status_running;
+
+  /// No description provided for @ng_h1cp_cloud_status_sleeping.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleeping'**
+  String get ng_h1cp_cloud_status_sleeping;
+
+  /// No description provided for @ng_h1cp_cloud_status_starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting'**
+  String get ng_h1cp_cloud_status_starting;
+
+  /// No description provided for @ng_h1cp_cloud_status_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get ng_h1cp_cloud_status_stopped;
+
+  /// No description provided for @ng_h1cp_cloud_status_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get ng_h1cp_cloud_status_error;
+
+  /// No description provided for @ng_h1cp_cloud_health_degraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Degraded'**
+  String get ng_h1cp_cloud_health_degraded;
+
+  /// No description provided for @ng_h1cp_cloud_health_unhealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Unhealthy'**
+  String get ng_h1cp_cloud_health_unhealthy;
+
+  /// No description provided for @ng_h1cp_cloud_this_device.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get ng_h1cp_cloud_this_device;
+
+  /// No description provided for @ng_h1cp_cloud_this_device_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway you are currently connected to.'**
+  String get ng_h1cp_cloud_this_device_desc;
+
+  /// No description provided for @ng_h1cp_cloud_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer in this team'**
+  String get ng_h1cp_cloud_missing;
+
+  /// No description provided for @ng_h1cp_cloud_disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get ng_h1cp_cloud_disconnected;
+
+  /// No description provided for @ng_h1cp_cloud_connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get ng_h1cp_cloud_connect;
+
+  /// No description provided for @ng_h1cp_cloud_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get ng_h1cp_cloud_start;
+
+  /// No description provided for @ng_h1cp_cloud_reconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get ng_h1cp_cloud_reconnect;
+
+  /// No description provided for @ng_h1cp_cloud_start_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Cloud machine?'**
+  String get ng_h1cp_cloud_start_confirm_title;
+
+  /// No description provided for @ng_h1cp_cloud_start_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting {name} wakes it on Hermes Cloud and uses your Nous Cloud balance while it runs.'**
+  String ng_h1cp_cloud_start_confirm_body(String name);
+
+  /// No description provided for @ng_h1cp_cloud_start_min_balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum required balance reported by the server: {amount}.'**
+  String ng_h1cp_cloud_start_min_balance(String amount);
+
+  /// No description provided for @ng_h1cp_cloud_started.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is running.'**
+  String ng_h1cp_cloud_started(String name);
+
+  /// No description provided for @ng_h1cp_cloud_starting_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is starting. Refresh shortly to connect once it is ready.'**
+  String ng_h1cp_cloud_starting_notice(String name);
+
+  /// No description provided for @ng_h1cp_cloud_connected.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved and authorised {name}.'**
+  String ng_h1cp_cloud_connected(String name);
+
+  /// No description provided for @ng_h1cp_cloud_reconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnected {name}.'**
+  String ng_h1cp_cloud_reconnected(String name);
+
+  /// No description provided for @ng_h1cp_cloud_err_insufficient_balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance is too low to start this machine. Add credits on Nous Portal and try again.'**
+  String get ng_h1cp_cloud_err_insufficient_balance;
+
+  /// No description provided for @ng_h1cp_cloud_err_insufficient_balance_min.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting this machine requires a balance of at least {amount}. Add credits on Nous Portal and try again.'**
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount);
+
+  /// No description provided for @ng_h1cp_cloud_err_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests to Hermes Cloud. Wait a moment and try again.'**
+  String get ng_h1cp_cloud_err_rate_limited;
+
+  /// No description provided for @ng_h1cp_cloud_err_rate_limited_wait.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes Cloud is rate-limiting requests. Try again in {seconds} s.'**
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds);
+
+  /// No description provided for @ng_h1cp_cloud_err_signin_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Nous Portal sign-in has expired. Sign in again on the gateway.'**
+  String get ng_h1cp_cloud_err_signin_required;
+
+  /// No description provided for @ng_h1cp_cloud_err_forbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account does not have permission to perform this action on this machine.'**
+  String get ng_h1cp_cloud_err_forbidden;
+
+  /// No description provided for @ng_h1cp_cloud_err_not_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'This machine is not ready yet. Refresh the list and try again.'**
+  String get ng_h1cp_cloud_err_not_ready;
+
+  /// No description provided for @ng_h1cp_cloud_err_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'This machine is no longer in this team. Refresh the list.'**
+  String get ng_h1cp_cloud_err_not_found;
+
+  /// No description provided for @ng_h1cp_cloud_err_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'This machine is busy with another change. Try again shortly.'**
+  String get ng_h1cp_cloud_err_busy;
+
+  /// No description provided for @ng_h1cp_cloud_err_unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach Nous Portal. Check the gateway connection and try again.'**
+  String get ng_h1cp_cloud_err_unreachable;
 }
 
 class _AppLocalizationsDelegate

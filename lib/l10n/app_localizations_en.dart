@@ -18713,4 +18713,147 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_h1ev_restore_history_failed =>
       'Couldn\'t restore chat history.';
+
+  @override
+  String get ng_h1cp_cloud_machines_title => 'Cloud machines';
+
+  @override
+  String get ng_h1cp_cloud_refresh => 'Refresh';
+
+  @override
+  String get ng_h1cp_cloud_no_accounts =>
+      'Sign Hermes in to Nous Portal to see your Cloud machines here.';
+
+  @override
+  String get ng_h1cp_cloud_no_machines => 'No Cloud machines in this team yet.';
+
+  @override
+  String get ng_h1cp_cloud_scope_required =>
+      'This sign-in predates Hermes Cloud access. Sign in to Nous again to manage Cloud machines.';
+
+  @override
+  String get ng_h1cp_cloud_list_stale =>
+      'Couldn\'t refresh the machine list. Showing the last cached list.';
+
+  @override
+  String get ng_h1cp_cloud_load_failed =>
+      'Couldn\'t load Hermes Cloud machines.';
+
+  @override
+  String get ng_h1cp_cloud_status_running => 'Running';
+
+  @override
+  String get ng_h1cp_cloud_status_sleeping => 'Sleeping';
+
+  @override
+  String get ng_h1cp_cloud_status_starting => 'Starting';
+
+  @override
+  String get ng_h1cp_cloud_status_stopped => 'Stopped';
+
+  @override
+  String get ng_h1cp_cloud_status_error => 'Error';
+
+  @override
+  String get ng_h1cp_cloud_health_degraded => 'Degraded';
+
+  @override
+  String get ng_h1cp_cloud_health_unhealthy => 'Unhealthy';
+
+  @override
+  String get ng_h1cp_cloud_this_device => 'This device';
+
+  @override
+  String get ng_h1cp_cloud_this_device_desc =>
+      'The gateway you are currently connected to.';
+
+  @override
+  String get ng_h1cp_cloud_missing => 'No longer in this team';
+
+  @override
+  String get ng_h1cp_cloud_disconnected => 'Disconnected';
+
+  @override
+  String get ng_h1cp_cloud_connect => 'Connect';
+
+  @override
+  String get ng_h1cp_cloud_start => 'Start';
+
+  @override
+  String get ng_h1cp_cloud_reconnect => 'Reconnect';
+
+  @override
+  String get ng_h1cp_cloud_start_confirm_title => 'Start Cloud machine?';
+
+  @override
+  String ng_h1cp_cloud_start_confirm_body(String name) {
+    return 'Starting $name wakes it on Hermes Cloud and uses your Nous Cloud balance while it runs.';
+  }
+
+  @override
+  String ng_h1cp_cloud_start_min_balance(String amount) {
+    return 'Minimum required balance reported by the server: $amount.';
+  }
+
+  @override
+  String ng_h1cp_cloud_started(String name) {
+    return '$name is running.';
+  }
+
+  @override
+  String ng_h1cp_cloud_starting_notice(String name) {
+    return '$name is starting. Refresh shortly to connect once it is ready.';
+  }
+
+  @override
+  String ng_h1cp_cloud_connected(String name) {
+    return 'Saved and authorised $name.';
+  }
+
+  @override
+  String ng_h1cp_cloud_reconnected(String name) {
+    return 'Reconnected $name.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_insufficient_balance =>
+      'Your balance is too low to start this machine. Add credits on Nous Portal and try again.';
+
+  @override
+  String ng_h1cp_cloud_err_insufficient_balance_min(String amount) {
+    return 'Starting this machine requires a balance of at least $amount. Add credits on Nous Portal and try again.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_rate_limited =>
+      'Too many requests to Hermes Cloud. Wait a moment and try again.';
+
+  @override
+  String ng_h1cp_cloud_err_rate_limited_wait(int seconds) {
+    return 'Hermes Cloud is rate-limiting requests. Try again in $seconds s.';
+  }
+
+  @override
+  String get ng_h1cp_cloud_err_signin_required =>
+      'Your Nous Portal sign-in has expired. Sign in again on the gateway.';
+
+  @override
+  String get ng_h1cp_cloud_err_forbidden =>
+      'Your account does not have permission to perform this action on this machine.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_ready =>
+      'This machine is not ready yet. Refresh the list and try again.';
+
+  @override
+  String get ng_h1cp_cloud_err_not_found =>
+      'This machine is no longer in this team. Refresh the list.';
+
+  @override
+  String get ng_h1cp_cloud_err_busy =>
+      'This machine is busy with another change. Try again shortly.';
+
+  @override
+  String get ng_h1cp_cloud_err_unreachable =>
+      'Could not reach Nous Portal. Check the gateway connection and try again.';
 }

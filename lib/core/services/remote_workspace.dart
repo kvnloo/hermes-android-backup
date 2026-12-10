@@ -13,6 +13,7 @@ import 'package:unorm_dart/unorm_dart.dart' as unorm;
 import 'package:uuid/uuid.dart';
 
 import 'bot_display_rfb.dart';
+import 'cloud_machines_service.dart';
 import 'connection_manager.dart';
 import 'connection_mutation_barrier.dart';
 import 'portable_profile_bundle.dart';
@@ -121,6 +122,11 @@ final class RemoteWorkspaceOwner {
     profile: profile,
     storedSessionId: storedSessionId,
   );
+
+  /// Creates a Cloud machines client reusing this owner's authenticated
+  /// dashboard client (never dials a separate socket or client).
+  CloudMachinesService createCloudMachinesService() =>
+      CloudMachinesService(_dashboard);
 
   /// Retained host shells still to close when this owner closes. Each entry
   /// closes one shell through the dashboard alone, without a pane or socket.
