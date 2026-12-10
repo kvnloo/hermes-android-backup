@@ -55,6 +55,7 @@ import 'core/theme/hermes_theme.dart';
 import 'core/whats_new/whats_new_gate.dart';
 import 'core/widgets/desktop_shortcuts.dart';
 import 'core/widgets/hermes_system_ui.dart';
+import 'core/widgets/keyboard_room.dart';
 import 'core/workspace/popout_bootstrap.dart';
 import 'core/workspace/popout_protocol.dart';
 import 'nextgen/data/nextgen_gateway.dart';
@@ -1128,12 +1129,14 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
               data: systemMediaQuery.copyWith(
                 textScaler: preference.applyTo(systemMediaQuery.textScaler),
               ),
-              child: FleetScope(
-                fleet: _fleet,
-                child: DesktopShortcuts(
-                  store: _shortcutsStore,
-                  child: ServiceStringsScope(
-                    child: NgLocalizationScope(child: child!),
+              child: KeyboardInsetGuard(
+                child: FleetScope(
+                  fleet: _fleet,
+                  child: DesktopShortcuts(
+                    store: _shortcutsStore,
+                    child: ServiceStringsScope(
+                      child: NgLocalizationScope(child: child!),
+                    ),
                   ),
                 ),
               ),

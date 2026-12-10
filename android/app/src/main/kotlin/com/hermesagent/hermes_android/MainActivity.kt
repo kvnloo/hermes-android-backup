@@ -74,6 +74,19 @@ class MainActivity : FlutterActivity() {
         // effect once the activity is in the background, and Dart also releases it
         // when the app is paused.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
+            "com.hermesagent.ares/viewport").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getKeyboardInset" ->
+                    result.success(
+                        WindowViewport.keyboardInsetState(
+                            window.decorView,
+                            resources.displayMetrics.density,
+                        ),
+                    )
+                else -> result.notImplemented()
+            }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
             "com.hermesagent.ares/power").setMethodCallHandler { call, result ->
             when (call.method) {
                 "isSupported" -> result.success(true)
@@ -215,6 +228,11 @@ class MainActivity : FlutterActivity() {
         super.onResume()
         WindowViewport.refresh(window.decorView)
         handsFreeVoice?.setForeground(true)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) WindowViewport.refresh(window.decorView)
     }
 
     override fun onPause() {

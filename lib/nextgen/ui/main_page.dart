@@ -22,6 +22,7 @@ import '../../core/utils/adaptive_layout.dart';
 import '../../core/utils/platform_capabilities.dart';
 import '../../core/widgets/desktop_shortcuts.dart';
 import '../../core/widgets/command_palette.dart';
+import '../../core/widgets/keyboard_room.dart';
 import '../../core/services/hermes_deeplink.dart';
 import '../../core/services/server_profile_switcher.dart';
 import '../../core/widgets/server_profile_sheet.dart';
@@ -1585,7 +1586,8 @@ class _NgMainPageState extends State<_NgMainContent>
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) => _onBack(didPop),
-      child: Scaffold(
+      child: KeyboardInsetGuard(
+        child: Scaffold(
         key: _scaffold,
         drawerEdgeDragWidth: 48,
         // Android gesture navigation uses the left edge for system Back. Leaving
@@ -1612,6 +1614,7 @@ class _NgMainPageState extends State<_NgMainContent>
                 ],
               )
             : chatView,
+        ),
       ),
     );
   }
