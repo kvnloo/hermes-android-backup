@@ -18246,4 +18246,354 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get ng_h1ba_annotate_no_screenshot_zoom =>
       '페이지 확대/축소 또는 뷰포트 불일치로 스크린샷 생략됨';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'QR 코드로 WhatsApp 연결';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle => '이 프로필에서 QR 코드로 WhatsApp을 페어링합니다';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp 모드';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => '전용 봇';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => '셀프 채팅';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label => '허용된 전화번호(선택 사항, 쉼표로 구분)';
+
+  @override
+  String get ng_h1mg_wa_reset_session => '기존 WhatsApp 세션 교체';
+
+  @override
+  String get ng_h1mg_wa_start => 'QR 페어링 시작';
+
+  @override
+  String get ng_h1mg_wa_cancel => '페어링 취소';
+
+  @override
+  String get ng_h1mg_wa_starting => 'WhatsApp 페어링을 시작하는 중…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'WhatsApp 브리지를 설치하는 중…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      '휴대전화에서 WhatsApp을 열고 연결된 기기를 탭한 뒤 이 코드를 스캔하세요.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp 페어링 QR 코드';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp 연결됨';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return '연결된 계정: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'WhatsApp 저장 및 활성화';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      '이 WhatsApp QR 코드가 만료되었습니다. 새 페어링을 시작해 다시 시도하세요.';
+
+  @override
+  String get ng_h1mg_wa_start_again => '다시 시작';
+
+  @override
+  String get ng_h1mg_wa_busy => '다른 WhatsApp 설정이 진행 중이거나 WhatsApp이 현재 사용 중입니다.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'WhatsApp이 페어링을 마무리하는 중입니다. 잠시 후 다시 저장해 보세요.';
+
+  @override
+  String get ng_h1mg_wa_failed => 'WhatsApp 페어링에 실패했습니다. 새 페어링을 시작해 다시 시도하세요.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsApp이 저장되고 활성화되었습니다. 게이트웨이 재시작을 요청했습니다.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsApp이 저장되고 활성화되었습니다. 게이트웨이 재시작이 여전히 필요합니다.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'WhatsApp 페어링이 취소되었습니다.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => 'WhatsApp을 계속 기다리는 중입니다. 다시 시도 중…';
+
+  @override
+  String get ng_h1mg_wa_close => '닫기';
+
+  @override
+  String get ng_h1mg_room_members_range_note => '대화방에는 2~6명의 멤버를 둘 수 있습니다.';
+
+  @override
+  String get ng_h1mg_room_members_max_reached => '최대 6명의 멤버가 선택되었습니다.';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => '대기 중인 대화방 작업';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name의 승인이 필요합니다';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => '작업';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => '명령어';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      '승인 세부 정보가 불완전합니다. 허용하기 전에 새로고침하세요.';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => '한 번 허용';
+
+  @override
+  String get ng_h1mg_room_approval_deny => '거부';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      '새 메시지를 보내기 전에 대기 중인 승인을 처리하세요.';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name의 재시도 확인이 필요합니다';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => '다시 시도';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name에 상태가 불확실한 턴이 있습니다';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => '버리기';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => '불확실한 턴을 버릴까요?';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return '$name의 턴이 이미 시작되었을 수 있습니다. 버리면 이 대화방에서 제거됩니다.';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return '메시지 $count개 후 일시 중지됨';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => '계속';
+
+  @override
+  String get ng_h1mg_room_continued_notice => '토론을 계속합니다';
+
+  @override
+  String get ng_h1mg_room_attach_file => '파일 첨부';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => '첨부 파일 업로드 중…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large => '첨부 파일이 15MB 제한을 초과합니다.';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      '메시지당 최대 8개의 첨부 파일까지 가능합니다.';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => '첨부 파일을 업로드할 수 없습니다.';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '$name 다운로드';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '$name을(를) 저장했습니다.';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed => '첨부 파일을 다운로드할 수 없습니다.';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '$name 제거';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return '대화방 작업 실패: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice => '이 대화방은 해산되어 읽기 전용입니다.';
+
+  @override
+  String get ng_h1mg_channel_test_action => '연결 테스트';
+
+  @override
+  String get ng_h1mg_channel_testing => '테스트 중…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported =>
+      '이 게이트웨이에서는 연결 테스트를 지원하지 않습니다.';
+
+  @override
+  String get ng_h1mg_channel_test_failed => '연결을 테스트할 수 없습니다.';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => '공유 봇 릴레이';
+
+  @override
+  String get ng_h1mg_catalog_section_title => '사용 가능한 메시징 플랫폼';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => '공식';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => '검증됨';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => '참고';
+
+  @override
+  String get ng_h1mg_catalog_install_action => '설치';
+
+  @override
+  String get ng_h1mg_catalog_installing => '설치 중…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '$title을(를) 설치할까요?';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '$scope에 $title 메시징 플러그인을 설치하고 활성화할까요?';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return '터미널에서 설치: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '$title을(를) 설치하고 활성화했습니다.';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '$title을(를) 설치할 수 없습니다.';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle => '이 게이트웨이의 공유 봇에 채팅 계정을 연결합니다.';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'Messaging Relay가 아직 준비되지 않았습니다. 게이트웨이가 실행 중인지 확인한 뒤 다시 시도하세요.';
+
+  @override
+  String get ng_h1mg_relay_not_configured => '이 인스턴스에 활성화된 공유 봇 릴레이 플랫폼이 없습니다.';
+
+  @override
+  String get ng_h1mg_relay_portal_managed => '이 에이전트의 계정은 Nous Portal에서 연결됩니다.';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'Portal 열기';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => '연결된 계정';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => '아직 연결된 계정이 없습니다.';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '$platform 연결';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return '다른 $platform 계정 연결';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint => '이 일회용 명령어를 공유 봇에 보내세요:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => '명령어 복사';
+
+  @override
+  String get ng_h1mg_relay_copied => '명령어가 복사되었습니다.';
+
+  @override
+  String get ng_h1mg_relay_open_bot => '공유 봇 열기';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return '$platform 공유 봇을 여는 QR 코드';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => '연결 확인 대기 중…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '$platform 계정이 연결되었습니다.';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      '연결 코드가 만료되었습니다. 새 코드를 받으려면 다시 시작하세요.';
+
+  @override
+  String get ng_h1mg_relay_link_refused => '연결 요청이 거부되었습니다.';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return '새 $platform 계정이 연결되지 않았습니다.';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => '연결 취소';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => '연결 해제';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => '계정 연결을 해제할까요?';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '$platform에서 $account을(를) 제거할까요? 다시 연결하기 전까지 이 에이전트에 도달하지 않습니다.';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => '계정 연결이 해제되었습니다.';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => '브라우저에서 링크를 열 수 없습니다.';
+
+  @override
+  String get ng_h1mg_relay_request_failed => '릴레이 작업을 완료할 수 없습니다.';
 }

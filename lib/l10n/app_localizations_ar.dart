@@ -18770,4 +18770,366 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_h1ba_annotate_no_screenshot_zoom =>
       'تم تخطي لقطة الشاشة (عدم تطابق التكبير أو إطار العرض)';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'ربط WhatsApp عبر رمز QR';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle =>
+      'إقران WhatsApp برمز QR على هذا الملف الشخصي';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'وضع WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => 'بوت مخصص';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'المحادثة الذاتية';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label =>
+      'أرقام الهواتف المسموح بها (اختياري، مفصولة بفواصل)';
+
+  @override
+  String get ng_h1mg_wa_reset_session => 'استبدال جلسة WhatsApp الحالية';
+
+  @override
+  String get ng_h1mg_wa_start => 'بدء الإقران برمز QR';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'إلغاء الإقران';
+
+  @override
+  String get ng_h1mg_wa_starting => 'جارٍ بدء إقران WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'جارٍ تثبيت جسر WhatsApp…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'افتح WhatsApp على هاتفك، واضغط على الأجهزة المرتبطة، وامسح هذا الرمز.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'رمز QR لإقران WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_connected => 'تم ربط WhatsApp';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return 'الحساب المرتبط: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'حفظ وتفعيل WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'انتهت صلاحية رمز QR لـ WhatsApp. ابدأ إقراناً جديداً للمحاولة مرة أخرى.';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'البدء من جديد';
+
+  @override
+  String get ng_h1mg_wa_busy =>
+      'هناك إعداد WhatsApp آخر نشط أو أن WhatsApp قيد الاستخدام حالياً.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'لا يزال WhatsApp يُنهي الإقران. انتظر لحظة وحاول الحفظ مجدداً.';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'فشل إقران WhatsApp. ابدأ إقراناً جديداً للمحاولة مرة أخرى.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'تم حفظ WhatsApp وتفعيله. طُلب إعادة تشغيل البوابة.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'تم حفظ WhatsApp وتفعيله. لا تزال إعادة تشغيل البوابة مطلوبة.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'تم إلغاء إقران WhatsApp.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying =>
+      'لا يزال بانتظار WhatsApp. جارٍ إعادة المحاولة…';
+
+  @override
+  String get ng_h1mg_wa_close => 'إغلاق';
+
+  @override
+  String get ng_h1mg_room_members_range_note => 'تتسع الغرف من 2 إلى 6 أعضاء.';
+
+  @override
+  String get ng_h1mg_room_members_max_reached =>
+      'تم اختيار الحد الأقصى وهو 6 أعضاء.';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => 'إجراءات الغرفة المعلّقة';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name يحتاج إلى موافقة';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => 'الإجراء';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => 'الأمر';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      'تفاصيل الموافقة غير مكتملة. حدّث قبل السماح.';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => 'السماح مرة واحدة';
+
+  @override
+  String get ng_h1mg_room_approval_deny => 'رفض';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      'حسم الموافقة المعلّقة مطلوب قبل إرسال رسالة جديدة.';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name يحتاج إلى تأكيد لإعادة المحاولة';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => 'إعادة المحاولة';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return 'لدى $name دور غير مؤكد';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => 'تجاهل';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => 'تجاهل الدور غير المؤكد؟';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return 'قد يكون الدور الخاص بـ $name قد بدأ بالفعل. يؤدي التجاهل إلى إزالته من هذه الغرفة.';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return 'توقفت مؤقتاً بعد $count رسالة';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => 'متابعة';
+
+  @override
+  String get ng_h1mg_room_continued_notice => 'استؤنفت المناقشة';
+
+  @override
+  String get ng_h1mg_room_attach_file => 'إرفاق ملف';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => 'جارٍ رفع المرفق…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large =>
+      'يتجاوز المرفق حد 15 ميغابايت.';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      'بحد أقصى 8 مرفقات لكل رسالة.';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => 'تعذر رفع المرفق.';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return 'تنزيل $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return 'تم حفظ $name.';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed => 'تعذر تنزيل المرفق.';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return 'فشل إجراء الغرفة: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice =>
+      'تم حل هذه الغرفة وهي للقراءة فقط.';
+
+  @override
+  String get ng_h1mg_channel_test_action => 'اختبار الاتصال';
+
+  @override
+  String get ng_h1mg_channel_testing => 'جارٍ الاختبار…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported =>
+      'اختبار الاتصال غير مدعوم على هذه البوابة.';
+
+  @override
+  String get ng_h1mg_channel_test_failed => 'تعذّر اختبار الاتصال.';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => 'مرحل البوت المشترك';
+
+  @override
+  String get ng_h1mg_catalog_section_title => 'منصات المراسلة المتاحة';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => 'رسمي';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => 'موثّق';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => 'ملاحظة';
+
+  @override
+  String get ng_h1mg_catalog_install_action => 'تثبيت';
+
+  @override
+  String get ng_h1mg_catalog_installing => 'جارٍ التثبيت…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return 'تثبيت $title؟';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return 'هل تريد تثبيت وتفعيل إضافة المراسلة $title على $scope؟';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return 'التثبيت من الطرفية: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return 'تم تثبيت $title وتفعيله.';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return 'تعذّر تثبيت $title.';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'مرحل المراسلة';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle =>
+      'اربط حسابات الدردشة بالبوت المشترك لهذه البوابة.';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'مرحل المراسلة غير جاهز بعد. تأكد من تشغيل البوابة وحاول مجدداً.';
+
+  @override
+  String get ng_h1mg_relay_not_configured =>
+      'لا توجد منصات مرحل نشطة على هذا المثيل.';
+
+  @override
+  String get ng_h1mg_relay_portal_managed =>
+      'يتم ربط الحسابات لهذا الوكيل عبر Nous Portal.';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'فتح Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => 'الحسابات المرتبطة';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => 'لا توجد حسابات مرتبطة بعد.';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return 'ربط $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return 'ربط حساب $platform آخر';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint =>
+      'أرسل هذا الأمر لمرة واحدة إلى البوت المشترك:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => 'نسخ الأمر';
+
+  @override
+  String get ng_h1mg_relay_copied => 'تم نسخ الأمر.';
+
+  @override
+  String get ng_h1mg_relay_open_bot => 'فتح البوت المشترك';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return 'رمز QR لفتح البوت المشترك لمنصة $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => 'بانتظار تأكيد الربط…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return 'تم ربط حساب $platform.';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      'انتهت صلاحية رمز الربط. ابدأ من جديد للحصول على رمز جديد.';
+
+  @override
+  String get ng_h1mg_relay_link_refused => 'تم رفض طلب الربط.';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return 'لم يتم ربط أي حساب $platform جديد.';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => 'إلغاء الربط';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => 'إلغاء الربط';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => 'إلغاء ربط الحساب؟';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return 'إزالة $account من $platform؟ سيتوقف عن الوصول إلى هذا الوكيل حتى تتم إعادة ربطه.';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => 'تم إلغاء ربط الحساب.';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => 'تعذّر فتح الرابط في المتصفح.';
+
+  @override
+  String get ng_h1mg_relay_request_failed => 'تعذّر إتمام إجراء المرحل.';
 }

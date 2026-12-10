@@ -30741,6 +30741,600 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Screenshot skipped (page zoom or viewport mismatch)'**
   String get ng_h1ba_annotate_no_screenshot_zoom;
+
+  /// No description provided for @ng_h1mg_wa_setup_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Link WhatsApp by QR'**
+  String get ng_h1mg_wa_setup_title;
+
+  /// No description provided for @ng_h1mg_wa_setup_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair WhatsApp with a QR code on this profile'**
+  String get ng_h1mg_wa_setup_subtitle;
+
+  /// No description provided for @ng_h1mg_wa_mode_label.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp mode'**
+  String get ng_h1mg_wa_mode_label;
+
+  /// No description provided for @ng_h1mg_wa_mode_bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated bot'**
+  String get ng_h1mg_wa_mode_bot;
+
+  /// No description provided for @ng_h1mg_wa_mode_self_chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-chat'**
+  String get ng_h1mg_wa_mode_self_chat;
+
+  /// No description provided for @ng_h1mg_wa_allowed_users_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed phone numbers (optional, comma-separated)'**
+  String get ng_h1mg_wa_allowed_users_label;
+
+  /// No description provided for @ng_h1mg_wa_reset_session.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace existing WhatsApp session'**
+  String get ng_h1mg_wa_reset_session;
+
+  /// No description provided for @ng_h1mg_wa_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start QR pairing'**
+  String get ng_h1mg_wa_start;
+
+  /// No description provided for @ng_h1mg_wa_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel pairing'**
+  String get ng_h1mg_wa_cancel;
+
+  /// No description provided for @ng_h1mg_wa_starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting WhatsApp pairing…'**
+  String get ng_h1mg_wa_starting;
+
+  /// No description provided for @ng_h1mg_wa_installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing WhatsApp bridge…'**
+  String get ng_h1mg_wa_installing;
+
+  /// No description provided for @ng_h1mg_wa_scan_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open WhatsApp on your phone, tap Linked Devices, and scan this code.'**
+  String get ng_h1mg_wa_scan_hint;
+
+  /// No description provided for @ng_h1mg_wa_qr_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp pairing QR code'**
+  String get ng_h1mg_wa_qr_semantics;
+
+  /// No description provided for @ng_h1mg_wa_connected.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp linked'**
+  String get ng_h1mg_wa_connected;
+
+  /// No description provided for @ng_h1mg_wa_linked_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked account: {account}'**
+  String ng_h1mg_wa_linked_account(String account);
+
+  /// No description provided for @ng_h1mg_wa_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and enable WhatsApp'**
+  String get ng_h1mg_wa_apply;
+
+  /// No description provided for @ng_h1mg_wa_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'This WhatsApp QR code expired. Start a new pairing to try again.'**
+  String get ng_h1mg_wa_expired;
+
+  /// No description provided for @ng_h1mg_wa_start_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get ng_h1mg_wa_start_again;
+
+  /// No description provided for @ng_h1mg_wa_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another WhatsApp setup is active or WhatsApp is currently in use.'**
+  String get ng_h1mg_wa_busy;
+
+  /// No description provided for @ng_h1mg_wa_not_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp is still finishing pairing. Wait a moment and try saving again.'**
+  String get ng_h1mg_wa_not_ready;
+
+  /// No description provided for @ng_h1mg_wa_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp pairing failed. Start a new pairing to try again.'**
+  String get ng_h1mg_wa_failed;
+
+  /// No description provided for @ng_h1mg_wa_saved_restarting.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp saved and enabled. Gateway restart requested.'**
+  String get ng_h1mg_wa_saved_restarting;
+
+  /// No description provided for @ng_h1mg_wa_saved_restart_required.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp saved and enabled. A gateway restart is still required.'**
+  String get ng_h1mg_wa_saved_restart_required;
+
+  /// No description provided for @ng_h1mg_wa_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp pairing cancelled.'**
+  String get ng_h1mg_wa_cancelled;
+
+  /// No description provided for @ng_h1mg_wa_poll_retrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Still waiting for WhatsApp. Retrying…'**
+  String get ng_h1mg_wa_poll_retrying;
+
+  /// No description provided for @ng_h1mg_wa_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get ng_h1mg_wa_close;
+
+  /// No description provided for @ng_h1mg_room_members_range_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms hold 2 to 6 members.'**
+  String get ng_h1mg_room_members_range_note;
+
+  /// No description provided for @ng_h1mg_room_members_max_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum of 6 members selected.'**
+  String get ng_h1mg_room_members_max_reached;
+
+  /// No description provided for @ng_h1mg_room_pending_actions_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending room actions'**
+  String get ng_h1mg_room_pending_actions_title;
+
+  /// No description provided for @ng_h1mg_room_approval_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs approval'**
+  String ng_h1mg_room_approval_prompt(String name);
+
+  /// No description provided for @ng_h1mg_room_approval_action_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get ng_h1mg_room_approval_action_label;
+
+  /// No description provided for @ng_h1mg_room_approval_command_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Command'**
+  String get ng_h1mg_room_approval_command_label;
+
+  /// No description provided for @ng_h1mg_room_approval_details_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval details are incomplete. Refresh before allowing.'**
+  String get ng_h1mg_room_approval_details_missing;
+
+  /// No description provided for @ng_h1mg_room_approval_allow_once.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow once'**
+  String get ng_h1mg_room_approval_allow_once;
+
+  /// No description provided for @ng_h1mg_room_approval_deny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get ng_h1mg_room_approval_deny;
+
+  /// No description provided for @ng_h1mg_room_approval_blocks_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve pending approval before sending a new message.'**
+  String get ng_h1mg_room_approval_blocks_send;
+
+  /// No description provided for @ng_h1mg_room_retry_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs confirmation to retry'**
+  String ng_h1mg_room_retry_prompt(String name);
+
+  /// No description provided for @ng_h1mg_room_retry_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get ng_h1mg_room_retry_action;
+
+  /// No description provided for @ng_h1mg_room_discard_prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has an uncertain turn'**
+  String ng_h1mg_room_discard_prompt(String name);
+
+  /// No description provided for @ng_h1mg_room_discard_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get ng_h1mg_room_discard_action;
+
+  /// No description provided for @ng_h1mg_room_discard_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard uncertain turn?'**
+  String get ng_h1mg_room_discard_confirm_title;
+
+  /// No description provided for @ng_h1mg_room_discard_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The turn for {name} may already have started. Discarding clears it from this room.'**
+  String ng_h1mg_room_discard_confirm_body(String name);
+
+  /// No description provided for @ng_h1mg_room_continue_paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused after {count} messages'**
+  String ng_h1mg_room_continue_paused(int count);
+
+  /// No description provided for @ng_h1mg_room_continue_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get ng_h1mg_room_continue_action;
+
+  /// No description provided for @ng_h1mg_room_continued_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Discussion continued'**
+  String get ng_h1mg_room_continued_notice;
+
+  /// No description provided for @ng_h1mg_room_attach_file.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get ng_h1mg_room_attach_file;
+
+  /// No description provided for @ng_h1mg_room_uploading_attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading attachment…'**
+  String get ng_h1mg_room_uploading_attachment;
+
+  /// No description provided for @ng_h1mg_room_attachment_too_large.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment exceeds the 15 MB limit.'**
+  String get ng_h1mg_room_attachment_too_large;
+
+  /// No description provided for @ng_h1mg_room_attachment_limit_reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 8 attachments per message.'**
+  String get ng_h1mg_room_attachment_limit_reached;
+
+  /// No description provided for @ng_h1mg_room_attachment_upload_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t upload attachment.'**
+  String get ng_h1mg_room_attachment_upload_failed;
+
+  /// No description provided for @ng_h1mg_room_attachment_download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {name}'**
+  String ng_h1mg_room_attachment_download(String name);
+
+  /// No description provided for @ng_h1mg_room_attachment_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}.'**
+  String ng_h1mg_room_attachment_saved(String name);
+
+  /// No description provided for @ng_h1mg_room_attachment_download_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t download attachment.'**
+  String get ng_h1mg_room_attachment_download_failed;
+
+  /// No description provided for @ng_h1mg_room_remove_attachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String ng_h1mg_room_remove_attachment(String name);
+
+  /// No description provided for @ng_h1mg_room_action_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Room action failed: {detail}'**
+  String ng_h1mg_room_action_failed(String detail);
+
+  /// No description provided for @ng_h1mg_room_disbanded_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'This room has been disbanded and is read-only.'**
+  String get ng_h1mg_room_disbanded_notice;
+
+  /// No description provided for @ng_h1mg_channel_test_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get ng_h1mg_channel_test_action;
+
+  /// No description provided for @ng_h1mg_channel_testing.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get ng_h1mg_channel_testing;
+
+  /// No description provided for @ng_h1mg_channel_test_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection test isn’t supported on this gateway.'**
+  String get ng_h1mg_channel_test_unsupported;
+
+  /// No description provided for @ng_h1mg_channel_test_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t test connection.'**
+  String get ng_h1mg_channel_test_failed;
+
+  /// No description provided for @ng_h1mg_channel_relay_managed_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared-bot Relay'**
+  String get ng_h1mg_channel_relay_managed_badge;
+
+  /// No description provided for @ng_h1mg_catalog_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Available messaging platforms'**
+  String get ng_h1mg_catalog_section_title;
+
+  /// No description provided for @ng_h1mg_catalog_badge_official.
+  ///
+  /// In en, this message translates to:
+  /// **'Official'**
+  String get ng_h1mg_catalog_badge_official;
+
+  /// No description provided for @ng_h1mg_catalog_badge_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get ng_h1mg_catalog_badge_verified;
+
+  /// No description provided for @ng_h1mg_catalog_disclosure_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get ng_h1mg_catalog_disclosure_label;
+
+  /// No description provided for @ng_h1mg_catalog_install_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get ng_h1mg_catalog_install_action;
+
+  /// No description provided for @ng_h1mg_catalog_installing.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get ng_h1mg_catalog_installing;
+
+  /// No description provided for @ng_h1mg_catalog_install_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {title}?'**
+  String ng_h1mg_catalog_install_confirm_title(String title);
+
+  /// No description provided for @ng_h1mg_catalog_install_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Install and enable the {title} messaging plugin on {scope}?'**
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope);
+
+  /// No description provided for @ng_h1mg_catalog_blocked_command.
+  ///
+  /// In en, this message translates to:
+  /// **'Install from terminal: {command}'**
+  String ng_h1mg_catalog_blocked_command(String command);
+
+  /// No description provided for @ng_h1mg_catalog_installed_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} installed and enabled.'**
+  String ng_h1mg_catalog_installed_success(String title);
+
+  /// No description provided for @ng_h1mg_catalog_install_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t install {title}.'**
+  String ng_h1mg_catalog_install_failed(String title);
+
+  /// No description provided for @ng_h1mg_relay_section_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging Relay'**
+  String get ng_h1mg_relay_section_title;
+
+  /// No description provided for @ng_h1mg_relay_section_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link chat accounts to this gateway’s shared bot.'**
+  String get ng_h1mg_relay_section_subtitle;
+
+  /// No description provided for @ng_h1mg_relay_not_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging Relay isn’t ready yet. Make sure the gateway is running and try again.'**
+  String get ng_h1mg_relay_not_ready;
+
+  /// No description provided for @ng_h1mg_relay_not_configured.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared-bot relay platforms are active on this instance.'**
+  String get ng_h1mg_relay_not_configured;
+
+  /// No description provided for @ng_h1mg_relay_portal_managed.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts for this agent are linked from Nous Portal.'**
+  String get ng_h1mg_relay_portal_managed;
+
+  /// No description provided for @ng_h1mg_relay_open_portal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Portal'**
+  String get ng_h1mg_relay_open_portal;
+
+  /// No description provided for @ng_h1mg_relay_linked_accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked accounts'**
+  String get ng_h1mg_relay_linked_accounts;
+
+  /// No description provided for @ng_h1mg_relay_no_linked_accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts linked yet.'**
+  String get ng_h1mg_relay_no_linked_accounts;
+
+  /// No description provided for @ng_h1mg_relay_link_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Link {platform}'**
+  String ng_h1mg_relay_link_action(String platform);
+
+  /// No description provided for @ng_h1mg_relay_link_another.
+  ///
+  /// In en, this message translates to:
+  /// **'Link another {platform}'**
+  String ng_h1mg_relay_link_another(String platform);
+
+  /// No description provided for @ng_h1mg_relay_send_command_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this one-time command to the shared bot:'**
+  String get ng_h1mg_relay_send_command_hint;
+
+  /// No description provided for @ng_h1mg_relay_copy_command.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy command'**
+  String get ng_h1mg_relay_copy_command;
+
+  /// No description provided for @ng_h1mg_relay_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Command copied.'**
+  String get ng_h1mg_relay_copied;
+
+  /// No description provided for @ng_h1mg_relay_open_bot.
+  ///
+  /// In en, this message translates to:
+  /// **'Open shared bot'**
+  String get ng_h1mg_relay_open_bot;
+
+  /// No description provided for @ng_h1mg_relay_qr_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code to open the shared bot for {platform}'**
+  String ng_h1mg_relay_qr_semantics(String platform);
+
+  /// No description provided for @ng_h1mg_relay_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for link confirmation…'**
+  String get ng_h1mg_relay_waiting;
+
+  /// No description provided for @ng_h1mg_relay_linked_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{platform} account linked.'**
+  String ng_h1mg_relay_linked_success(String platform);
+
+  /// No description provided for @ng_h1mg_relay_link_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Link code expired. Start again to get a new code.'**
+  String get ng_h1mg_relay_link_expired;
+
+  /// No description provided for @ng_h1mg_relay_link_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Link request was refused.'**
+  String get ng_h1mg_relay_link_refused;
+
+  /// No description provided for @ng_h1mg_relay_link_no_new_account.
+  ///
+  /// In en, this message translates to:
+  /// **'No new {platform} account was linked.'**
+  String ng_h1mg_relay_link_no_new_account(String platform);
+
+  /// No description provided for @ng_h1mg_relay_cancel_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel linking'**
+  String get ng_h1mg_relay_cancel_link;
+
+  /// No description provided for @ng_h1mg_relay_unlink_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get ng_h1mg_relay_unlink_action;
+
+  /// No description provided for @ng_h1mg_relay_unlink_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink account?'**
+  String get ng_h1mg_relay_unlink_confirm_title;
+
+  /// No description provided for @ng_h1mg_relay_unlink_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {account} from {platform}? It will stop reaching this agent until linked again.'**
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform);
+
+  /// No description provided for @ng_h1mg_relay_unlinked_success.
+  ///
+  /// In en, this message translates to:
+  /// **'Account unlinked.'**
+  String get ng_h1mg_relay_unlinked_success;
+
+  /// No description provided for @ng_h1mg_relay_open_url_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open link in browser.'**
+  String get ng_h1mg_relay_open_url_failed;
+
+  /// No description provided for @ng_h1mg_relay_request_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t complete relay action.'**
+  String get ng_h1mg_relay_request_failed;
 }
 
 class _AppLocalizationsDelegate

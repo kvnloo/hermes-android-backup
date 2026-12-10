@@ -17877,6 +17877,345 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_no_screenshot_zoom => '已跳过截图（页面缩放或视口不匹配）';
+
+  @override
+  String get ng_h1mg_wa_setup_title => '通过二维码关联 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle => '在此配置文件中使用二维码配对 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp 模式';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => '专用机器人';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => '自聊模式';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label => '允许的电话号码（可选，用逗号分隔）';
+
+  @override
+  String get ng_h1mg_wa_reset_session => '替换现有 WhatsApp 会话';
+
+  @override
+  String get ng_h1mg_wa_start => '开始二维码配对';
+
+  @override
+  String get ng_h1mg_wa_cancel => '取消配对';
+
+  @override
+  String get ng_h1mg_wa_starting => '正在启动 WhatsApp 配对…';
+
+  @override
+  String get ng_h1mg_wa_installing => '正在安装 WhatsApp 桥接组件…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint => '在手机上打开 WhatsApp，轻点“已关联的设备”，然后扫描此二维码。';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp 配对二维码';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp 已关联';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return '已关联账号：$account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => '保存并启用 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired => '此 WhatsApp 二维码已过期。请重新开始配对。';
+
+  @override
+  String get ng_h1mg_wa_start_again => '重新开始';
+
+  @override
+  String get ng_h1mg_wa_busy => '另一个 WhatsApp 设置正在进行中，或 WhatsApp 当前正在使用。';
+
+  @override
+  String get ng_h1mg_wa_not_ready => 'WhatsApp 仍在完成配对。请稍等片刻后重试保存。';
+
+  @override
+  String get ng_h1mg_wa_failed => 'WhatsApp 配对失败。请重新开始配对。';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting => 'WhatsApp 已保存并启用。已请求重启网关。';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required => 'WhatsApp 已保存并启用。仍需重启网关。';
+
+  @override
+  String get ng_h1mg_wa_cancelled => '已取消 WhatsApp 配对。';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => '仍在等待 WhatsApp。正在重试…';
+
+  @override
+  String get ng_h1mg_wa_close => '关闭';
+
+  @override
+  String get ng_h1mg_room_members_range_note => '群聊房间可容纳 2 至 6 名成员。';
+
+  @override
+  String get ng_h1mg_room_members_max_reached => '已选择最多 6 名成员。';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => '待处理的房间操作';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name 需要审批';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => '操作';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => '命令';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing => '审批详情不完整。请在允许前刷新。';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => '允许一次';
+
+  @override
+  String get ng_h1mg_room_approval_deny => '拒绝';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send => '发送新消息前请先处理待处理的审批。';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name 需要确认以重试';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => '重试';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name 有状态不确定的轮次';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => '丢弃';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => '丢弃不确定的轮次？';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return '$name 的轮次可能已经开始。丢弃将把它从此房间清除。';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return '发送 $count 条消息后已暂停';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => '继续';
+
+  @override
+  String get ng_h1mg_room_continued_notice => '讨论已继续';
+
+  @override
+  String get ng_h1mg_room_attach_file => '附加文件';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => '正在上传附件…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large => '附件超出 15 MB 限制。';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached => '每条消息最多可添加 8 个附件。';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => '无法上传附件。';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '下载 $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '已保存 $name。';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed => '无法下载附件。';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return '房间操作失败：$detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice => '此房间已解散，现为只读状态。';
+
+  @override
+  String get ng_h1mg_channel_test_action => '测试连接';
+
+  @override
+  String get ng_h1mg_channel_testing => '正在测试…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported => '此网关不支持连接测试。';
+
+  @override
+  String get ng_h1mg_channel_test_failed => '无法测试连接。';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => '共享机器人中继';
+
+  @override
+  String get ng_h1mg_catalog_section_title => '可用的消息平台';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => '官方';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => '已验证';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => '说明';
+
+  @override
+  String get ng_h1mg_catalog_install_action => '安装';
+
+  @override
+  String get ng_h1mg_catalog_installing => '正在安装…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '安装 $title？';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '在 $scope 上安装并启用 $title 消息插件？';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return '从终端安装：$command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '已安装并启用 $title。';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '无法安装 $title。';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle => '将聊天账号绑定到此网关的共享机器人。';
+
+  @override
+  String get ng_h1mg_relay_not_ready => 'Messaging Relay 尚未就绪。请确认网关正在运行后重试。';
+
+  @override
+  String get ng_h1mg_relay_not_configured => '此实例上没有启用的共享机器人中继平台。';
+
+  @override
+  String get ng_h1mg_relay_portal_managed => '此代理的账号通过 Nous Portal 进行绑定。';
+
+  @override
+  String get ng_h1mg_relay_open_portal => '打开 Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => '已绑定账号';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => '尚未绑定任何账号。';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '绑定 $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return '绑定另一个 $platform 账号';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint => '将此一次性命令发送给共享机器人：';
+
+  @override
+  String get ng_h1mg_relay_copy_command => '复制命令';
+
+  @override
+  String get ng_h1mg_relay_copied => '已复制命令。';
+
+  @override
+  String get ng_h1mg_relay_open_bot => '打开共享机器人';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return '用于打开 $platform 共享机器人的二维码';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => '正在等待绑定确认…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '已绑定 $platform 账号。';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired => '绑定码已过期。请重新开始以获取新码。';
+
+  @override
+  String get ng_h1mg_relay_link_refused => '绑定请求已被拒绝。';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return '未绑定新的 $platform 账号。';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => '取消绑定';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => '解除绑定';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => '解除账号绑定？';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '从 $platform 移除 $account？在重新绑定之前，该账号将无法访问此代理。';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => '已解除账号绑定。';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => '无法在浏览器中打开链接。';
+
+  @override
+  String get ng_h1mg_relay_request_failed => '无法完成中继操作。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35752,6 +36091,345 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1ba_annotate_no_screenshot_zoom => '已跳过截图（页面缩放或视口不匹配）';
+
+  @override
+  String get ng_h1mg_wa_setup_title => '通过二维码关联 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle => '在此配置文件中使用二维码配对 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp 模式';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => '专用机器人';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => '自聊模式';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label => '允许的电话号码（可选，用逗号分隔）';
+
+  @override
+  String get ng_h1mg_wa_reset_session => '替换现有 WhatsApp 会话';
+
+  @override
+  String get ng_h1mg_wa_start => '开始二维码配对';
+
+  @override
+  String get ng_h1mg_wa_cancel => '取消配对';
+
+  @override
+  String get ng_h1mg_wa_starting => '正在启动 WhatsApp 配对…';
+
+  @override
+  String get ng_h1mg_wa_installing => '正在安装 WhatsApp 桥接组件…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint => '在手机上打开 WhatsApp，轻点“已关联的设备”，然后扫描此二维码。';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp 配对二维码';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp 已关联';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return '已关联账号：$account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => '保存并启用 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired => '此 WhatsApp 二维码已过期。请重新开始配对。';
+
+  @override
+  String get ng_h1mg_wa_start_again => '重新开始';
+
+  @override
+  String get ng_h1mg_wa_busy => '另一个 WhatsApp 设置正在进行中，或 WhatsApp 当前正在使用。';
+
+  @override
+  String get ng_h1mg_wa_not_ready => 'WhatsApp 仍在完成配对。请稍等片刻后重试保存。';
+
+  @override
+  String get ng_h1mg_wa_failed => 'WhatsApp 配对失败。请重新开始配对。';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting => 'WhatsApp 已保存并启用。已请求重启网关。';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required => 'WhatsApp 已保存并启用。仍需重启网关。';
+
+  @override
+  String get ng_h1mg_wa_cancelled => '已取消 WhatsApp 配对。';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => '仍在等待 WhatsApp。正在重试…';
+
+  @override
+  String get ng_h1mg_wa_close => '关闭';
+
+  @override
+  String get ng_h1mg_room_members_range_note => '群聊房间可容纳 2 至 6 名成员。';
+
+  @override
+  String get ng_h1mg_room_members_max_reached => '已选择最多 6 名成员。';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => '待处理的房间操作';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name 需要审批';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => '操作';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => '命令';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing => '审批详情不完整。请在允许前刷新。';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => '允许一次';
+
+  @override
+  String get ng_h1mg_room_approval_deny => '拒绝';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send => '发送新消息前请先处理待处理的审批。';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name 需要确认以重试';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => '重试';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name 有状态不确定的轮次';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => '丢弃';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => '丢弃不确定的轮次？';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return '$name 的轮次可能已经开始。丢弃将把它从此房间清除。';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return '发送 $count 条消息后已暂停';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => '继续';
+
+  @override
+  String get ng_h1mg_room_continued_notice => '讨论已继续';
+
+  @override
+  String get ng_h1mg_room_attach_file => '附加文件';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => '正在上传附件…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large => '附件超出 15 MB 限制。';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached => '每条消息最多可添加 8 个附件。';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => '无法上传附件。';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '下载 $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '已保存 $name。';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed => '无法下载附件。';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return '房间操作失败：$detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice => '此房间已解散，现为只读状态。';
+
+  @override
+  String get ng_h1mg_channel_test_action => '测试连接';
+
+  @override
+  String get ng_h1mg_channel_testing => '正在测试…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported => '此网关不支持连接测试。';
+
+  @override
+  String get ng_h1mg_channel_test_failed => '无法测试连接。';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => '共享机器人中继';
+
+  @override
+  String get ng_h1mg_catalog_section_title => '可用的消息平台';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => '官方';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => '已验证';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => '说明';
+
+  @override
+  String get ng_h1mg_catalog_install_action => '安装';
+
+  @override
+  String get ng_h1mg_catalog_installing => '正在安装…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '安装 $title？';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '在 $scope 上安装并启用 $title 消息插件？';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return '从终端安装：$command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '已安装并启用 $title。';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '无法安装 $title。';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle => '将聊天账号绑定到此网关的共享机器人。';
+
+  @override
+  String get ng_h1mg_relay_not_ready => 'Messaging Relay 尚未就绪。请确认网关正在运行后重试。';
+
+  @override
+  String get ng_h1mg_relay_not_configured => '此实例上没有启用的共享机器人中继平台。';
+
+  @override
+  String get ng_h1mg_relay_portal_managed => '此代理的账号通过 Nous Portal 进行绑定。';
+
+  @override
+  String get ng_h1mg_relay_open_portal => '打开 Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => '已绑定账号';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => '尚未绑定任何账号。';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '绑定 $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return '绑定另一个 $platform 账号';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint => '将此一次性命令发送给共享机器人：';
+
+  @override
+  String get ng_h1mg_relay_copy_command => '复制命令';
+
+  @override
+  String get ng_h1mg_relay_copied => '已复制命令。';
+
+  @override
+  String get ng_h1mg_relay_open_bot => '打开共享机器人';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return '用于打开 $platform 共享机器人的二维码';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => '正在等待绑定确认…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '已绑定 $platform 账号。';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired => '绑定码已过期。请重新开始以获取新码。';
+
+  @override
+  String get ng_h1mg_relay_link_refused => '绑定请求已被拒绝。';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return '未绑定新的 $platform 账号。';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => '取消绑定';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => '解除绑定';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => '解除账号绑定？';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '从 $platform 移除 $account？在重新绑定之前，该账号将无法访问此代理。';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => '已解除账号绑定。';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => '无法在浏览器中打开链接。';
+
+  @override
+  String get ng_h1mg_relay_request_failed => '无法完成中继操作。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53636,4 +54314,343 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1ba_annotate_no_screenshot_zoom => '已略過截圖（頁面縮放或檢視區不符）';
+
+  @override
+  String get ng_h1mg_wa_setup_title => '透過 QR 碼連結 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle => '在此設定檔中使用 QR 碼配對 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp 模式';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => '專用機器人';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => '自我對話';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label => '允許的電話號碼（選填，以逗號分隔）';
+
+  @override
+  String get ng_h1mg_wa_reset_session => '取代現有的 WhatsApp 工作階段';
+
+  @override
+  String get ng_h1mg_wa_start => '開始 QR 配對';
+
+  @override
+  String get ng_h1mg_wa_cancel => '取消配對';
+
+  @override
+  String get ng_h1mg_wa_starting => '正在啟動 WhatsApp 配對…';
+
+  @override
+  String get ng_h1mg_wa_installing => '正在安裝 WhatsApp 橋接元件…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint => '在手機上開啟 WhatsApp，點選「已連結裝置」，然後掃描此 QR 碼。';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp 配對 QR 碼';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp 已連結';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return '已連結帳號：$account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => '儲存並啟用 WhatsApp';
+
+  @override
+  String get ng_h1mg_wa_expired => '此 WhatsApp QR 碼已過期。請重新開始配對。';
+
+  @override
+  String get ng_h1mg_wa_start_again => '重新開始';
+
+  @override
+  String get ng_h1mg_wa_busy => '另一個 WhatsApp 設定正在進行中，或 WhatsApp 目前正在使用。';
+
+  @override
+  String get ng_h1mg_wa_not_ready => 'WhatsApp 仍在完成配對。請稍候片刻再試著儲存。';
+
+  @override
+  String get ng_h1mg_wa_failed => 'WhatsApp 配對失敗。請重新開始配對。';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting => '已儲存並啟用 WhatsApp。已要求重新啟動閘道。';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required => '已儲存並啟用 WhatsApp。仍需重新啟動閘道。';
+
+  @override
+  String get ng_h1mg_wa_cancelled => '已取消 WhatsApp 配對。';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => '仍在等待 WhatsApp。正在重試…';
+
+  @override
+  String get ng_h1mg_wa_close => '關閉';
+
+  @override
+  String get ng_h1mg_room_members_range_note => '群組聊天室可容納 2 至 6 名成員。';
+
+  @override
+  String get ng_h1mg_room_members_max_reached => '已選取最多 6 名成員。';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => '待處理的聊天室操作';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name 需要核准';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => '操作';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => '指令';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing => '核准詳細資訊不完整。請先重新整理再允許。';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => '允許一次';
+
+  @override
+  String get ng_h1mg_room_approval_deny => '拒絕';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send => '傳送新訊息前，請先處理待處理的核准。';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name 需要確認以重試';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => '重試';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name 有狀態不確定的回合';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => '捨棄';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => '捨棄不確定的回合？';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return '$name 的回合可能已經開始。捨棄會將其從此聊天室移除。';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return '傳送 $count 則訊息後已暫停';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => '繼續';
+
+  @override
+  String get ng_h1mg_room_continued_notice => '討論已繼續';
+
+  @override
+  String get ng_h1mg_room_attach_file => '附加檔案';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => '正在上傳附件…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large => '附件超過 15 MB 上限。';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached => '每則訊息最多可附加 8 個檔案。';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => '無法上傳附件。';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '下載 $name';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '已儲存 $name。';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed => '無法下載附件。';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '移除 $name';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return '聊天室操作失敗：$detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice => '此聊天室已解散，目前為唯讀狀態。';
+
+  @override
+  String get ng_h1mg_channel_test_action => '測試連線';
+
+  @override
+  String get ng_h1mg_channel_testing => '測試中…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported => '此閘道不支援連線測試。';
+
+  @override
+  String get ng_h1mg_channel_test_failed => '無法測試連線。';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => '共享機器人中繼';
+
+  @override
+  String get ng_h1mg_catalog_section_title => '可用的訊息平台';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => '官方';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => '已驗證';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => '備註';
+
+  @override
+  String get ng_h1mg_catalog_install_action => '安裝';
+
+  @override
+  String get ng_h1mg_catalog_installing => '安裝中…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '安裝 $title？';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '要在 $scope 上安裝並啟用 $title 訊息外掛嗎？';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return '從終端機安裝：$command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '已安裝並啟用 $title。';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '無法安裝 $title。';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle => '將聊天帳號連結到此閘道的共享機器人。';
+
+  @override
+  String get ng_h1mg_relay_not_ready => 'Messaging Relay 尚未就緒。請確認閘道正在執行後再試。';
+
+  @override
+  String get ng_h1mg_relay_not_configured => '此執行個體上沒有啟用的共享機器人中繼平台。';
+
+  @override
+  String get ng_h1mg_relay_portal_managed => '此代理的帳號透過 Nous Portal 進行連結。';
+
+  @override
+  String get ng_h1mg_relay_open_portal => '開啟 Portal';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => '已連結帳號';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => '尚未連結任何帳號。';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '連結 $platform';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return '連結另一個 $platform 帳號';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint => '將此一次性指令傳送給共享機器人：';
+
+  @override
+  String get ng_h1mg_relay_copy_command => '複製指令';
+
+  @override
+  String get ng_h1mg_relay_copied => '已複製指令。';
+
+  @override
+  String get ng_h1mg_relay_open_bot => '開啟共享機器人';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return '開啟 $platform 共享機器人的 QR 碼';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => '正在等待連結確認…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '已連結 $platform 帳號。';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired => '連結碼已過期。請重新開始以取得新代碼。';
+
+  @override
+  String get ng_h1mg_relay_link_refused => '連結請求遭到拒絕。';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return '未連結新的 $platform 帳號。';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => '取消連結';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => '取消連結';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => '取消連結帳號？';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '要從 $platform 移除 $account 嗎？重新連結前，該帳號將無法聯繫此代理。';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => '已取消帳號連結。';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => '無法在瀏覽器中開啟連結。';
+
+  @override
+  String get ng_h1mg_relay_request_failed => '無法完成中繼操作。';
 }

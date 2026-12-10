@@ -19044,4 +19044,374 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_h1ba_annotate_no_screenshot_zoom =>
       'Screenshot übersprungen (Zoom- oder Ansichtsbereich-Abweichung)';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'WhatsApp per QR-Code verknüpfen';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle =>
+      'WhatsApp per QR-Code mit diesem Profil koppeln';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsApp-Modus';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => 'Eigener Bot';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'Selbst-Chat';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label =>
+      'Erlaubte Telefonnummern (optional, kommagetrennt)';
+
+  @override
+  String get ng_h1mg_wa_reset_session => 'Bestehende WhatsApp-Sitzung ersetzen';
+
+  @override
+  String get ng_h1mg_wa_start => 'QR-Kopplung starten';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'Kopplung abbrechen';
+
+  @override
+  String get ng_h1mg_wa_starting => 'WhatsApp-Kopplung wird gestartet…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'WhatsApp-Bridge wird installiert…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'Öffne WhatsApp auf deinem Telefon, tippe auf Verknüpfte Geräte und scanne diesen Code.';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsApp-Kopplungs-QR-Code';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsApp verknüpft';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return 'Verknüpftes Konto: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'WhatsApp speichern und aktivieren';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'Dieser WhatsApp-QR-Code ist abgelaufen. Starte eine neue Kopplung, um es erneut zu versuchen.';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'Neu starten';
+
+  @override
+  String get ng_h1mg_wa_busy =>
+      'Eine andere WhatsApp-Einrichtung ist aktiv oder WhatsApp wird gerade verwendet.';
+
+  @override
+  String get ng_h1mg_wa_not_ready =>
+      'WhatsApp schließt die Kopplung noch ab. Warte kurz und speichere erneut.';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'WhatsApp-Kopplung fehlgeschlagen. Starte eine neue Kopplung, um es erneut zu versuchen.';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsApp gespeichert und aktiviert. Neustart des Gateways angefordert.';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsApp gespeichert und aktiviert. Ein Neustart des Gateways ist noch erforderlich.';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'WhatsApp-Kopplung abgebrochen.';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying =>
+      'Warte weiter auf WhatsApp. Erneuter Versuch…';
+
+  @override
+  String get ng_h1mg_wa_close => 'Schließen';
+
+  @override
+  String get ng_h1mg_room_members_range_note =>
+      'Räume fassen 2 bis 6 Mitglieder.';
+
+  @override
+  String get ng_h1mg_room_members_max_reached =>
+      'Maximal 6 Mitglieder ausgewählt.';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => 'Ausstehende Raumaktionen';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name benötigt eine Freigabe';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => 'Aktion';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => 'Befehl';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      'Freigabedetails sind unvollständig. Vor dem Erlauben aktualisieren.';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => 'Einmal erlauben';
+
+  @override
+  String get ng_h1mg_room_approval_deny => 'Ablehnen';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      'Kläre die ausstehende Freigabe, bevor du eine neue Nachricht sendest.';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name benötigt eine Bestätigung für den erneuten Versuch';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => 'Erneut versuchen';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name hat einen unklaren Zug';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => 'Verwerfen';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => 'Unklaren Zug verwerfen?';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return 'Der Zug für $name hat möglicherweise bereits begonnen. Durch Verwerfen wird er aus diesem Raum entfernt.';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return 'Pausiert nach $count Nachrichten';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => 'Fortsetzen';
+
+  @override
+  String get ng_h1mg_room_continued_notice => 'Diskussion fortgesetzt';
+
+  @override
+  String get ng_h1mg_room_attach_file => 'Datei anhängen';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => 'Anhang wird hochgeladen…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large =>
+      'Der Anhang überschreitet das Limit von 15 MB.';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      'Höchstens 8 Anhänge pro Nachricht.';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed =>
+      'Anhang konnte nicht hochgeladen werden.';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '$name herunterladen';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '$name gespeichert.';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed =>
+      'Anhang konnte nicht heruntergeladen werden.';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '$name entfernen';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return 'Raumaktion fehlgeschlagen: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice =>
+      'Dieser Raum wurde aufgelöst und ist schreibgeschützt.';
+
+  @override
+  String get ng_h1mg_channel_test_action => 'Verbindung testen';
+
+  @override
+  String get ng_h1mg_channel_testing => 'Wird getestet…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported =>
+      'Der Verbindungstest wird von diesem Gateway nicht unterstützt.';
+
+  @override
+  String get ng_h1mg_channel_test_failed =>
+      'Verbindung konnte nicht getestet werden.';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => 'Shared-Bot-Relay';
+
+  @override
+  String get ng_h1mg_catalog_section_title =>
+      'Verfügbare Messaging-Plattformen';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => 'Offiziell';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => 'Verifiziert';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => 'Hinweis';
+
+  @override
+  String get ng_h1mg_catalog_install_action => 'Installieren';
+
+  @override
+  String get ng_h1mg_catalog_installing => 'Wird installiert…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '$title installieren?';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return 'Das Messaging-Plugin $title auf $scope installieren und aktivieren?';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return 'Im Terminal installieren: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '$title wurde installiert und aktiviert.';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '$title konnte nicht installiert werden.';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle =>
+      'Chat-Konten mit dem gemeinsamen Bot dieses Gateways verknüpfen.';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'Messaging Relay ist noch nicht bereit. Stelle sicher, dass das Gateway läuft, und versuche es erneut.';
+
+  @override
+  String get ng_h1mg_relay_not_configured =>
+      'Auf dieser Instanz sind keine Shared-Bot-Relay-Plattformen aktiv.';
+
+  @override
+  String get ng_h1mg_relay_portal_managed =>
+      'Konten für diesen Agenten werden über Nous Portal verknüpft.';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'Portal öffnen';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => 'Verknüpfte Konten';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => 'Noch keine Konten verknüpft.';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '$platform verknüpfen';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return 'Weiteres $platform-Konto verknüpfen';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint =>
+      'Sende diesen einmaligen Befehl an den gemeinsamen Bot:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => 'Befehl kopieren';
+
+  @override
+  String get ng_h1mg_relay_copied => 'Befehl kopiert.';
+
+  @override
+  String get ng_h1mg_relay_open_bot => 'Gemeinsamen Bot öffnen';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return 'QR-Code zum Öffnen des gemeinsamen Bots für $platform';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => 'Warte auf Bestätigung der Verknüpfung…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '$platform-Konto verknüpft.';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      'Verknüpfungscode abgelaufen. Starte erneut für einen neuen Code.';
+
+  @override
+  String get ng_h1mg_relay_link_refused =>
+      'Verknüpfungsanfrage wurde abgelehnt.';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return 'Kein neues $platform-Konto wurde verknüpft.';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => 'Verknüpfung abbrechen';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => 'Trennen';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => 'Konto trennen?';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '$account von $platform entfernen? Bis zur erneuten Verknüpfung kann es diesen Agenten nicht mehr erreichen.';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => 'Konto getrennt.';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed =>
+      'Link konnte nicht im Browser geöffnet werden.';
+
+  @override
+  String get ng_h1mg_relay_request_failed =>
+      'Relay-Aktion konnte nicht abgeschlossen werden.';
 }

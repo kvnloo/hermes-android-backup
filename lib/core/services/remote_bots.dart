@@ -805,13 +805,362 @@ final class RoomSummary {
   }
 }
 
+/// Server-enforced hosted group chat size and attachment limits
+/// (`session_rules/hosted_attachments.py`, `gateway/hosted_room_discussion.py`).
+const int roomMinMembers = 2;
+const int roomMaxMembers = 6;
+const int roomMaxAttachmentBytes = 15000000;
+const int roomMaxAttachmentsPerMessage = 8;
+
+/// What a pending room approval would authorise
+/// (`apps/desktop/src/plugins/hermes-bots/canonical-group-approval.ts`).
+/// Allow once is offered only when [reviewable] is true.
+final class RoomApprovalPreview {
+  const RoomApprovalPreview({
+    required this.actualCommand,
+    required this.description,
+    required this.reviewable,
+  });
+
+  final String actualCommand;
+  final String description;
+  final bool reviewable;
+}
+
+final class RoomPendingApproval {
+  const RoomPendingApproval({
+    this.requestId,
+    this.promptId,
+    this.command = '',
+    this.description = '',
+    this.choices = const [],
+  });
+
+  final String? requestId;
+  final String? promptId;
+  final String command;
+  final String description;
+  final List<String> choices;
+
+  factory RoomPendingApproval.fromJson(Map raw) => RoomPendingApproval(
+    requestId: raw['request_id'] is String ? raw['request_id'] as String : null,
+    promptId: raw['prompt_id'] is String ? raw['prompt_id'] as String : null,
+    command: raw['command'] is String ? raw['command'] as String : '',
+    description: raw['description'] is String
+        ? raw['description'] as String
+        : '',
+    choices: raw['choices'] is List
+        ? List<String>.unmodifiable(
+            (raw['choices'] as List).whereType<String>(),
+          )
+        : const [],
+  );
+}
+
+/// One row of `RoomDriverStatus.pending_actions`
+/// (`tui_gateway/contracts/groups_bot_relay.py:244-255`).
+final class RoomPendingAction {
+  const RoomPendingAction({
+    required this.kind,
+    required this.memberId,
+    required this.taskId,
+    required this.executionGeneration,
+    this.requestId,
+    this.approval,
+  });
+
+  final String kind;
+  final String memberId;
+  final String taskId;
+  final int executionGeneration;
+  final String? requestId;
+  final RoomPendingApproval? approval;
+
+  String get identityKey => '$kind:$memberId:$taskId:$executionGeneration';
+
+  static final _syntheticLabelRe = RegExp(r'^<[^>]+> \(');
+
+  /// Mirrors Desktop's `canonicalApprovalPreview`: Allow once requires an
+  /// exact matching request id AND either a real command or a synthetic tool
+  /// label (`<tool> (...)`) paired with a non-empty description.
+  RoomApprovalPreview get approvalPreview {
+    final details = approval;
+    final command = (details?.command ?? '').trim();
+    final description = (details?.description ?? '').trim();
+    final labelled = _syntheticLabelRe.hasMatch(command);
+    final actualCommand = labelled ? '' : command;
+    final reqId = (requestId ?? '').trim();
+    final matching =
+        reqId.isNotEmpty &&
+        (details?.requestId == null ||
+            details!.requestId!.isEmpty ||
+            details.requestId == reqId) &&
+        (details?.promptId == null ||
+            details!.promptId!.isEmpty ||
+            details.promptId == reqId);
+    final reviewable =
+        matching &&
+        (actualCommand.isNotEmpty || (labelled && description.isNotEmpty));
+    return RoomApprovalPreview(
+      actualCommand: actualCommand,
+      description: description,
+      reviewable: reviewable,
+    );
+  }
+
+  factory RoomPendingAction.fromJson(Map raw) => RoomPendingAction(
+    kind: raw['kind'] as String? ?? '',
+    memberId: raw['member_id'] as String? ?? '',
+    taskId: raw['task_id'] as String? ?? '',
+    executionGeneration: (raw['execution_generation'] as num?)?.toInt() ?? 0,
+    requestId: raw['request_id'] is String ? raw['request_id'] as String : null,
+    approval: raw['approval'] is Map
+        ? RoomPendingApproval.fromJson(raw['approval'] as Map)
+        : null,
+  );
+}
+
+final class RoomMemberActivity {
+  const RoomMemberActivity({
+    required this.memberId,
+    required this.status,
+    this.threadId,
+    this.roundIndex,
+    this.startedAt,
+    this.tool,
+    this.progressAt,
+  });
+
+  final String memberId;
+  final String status;
+  final String? threadId;
+  final int? roundIndex;
+  final double? startedAt;
+  final String? tool;
+  final double? progressAt;
+
+  factory RoomMemberActivity.fromJson(Map raw) => RoomMemberActivity(
+    memberId: raw['member_id'] as String? ?? '',
+    status: raw['status'] as String? ?? '',
+    threadId: raw['thread_id'] as String?,
+    roundIndex: (raw['round_index'] as num?)?.toInt(),
+    startedAt: (raw['started_at'] as num?)?.toDouble(),
+    tool: raw['tool'] as String?,
+    progressAt: (raw['progress_at'] as num?)?.toDouble(),
+  );
+}
+
+final class RoomTaskReceipt {
+  const RoomTaskReceipt({
+    required this.roomId,
+    required this.taskId,
+    this.threadId = '',
+    this.turnId = '',
+    this.status = '',
+    this.executionGeneration = 0,
+    this.cancelGeneration = 0,
+  });
+
+  final String roomId;
+  final String taskId;
+  final String threadId;
+  final String turnId;
+  final String status;
+  final int executionGeneration;
+  final int cancelGeneration;
+
+  factory RoomTaskReceipt.fromJson(Map raw) => RoomTaskReceipt(
+    roomId: raw['room_id'] as String? ?? '',
+    taskId: raw['task_id'] as String? ?? '',
+    threadId: raw['thread_id'] as String? ?? '',
+    turnId: raw['turn_id'] as String? ?? '',
+    status: raw['status'] as String? ?? '',
+    executionGeneration: (raw['execution_generation'] as num?)?.toInt() ?? 0,
+    cancelGeneration: (raw['cancel_generation'] as num?)?.toInt() ?? 0,
+  );
+}
+
+/// One uploaded or committed room attachment
+/// (`tui_gateway/contracts/canonical.py:654-688`).
+final class RoomAttachment {
+  const RoomAttachment({
+    required this.attachmentId,
+    required this.kind,
+    required this.name,
+    required this.size,
+    required this.mime,
+    this.sha256 = '',
+    this.state = '',
+    this.createdAt,
+    this.idempotent = false,
+    this.eventId,
+  });
+
+  final String attachmentId;
+  final String kind;
+  final String name;
+  final int size;
+  final String mime;
+  final String sha256;
+  final String state;
+  final double? createdAt;
+  final bool idempotent;
+  final String? eventId;
+
+  /// Exact manifest shape accepted by `groups.send` (`payload.attachments`).
+  Map<String, dynamic> toSendManifest() => {
+    'attachment_id': attachmentId,
+    'kind': kind,
+    'name': name,
+    'mime': mime,
+    'size': size,
+  };
+
+  factory RoomAttachment.fromJson(Map raw, {String? fallbackEventId}) {
+    final attachmentId = raw['attachment_id'];
+    final name = raw['name'];
+    if (attachmentId is! String ||
+        attachmentId.isEmpty ||
+        name is! String ||
+        name.isEmpty) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    return RoomAttachment(
+      attachmentId: attachmentId,
+      kind: raw['kind'] as String? ?? 'file',
+      name: name,
+      size: (raw['size'] as num?)?.toInt() ?? 0,
+      mime: raw['mime'] as String? ?? 'application/octet-stream',
+      sha256: raw['sha256'] as String? ?? '',
+      state: raw['state'] as String? ?? '',
+      createdAt: (raw['created_at'] as num?)?.toDouble(),
+      idempotent: raw['idempotent'] == true,
+      eventId: (raw['event_id'] as String?) ?? fallbackEventId,
+    );
+  }
+}
+
+final class RoomAttachmentBytes {
+  const RoomAttachmentBytes({required this.attachment, required this.bytes});
+
+  final RoomAttachment attachment;
+  final Uint8List bytes;
+
+  factory RoomAttachmentBytes.fromJson(Map raw) {
+    final dataBase64 = raw['data_base64'];
+    if (dataBase64 is! String) _fail(WorkspaceFailure.invalid);
+    return RoomAttachmentBytes(
+      attachment: RoomAttachment.fromJson(raw),
+      bytes: base64Decode(dataBase64),
+    );
+  }
+}
+
+/// Computed state for a `room.activity` (`status == 'bounded'`) pause event
+/// (`apps/desktop/src/plugins/hermes-bots/canonical-group-routed.tsx:47-129`).
+final class PausedRoomDiscussion {
+  const PausedRoomDiscussion({required this.count, required this.actionable});
+
+  final int count;
+  final bool actionable;
+}
+
+/// Computes which `room.activity` bounded pause events in [events] remain
+/// actionable for `groups.continue` given [maxContinues].
+Map<int, PausedRoomDiscussion> pausedRoomDiscussions(
+  List<RoomLogEvent> events,
+  int maxContinues,
+) {
+  final ordered = [...events]..sort((a, b) => a.seq.compareTo(b.seq));
+  final said = <String, int>{};
+  final grants = <String, int>{};
+  final counts = <int, int>{};
+
+  for (final event in ordered) {
+    final discussion = event.discussionEventId;
+    if (discussion.isEmpty) continue;
+    if (event.kind == 'message.member') {
+      said[discussion] = (said[discussion] ?? 0) + 1;
+    } else if (event.isContinued) {
+      grants[discussion] = (grants[discussion] ?? 0) + 1;
+    }
+    if (event.isBoundedActivity) {
+      counts[event.seq] = said[discussion] ?? 0;
+    }
+  }
+
+  final moved = <int>{};
+  final laterDiscussions = <String>{};
+  final laterThreads = <String>{};
+  var laterStop = false;
+  for (var i = ordered.length - 1; i >= 0; i--) {
+    final event = ordered[i];
+    final discussion = event.discussionEventId;
+    final thread = event.threadId;
+    if (event.isBoundedActivity &&
+        (laterStop ||
+            laterDiscussions.contains(discussion) ||
+            (thread.isNotEmpty && laterThreads.contains(thread)))) {
+      moved.add(event.seq);
+    }
+    if (event.kind == 'room.stop_requested') laterStop = true;
+    if (discussion.isNotEmpty &&
+        (event.isContinued || event.isBoundedActivity)) {
+      laterDiscussions.add(discussion);
+    }
+    if (event.kind == 'message.user' && thread.isNotEmpty) {
+      laterThreads.add(thread);
+    }
+  }
+
+  var lastFence = 0;
+  final sourceSeq = <String, int>{};
+  final lastUserInThread = <String, int>{};
+  for (final event in ordered) {
+    if (event.kind == 'room.stop_requested' ||
+        event.kind == 'room.members_changed') {
+      if (event.seq > lastFence) lastFence = event.seq;
+    }
+    if (event.kind == 'message.user') {
+      if (event.eventId.isNotEmpty) sourceSeq[event.eventId] = event.seq;
+      if (event.threadId.isNotEmpty) {
+        lastUserInThread[event.threadId] = event.seq;
+      }
+    }
+  }
+
+  final result = <int, PausedRoomDiscussion>{};
+  for (final event in ordered) {
+    if (!event.isBoundedActivity) continue;
+    final discussion = event.discussionEventId;
+    final source = sourceSeq[discussion] ?? event.seq;
+    final thread = event.threadId;
+    final fenced =
+        lastFence > source ||
+        (thread.isNotEmpty && (lastUserInThread[thread] ?? 0) > source);
+    result[event.seq] = PausedRoomDiscussion(
+      count: counts[event.seq] ?? 0,
+      actionable:
+          discussion.isNotEmpty &&
+          !fenced &&
+          !moved.contains(event.seq) &&
+          (grants[discussion] ?? 0) < maxContinues,
+    );
+  }
+  return Map.unmodifiable(result);
+}
+
 final class RoomDriverStatus {
   const RoomDriverStatus({
     this.running = false,
     this.working = false,
     this.blocked = false,
     this.counts = const {},
+    this.pendingActions = const [],
+    this.memberActivity = const [],
     this.lastError,
+    this.maxRounds,
+    this.maxContinues,
     this.routingModes,
   });
 
@@ -819,8 +1168,15 @@ final class RoomDriverStatus {
   final bool working;
   final bool blocked;
   final Map<String, int> counts;
+  final List<RoomPendingAction> pendingActions;
+  final List<RoomMemberActivity> memberActivity;
   final String? lastError;
+  final int? maxRounds;
+  final int? maxContinues;
   final List<String>? routingModes;
+
+  bool get hasPendingApproval =>
+      pendingActions.any((action) => action.kind == 'approval');
 
   factory RoomDriverStatus.fromJson(Map raw) {
     final counts = <String, int>{};
@@ -837,7 +1193,21 @@ final class RoomDriverStatus {
       working: raw['working'] == true,
       blocked: raw['blocked'] == true,
       counts: Map.unmodifiable(counts),
+      pendingActions: raw['pending_actions'] is List
+          ? List<RoomPendingAction>.unmodifiable([
+              for (final item in raw['pending_actions'] as List)
+                if (item is Map) RoomPendingAction.fromJson(item),
+            ])
+          : const [],
+      memberActivity: raw['member_activity'] is List
+          ? List<RoomMemberActivity>.unmodifiable([
+              for (final item in raw['member_activity'] as List)
+                if (item is Map) RoomMemberActivity.fromJson(item),
+            ])
+          : const [],
       lastError: raw['last_error'] as String?,
+      maxRounds: (raw['max_rounds'] as num?)?.toInt(),
+      maxContinues: (raw['max_continues'] as num?)?.toInt(),
       routingModes: raw['routing_modes'] is List
           ? List<String>.unmodifiable(
               (raw['routing_modes'] as List).whereType<String>(),
@@ -952,21 +1322,87 @@ final class RoomLogEvent {
     required this.eventId,
     required this.kind,
     this.actor = '',
+    this.actorKind = '',
+    this.actorDisplayName = '',
+    this.actorProfile = '',
+    this.payload = const {},
+    this.createdAt,
   });
 
   final int seq;
   final String eventId;
   final String kind;
   final String actor;
+  final String actorKind;
+  final String actorDisplayName;
+  final String actorProfile;
+  final Map<String, dynamic> payload;
+  final double? createdAt;
 
-  factory RoomLogEvent.fromJson(Map raw) => RoomLogEvent(
-    seq: (raw['seq'] as num?)?.toInt() ?? 0,
-    eventId: raw['event_id'] as String? ?? '',
-    kind: raw['kind'] as String? ?? '',
-    actor: raw['actor'] is Map
-        ? raw['actor']['id'] as String? ?? ''
-        : raw['actor'] as String? ?? '',
-  );
+  String get text {
+    final t = payload['text'];
+    if (t is String && t.isNotEmpty) return t;
+    final c = payload['content'];
+    if (c is String && c.isNotEmpty) return c;
+    return '';
+  }
+
+  String get discussionEventId => payload['discussion_event_id'] is String
+      ? payload['discussion_event_id'] as String
+      : '';
+
+  String get threadId =>
+      payload['thread_id'] is String ? payload['thread_id'] as String : '';
+
+  String get status =>
+      payload['status'] is String ? payload['status'] as String : '';
+
+  bool get isBoundedActivity => kind == 'room.activity' && status == 'bounded';
+
+  bool get isContinued => kind == 'room.continued';
+
+  List<RoomAttachment> get attachments {
+    final raw = payload['attachments'];
+    if (raw is! List) return const [];
+    final out = <RoomAttachment>[];
+    for (final item in raw) {
+      if (item is Map &&
+          item['attachment_id'] is String &&
+          (item['attachment_id'] as String).isNotEmpty &&
+          item['name'] is String &&
+          (item['name'] as String).isNotEmpty) {
+        out.add(RoomAttachment.fromJson(item, fallbackEventId: eventId));
+      }
+    }
+    return List<RoomAttachment>.unmodifiable(out);
+  }
+
+  factory RoomLogEvent.fromJson(Map raw) {
+    final rawActor = raw['actor'];
+    final actorMap = rawActor is Map ? rawActor : null;
+    final rawPayload = raw['payload'];
+    return RoomLogEvent(
+      seq: (raw['seq'] as num?)?.toInt() ?? 0,
+      eventId: raw['event_id'] as String? ?? '',
+      kind: raw['kind'] as String? ?? '',
+      actor: actorMap != null
+          ? actorMap['id'] as String? ?? ''
+          : rawActor as String? ?? '',
+      actorKind: actorMap != null ? actorMap['kind'] as String? ?? '' : '',
+      actorDisplayName: actorMap != null
+          ? actorMap['display_name'] as String? ?? ''
+          : '',
+      actorProfile: actorMap != null
+          ? actorMap['profile'] as String? ?? ''
+          : '',
+      payload: rawPayload is Map
+          ? Map<String, dynamic>.unmodifiable(
+              Map<String, dynamic>.from(rawPayload),
+            )
+          : const {},
+      createdAt: (raw['created_at'] as num?)?.toDouble(),
+    );
+  }
 }
 
 final class RoomLog {
@@ -1814,9 +2250,163 @@ extension WorkspaceBots on WorkspaceTarget {
     return RoomLog.fromJson(raw);
   }
 
-  Future<int> roomStop(String roomId) async {
-    final raw = await _rpcLaunch('groups.stop', {'room_id': roomId});
+  Future<int> roomStop(String roomId, {String? cancelId}) async {
+    final raw = await _rpcRoom('groups.stop', {
+      'room_id': roomId,
+      'cancel_id': ?cancelId,
+    });
     return (raw['cancelled'] as num?)?.toInt() ?? 0;
+  }
+
+  /// Resolves one pending room approval (`groups.approve`,
+  /// `tui_gateway/contracts/groups_bot_relay.py:419-435`).
+  Future<Map<String, dynamic>> roomApprove(
+    String roomId, {
+    required String memberId,
+    required String taskId,
+    required int executionGeneration,
+    required String choice,
+    required String requestId,
+  }) async {
+    if (roomId.isEmpty ||
+        memberId.isEmpty ||
+        taskId.isEmpty ||
+        requestId.isEmpty ||
+        executionGeneration < 1 ||
+        (choice != 'once' && choice != 'deny')) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final raw = await _rpcRoom('groups.approve', {
+      'room_id': roomId,
+      'member_id': memberId,
+      'task_id': taskId,
+      'execution_generation': executionGeneration,
+      'choice': choice,
+      'request_id': requestId,
+    });
+    if (raw['approved'] == false) _fail(WorkspaceFailure.unavailable);
+    final result = raw['result'];
+    return result is Map ? Map<String, dynamic>.from(result) : const {};
+  }
+
+  /// Grants one more discussion budget to a paused room discussion
+  /// (`groups.continue`, `tui_gateway/contracts/groups_bot_relay.py:406-416`).
+  Future<RoomLogEvent> roomContinue(
+    String roomId, {
+    required String discussionEventId,
+  }) async {
+    if (roomId.isEmpty || discussionEventId.isEmpty) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final raw = await _rpcRoom('groups.continue', {
+      'room_id': roomId,
+      'discussion_event_id': discussionEventId,
+    });
+    final event = raw['event'];
+    if (raw['continued'] == false || event is! Map) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    return RoomLogEvent.fromJson(event);
+  }
+
+  /// Retries one indeterminate room task after explicit user confirmation
+  /// (`groups.retry`, `tui_gateway/contracts/groups_bot_relay.py:438-461`).
+  Future<RoomTaskReceipt> roomRetry(
+    String roomId, {
+    required String taskId,
+    String? memberId,
+    int? executionGeneration,
+  }) async {
+    if (roomId.isEmpty ||
+        taskId.isEmpty ||
+        (executionGeneration != null && executionGeneration < 1)) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final raw = await _rpcRoom('groups.retry', {
+      'room_id': roomId,
+      'task_id': taskId,
+      'member_id': ?memberId,
+      'execution_generation': ?executionGeneration,
+    });
+    final task = raw['task'];
+    if (raw['retried'] == false || task is! Map) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    return RoomTaskReceipt.fromJson(task);
+  }
+
+  /// Discards one indeterminate room task after explicit user confirmation
+  /// (`groups.discard`, `tui_gateway/contracts/canonical.py:691-705`).
+  Future<RoomTaskReceipt> roomDiscard(
+    String roomId, {
+    required String memberId,
+    required String taskId,
+    required int executionGeneration,
+  }) async {
+    if (roomId.isEmpty ||
+        memberId.isEmpty ||
+        taskId.isEmpty ||
+        executionGeneration < 1) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final raw = await _rpcRoom('groups.discard', {
+      'room_id': roomId,
+      'member_id': memberId,
+      'task_id': taskId,
+      'execution_generation': executionGeneration,
+    });
+    final task = raw['task'];
+    if (raw['discarded'] == false || task is! Map) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    return RoomTaskReceipt.fromJson(task);
+  }
+
+  /// Uploads one attachment for a subsequent `groups.send` manifest
+  /// (`groups.attachment.upload`, `tui_gateway/contracts/canonical.py:644-672`).
+  Future<RoomAttachment> roomAttachmentUpload(
+    String roomId, {
+    required String uploadId,
+    required String kind,
+    required String name,
+    required String mime,
+    required Uint8List bytes,
+  }) async {
+    if (roomId.isEmpty ||
+        uploadId.isEmpty ||
+        name.trim().isEmpty ||
+        mime.trim().isEmpty ||
+        !const {'image', 'pdf', 'file'}.contains(kind) ||
+        bytes.length > roomMaxAttachmentBytes) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final raw = await _rpcRoom('groups.attachment.upload', {
+      'room_id': roomId,
+      'upload_id': uploadId,
+      'kind': kind,
+      'name': name.trim(),
+      'mime': mime.trim(),
+      'data_base64': base64Encode(bytes),
+    });
+    return RoomAttachment.fromJson(raw);
+  }
+
+  /// Downloads one committed attachment for a live room viewer
+  /// (`groups.attachment.download`, `tui_gateway/contracts/canonical.py:675-688`).
+  Future<RoomAttachmentBytes> roomAttachmentDownload(
+    String roomId, {
+    required String eventId,
+    required String attachmentId,
+  }) async {
+    if (roomId.isEmpty || eventId.isEmpty || attachmentId.isEmpty) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    final raw = await _rpcRoom('groups.attachment.download', {
+      'room_id': roomId,
+      'event_id': eventId,
+      'attachment_id': attachmentId,
+    });
+    return RoomAttachmentBytes.fromJson(raw);
   }
 
   Future<RoomTombstone> roomDisband(String roomId, {String? cancelId}) async {

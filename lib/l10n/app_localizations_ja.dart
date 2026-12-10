@@ -18245,4 +18245,357 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_h1ba_annotate_no_screenshot_zoom =>
       'ズームまたは表示領域の不一致のためスクリーンショットを省略';
+
+  @override
+  String get ng_h1mg_wa_setup_title => 'QRコードでWhatsAppを連携';
+
+  @override
+  String get ng_h1mg_wa_setup_subtitle => 'このプロファイルでQRコードを使ってWhatsAppをペアリングします';
+
+  @override
+  String get ng_h1mg_wa_mode_label => 'WhatsAppモード';
+
+  @override
+  String get ng_h1mg_wa_mode_bot => '専用ボット';
+
+  @override
+  String get ng_h1mg_wa_mode_self_chat => 'セルフチャット';
+
+  @override
+  String get ng_h1mg_wa_allowed_users_label => '許可する電話番号（任意、カンマ区切り）';
+
+  @override
+  String get ng_h1mg_wa_reset_session => '既存のWhatsAppセッションを置き換える';
+
+  @override
+  String get ng_h1mg_wa_start => 'QRペアリングを開始';
+
+  @override
+  String get ng_h1mg_wa_cancel => 'ペアリングをキャンセル';
+
+  @override
+  String get ng_h1mg_wa_starting => 'WhatsAppのペアリングを開始しています…';
+
+  @override
+  String get ng_h1mg_wa_installing => 'WhatsAppブリッジをインストールしています…';
+
+  @override
+  String get ng_h1mg_wa_scan_hint =>
+      'スマートフォンのWhatsAppを開き、「リンク済みのデバイス」をタップしてこのコードをスキャンしてください。';
+
+  @override
+  String get ng_h1mg_wa_qr_semantics => 'WhatsAppペアリング用QRコード';
+
+  @override
+  String get ng_h1mg_wa_connected => 'WhatsAppを連携しました';
+
+  @override
+  String ng_h1mg_wa_linked_account(String account) {
+    return '連携済みアカウント: $account';
+  }
+
+  @override
+  String get ng_h1mg_wa_apply => 'WhatsAppを保存して有効化';
+
+  @override
+  String get ng_h1mg_wa_expired =>
+      'このWhatsApp QRコードは期限切れです。もう一度ペアリングを開始してください。';
+
+  @override
+  String get ng_h1mg_wa_start_again => 'やり直す';
+
+  @override
+  String get ng_h1mg_wa_busy => '別のWhatsApp設定が進行中か、WhatsAppが現在使用中です。';
+
+  @override
+  String get ng_h1mg_wa_not_ready => 'WhatsAppのペアリング完了処理中です。少し待ってから再度保存してください。';
+
+  @override
+  String get ng_h1mg_wa_failed =>
+      'WhatsAppのペアリングに失敗しました。新しいペアリングを開始して再試行してください。';
+
+  @override
+  String get ng_h1mg_wa_saved_restarting =>
+      'WhatsAppを保存して有効化しました。ゲートウェイの再起動を要求しました。';
+
+  @override
+  String get ng_h1mg_wa_saved_restart_required =>
+      'WhatsAppを保存して有効化しました。ゲートウェイの再起動が必要です。';
+
+  @override
+  String get ng_h1mg_wa_cancelled => 'WhatsAppのペアリングをキャンセルしました。';
+
+  @override
+  String get ng_h1mg_wa_poll_retrying => 'WhatsAppを待機しています。再試行中…';
+
+  @override
+  String get ng_h1mg_wa_close => '閉じる';
+
+  @override
+  String get ng_h1mg_room_members_range_note => 'ルームのメンバーは2〜6人です。';
+
+  @override
+  String get ng_h1mg_room_members_max_reached => '最大6人のメンバーが選択されています。';
+
+  @override
+  String get ng_h1mg_room_pending_actions_title => '保留中のルーム操作';
+
+  @override
+  String ng_h1mg_room_approval_prompt(String name) {
+    return '$name が承認を求めています';
+  }
+
+  @override
+  String get ng_h1mg_room_approval_action_label => '操作';
+
+  @override
+  String get ng_h1mg_room_approval_command_label => 'コマンド';
+
+  @override
+  String get ng_h1mg_room_approval_details_missing =>
+      '承認の詳細が不完全です。許可する前に更新してください。';
+
+  @override
+  String get ng_h1mg_room_approval_allow_once => '1回許可';
+
+  @override
+  String get ng_h1mg_room_approval_deny => '拒否';
+
+  @override
+  String get ng_h1mg_room_approval_blocks_send =>
+      '新しいメッセージを送る前に保留中の承認を処理してください。';
+
+  @override
+  String ng_h1mg_room_retry_prompt(String name) {
+    return '$name の再試行には確認が必要です';
+  }
+
+  @override
+  String get ng_h1mg_room_retry_action => '再試行';
+
+  @override
+  String ng_h1mg_room_discard_prompt(String name) {
+    return '$name に状態不明のターンがあります';
+  }
+
+  @override
+  String get ng_h1mg_room_discard_action => '破棄';
+
+  @override
+  String get ng_h1mg_room_discard_confirm_title => '状態不明のターンを破棄しますか？';
+
+  @override
+  String ng_h1mg_room_discard_confirm_body(String name) {
+    return '$name のターンは既に開始している可能性があります。破棄するとこのルームから取り除かれます。';
+  }
+
+  @override
+  String ng_h1mg_room_continue_paused(int count) {
+    return '$count件のメッセージ後に一時停止しました';
+  }
+
+  @override
+  String get ng_h1mg_room_continue_action => '続行';
+
+  @override
+  String get ng_h1mg_room_continued_notice => 'ディスカッションを続行しました';
+
+  @override
+  String get ng_h1mg_room_attach_file => 'ファイルを添付';
+
+  @override
+  String get ng_h1mg_room_uploading_attachment => '添付ファイルをアップロード中…';
+
+  @override
+  String get ng_h1mg_room_attachment_too_large => '添付ファイルが15 MBの上限を超えています。';
+
+  @override
+  String get ng_h1mg_room_attachment_limit_reached =>
+      '1件のメッセージにつき最大8個まで添付できます。';
+
+  @override
+  String get ng_h1mg_room_attachment_upload_failed => '添付ファイルをアップロードできませんでした。';
+
+  @override
+  String ng_h1mg_room_attachment_download(String name) {
+    return '$name をダウンロード';
+  }
+
+  @override
+  String ng_h1mg_room_attachment_saved(String name) {
+    return '$name を保存しました。';
+  }
+
+  @override
+  String get ng_h1mg_room_attachment_download_failed =>
+      '添付ファイルをダウンロードできませんでした。';
+
+  @override
+  String ng_h1mg_room_remove_attachment(String name) {
+    return '$name を削除';
+  }
+
+  @override
+  String ng_h1mg_room_action_failed(String detail) {
+    return 'ルーム操作に失敗しました: $detail';
+  }
+
+  @override
+  String get ng_h1mg_room_disbanded_notice => 'このルームは解散されており、読み取り専用です。';
+
+  @override
+  String get ng_h1mg_channel_test_action => '接続テスト';
+
+  @override
+  String get ng_h1mg_channel_testing => 'テスト中…';
+
+  @override
+  String get ng_h1mg_channel_test_unsupported => 'このゲートウェイでは接続テストに対応していません。';
+
+  @override
+  String get ng_h1mg_channel_test_failed => '接続をテストできませんでした。';
+
+  @override
+  String get ng_h1mg_channel_relay_managed_badge => '共有ボットリレー';
+
+  @override
+  String get ng_h1mg_catalog_section_title => '利用可能なメッセージングプラットフォーム';
+
+  @override
+  String get ng_h1mg_catalog_badge_official => '公式';
+
+  @override
+  String get ng_h1mg_catalog_badge_verified => '認証済み';
+
+  @override
+  String get ng_h1mg_catalog_disclosure_label => '注意';
+
+  @override
+  String get ng_h1mg_catalog_install_action => 'インストール';
+
+  @override
+  String get ng_h1mg_catalog_installing => 'インストール中…';
+
+  @override
+  String ng_h1mg_catalog_install_confirm_title(String title) {
+    return '$title をインストールしますか？';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_confirm_body(String title, String scope) {
+    return '$scope にメッセージングプラグイン $title をインストールして有効化しますか？';
+  }
+
+  @override
+  String ng_h1mg_catalog_blocked_command(String command) {
+    return 'ターミナルからインストール: $command';
+  }
+
+  @override
+  String ng_h1mg_catalog_installed_success(String title) {
+    return '$title をインストールして有効化しました。';
+  }
+
+  @override
+  String ng_h1mg_catalog_install_failed(String title) {
+    return '$title をインストールできませんでした。';
+  }
+
+  @override
+  String get ng_h1mg_relay_section_title => 'Messaging Relay';
+
+  @override
+  String get ng_h1mg_relay_section_subtitle =>
+      'このゲートウェイの共有ボットにチャットアカウントを連携します。';
+
+  @override
+  String get ng_h1mg_relay_not_ready =>
+      'Messaging Relay の準備ができていません。ゲートウェイが起動していることを確認して再試行してください。';
+
+  @override
+  String get ng_h1mg_relay_not_configured =>
+      'このインスタンスで有効な共有ボットリレープラットフォームはありません。';
+
+  @override
+  String get ng_h1mg_relay_portal_managed =>
+      'このエージェントのアカウントは Nous Portal から連携されます。';
+
+  @override
+  String get ng_h1mg_relay_open_portal => 'Portal を開く';
+
+  @override
+  String get ng_h1mg_relay_linked_accounts => '連携済みアカウント';
+
+  @override
+  String get ng_h1mg_relay_no_linked_accounts => '連携されたアカウントはまだありません。';
+
+  @override
+  String ng_h1mg_relay_link_action(String platform) {
+    return '$platform を連携';
+  }
+
+  @override
+  String ng_h1mg_relay_link_another(String platform) {
+    return '別の $platform アカウントを連携';
+  }
+
+  @override
+  String get ng_h1mg_relay_send_command_hint => 'このワンタイムコマンドを共有ボットに送信してください:';
+
+  @override
+  String get ng_h1mg_relay_copy_command => 'コマンドをコピー';
+
+  @override
+  String get ng_h1mg_relay_copied => 'コマンドをコピーしました。';
+
+  @override
+  String get ng_h1mg_relay_open_bot => '共有ボットを開く';
+
+  @override
+  String ng_h1mg_relay_qr_semantics(String platform) {
+    return '$platform の共有ボットを開くQRコード';
+  }
+
+  @override
+  String get ng_h1mg_relay_waiting => '連携の確認を待っています…';
+
+  @override
+  String ng_h1mg_relay_linked_success(String platform) {
+    return '$platform アカウントを連携しました。';
+  }
+
+  @override
+  String get ng_h1mg_relay_link_expired =>
+      '連携コードの有効期限が切れました。やり直して新しいコードを取得してください。';
+
+  @override
+  String get ng_h1mg_relay_link_refused => '連携リクエストが拒否されました。';
+
+  @override
+  String ng_h1mg_relay_link_no_new_account(String platform) {
+    return '新しい $platform アカウントは連携されませんでした。';
+  }
+
+  @override
+  String get ng_h1mg_relay_cancel_link => '連携をキャンセル';
+
+  @override
+  String get ng_h1mg_relay_unlink_action => '連携解除';
+
+  @override
+  String get ng_h1mg_relay_unlink_confirm_title => 'アカウントの連携を解除しますか？';
+
+  @override
+  String ng_h1mg_relay_unlink_confirm_body(String account, String platform) {
+    return '$platform から $account を削除しますか？再連携するまでこのエージェントに届かなくなります。';
+  }
+
+  @override
+  String get ng_h1mg_relay_unlinked_success => 'アカウントの連携を解除しました。';
+
+  @override
+  String get ng_h1mg_relay_open_url_failed => 'ブラウザーでリンクを開けませんでした。';
+
+  @override
+  String get ng_h1mg_relay_request_failed => 'リレー操作を完了できませんでした。';
 }
