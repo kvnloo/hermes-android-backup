@@ -10,6 +10,7 @@ import '../l10n/l10n.dart';
 import '../screens/bot_profile_forms.dart' show BotFace;
 import '../../nextgen/theme/nextgen_theme.dart';
 import '../composer/emoji_completion.dart';
+import '../composer/inline_refs.dart';
 import '../composer/reference_completion.dart';
 import '../composer/composer_commands.dart';
 
@@ -32,6 +33,7 @@ class ComposerReferenceAssist extends StatefulWidget {
     this.completeSlash,
     this.cacheScope,
     this.mentions,
+    this.inlineChipsInEditor = false,
     this.debounce = const Duration(milliseconds: 60),
   });
 
@@ -44,6 +46,12 @@ class ComposerReferenceAssist extends StatefulWidget {
 
   /// The agents `@` can tag, listed above every other `@` row.
   final BotMentionDirectory? mentions;
+
+  /// True when the editor renders wire references (`@file:`, `@folder:`, ...)
+  /// inline via its own [TextEditingController.buildTextSpan]. Accepted
+  /// references then insert Desktop's fenced chip form and are not repeated in
+  /// the chip strip above the editor.
+  final bool inlineChipsInEditor;
   final Duration debounce;
 
   @override
@@ -70,6 +78,7 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
   // Map literals are insertion-ordered: the oldest key goes first.
   final _pathCache = <String, List<ReferenceSuggestion>>{};
   final _slashCache = <String, ArgumentCompletion>{};
+  bool _pathRpcUnsupported = false;
 
   @override
   void initState() {
@@ -89,6 +98,7 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
     if (oldWidget.cacheScope != widget.cacheScope) {
       _pathCache.clear();
       _slashCache.clear();
+      _pathRpcUnsupported = false;
     }
     if (oldWidget.mentions != widget.mentions) {
       oldWidget.mentions?.removeListener(_onMentions);
@@ -162,7 +172,10 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
     }
     final complete = widget.completePath;
     final needPath =
-        at != null && complete != null && !_pathCache.containsKey(at.query);
+        at != null &&
+        complete != null &&
+        !_pathRpcUnsupported &&
+        !_pathCache.containsKey(at.query);
     final slashComplete = widget.completeSlash;
     final needSlash =
         slash != null && slashComplete != null && cachedSlash == null;
@@ -178,7 +191,10 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
               _references = rows.isEmpty ? starterSuggestions(at.query) : rows;
             });
           },
-          onError: (_) {
+          onError: (Object error) {
+            if (missingRpcMethod(error)) {
+              _pathRpcUnsupported = true;
+            }
             if (!mounted || generation != _generation) return;
             setState(() => _references = starterSuggestions(at.query));
           },
@@ -224,13 +240,19 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
 
   void _apply(int start, int end, String insert) {
     final text = widget.controller.text;
-    final next = applyInsert(text, start, end, insert);
+    final reusedTrailingSpace =
+        insert.endsWith(' ') && end < text.length && text[end] == ' ';
+    final effective = reusedTrailingSpace
+        ? insert.substring(0, insert.length - 1)
+        : insert;
+    final next = effective.endsWith(' ')
+        ? text.replaceRange(start, end, effective)
+        : applyInsert(text, start, end, effective);
     final added = next.length - (text.length - (end - start));
+    final caret = start + added + (reusedTrailingSpace ? 1 : 0);
     widget.controller.value = TextEditingValue(
       text: next,
-      selection: TextSelection.collapsed(
-        offset: (start + added).clamp(0, next.length),
-      ),
+      selection: TextSelection.collapsed(offset: caret.clamp(0, next.length)),
     );
   }
 
@@ -246,7 +268,13 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.sharedL10n;
-    final chips = referenceChips(widget.controller.text);
+    final allChips = referenceChips(widget.controller.text);
+    final chips = widget.inlineChipsInEditor
+        ? [
+            for (final chip in allChips)
+              if (InlineRefKind.tryParse(chip.kind) == null) chip,
+          ]
+        : allChips;
     final arguments = _arguments.hints;
     final value = widget.controller.value;
     final caret = value.selection.isValid
@@ -306,7 +334,13 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
                 (row) => (
                   row.label,
                   row.meta,
-                  () => _apply(at.start, at.end, row.insert),
+                  () => _apply(
+                    at.start,
+                    at.end,
+                    widget.inlineChipsInEditor
+                        ? formatSuggestionInsertForInlineChip(row.insert)
+                        : row.insert,
+                  ),
                 ),
               ),
             ),

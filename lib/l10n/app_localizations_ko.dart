@@ -18151,4 +18151,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => '스킬을 생성하지 못했습니다.';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return '$label 제거';
+  }
 }

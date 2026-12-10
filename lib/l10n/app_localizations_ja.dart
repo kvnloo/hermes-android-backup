@@ -18150,4 +18150,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => 'スキルを作成できませんでした。';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return '$label を削除';
+  }
 }

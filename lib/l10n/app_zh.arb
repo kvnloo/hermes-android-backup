@@ -8249,5 +8249,7 @@
   "ng_h1ad_skill_err_body_required": "请输入技能说明。",
   "ng_h1ad_skill_err_content_too_long": "SKILL.md 内容超过 {max} 个字符。",
   "@ng_h1ad_skill_err_content_too_long": {"placeholders": {"max": {"type": "int"}}},
-  "ng_h1ad_skill_error_not_created": "未能创建技能。"
+  "ng_h1ad_skill_error_not_created": "未能创建技能。",
+  "ng_h1cr_remove_reference": "移除 {label}",
+  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}}
 }

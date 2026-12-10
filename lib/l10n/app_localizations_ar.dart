@@ -18673,4 +18673,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => 'لم يتم إنشاء المهارة.';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return 'إزالة $label';
+  }
 }

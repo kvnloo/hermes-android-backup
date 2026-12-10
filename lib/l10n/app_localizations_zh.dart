@@ -17784,6 +17784,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => '未能创建技能。';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return '移除 $label';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35566,6 +35571,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1ad_skill_error_not_created => '未能创建技能。';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return '移除 $label';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53357,4 +53367,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1ad_skill_error_not_created => '無法建立技能。';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return '移除 $label';
+  }
 }

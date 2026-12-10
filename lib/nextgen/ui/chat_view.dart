@@ -65,7 +65,6 @@ import '../../core/widgets/markdown_link_handler.dart';
 import '../../core/widgets/media_artifact_card.dart';
 import '../../core/widgets/attachment_audio_preview.dart';
 import '../../core/utils/audio_file_references.dart';
-import '../../core/widgets/slash_command_highlight.dart';
 import '../../core/presentation/companion_draft.dart';
 import '../../core/presentation/petdex.dart';
 import '../../core/presentation/presentation_chrome.dart';
@@ -105,6 +104,7 @@ import '../data/read_aloud.dart';
 import '../data/slash_catalog.dart';
 import '../data/slash_exec.dart';
 import '../theme/nextgen_theme.dart';
+import 'composer_inline_refs.dart';
 import 'model_sheet.dart';
 import 'provider_logos.dart';
 import '../data/model_capabilities.dart';
@@ -329,7 +329,7 @@ class _NgChatViewState extends State<NgChatView>
   static const _breakdownPollInterval = Duration(seconds: 5);
   static const _maxBreakdownPollErrors = 3;
 
-  final _input = SlashCommandHighlightController();
+  final _input = NgComposerController();
   bool _showSessionFiles = false;
   final _promptRecall = ComposerPromptRecall();
   StatusBarLayout _status = StatusBarLayout.defaults();
@@ -4246,6 +4246,7 @@ class _NgChatViewState extends State<NgChatView>
                         controller: _input,
                         cacheScope: (chat.gateway, chat.storedId),
                         mentions: _mentionDirectory(chat),
+                        inlineChipsInEditor: true,
                         completePath: (query) async {
                           final owner = chat;
                           final result = await owner.gateway.call(
@@ -4327,6 +4328,7 @@ class _NgChatViewState extends State<NgChatView>
                               contentInsertionConfiguration:
                                   composerImageInsertion(_acceptImageBytes),
                               inputFormatters: [
+                                InlineRefTextInputFormatter(_input),
                                 // Detects a paste only; it is handled after the
                                 // text is committed ([_onDraftEdit]), never from
                                 // here.

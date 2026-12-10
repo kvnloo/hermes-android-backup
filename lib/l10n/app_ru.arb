@@ -8249,5 +8249,7 @@
   "ng_h1ad_skill_err_body_required": "Введите инструкции для навыка.",
   "ng_h1ad_skill_err_content_too_long": "Содержимое SKILL.md превышает {max} символов.",
   "@ng_h1ad_skill_err_content_too_long": {"placeholders": {"max": {"type": "int"}}},
-  "ng_h1ad_skill_error_not_created": "Навык не был создан."
+  "ng_h1ad_skill_error_not_created": "Навык не был создан.",
+  "ng_h1cr_remove_reference": "Удалить {label}",
+  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}}
 }

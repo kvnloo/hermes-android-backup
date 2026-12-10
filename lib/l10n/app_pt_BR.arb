@@ -8249,5 +8249,7 @@
   "ng_h1ad_skill_err_body_required": "As instruções da habilidade são obrigatórias.",
   "ng_h1ad_skill_err_content_too_long": "O conteúdo do SKILL.md excede {max} caracteres.",
   "@ng_h1ad_skill_err_content_too_long": {"placeholders": {"max": {"type": "int"}}},
-  "ng_h1ad_skill_error_not_created": "A habilidade não foi criada."
+  "ng_h1ad_skill_error_not_created": "A habilidade não foi criada.",
+  "ng_h1cr_remove_reference": "Remover {label}",
+  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}}
 }

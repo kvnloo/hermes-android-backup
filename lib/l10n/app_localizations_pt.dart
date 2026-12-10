@@ -18963,6 +18963,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ng_h1ad_skill_error_not_created => 'A competência não foi criada.';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return 'Remover $label';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -37897,4 +37902,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_h1ad_skill_error_not_created => 'A habilidade não foi criada.';
+
+  @override
+  String ng_h1cr_remove_reference(String label) {
+    return 'Remover $label';
+  }
 }

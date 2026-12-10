@@ -30579,6 +30579,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The skill was not created.'**
   String get ng_h1ad_skill_error_not_created;
+
+  /// No description provided for @ng_h1cr_remove_reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {label}'**
+  String ng_h1cr_remove_reference(String label);
 }
 
 class _AppLocalizationsDelegate
