@@ -17953,4 +17953,118 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'This Hermes server does not support changing room settings from Ares.';
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return 'This removes $name from this profile\'s MCP servers.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => 'Sign in';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return 'Sign in to $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'Starting OAuth sign-in...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting =>
+      'Finish signing in using your browser, then return here.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => 'Open in browser';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      'Could not open the browser automatically. Open this link manually:';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return 'Signed in to $name.';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return 'Signed in to $name ($count tools available).';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return 'Sign-in failed: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout =>
+      'Timed out waiting for browser authorisation.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => 'Sign-in cancelled.';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => 'Tool filter';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return 'Tool filter for $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => 'Filter mode';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => 'All tools';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => 'Include only listed tools';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => 'Exclude listed tools';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label =>
+      'Tool names (one per line or comma-separated)';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => 'Load server tools';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return 'Include: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return 'Exclude: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return 'Plugin: $plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => 'The server was not removed.';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing =>
+      'The gateway did not return an OAuth flow.';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url =>
+      'The gateway returned an invalid authorisation URL.';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved =>
+      'The tool filter was not saved.';
 }

@@ -18176,4 +18176,118 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Этот сервер Hermes не поддерживает изменение настроек комнаты из Ares.';
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return 'Удалить $name?';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return 'Это удалит $name из списка MCP-серверов этого профиля.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => 'Войти';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return 'Вход в $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'Запуск входа через OAuth...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting =>
+      'Завершите вход в браузере, затем вернитесь сюда.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => 'Открыть в браузере';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      'Не удалось автоматически открыть браузер. Откройте эту ссылку вручную:';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return 'Выполнен вход в $name.';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return 'Выполнен вход в $name (доступно инструментов: $count).';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return 'Ошибка входа: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout =>
+      'Истекло время ожидания авторизации в браузере.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => 'Вход отменён.';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => 'Фильтр инструментов';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return 'Фильтр инструментов для $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => 'Режим фильтрации';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => 'Все инструменты';
+
+  @override
+  String get ng_h1ad_mcp_filter_include =>
+      'Включить только указанные инструменты';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => 'Исключить указанные инструменты';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label =>
+      'Имена инструментов (по одному на строку или через запятую)';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => 'Загрузить инструменты сервера';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return 'Включено: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return 'Исключено: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return 'Плагин: $plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => 'Сервер не был удалён.';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => 'Шлюз не вернул поток OAuth.';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url =>
+      'Шлюз вернул недопустимый URL авторизации.';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved =>
+      'Фильтр инструментов не был сохранён.';
 }

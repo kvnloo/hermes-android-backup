@@ -18266,4 +18266,120 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Ce serveur Hermes ne prend pas en charge la modification des paramètres du salon depuis Ares.';
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return 'Supprimer $name ?';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return 'Cela supprime $name des serveurs MCP de ce profil.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => 'Se connecter';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return 'Se connecter à $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'Démarrage de la connexion OAuth...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting =>
+      'Terminez la connexion dans votre navigateur, puis revenez ici.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => 'Ouvrir dans le navigateur';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      'Impossible d\'ouvrir le navigateur automatiquement. Ouvrez ce lien manuellement :';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return 'Connecté à $name.';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return 'Connecté à $name ($count outils disponibles).';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return 'Échec de la connexion : $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout =>
+      'Délai dépassé en attendant l\'autorisation du navigateur.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => 'Connexion annulée.';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => 'Filtre d\'outils';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return 'Filtre d\'outils pour $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => 'Mode de filtrage';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => 'Tous les outils';
+
+  @override
+  String get ng_h1ad_mcp_filter_include =>
+      'Inclure uniquement les outils listés';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => 'Exclure les outils listés';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label =>
+      'Noms d\'outils (un par ligne ou séparés par des virgules)';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => 'Charger les outils du serveur';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return 'Inclure : $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return 'Exclure : $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return 'Extension : $plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed =>
+      'Le serveur n\'a pas été supprimé.';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing =>
+      'La passerelle n\'a pas renvoyé de flux OAuth.';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url =>
+      'La passerelle a renvoyé une URL d\'autorisation non valide.';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved =>
+      'Le filtre d\'outils n\'a pas été enregistré.';
 }

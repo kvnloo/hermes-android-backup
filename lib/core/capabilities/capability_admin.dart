@@ -69,6 +69,10 @@ enum CapabilityFailure {
   chooseAKnownApprovalMode,
   useAPositiveLimit,
   thePolicyWasNotSaved,
+  theServerWasNotRemoved,
+  oauthFlowWasNotReturned,
+  invalidAuthorizationUrl,
+  theToolFilterWasNotSaved,
 }
 
 String _failureEnglish(
@@ -132,6 +136,13 @@ String _failureEnglish(
   CapabilityFailure.chooseAKnownApprovalMode => 'Choose a known approval mode.',
   CapabilityFailure.useAPositiveLimit => 'Use a positive limit.',
   CapabilityFailure.thePolicyWasNotSaved => 'The policy was not saved.',
+  CapabilityFailure.theServerWasNotRemoved => 'The server was not removed.',
+  CapabilityFailure.oauthFlowWasNotReturned =>
+    'The gateway did not return an OAuth flow.',
+  CapabilityFailure.invalidAuthorizationUrl =>
+    'The gateway returned an invalid authorisation URL.',
+  CapabilityFailure.theToolFilterWasNotSaved =>
+    'The tool filter was not saved.',
 };
 
 class CapabilityException implements Exception {
@@ -156,6 +167,17 @@ class CapabilityException implements Exception {
       _message ??
       _failureEnglish(reason!, statusCode: statusCode, method: method);
   bool get methodMissing => rpcCode == -32601;
+
+  /// True when an older gateway lacks this REST route (FastAPI 404 "Not Found",
+  /// a non-JSON 404, 405 Method Not Allowed, or 501). Distinct from a
+  /// route-specific 404 such as "Server 'x' not found".
+  bool get routeMissing =>
+      statusCode == 404 &&
+      (reason != null || message.trim().toLowerCase() == 'not found');
+
+  bool get notSupported =>
+      methodMissing || routeMissing || statusCode == 405 || statusCode == 501;
+
   @override
   String toString() => message;
 }
@@ -298,16 +320,110 @@ class PluginMutation {
   final String? message;
 }
 
+/// Per-server MCP tool filter (`hermes_cli/mcp_config.py:526-546`).
+/// When [include] is non-null, only those tools are exposed; otherwise when
+/// [exclude] is non-empty, those tools are hidden.
+class McpToolsFilter {
+  const McpToolsFilter({this.include, this.exclude});
+
+  final List<String>? include;
+  final List<String>? exclude;
+
+  bool get isEmpty => include == null && (exclude == null || exclude!.isEmpty);
+
+  static McpToolsFilter? parse(Object? raw) {
+    if (raw is! Map) return null;
+    List<String>? readList(Object? value) {
+      if (value is! List) return null;
+      return [
+        for (final item in value)
+          if (item is String && item.trim().isNotEmpty) item.trim(),
+      ];
+    }
+
+    final include = readList(raw['include']);
+    if (include != null) {
+      return McpToolsFilter(include: include);
+    }
+    final exclude = readList(raw['exclude']);
+    if (exclude != null && exclude.isNotEmpty) {
+      return McpToolsFilter(exclude: exclude);
+    }
+    return null;
+  }
+
+  Map<String, Object?> toJson() {
+    if (include != null) return {'include': include};
+    if (exclude != null && exclude!.isNotEmpty) return {'exclude': exclude};
+    return const {};
+  }
+}
+
+/// Snapshot of a gateway-hosted MCP OAuth flow
+/// (`tools/mcp/auth/flows.py:175-186` and `hermes_cli/web_routers/mcp.py:297`).
+class McpOAuthFlow {
+  const McpOAuthFlow({
+    required this.flowId,
+    required this.serverName,
+    required this.status,
+    this.authorizationUrl,
+    this.error,
+    this.discoveryError,
+    this.tools = const [],
+  });
+
+  final String flowId;
+  final String serverName;
+  final String status;
+  final String? authorizationUrl;
+  final String? error;
+  final String? discoveryError;
+  final List<String> tools;
+
+  bool get isApproved => status == 'approved';
+  bool get isError => status == 'error' || status == 'expired';
+  bool get isPending =>
+      status == 'starting' || status == 'authorization_required';
+}
+
 class McpServerRecord {
   const McpServerRecord({
     required this.name,
     required this.enabled,
     required this.detail,
+    this.transport = '',
+    this.url,
+    this.auth,
+    this.source = 'config',
+    this.plugin,
+    this.toolsFilter,
   });
 
   final String name;
   final bool enabled;
   final String detail;
+  final String transport;
+  final String? url;
+  final String? auth;
+  final String source;
+  final String? plugin;
+  final McpToolsFilter? toolsFilter;
+
+  bool get isPlugin =>
+      source == 'plugin' || (plugin != null && plugin!.isNotEmpty);
+
+  /// Plugin-provided servers return HTTP 409 on DELETE
+  /// (`hermes_cli/web_routers/mcp.py:176-179`).
+  bool get canRemove => !isPlugin;
+
+  /// Matches `hermes_cli/web_routers/mcp.py:254-258`: OAuth applies to HTTP
+  /// servers that do not use static header/API-key auth.
+  bool get supportsOAuth {
+    final hasUrl = url != null && url!.trim().isNotEmpty;
+    final isHttp = transport == 'http' || hasUrl;
+    if (!isHttp) return false;
+    return auth != 'header';
+  }
 }
 
 class McpServerSpec {
@@ -1111,13 +1227,153 @@ class CapabilityAdmin {
   Future<List<McpServerRecord>> mcpServers() async {
     final decoded = await _send('GET', 'mcp/servers');
     return _rows(decoded, const ['servers']).map((row) {
-      final detail = row['url'] ?? row['command'] ?? row['description'] ?? '';
+      final url = _clean(row['url']?.toString());
+      final command = _clean(row['command']?.toString());
+      final detail = url ?? command ?? row['description'] ?? '';
+      final rawTransport = _clean(row['transport']?.toString());
+      final transport =
+          rawTransport ??
+          (url != null ? 'http' : (command != null ? 'stdio' : ''));
+      final plugin = _clean(row['plugin']?.toString());
+      final source =
+          _clean(row['source']?.toString()) ??
+          (plugin != null ? 'plugin' : 'config');
       return McpServerRecord(
         name: '${row['name'] ?? ''}',
         enabled: row['enabled'] != false,
         detail: '$detail',
+        transport: transport,
+        url: url,
+        auth: _clean(row['auth']?.toString()),
+        source: source,
+        plugin: plugin,
+        toolsFilter: McpToolsFilter.parse(row['tools']),
       );
     }).toList();
+  }
+
+  /// Removes a config-owned MCP server (`DELETE /api/mcp/servers/{name}`,
+  /// `hermes_cli/web_routers/mcp.py:166`).
+  Future<void> removeMcpServer(String name) async {
+    final server = _name(name, CapabilityFailure.chooseAServer);
+    final decoded = await _send(
+      'DELETE',
+      'mcp/servers/${Uri.encodeComponent(server)}',
+    );
+    _requireOk(decoded, CapabilityFailure.theServerWasNotRemoved);
+  }
+
+  /// Starts a dashboard-hosted PKCE OAuth flow for an HTTP MCP server
+  /// (`POST /api/mcp/servers/{name}/auth`, `hermes_cli/web_routers/mcp.py:221`).
+  Future<McpOAuthFlow> startMcpOAuth(String name) async {
+    final server = _name(name, CapabilityFailure.chooseAServer);
+    final decoded = await _send(
+      'POST',
+      'mcp/servers/${Uri.encodeComponent(server)}/auth',
+      timeout: const Duration(seconds: 60),
+    );
+    return _parseMcpOAuthFlow(decoded, fallbackServer: server);
+  }
+
+  /// Polls a dashboard-hosted MCP OAuth flow
+  /// (`GET /api/mcp/oauth/flows/{flow_id}`, `hermes_cli/web_routers/mcp.py:297`).
+  Future<McpOAuthFlow> pollMcpOAuthFlow(String flowId) async {
+    final id = _name(flowId, CapabilityFailure.oauthFlowWasNotReturned);
+    final decoded = await _send(
+      'GET',
+      'mcp/oauth/flows/${Uri.encodeComponent(id)}',
+    );
+    return _parseMcpOAuthFlow(decoded, fallbackFlowId: id);
+  }
+
+  /// Cancels an in-flight MCP OAuth flow (`DELETE /api/mcp/oauth/flows/{flow_id}`,
+  /// `hermes_cli/web_routers/mcp.py:309`), freeing the server's 409 lock slot.
+  Future<String> cancelMcpOAuthFlow(String flowId) async {
+    final id = _name(flowId, CapabilityFailure.oauthFlowWasNotReturned);
+    final decoded = await _send(
+      'DELETE',
+      'mcp/oauth/flows/${Uri.encodeComponent(id)}',
+    );
+    return decoded is Map ? '${decoded['status'] ?? ''}' : '';
+  }
+
+  McpOAuthFlow _parseMcpOAuthFlow(
+    Object? decoded, {
+    String fallbackServer = '',
+    String fallbackFlowId = '',
+  }) {
+    if (decoded is! Map) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.oauthFlowWasNotReturned,
+      );
+    }
+    final flowId = _clean(decoded['flow_id']?.toString()) ?? fallbackFlowId;
+    final status = _clean(decoded['status']?.toString()) ?? '';
+    if (status.isEmpty || (flowId.isEmpty && status != 'error')) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.oauthFlowWasNotReturned,
+      );
+    }
+    final authUrl = _clean(decoded['authorization_url']?.toString());
+    if (authUrl != null && !validVaultOrigin(authUrl)) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.invalidAuthorizationUrl,
+      );
+    }
+    final rawTools = decoded['tools'];
+    final tools = <String>[
+      if (rawTools is List)
+        for (final tool in rawTools)
+          tool is Map ? '${tool['name'] ?? ''}' : '$tool',
+    ].where((name) => name.isNotEmpty).toList();
+    return McpOAuthFlow(
+      flowId: flowId,
+      serverName: _clean(decoded['server_name']?.toString()) ?? fallbackServer,
+      status: status,
+      authorizationUrl: authUrl,
+      error: _clean(decoded['error']?.toString()),
+      discoveryError: _clean(decoded['discovery_error']?.toString()),
+      tools: tools,
+    );
+  }
+
+  /// Persists a per-server include/exclude tool filter
+  /// (`PUT /api/mcp/servers/{name}/tools`, `hermes_cli/web_routers/mcp.py:376`,
+  /// body `MCPServerToolsUpdate` in `hermes_cli/web_models.py:419-422`).
+  Future<McpToolsFilter?> setMcpServerTools(
+    String name, {
+    List<String>? include,
+    List<String>? exclude,
+  }) async {
+    final server = _name(name, CapabilityFailure.chooseAServer);
+    List<String>? cleanList(List<String>? items) {
+      if (items == null) return null;
+      final seen = <String>{};
+      final out = <String>[];
+      for (final item in items) {
+        final trimmed = item.trim();
+        if (trimmed.isNotEmpty && seen.add(trimmed)) {
+          out.add(trimmed);
+        }
+      }
+      return out;
+    }
+
+    final cleanInclude = cleanList(include);
+    final cleanExclude = cleanList(exclude);
+    final body = <String, Object?>{};
+    if (cleanInclude != null) {
+      body['include'] = cleanInclude;
+    } else if (cleanExclude != null && cleanExclude.isNotEmpty) {
+      body['exclude'] = cleanExclude;
+    }
+    final decoded = await _send(
+      'PUT',
+      'mcp/servers/${Uri.encodeComponent(server)}/tools',
+      body: body,
+    );
+    _requireOk(decoded, CapabilityFailure.theToolFilterWasNotSaved);
+    return decoded is Map ? McpToolsFilter.parse(decoded['tools']) : null;
   }
 
   Future<McpProbe> probeMcpServer(String name) async {

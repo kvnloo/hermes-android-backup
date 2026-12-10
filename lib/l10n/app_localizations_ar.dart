@@ -17945,4 +17945,116 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'لا يدعم خادم Hermes هذا تغيير إعدادات الغرفة من Ares.';
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return 'سيؤدي هذا إلى إزالة $name من خوادم MCP لهذا الملف الشخصي.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => 'تسجيل الدخول';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return 'تسجيل الدخول إلى $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'جارٍ بدء تسجيل الدخول عبر OAuth...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting =>
+      'أكمل تسجيل الدخول باستخدام متصفحك، ثم عد إلى هنا.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => 'فتح في المتصفح';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      'تعذر فتح المتصفح تلقائياً. افتح هذا الرابط يدوياً:';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return 'تم تسجيل الدخول إلى $name.';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return 'تم تسجيل الدخول إلى $name (تتوفر $count أدوات).';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return 'فشل تسجيل الدخول: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout =>
+      'انتهت مهلة انتظار التفويض في المتصفح.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => 'تم إلغاء تسجيل الدخول.';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => 'مرشح الأدوات';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return 'مرشح الأدوات لـ $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => 'وضع التصفية';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => 'كل الأدوات';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => 'تضمين الأدوات المدرجة فقط';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => 'استبعاد الأدوات المدرجة';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label =>
+      'أسماء الأدوات (اسم في كل سطر أو مفصولة بفواصل)';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => 'تحميل أدوات الخادم';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return 'تضمين: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return 'استبعاد: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return 'إضافة: $plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => 'لم تتم إزالة الخادم.';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => 'لم تُرجع البوابة مسار OAuth.';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url =>
+      'أرجعت البوابة رابط تفويض غير صالح.';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => 'لم يتم حفظ مرشح الأدوات.';
 }

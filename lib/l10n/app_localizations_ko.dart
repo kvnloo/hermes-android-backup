@@ -17443,4 +17443,112 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       '이 Hermes 서버는 Ares에서 룸 설정 변경을 지원하지 않습니다.';
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '$name을(를) 제거할까요?';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return '이 프로필의 MCP 서버 목록에서 $name을(를) 제거합니다.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => '로그인';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return '$name에 로그인';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'OAuth 로그인을 시작하는 중...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting => '브라우저에서 로그인을 완료한 뒤 여기로 돌아오세요.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => '브라우저에서 열기';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      '브라우저를 자동으로 열 수 없습니다. 아래 링크를 직접 여세요:';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return '$name에 로그인되었습니다.';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return '$name에 로그인되었습니다(도구 $count개 사용 가능).';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return '로그인 실패: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout => '브라우저 인증 대기 시간이 초과되었습니다.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => '로그인이 취소되었습니다.';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => '도구 필터';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return '$name의 도구 필터';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => '필터 모드';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => '모든 도구';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => '지정한 도구만 포함';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => '지정한 도구 제외';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label => '도구 이름(줄당 하나 또는 쉼표로 구분)';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => '서버 도구 불러오기';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return '포함: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return '제외: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return '플러그인: $plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => '서버가 제거되지 않았습니다.';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => '게이트웨이에서 OAuth 흐름을 반환하지 않았습니다.';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url => '게이트웨이가 잘못된 인증 URL을 반환했습니다.';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => '도구 필터가 저장되지 않았습니다.';
 }

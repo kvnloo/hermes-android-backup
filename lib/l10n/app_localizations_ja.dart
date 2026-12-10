@@ -17442,4 +17442,112 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'この Hermes サーバーは Ares からのルーム設定の変更に対応していません。';
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '$name を削除しますか？';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return 'このプロファイルの MCP サーバーから $name を削除します。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => 'サインイン';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return '$name にサインイン';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'OAuth サインインを開始しています...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting => 'ブラウザーでサインインを完了してからここに戻ってください。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => 'ブラウザーで開く';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      'ブラウザーを自動で開けませんでした。次のリンクを手動で開いてください：';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return '$name にサインインしました。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return '$name にサインインしました（$count 件のツールが利用可能）。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return 'サインインに失敗しました：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout => 'ブラウザーでの認証待ちがタイムアウトしました。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => 'サインインをキャンセルしました。';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => 'ツールフィルター';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return '$name のツールフィルター';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => 'フィルターモード';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => 'すべてのツール';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => '指定したツールのみを含める';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => '指定したツールを除外する';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label => 'ツール名（1行に1つ、またはカンマ区切り）';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => 'サーバーツールを読み込む';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return '含める：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return '除外：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return 'プラグイン：$plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => 'サーバーを削除できませんでした。';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => 'ゲートウェイから OAuth フローが返されませんでした。';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url => 'ゲートウェイが無効な認証 URL を返しました。';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => 'ツールフィルターを保存できませんでした。';
 }

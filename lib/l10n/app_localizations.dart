@@ -29379,6 +29379,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This Hermes server does not support changing room settings from Ares.'**
   String get ng_room_no_server_settings;
+
+  /// No description provided for @ng_h1ad_mcp_remove_server_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String ng_h1ad_mcp_remove_server_title(String name);
+
+  /// No description provided for @ng_h1ad_mcp_remove_server_body.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes {name} from this profile\'s MCP servers.'**
+  String ng_h1ad_mcp_remove_server_body(String name);
+
+  /// No description provided for @ng_h1ad_mcp_sign_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get ng_h1ad_mcp_sign_in;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to {name}'**
+  String ng_h1ad_mcp_oauth_title(String name);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_starting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting OAuth sign-in...'**
+  String get ng_h1ad_mcp_oauth_starting;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in using your browser, then return here.'**
+  String get ng_h1ad_mcp_oauth_waiting;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_open_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get ng_h1ad_mcp_oauth_open_browser;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_browser_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the browser automatically. Open this link manually:'**
+  String get ng_h1ad_mcp_oauth_browser_failed;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to {name}.'**
+  String ng_h1ad_mcp_oauth_approved(String name);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_approved_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to {name} ({count} tools available).'**
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed: {error}'**
+  String ng_h1ad_mcp_oauth_failed(String error);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_timeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out waiting for browser authorisation.'**
+  String get ng_h1ad_mcp_oauth_timeout;
+
+  /// No description provided for @ng_h1ad_mcp_oauth_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in cancelled.'**
+  String get ng_h1ad_mcp_oauth_cancelled;
+
+  /// No description provided for @ng_h1ad_mcp_tool_filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool filter'**
+  String get ng_h1ad_mcp_tool_filter;
+
+  /// No description provided for @ng_h1ad_mcp_tool_filter_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool filter for {name}'**
+  String ng_h1ad_mcp_tool_filter_title(String name);
+
+  /// No description provided for @ng_h1ad_mcp_filter_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter mode'**
+  String get ng_h1ad_mcp_filter_mode;
+
+  /// No description provided for @ng_h1ad_mcp_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All tools'**
+  String get ng_h1ad_mcp_filter_all;
+
+  /// No description provided for @ng_h1ad_mcp_filter_include.
+  ///
+  /// In en, this message translates to:
+  /// **'Include only listed tools'**
+  String get ng_h1ad_mcp_filter_include;
+
+  /// No description provided for @ng_h1ad_mcp_filter_exclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude listed tools'**
+  String get ng_h1ad_mcp_filter_exclude;
+
+  /// No description provided for @ng_h1ad_mcp_filter_names_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool names (one per line or comma-separated)'**
+  String get ng_h1ad_mcp_filter_names_label;
+
+  /// No description provided for @ng_h1ad_mcp_filter_load_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Load server tools'**
+  String get ng_h1ad_mcp_filter_load_tools;
+
+  /// No description provided for @ng_h1ad_mcp_filter_summary_include.
+  ///
+  /// In en, this message translates to:
+  /// **'Include: {count}'**
+  String ng_h1ad_mcp_filter_summary_include(int count);
+
+  /// No description provided for @ng_h1ad_mcp_filter_summary_exclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude: {count}'**
+  String ng_h1ad_mcp_filter_summary_exclude(int count);
+
+  /// No description provided for @ng_h1ad_mcp_plugin_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin: {plugin}'**
+  String ng_h1ad_mcp_plugin_badge(String plugin);
+
+  /// No description provided for @ng_h1ad_mcp_oauth_badge.
+  ///
+  /// In en, this message translates to:
+  /// **'OAuth'**
+  String get ng_h1ad_mcp_oauth_badge;
+
+  /// No description provided for @ng_h1ad_mcp_error_not_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'The server was not removed.'**
+  String get ng_h1ad_mcp_error_not_removed;
+
+  /// No description provided for @ng_h1ad_mcp_error_oauth_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway did not return an OAuth flow.'**
+  String get ng_h1ad_mcp_error_oauth_missing;
+
+  /// No description provided for @ng_h1ad_mcp_error_invalid_auth_url.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway returned an invalid authorisation URL.'**
+  String get ng_h1ad_mcp_error_invalid_auth_url;
+
+  /// No description provided for @ng_h1ad_mcp_error_filter_not_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The tool filter was not saved.'**
+  String get ng_h1ad_mcp_error_filter_not_saved;
 }
 
 class _AppLocalizationsDelegate

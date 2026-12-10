@@ -1,7 +1,21 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../nextgen/theme/nextgen_theme.dart';
 import '../l10n/l10n.dart';
 import 'capability_admin.dart';
+
+typedef ExternalUrlLauncher = Future<bool> Function(Uri uri);
+
+Future<bool> _defaultLaunchExternalUrl(Uri uri) async {
+  try {
+    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    return false;
+  }
+}
 
 /// Pushes [page] and runs [release] when the route is gone.
 ///
@@ -21,9 +35,16 @@ Future<void> pushAndRelease(
 }
 
 class CapabilityAdminScreen extends StatefulWidget {
-  const CapabilityAdminScreen({required this.admin, super.key});
+  const CapabilityAdminScreen({
+    required this.admin,
+    this.launchExternalUrl,
+    this.oauthPollInterval = const Duration(seconds: 1),
+    super.key,
+  });
 
   final CapabilityAdmin admin;
+  final ExternalUrlLauncher? launchExternalUrl;
+  final Duration oauthPollInterval;
 
   @override
   State<CapabilityAdminScreen> createState() => _CapabilityAdminScreenState();
@@ -51,7 +72,12 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
           children: [
             _SkillsTab(admin: widget.admin),
             _PluginsTab(admin: widget.admin),
-            _ConnectorsTab(admin: widget.admin),
+            _ConnectorsTab(
+              admin: widget.admin,
+              launchExternalUrl:
+                  widget.launchExternalUrl ?? _defaultLaunchExternalUrl,
+              oauthPollInterval: widget.oauthPollInterval,
+            ),
             _BackendsTab(admin: widget.admin),
           ],
         ),
@@ -563,9 +589,15 @@ class _PluginsTabState extends State<_PluginsTab> {
 }
 
 class _ConnectorsTab extends StatefulWidget {
-  const _ConnectorsTab({required this.admin});
+  const _ConnectorsTab({
+    required this.admin,
+    required this.launchExternalUrl,
+    required this.oauthPollInterval,
+  });
 
   final CapabilityAdmin admin;
+  final ExternalUrlLauncher launchExternalUrl;
+  final Duration oauthPollInterval;
 
   @override
   State<_ConnectorsTab> createState() => _ConnectorsTabState();
@@ -585,6 +617,9 @@ class _ConnectorsTabState extends State<_ConnectorsTab> {
   final Set<String> _disabled = {};
   String? _logs;
   String? _error;
+  bool _removeSupported = true;
+  bool _oauthSupported = true;
+  bool _toolFilterSupported = true;
 
   Future<void> _guard(Future<void> Function() action) async {
     try {
@@ -593,6 +628,96 @@ class _ConnectorsTabState extends State<_ConnectorsTab> {
       if (!mounted) return;
       setState(() => _error = _capabilityError(context, error));
     }
+  }
+
+  Future<void> _removeServer(McpServerRecord server) async {
+    final l10n = context.sharedL10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.ng_h1ad_mcp_remove_server_title(server.name)),
+        content: SingleChildScrollView(
+          child: Text(l10n.ng_h1ad_mcp_remove_server_body(server.name)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            key: const Key('confirm-remove-mcp'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.ng_remove),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await widget.admin.removeMcpServer(server.name);
+      if (!mounted) return;
+      setState(() => _error = null);
+      await _load();
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        setState(() => _removeSupported = false);
+        return;
+      }
+      setState(() => _error = _capabilityError(context, error));
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = _capabilityError(context, error));
+    }
+  }
+
+  Future<void> _startOAuth(McpServerRecord server) async {
+    final result = await showDialog<_McpDialogOutcome>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => _McpOAuthDialog(
+        admin: widget.admin,
+        serverName: server.name,
+        launchExternalUrl: widget.launchExternalUrl,
+        pollInterval: widget.oauthPollInterval,
+      ),
+    );
+    if (!mounted || result == null) return;
+    if (result == _McpDialogOutcome.unsupported) {
+      setState(() => _oauthSupported = false);
+      return;
+    }
+    if (result == _McpDialogOutcome.saved) {
+      await _load();
+    }
+  }
+
+  Future<void> _editToolFilter(McpServerRecord server) async {
+    final result = await showDialog<_McpDialogOutcome>(
+      context: context,
+      builder: (context) =>
+          _McpToolFilterDialog(admin: widget.admin, server: server),
+    );
+    if (!mounted || result == null) return;
+    if (result == _McpDialogOutcome.unsupported) {
+      setState(() => _toolFilterSupported = false);
+      return;
+    }
+    if (result == _McpDialogOutcome.saved) {
+      await _load();
+    }
+  }
+
+  String? _filterSummary(BuildContext context, McpToolsFilter? filter) {
+    if (filter == null || filter.isEmpty) return null;
+    final l10n = context.sharedL10n;
+    if (filter.include != null) {
+      return l10n.ng_h1ad_mcp_filter_summary_include(filter.include!.length);
+    }
+    if (filter.exclude != null && filter.exclude!.isNotEmpty) {
+      return l10n.ng_h1ad_mcp_filter_summary_exclude(filter.exclude!.length);
+    }
+    return null;
   }
 
   @override
@@ -668,55 +793,7 @@ class _ConnectorsTabState extends State<_ConnectorsTab> {
           },
           child: Text(context.sharedL10n.rel_ops_cap_add_server),
         ),
-        for (final server in _servers)
-          ListTile(
-            title: Text(server.name),
-            subtitle: Text(server.detail),
-            trailing: Wrap(
-              children: [
-                Switch(
-                  key: Key('mcp-enable-${server.name}'),
-                  value: server.enabled,
-                  onChanged: (enabled) => _guard(() async {
-                    await widget.admin.setMcpEnabled(server.name, enabled);
-                    await _load();
-                  }),
-                ),
-                IconButton(
-                  key: Key('mcp-probe-${server.name}'),
-                  tooltip: context.sharedL10n.rel_ops_cap_probe,
-                  onPressed: () => _guard(() async {
-                    final probe = await widget.admin.probeMcpServer(
-                      server.name,
-                    );
-                    if (!mounted) return;
-                    setState(() {
-                      _error = probe.ok
-                          ? context.sharedL10n.rel_ops_cap_probe_result(
-                              server.name,
-                              probe.tools.join(', '),
-                            )
-                          : (probe.error ??
-                                context.sharedL10n.rel_ops_cap_probe_failed);
-                    });
-                  }),
-                  icon: const Icon(Icons.network_check),
-                ),
-                IconButton(
-                  key: Key('mcp-logs-${server.name}'),
-                  tooltip: context.sharedL10n.rel_ops_cap_logs,
-                  onPressed: () => _guard(() async {
-                    final logs = await widget.admin.mcpLogs(
-                      server: server.name,
-                    );
-                    if (!mounted) return;
-                    setState(() => _logs = logs);
-                  }),
-                  icon: const Icon(Icons.receipt_long),
-                ),
-              ],
-            ),
-          ),
+        for (final server in _servers) _buildMcpServerCard(context, server),
         if (_logs != null)
           SelectableText(_logs!, key: const Key('mcp-log-text')),
         TextButton(
@@ -840,6 +917,627 @@ class _ConnectorsTabState extends State<_ConnectorsTab> {
                 .sharedL10n
                 .rel_ops_cap_this_policy_has_no_member_revision_so_tool_grants_stay_unchanged,
           ),
+      ],
+    );
+  }
+
+  Widget _buildMcpServerCard(BuildContext context, McpServerRecord server) {
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    final filterText = _filterSummary(context, server.toolsFilter);
+    final badges = <String>[
+      if (server.auth == 'oauth') l10n.ng_h1ad_mcp_oauth_badge,
+      if (server.isPlugin)
+        l10n.ng_h1ad_mcp_plugin_badge(server.plugin ?? server.source),
+      ?filterText,
+    ];
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(NgRadii.sm),
+        border: Border.all(color: c.stroke),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      server.name,
+                      style: NgType.label.copyWith(color: c.text),
+                    ),
+                    if (server.detail.isNotEmpty)
+                      Text(
+                        server.detail,
+                        style: NgType.caption.copyWith(color: c.text3),
+                      ),
+                  ],
+                ),
+              ),
+              Switch(
+                key: Key('mcp-enable-${server.name}'),
+                value: server.enabled,
+                onChanged: (enabled) => _guard(() async {
+                  await widget.admin.setMcpEnabled(server.name, enabled);
+                  await _load();
+                }),
+              ),
+            ],
+          ),
+          if (badges.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                for (final badge in badges)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.surface2,
+                      borderRadius: BorderRadius.circular(NgRadii.xs),
+                      border: Border.all(color: c.stroke),
+                    ),
+                    child: Text(
+                      badge,
+                      style: NgType.caption.copyWith(color: c.text2),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              IconButton(
+                key: Key('mcp-probe-${server.name}'),
+                tooltip: l10n.rel_ops_cap_probe,
+                onPressed: () => _guard(() async {
+                  final probe = await widget.admin.probeMcpServer(server.name);
+                  if (!mounted) return;
+                  setState(() {
+                    _error = probe.ok
+                        ? l10n.rel_ops_cap_probe_result(
+                            server.name,
+                            probe.tools.join(', '),
+                          )
+                        : (probe.error ?? l10n.rel_ops_cap_probe_failed);
+                  });
+                }),
+                icon: const Icon(Icons.network_check),
+              ),
+              IconButton(
+                key: Key('mcp-logs-${server.name}'),
+                tooltip: l10n.rel_ops_cap_logs,
+                onPressed: () => _guard(() async {
+                  final logs = await widget.admin.mcpLogs(server: server.name);
+                  if (!mounted) return;
+                  setState(() => _logs = logs);
+                }),
+                icon: const Icon(Icons.receipt_long),
+              ),
+              if (_oauthSupported && server.supportsOAuth)
+                IconButton(
+                  key: Key('mcp-oauth-${server.name}'),
+                  tooltip: l10n.ng_h1ad_mcp_sign_in,
+                  onPressed: () => _startOAuth(server),
+                  icon: const Icon(Icons.login),
+                ),
+              if (_toolFilterSupported)
+                IconButton(
+                  key: Key('mcp-tools-${server.name}'),
+                  tooltip: l10n.ng_h1ad_mcp_tool_filter,
+                  onPressed: () => _editToolFilter(server),
+                  icon: const Icon(Icons.tune),
+                ),
+              if (_removeSupported && server.canRemove)
+                IconButton(
+                  key: Key('mcp-remove-${server.name}'),
+                  tooltip: l10n.ng_remove,
+                  onPressed: () => _removeServer(server),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _McpDialogOutcome { saved, cancelled, unsupported }
+
+class _McpOAuthDialog extends StatefulWidget {
+  const _McpOAuthDialog({
+    required this.admin,
+    required this.serverName,
+    required this.launchExternalUrl,
+    required this.pollInterval,
+  });
+
+  final CapabilityAdmin admin;
+  final String serverName;
+  final ExternalUrlLauncher launchExternalUrl;
+  final Duration pollInterval;
+
+  @override
+  State<_McpOAuthDialog> createState() => _McpOAuthDialogState();
+}
+
+class _McpOAuthDialogState extends State<_McpOAuthDialog> {
+  static const _maxPollFailures = 3;
+  static const _flowTimeout = Duration(seconds: 360);
+
+  String? _flowId;
+  String? _authUrl;
+  bool _starting = true;
+  bool _approved = false;
+  bool _browserFailed = false;
+  bool _cancelling = false;
+  String? _errorMessage;
+  int _toolCount = 0;
+  int _pollFailures = 0;
+  Timer? _pollTimer;
+  DateTime? _deadline;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    final flowId = _flowId;
+    if (flowId != null && !_approved && !_cancelling && _errorMessage == null) {
+      unawaited(widget.admin.cancelMcpOAuthFlow(flowId).catchError((_) => ''));
+    }
+    super.dispose();
+  }
+
+  Future<void> _start() async {
+    try {
+      final flow = await widget.admin.startMcpOAuth(widget.serverName);
+      if (!mounted) return;
+      _flowId = flow.flowId.isNotEmpty ? flow.flowId : null;
+      if (flow.isApproved) {
+        setState(() {
+          _starting = false;
+          _approved = true;
+          _toolCount = flow.tools.length;
+        });
+        return;
+      }
+      if (flow.isError) {
+        setState(() {
+          _starting = false;
+          _errorMessage =
+              flow.error ?? context.sharedL10n.ng_h1ad_mcp_error_oauth_missing;
+        });
+        return;
+      }
+      final url = flow.authorizationUrl;
+      if (url == null || !validVaultOrigin(url)) {
+        setState(() {
+          _starting = false;
+          _errorMessage = context.sharedL10n.ng_h1ad_mcp_error_invalid_auth_url;
+        });
+        return;
+      }
+      setState(() {
+        _starting = false;
+        _authUrl = url;
+      });
+      await _openBrowser(url);
+      if (!mounted) return;
+      _deadline = DateTime.now().add(_flowTimeout);
+      _schedulePoll();
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        Navigator.pop(context, _McpDialogOutcome.unsupported);
+        return;
+      }
+      setState(() {
+        _starting = false;
+        _errorMessage = _capabilityError(context, error);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _starting = false;
+        _errorMessage = _capabilityError(context, error);
+      });
+    }
+  }
+
+  Future<void> _openBrowser(String rawUrl) async {
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null || !validVaultOrigin(rawUrl)) return;
+    final opened = await widget.launchExternalUrl(uri);
+    if (!mounted) return;
+    setState(() => _browserFailed = !opened);
+  }
+
+  void _schedulePoll() {
+    _pollTimer?.cancel();
+    _pollTimer = Timer(widget.pollInterval, _pollOnce);
+  }
+
+  Future<void> _pollOnce() async {
+    final flowId = _flowId;
+    if (!mounted || flowId == null || _cancelling || _approved) return;
+    final deadline = _deadline;
+    if (deadline != null && DateTime.now().isAfter(deadline)) {
+      unawaited(widget.admin.cancelMcpOAuthFlow(flowId).catchError((_) => ''));
+      setState(() {
+        _errorMessage = context.sharedL10n.ng_h1ad_mcp_oauth_timeout;
+      });
+      return;
+    }
+    try {
+      final status = await widget.admin.pollMcpOAuthFlow(flowId);
+      if (!mounted || _cancelling) return;
+      _pollFailures = 0;
+      if (status.isApproved) {
+        setState(() {
+          _approved = true;
+          _toolCount = status.tools.length;
+        });
+        return;
+      }
+      if (status.isError) {
+        setState(() {
+          _errorMessage =
+              status.error ?? context.sharedL10n.ng_h1ad_mcp_oauth_cancelled;
+        });
+        return;
+      }
+      _schedulePoll();
+    } catch (error) {
+      if (!mounted || _cancelling) return;
+      _pollFailures += 1;
+      if (_pollFailures >= _maxPollFailures) {
+        setState(() => _errorMessage = _capabilityError(context, error));
+        return;
+      }
+      _schedulePoll();
+    }
+  }
+
+  Future<void> _cancel() async {
+    if (_cancelling) return;
+    _cancelling = true;
+    _pollTimer?.cancel();
+    final flowId = _flowId;
+    if (flowId != null && !_approved) {
+      try {
+        await widget.admin.cancelMcpOAuthFlow(flowId);
+      } catch (_) {
+        // Best-effort server cleanup so the user can always dismiss the dialog.
+      }
+    }
+    if (mounted) {
+      Navigator.pop(context, _McpDialogOutcome.cancelled);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    final pending = !_approved && _errorMessage == null;
+    return AlertDialog(
+      title: Text(l10n.ng_h1ad_mcp_oauth_title(widget.serverName)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (_starting) ...[
+              Text(l10n.ng_h1ad_mcp_oauth_starting),
+              const SizedBox(height: 12),
+              const LinearProgressIndicator(),
+            ] else if (_approved) ...[
+              Text(
+                _toolCount > 0
+                    ? l10n.ng_h1ad_mcp_oauth_approved_tools(
+                        widget.serverName,
+                        _toolCount,
+                      )
+                    : l10n.ng_h1ad_mcp_oauth_approved(widget.serverName),
+                key: const Key('mcp-oauth-status-approved'),
+                style: NgType.bodySmall.copyWith(color: c.success),
+              ),
+            ] else if (_errorMessage != null) ...[
+              Text(
+                l10n.ng_h1ad_mcp_oauth_failed(_errorMessage!),
+                key: const Key('mcp-oauth-status-error'),
+                style: NgType.bodySmall.copyWith(color: c.danger),
+              ),
+            ] else ...[
+              Text(
+                l10n.ng_h1ad_mcp_oauth_waiting,
+                key: const Key('mcp-oauth-status-waiting'),
+              ),
+              const SizedBox(height: 12),
+              const LinearProgressIndicator(),
+              if (_browserFailed && _authUrl != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.ng_h1ad_mcp_oauth_browser_failed,
+                  style: NgType.caption.copyWith(color: c.warning),
+                ),
+                const SizedBox(height: 4),
+                SelectableText(
+                  _authUrl!,
+                  style: NgType.code.copyWith(color: c.text2),
+                ),
+              ],
+              if (_authUrl != null) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  key: const Key('mcp-oauth-open-browser'),
+                  onPressed: () => _openBrowser(_authUrl!),
+                  child: Text(l10n.ng_h1ad_mcp_oauth_open_browser),
+                ),
+              ],
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        if (pending)
+          TextButton(
+            key: const Key('mcp-oauth-cancel'),
+            onPressed: _cancel,
+            child: Text(l10n.cancel),
+          )
+        else
+          TextButton(
+            key: const Key('mcp-oauth-done'),
+            onPressed: () => Navigator.pop(
+              context,
+              _approved ? _McpDialogOutcome.saved : _McpDialogOutcome.cancelled,
+            ),
+            child: Text(l10n.close),
+          ),
+      ],
+    );
+  }
+}
+
+class _McpToolFilterDialog extends StatefulWidget {
+  const _McpToolFilterDialog({required this.admin, required this.server});
+
+  final CapabilityAdmin admin;
+  final McpServerRecord server;
+
+  @override
+  State<_McpToolFilterDialog> createState() => _McpToolFilterDialogState();
+}
+
+class _McpToolFilterDialogState extends State<_McpToolFilterDialog> {
+  late String _mode;
+  late final TextEditingController _names;
+  List<String> _discovered = const [];
+  bool _loadingTools = false;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final filter = widget.server.toolsFilter;
+    if (filter?.include != null) {
+      _mode = 'include';
+      _names = TextEditingController(text: filter!.include!.join('\n'));
+    } else if (filter?.exclude != null && filter!.exclude!.isNotEmpty) {
+      _mode = 'exclude';
+      _names = TextEditingController(text: filter.exclude!.join('\n'));
+    } else {
+      _mode = 'all';
+      _names = TextEditingController();
+    }
+  }
+
+  @override
+  void dispose() {
+    _names.dispose();
+    super.dispose();
+  }
+
+  List<String> _parsedNames() {
+    final seen = <String>{};
+    final out = <String>[];
+    for (final piece in _names.text.split(RegExp(r'[\n,]'))) {
+      final trimmed = piece.trim();
+      if (trimmed.isNotEmpty && seen.add(trimmed)) {
+        out.add(trimmed);
+      }
+    }
+    return out;
+  }
+
+  void _toggleDiscoveredTool(String tool, bool selected) {
+    final current = _parsedNames();
+    if (selected) {
+      if (!current.contains(tool)) current.add(tool);
+    } else {
+      current.remove(tool);
+    }
+    setState(() => _names.text = current.join('\n'));
+  }
+
+  Future<void> _loadTools() async {
+    setState(() {
+      _loadingTools = true;
+      _error = null;
+    });
+    try {
+      final probe = await widget.admin.probeMcpServer(widget.server.name);
+      if (!mounted) return;
+      setState(() {
+        _loadingTools = false;
+        if (probe.ok) {
+          _discovered = probe.tools;
+        } else {
+          _error = probe.error ?? context.sharedL10n.rel_ops_cap_probe_failed;
+        }
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadingTools = false;
+        _error = _capabilityError(context, error);
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final names = _parsedNames();
+      await widget.admin.setMcpServerTools(
+        widget.server.name,
+        include: _mode == 'include' ? names : null,
+        exclude: _mode == 'exclude' ? names : null,
+      );
+      if (!mounted) return;
+      Navigator.pop(context, _McpDialogOutcome.saved);
+    } on CapabilityException catch (error) {
+      if (!mounted) return;
+      if (error.notSupported) {
+        Navigator.pop(context, _McpDialogOutcome.unsupported);
+        return;
+      }
+      setState(() {
+        _saving = false;
+        _error = _capabilityError(context, error);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = _capabilityError(context, error);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = NgColors.of(context);
+    final l10n = context.sharedL10n;
+    final selected = _parsedNames().toSet();
+    return AlertDialog(
+      title: Text(l10n.ng_h1ad_mcp_tool_filter_title(widget.server.name)),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_error != null) ...[
+                Text(
+                  _error!,
+                  key: const Key('mcp-filter-error'),
+                  style: NgType.caption.copyWith(color: c.danger),
+                ),
+                const SizedBox(height: 8),
+              ],
+              DropdownButtonFormField<String>(
+                key: const Key('mcp-filter-mode'),
+                initialValue: _mode,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: l10n.ng_h1ad_mcp_filter_mode,
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: 'all',
+                    child: Text(l10n.ng_h1ad_mcp_filter_all),
+                  ),
+                  DropdownMenuItem(
+                    value: 'include',
+                    child: Text(l10n.ng_h1ad_mcp_filter_include),
+                  ),
+                  DropdownMenuItem(
+                    value: 'exclude',
+                    child: Text(l10n.ng_h1ad_mcp_filter_exclude),
+                  ),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (value) {
+                        if (value != null) setState(() => _mode = value);
+                      },
+              ),
+              if (_mode != 'all') ...[
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('mcp-filter-names'),
+                  controller: _names,
+                  maxLines: 5,
+                  minLines: 2,
+                  decoration: InputDecoration(
+                    labelText: l10n.ng_h1ad_mcp_filter_names_label,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: const Key('mcp-filter-load-tools'),
+                    onPressed: _loadingTools || _saving ? null : _loadTools,
+                    child: Text(l10n.ng_h1ad_mcp_filter_load_tools),
+                  ),
+                ),
+                if (_loadingTools) const LinearProgressIndicator(),
+                for (final tool in _discovered)
+                  CheckboxListTile(
+                    key: Key('mcp-filter-tool-$tool'),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(tool),
+                    value: selected.contains(tool),
+                    onChanged: _saving
+                        ? null
+                        : (checked) =>
+                              _toggleDiscoveredTool(tool, checked == true),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving
+              ? null
+              : () => Navigator.pop(context, _McpDialogOutcome.cancelled),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          key: const Key('mcp-filter-save'),
+          onPressed: _saving ? null : _save,
+          child: Text(l10n.save),
+        ),
       ],
     );
   }
@@ -1829,6 +2527,14 @@ String _capabilityError(BuildContext context, Object error) {
       context.sharedL10n.rel_ops_cap_error_use_a_positive_limit,
     CapabilityFailure.thePolicyWasNotSaved =>
       context.sharedL10n.rel_ops_cap_error_the_policy_was_not_saved,
+    CapabilityFailure.theServerWasNotRemoved =>
+      context.sharedL10n.ng_h1ad_mcp_error_not_removed,
+    CapabilityFailure.oauthFlowWasNotReturned =>
+      context.sharedL10n.ng_h1ad_mcp_error_oauth_missing,
+    CapabilityFailure.invalidAuthorizationUrl =>
+      context.sharedL10n.ng_h1ad_mcp_error_invalid_auth_url,
+    CapabilityFailure.theToolFilterWasNotSaved =>
+      context.sharedL10n.ng_h1ad_mcp_error_filter_not_saved,
   };
 }
 

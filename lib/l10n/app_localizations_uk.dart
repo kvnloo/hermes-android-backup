@@ -18165,4 +18165,118 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Цей сервер Hermes не підтримує зміну налаштувань кімнати з Ares.';
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return 'Видалити $name?';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return 'Це видалить $name зі списку MCP-серверів цього профілю.';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => 'Увійти';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return 'Вхід у $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => 'Запуск входу через OAuth...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting =>
+      'Завершіть вхід у браузері, а потім поверніться сюди.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => 'Відкрити в браузері';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed =>
+      'Не вдалося автоматично відкрити браузер. Відкрийте це посилання вручну:';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return 'Виконано вхід у $name.';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return 'Виконано вхід у $name (доступно інструментів: $count).';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return 'Помилка входу: $error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout =>
+      'Час очікування авторизації в браузері вичерпано.';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => 'Вхід скасовано.';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => 'Фільтр інструментів';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return 'Фільтр інструментів для $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => 'Режим фільтрації';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => 'Усі інструменти';
+
+  @override
+  String get ng_h1ad_mcp_filter_include =>
+      'Увімкнути лише зазначені інструменти';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => 'Виключити зазначені інструменти';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label =>
+      'Назви інструментів (по одній на рядок або через кому)';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => 'Завантажити інструменти сервера';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return 'Увімкнено: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return 'Виключено: $count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return 'Плагін: $plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => 'Сервер не було видалено.';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => 'Шлюз не повернув потік OAuth.';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url =>
+      'Шлюз повернув недійсну URL-адресу авторизації.';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved =>
+      'Фільтр інструментів не було збережено.';
 }

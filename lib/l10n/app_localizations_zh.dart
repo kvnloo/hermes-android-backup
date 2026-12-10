@@ -17081,6 +17081,113 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 服务器不支持从 Ares 修改群聊设置。';
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return '这将从此配置文件的 MCP 服务器中移除 $name。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => '登录';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return '登录到 $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => '正在启动 OAuth 登录...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting => '请在浏览器中完成登录，然后返回此处。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => '在浏览器中打开';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed => '无法自动打开浏览器。请手动打开此链接：';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return '已登录到 $name。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return '已登录到 $name（可用 $count 个工具）。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return '登录失败：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout => '等待浏览器授权超时。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => '已取消登录。';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => '工具过滤';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return '$name 的工具过滤';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => '过滤模式';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => '全部工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => '仅包含列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => '排除列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label => '工具名称（每行一个或以逗号分隔）';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => '加载服务器工具';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return '包含：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return '排除：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return '插件：$plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => '未能移除服务器。';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => '网关未返回 OAuth 流程。';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url => '网关返回了无效的授权链接。';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => '未能保存工具过滤设置。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34160,6 +34267,113 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 服务器不支持从 Ares 修改群聊设置。';
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return '这将从此配置文件的 MCP 服务器中移除 $name。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => '登录';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return '登录到 $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => '正在启动 OAuth 登录...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting => '请在浏览器中完成登录，然后返回此处。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => '在浏览器中打开';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed => '无法自动打开浏览器。请手动打开此链接：';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return '已登录到 $name。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return '已登录到 $name（可用 $count 个工具）。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return '登录失败：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout => '等待浏览器授权超时。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => '已取消登录。';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => '工具过滤';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return '$name 的工具过滤';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => '过滤模式';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => '全部工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => '仅包含列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => '排除列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label => '工具名称（每行一个或以逗号分隔）';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => '加载服务器工具';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return '包含：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return '排除：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return '插件：$plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => '未能移除服务器。';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => '网关未返回 OAuth 流程。';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url => '网关返回了无效的授权链接。';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => '未能保存工具过滤设置。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51248,4 +51462,111 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 伺服器不支援從 Ares 變更群組設定。';
+
+  @override
+  String ng_h1ad_mcp_remove_server_title(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String ng_h1ad_mcp_remove_server_body(String name) {
+    return '這將從此設定檔的 MCP 伺服器中移除 $name。';
+  }
+
+  @override
+  String get ng_h1ad_mcp_sign_in => '登入';
+
+  @override
+  String ng_h1ad_mcp_oauth_title(String name) {
+    return '登入至 $name';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_starting => '正在啟動 OAuth 登入...';
+
+  @override
+  String get ng_h1ad_mcp_oauth_waiting => '請在瀏覽器中完成登入，然後返回此處。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_open_browser => '在瀏覽器中開啟';
+
+  @override
+  String get ng_h1ad_mcp_oauth_browser_failed => '無法自動開啟瀏覽器。請手動開啟此連結：';
+
+  @override
+  String ng_h1ad_mcp_oauth_approved(String name) {
+    return '已登入至 $name。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_approved_tools(String name, int count) {
+    return '已登入至 $name（可用 $count 個工具）。';
+  }
+
+  @override
+  String ng_h1ad_mcp_oauth_failed(String error) {
+    return '登入失敗：$error';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_timeout => '等待瀏覽器授權逾時。';
+
+  @override
+  String get ng_h1ad_mcp_oauth_cancelled => '已取消登入。';
+
+  @override
+  String get ng_h1ad_mcp_tool_filter => '工具篩選';
+
+  @override
+  String ng_h1ad_mcp_tool_filter_title(String name) {
+    return '$name 的工具篩選';
+  }
+
+  @override
+  String get ng_h1ad_mcp_filter_mode => '篩選模式';
+
+  @override
+  String get ng_h1ad_mcp_filter_all => '所有工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_include => '僅包含列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_exclude => '排除列出的工具';
+
+  @override
+  String get ng_h1ad_mcp_filter_names_label => '工具名稱（每行一個或以逗號分隔）';
+
+  @override
+  String get ng_h1ad_mcp_filter_load_tools => '載入伺服器工具';
+
+  @override
+  String ng_h1ad_mcp_filter_summary_include(int count) {
+    return '包含：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_filter_summary_exclude(int count) {
+    return '排除：$count';
+  }
+
+  @override
+  String ng_h1ad_mcp_plugin_badge(String plugin) {
+    return '外掛：$plugin';
+  }
+
+  @override
+  String get ng_h1ad_mcp_oauth_badge => 'OAuth';
+
+  @override
+  String get ng_h1ad_mcp_error_not_removed => '未能移除伺服器。';
+
+  @override
+  String get ng_h1ad_mcp_error_oauth_missing => '閘道未傳回 OAuth 流程。';
+
+  @override
+  String get ng_h1ad_mcp_error_invalid_auth_url => '閘道傳回了無效的授權連結。';
+
+  @override
+  String get ng_h1ad_mcp_error_filter_not_saved => '未能儲存工具篩選設定。';
 }
