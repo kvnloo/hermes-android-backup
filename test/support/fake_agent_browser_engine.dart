@@ -25,6 +25,7 @@ class FakeAgentBrowserEngine implements AgentBrowserEngine {
   Future<Uint8List?> Function(Rect viewportRect)? captureHandler;
 
   final List<Rect> capturedRects = [];
+  Size? lastViewportSize;
 
   final Key viewKey;
   final _nav = StreamController<AgentBrowserNavEvent>.broadcast();
@@ -146,11 +147,18 @@ class FakeAgentBrowserEngine implements AgentBrowserEngine {
 
   @override
   Widget buildView(BuildContext context) {
-    return GestureDetector(
-      key: viewKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: () => webViewTapCount++,
-      child: Center(child: Text(activeUrl ?? 'about:blank')),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.hasBoundedWidth && constraints.hasBoundedHeight) {
+          lastViewportSize = constraints.biggest;
+        }
+        return GestureDetector(
+          key: viewKey,
+          behavior: HitTestBehavior.opaque,
+          onTap: () => webViewTapCount++,
+          child: Center(child: Text(activeUrl ?? 'about:blank')),
+        );
+      },
     );
   }
 

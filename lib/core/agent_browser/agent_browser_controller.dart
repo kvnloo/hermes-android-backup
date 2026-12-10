@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'agent_browser_annotate_bridge.dart';
@@ -45,14 +46,21 @@ class AgentBrowserController extends ChangeNotifier {
     this.subsequentCallTimeout = const Duration(seconds: 30),
     this.actionSettleDelay = const Duration(milliseconds: 180),
     this.annotatePollInterval = const Duration(milliseconds: 120),
-    this.annotateCaptureSettleDelay = const Duration(milliseconds: 40),
+    this.annotateCaptureSettleDelay = Duration.zero,
+    this.annotateInstallTimeout = const Duration(seconds: 4),
+    this.annotateCaptureReadyTimeout = const Duration(milliseconds: 400),
+    this.annotateCaptureReadyPollInterval = const Duration(milliseconds: 16),
+    this.annotateFlutterPaintTimeout = const Duration(milliseconds: 250),
+    Future<bool> Function(Duration timeout)? waitForFlutterFrame,
     bool initiallyForeground = true,
     bool initiallyMounted = false,
   }) : _platformOverride = platform,
+       _waitForFlutterFrameOverride = waitForFlutterFrame,
        _appForeground = initiallyForeground,
        _viewMounted = initiallyMounted;
 
   static const int maxActivityLog = 50;
+  static const int _maxCaptureReadyPolls = 40;
 
   final AgentBrowserPlatform? _platformOverride;
   final Duration firstCallTimeout;
@@ -60,6 +68,11 @@ class AgentBrowserController extends ChangeNotifier {
   final Duration actionSettleDelay;
   final Duration annotatePollInterval;
   final Duration annotateCaptureSettleDelay;
+  final Duration annotateInstallTimeout;
+  final Duration annotateCaptureReadyTimeout;
+  final Duration annotateCaptureReadyPollInterval;
+  final Duration annotateFlutterPaintTimeout;
+  final Future<bool> Function(Duration timeout)? _waitForFlutterFrameOverride;
 
   AgentBrowserPlatform get _platform =>
       _platformOverride ?? AgentBrowserPlatform.instance;
@@ -86,11 +99,15 @@ class AgentBrowserController extends ChangeNotifier {
 
   // Annotate mode state (per-chat, cleared on close/dispose).
   bool _annotateMode = false;
+  bool _annotateStarting = false;
+  bool _annotateStagingFrozen = false;
   int _annotateSessionId = 0;
+  int _annotateCaptureSeq = 0;
   bool _annotatePolling = false;
   Timer? _annotatePollTimer;
   AnnotateStack _annotateStack = AnnotateStack.empty;
   Future<Uint8List?> Function(Rect viewportRect)? _viewportCapture;
+  Size? Function()? _viewportLogicalSizeProvider;
 
   bool get isDisposed => _disposed;
   bool get isOpen => _isOpen;
@@ -131,6 +148,9 @@ class AgentBrowserController extends ChangeNotifier {
   void setAppForeground(bool foreground) {
     if (_appForeground == foreground) return;
     _appForeground = foreground;
+    if (!foreground) {
+      _stopAnnotateLocal(clearPins: false);
+    }
     _notify();
   }
 
@@ -144,10 +164,18 @@ class AgentBrowserController extends ChangeNotifier {
   ///   working while the chat itself is on screen and Ares is foreground.
   ///   Navigating away from the chat or backgrounding Ares sets `viewMounted`
   ///   or `appForeground` to false, which immediately refuses actions with
-  ///   `app_backgrounded`.
+  ///   `app_backgrounded` and stops Annotate polling/capture.
   void setViewMounted(bool mounted) {
     if (_viewMounted == mounted) return;
     _viewMounted = mounted;
+    if (!mounted) {
+      final hadAnnotate =
+          _annotateMode || _annotateStarting || _annotatePollTimer != null;
+      _stopAnnotateLocal(clearPins: false);
+      if (hadAnnotate) {
+        scheduleMicrotask(_notify);
+      }
+    }
   }
 
   void setSheetExpanded(bool expanded) {
@@ -316,44 +344,102 @@ class AgentBrowserController extends ChangeNotifier {
   /// Registers the pane's `RepaintBoundary` cropper used for Texture-backed
   /// WebViews (e.g. Windows WebView2) when capturing a pin region screenshot.
   void registerViewportCapture(
-    Future<Uint8List?> Function(Rect viewportRect)? callback,
-  ) {
+    Future<Uint8List?> Function(Rect viewportRect)? callback, {
+    Size? Function()? logicalSizeProvider,
+  }) {
     _viewportCapture = callback;
+    _viewportLogicalSizeProvider = callback == null
+        ? null
+        : logicalSizeProvider;
   }
 
+  bool _isAnnotateSessionActive(int session, int startGen) =>
+      !_disposed &&
+      _annotateMode &&
+      _appForeground &&
+      _viewMounted &&
+      _annotateSessionId == session &&
+      _pageGeneration == startGen;
+
   /// Turns Annotate mode on, injects the in-page overlay, syncs any existing
-  /// pin markers, and begins polling for user element/area picks.
+  /// same-origin pin markers, and begins polling for user element/area picks.
   Future<bool> startAnnotate() async {
     if (_disposed || !_isOpen || _engine == null || _url.isEmpty) return false;
     if (!_platform.isSupportedPlatform) return false;
+    if (!_appForeground || !_viewMounted) return false;
     if (_annotateMode) return true;
+    if (_annotateStarting) return false;
 
     final session = ++_annotateSessionId;
     final startGen = _pageGeneration;
+    _annotateStarting = true;
+
+    final engine = _engine!;
+    final rawInstallFuture = engine.runJavaScriptReturningResult(
+      AgentBrowserAnnotateScript.buildInstallCall(session),
+    );
+    // If JS install finishes late after a timeout, cancellation, navigation, or
+    // failure, unconditionally tear down the overlay so it is never left behind.
+    unawaited(
+      rawInstallFuture.then((_) {
+        if (!_disposed &&
+            (!_annotateMode ||
+                _annotateSessionId != session ||
+                _pageGeneration != startGen)) {
+          unawaited(_teardownAnnotateOverlay(_annotateSessionId));
+        }
+      }, onError: (Object _) {}),
+    );
+
+    Map<String, dynamic>? installData;
+    var timedOut = false;
+    try {
+      final raw = await rawInstallFuture.timeout(annotateInstallTimeout);
+      installData = AgentBrowserRules.decodeJsJsonResult(raw);
+    } on TimeoutException {
+      timedOut = true;
+    } catch (_) {
+      installData = null;
+    }
+
+    if (_disposed ||
+        !_annotateStarting ||
+        _annotateSessionId != session ||
+        _pageGeneration != startGen ||
+        !_appForeground ||
+        !_viewMounted) {
+      _annotateStarting = false;
+      _annotateMode = false;
+      final teardownSession = ++_annotateSessionId;
+      _notify();
+      unawaited(_teardownAnnotateOverlay(teardownSession));
+      return false;
+    }
+
+    final installOk =
+        !timedOut &&
+        installData != null &&
+        installData['ok'] == true &&
+        installData['installed'] == true &&
+        installData['stale'] != true &&
+        (installData['session'] == null || installData['session'] == session);
+    if (!installOk) {
+      _annotateStarting = false;
+      _annotateMode = false;
+      final teardownSession = ++_annotateSessionId;
+      _notify();
+      unawaited(_teardownAnnotateOverlay(teardownSession));
+      return false;
+    }
+
+    _annotateStarting = false;
     _annotateMode = true;
     _notify();
-
-    final installed = await _runScript(
-      AgentBrowserAnnotateScript.buildInstallCall(session),
-      timeout: const Duration(seconds: 4),
-    );
-    if (_disposed ||
-        !_annotateMode ||
-        _annotateSessionId != session ||
-        _pageGeneration != startGen) {
-      unawaited(_teardownAnnotateOverlay(session));
-      return false;
-    }
-    if (installed.timedOut || installed.data?['ok'] != true) {
-      _annotateMode = false;
-      _notify();
-      return false;
-    }
 
     if (_annotateStack.isNotEmpty) {
       await _syncAnnotatePins();
     }
-    if (_disposed || !_annotateMode || _annotateSessionId != session) {
+    if (!_isAnnotateSessionActive(session, startGen)) {
       return false;
     }
     _startAnnotatePollTimer();
@@ -362,13 +448,24 @@ class AgentBrowserController extends ChangeNotifier {
 
   /// Turns Annotate mode off and tears down the in-page overlay.
   Future<void> stopAnnotate() async {
-    if (!_annotateMode && _annotatePollTimer == null) return;
+    if (!_annotateMode && !_annotateStarting && _annotatePollTimer == null) {
+      return;
+    }
     final session = ++_annotateSessionId;
     _annotatePollTimer?.cancel();
     _annotatePollTimer = null;
     _annotateMode = false;
+    _annotateStarting = false;
+    _annotateStagingFrozen = false;
     _notify();
     await _teardownAnnotateOverlay(session);
+  }
+
+  /// Freezes or unfreezes annotation polling/pick acceptance while async
+  /// "Add to chat" staging is in progress so newly picked pins are not lost.
+  void setAnnotateStagingFrozen(bool frozen) {
+    if (_annotateStagingFrozen == frozen) return;
+    _annotateStagingFrozen = frozen;
   }
 
   Future<void> toggleAnnotate() async {
@@ -381,7 +478,13 @@ class AgentBrowserController extends ChangeNotifier {
 
   /// Drains queued pick events from the active overlay once.
   Future<void> pollAnnotateEvents() async {
-    if (_disposed || !_annotateMode || _annotatePolling || _engine == null) {
+    if (_disposed ||
+        !_annotateMode ||
+        _annotateStagingFrozen ||
+        !_appForeground ||
+        !_viewMounted ||
+        _annotatePolling ||
+        _engine == null) {
       return;
     }
     _annotatePolling = true;
@@ -393,10 +496,8 @@ class AgentBrowserController extends ChangeNotifier {
             AgentBrowserAnnotateScript.buildDrainCall(),
           )
           .timeout(const Duration(seconds: 2));
-      if (_disposed ||
-          !_annotateMode ||
-          _annotateSessionId != session ||
-          _pageGeneration != startGen) {
+      if (!_isAnnotateSessionActive(session, startGen) ||
+          _annotateStagingFrozen) {
         return;
       }
       await _processBridgeEvents(raw, session: session, startGen: startGen);
@@ -410,7 +511,12 @@ class AgentBrowserController extends ChangeNotifier {
   /// Processes a raw untrusted bridge payload directly (used by tests to pin
   /// bridge bounds without timers).
   Future<void> ingestAnnotateDrainPayload(Object? raw) async {
-    if (_disposed) return;
+    if (_disposed ||
+        _annotateStagingFrozen ||
+        !_appForeground ||
+        !_viewMounted) {
+      return;
+    }
     await _processBridgeEvents(
       raw,
       session: _annotateSessionId,
@@ -435,10 +541,14 @@ class AgentBrowserController extends ChangeNotifier {
     }
   }
 
-  /// Clears flushed pins (preserving monotonic numbering for this page) and
-  /// exits Annotate mode after a user-initiated "Add to chat" hand-off.
-  Future<void> completeAnnotateFlush() async {
-    _annotateStack = _annotateStack.clearPins();
+  /// Clears flushed pins (preserving monotonic numbering for this page and
+  /// keeping any pins not in [flushedPinIds]) and exits Annotate mode after a
+  /// user-initiated "Add to chat" hand-off.
+  Future<void> completeAnnotateFlush({Iterable<String>? flushedPinIds}) async {
+    _annotateStagingFrozen = false;
+    _annotateStack = flushedPinIds == null
+        ? _annotateStack.clearPins()
+        : _annotateStack.removePinsByIds(flushedPinIds);
     await stopAnnotate();
     _notify();
   }
@@ -452,15 +562,17 @@ class AgentBrowserController extends ChangeNotifier {
   }
 
   void _stopAnnotateLocal({required bool clearPins}) {
-    final wasAnnotating = _annotateMode;
+    final wasActive = _annotateMode || _annotateStarting;
     final session = ++_annotateSessionId;
     _annotatePollTimer?.cancel();
     _annotatePollTimer = null;
     _annotateMode = false;
+    _annotateStarting = false;
+    _annotateStagingFrozen = false;
     if (clearPins) {
       _annotateStack = AnnotateStack.empty;
     }
-    if (wasAnnotating) {
+    if (wasActive) {
       unawaited(_teardownAnnotateOverlay(session));
     }
   }
@@ -479,13 +591,26 @@ class AgentBrowserController extends ChangeNotifier {
     }
   }
 
+  /// Syncs ONLY pins whose recorded origin strictly matches the current page's
+  /// normalised `http:`/`https:` origin. Invalid or opaque origins fail closed
+  /// (nothing synced).
   Future<void> _syncAnnotatePins() async {
     final engine = _engine;
     if (engine == null || _disposed || !_annotateMode) return;
+    final currentOrigin = annotateOriginOf(_url);
+    final sameOriginPins = currentOrigin == null
+        ? const <AnnotatePin>[]
+        : _annotateStack.pins
+              .where(
+                (pin) =>
+                    pin.resolvedPageOrigin != null &&
+                    pin.resolvedPageOrigin == currentOrigin,
+              )
+              .toList(growable: false);
     try {
       await engine
           .runJavaScriptReturningResult(
-            AgentBrowserAnnotateScript.buildSyncPinsCall(_annotateStack.pins),
+            AgentBrowserAnnotateScript.buildSyncPinsCall(sameOriginPins),
           )
           .timeout(const Duration(seconds: 2));
     } catch (_) {}
@@ -496,6 +621,7 @@ class AgentBrowserController extends ChangeNotifier {
     required int session,
     required int startGen,
   }) async {
+    if (_annotateStagingFrozen || !_appForeground || !_viewMounted) return;
     final events = AgentBrowserAnnotateBridge.parseDrainPayload(
       raw,
       annotateActive: _annotateMode,
@@ -504,10 +630,8 @@ class AgentBrowserController extends ChangeNotifier {
     if (events.isEmpty) return;
 
     for (final event in events) {
-      if (_disposed ||
-          !_annotateMode ||
-          _annotateSessionId != session ||
-          _pageGeneration != startGen) {
+      if (!_isAnnotateSessionActive(session, startGen) ||
+          _annotateStagingFrozen) {
         return;
       }
       switch (event) {
@@ -544,7 +668,7 @@ class AgentBrowserController extends ChangeNotifier {
     required int session,
     required int startGen,
   }) async {
-    if (_annotateStack.isAtCap) return;
+    if (_annotateStack.isAtCap || _annotateStagingFrozen) return;
     final nextNumber = _annotateStack.nextNumber;
     final capture = await _capturePinScreenshot(
       rect: rect,
@@ -553,27 +677,48 @@ class AgentBrowserController extends ChangeNotifier {
       session: session,
       startGen: startGen,
     );
-    if (_disposed ||
-        !_annotateMode ||
-        _annotateSessionId != session ||
-        _pageGeneration != startGen) {
+    if (!_isAnnotateSessionActive(session, startGen) ||
+        _annotateStagingFrozen) {
       return;
     }
 
+    final effectiveCoversSecret =
+        coversSecret ||
+        capture.status == AnnotateScreenshotStatus.redactedSecret;
     _annotateStack = _annotateStack.addPin(
       AnnotatePinDraft(
         kind: kind,
         rect: rect,
         pageUrl: _url,
+        pageOrigin: annotateOriginOf(_url),
         pageTitle: _title.isNotEmpty ? _title : _label,
         identity: identity,
         pngBytes: capture.bytes,
         screenshotStatus: capture.status,
-        coversSecret: coversSecret,
+        coversSecret: effectiveCoversSecret,
       ),
     );
     _notify();
     await _syncAnnotatePins();
+  }
+
+  Future<bool> _waitForFlutterPaint() async {
+    final override = _waitForFlutterFrameOverride;
+    if (override != null) {
+      try {
+        return await override(annotateFlutterPaintTimeout);
+      } catch (_) {
+        return false;
+      }
+    }
+    try {
+      final binding = SchedulerBinding.instance;
+      binding.scheduleFrame();
+      await binding.endOfFrame.timeout(annotateFlutterPaintTimeout);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<({Uint8List? bytes, AnnotateScreenshotStatus status})>
@@ -594,26 +739,163 @@ class AgentBrowserController extends ChangeNotifier {
         status: AnnotateScreenshotStatus.platformUnsupported,
       );
     }
+    if (!_isAnnotateSessionActive(session, startGen)) {
+      return (bytes: null, status: AnnotateScreenshotStatus.captureFailed);
+    }
 
-    final padded = rect.padded().toUiRect();
+    final captureId = ++_annotateCaptureSeq;
+    var beganCapture = false;
     try {
-      await engine
+      final beginRaw = await engine
           .runJavaScriptReturningResult(
-            AgentBrowserAnnotateScript.buildBeginCaptureCall(rect, number),
+            AgentBrowserAnnotateScript.buildBeginCaptureCall(
+              rect,
+              number,
+              captureId: captureId,
+            ),
           )
           .timeout(const Duration(seconds: 2));
-      if (annotateCaptureSettleDelay > Duration.zero) {
-        await Future<void>.delayed(annotateCaptureSettleDelay);
-      }
-      if (_disposed ||
-          !_annotateMode ||
-          _annotateSessionId != session ||
-          _pageGeneration != startGen) {
+      if (!_isAnnotateSessionActive(session, startGen)) {
         return (bytes: null, status: AnnotateScreenshotStatus.captureFailed);
       }
-      Uint8List? bytes = await engine.captureRegionScreenshot(padded);
+      final beginData = AgentBrowserRules.decodeJsJsonResult(beginRaw);
+      if (beginData == null) {
+        return (bytes: null, status: AnnotateScreenshotStatus.captureFailed);
+      }
+      if (beginData['coversSecret'] == true) {
+        return (bytes: null, status: AnnotateScreenshotStatus.redactedSecret);
+      }
+      if (beginData['ok'] != true ||
+          (beginData['captureId'] != null &&
+              beginData['captureId'] != captureId)) {
+        return (bytes: null, status: AnnotateScreenshotStatus.captureFailed);
+      }
+      beganCapture = true;
+
+      var viewport = AnnotateViewportMetrics.tryParse(beginData['viewport']);
+      var boundarySize = _viewportLogicalSizeProvider?.call();
+      var mappedRect = mapAnnotateCssRectToCaptureRect(
+        cssRect: rect,
+        viewport: viewport,
+        boundaryLogicalSize: boundarySize,
+      );
+      if (mappedRect == null) {
+        return (
+          bytes: null,
+          status: AnnotateScreenshotStatus.ambiguousGeometry,
+        );
+      }
+
+      // Bounded double-rAF paint-ready handshake; fail closed if not ready.
+      var paintReady = beginData['ready'] == true;
+      if (!paintReady) {
+        final deadline = DateTime.now().add(annotateCaptureReadyTimeout);
+        for (var poll = 0; poll < _maxCaptureReadyPolls; poll++) {
+          if (annotateCaptureReadyPollInterval > Duration.zero) {
+            await Future<void>.delayed(annotateCaptureReadyPollInterval);
+          }
+          if (!_isAnnotateSessionActive(session, startGen)) {
+            return (
+              bytes: null,
+              status: AnnotateScreenshotStatus.captureFailed,
+            );
+          }
+          final readyRaw = await engine
+              .runJavaScriptReturningResult(
+                AgentBrowserAnnotateScript.buildCheckCaptureReadyCall(
+                  captureId,
+                  rect,
+                ),
+              )
+              .timeout(const Duration(seconds: 1));
+          if (!_isAnnotateSessionActive(session, startGen)) {
+            return (
+              bytes: null,
+              status: AnnotateScreenshotStatus.captureFailed,
+            );
+          }
+          final readyData = AgentBrowserRules.decodeJsJsonResult(readyRaw);
+          if (readyData == null) {
+            return (
+              bytes: null,
+              status: AnnotateScreenshotStatus.captureFailed,
+            );
+          }
+          if (readyData['coversSecret'] == true) {
+            return (
+              bytes: null,
+              status: AnnotateScreenshotStatus.redactedSecret,
+            );
+          }
+          if (readyData['ok'] != true ||
+              readyData['stale'] == true ||
+              (readyData['captureId'] != null &&
+                  readyData['captureId'] != captureId)) {
+            return (
+              bytes: null,
+              status: AnnotateScreenshotStatus.captureFailed,
+            );
+          }
+          if (readyData['ready'] == true) {
+            final readyViewport = AnnotateViewportMetrics.tryParse(
+              readyData['viewport'],
+            );
+            viewport = readyViewport ?? viewport;
+            boundarySize = _viewportLogicalSizeProvider?.call();
+            mappedRect = mapAnnotateCssRectToCaptureRect(
+              cssRect: rect,
+              viewport: viewport,
+              boundaryLogicalSize: boundarySize,
+            );
+            if (mappedRect == null) {
+              return (
+                bytes: null,
+                status: AnnotateScreenshotStatus.ambiguousGeometry,
+              );
+            }
+            paintReady = true;
+            break;
+          }
+          if (DateTime.now().isAfter(deadline)) {
+            break;
+          }
+        }
+      }
+
+      final captureRect = mappedRect;
+      if (!paintReady || captureRect == null) {
+        return (bytes: null, status: AnnotateScreenshotStatus.captureFailed);
+      }
+
+      if (!_isAnnotateSessionActive(session, startGen)) {
+        return (bytes: null, status: AnnotateScreenshotStatus.captureFailed);
+      }
+
+      Uint8List? bytes = await engine.captureRegionScreenshot(captureRect);
       if ((bytes == null || bytes.isEmpty) && _viewportCapture != null) {
-        bytes = await _viewportCapture!(padded);
+        // Wait for Flutter's compositor frame before reading the RepaintBoundary
+        // texture; fail closed if Flutter cannot complete a frame in time.
+        final flutterPainted = await _waitForFlutterPaint();
+        if (!flutterPainted || !_isAnnotateSessionActive(session, startGen)) {
+          return (bytes: null, status: AnnotateScreenshotStatus.captureFailed);
+        }
+        final postPaintSize = _viewportLogicalSizeProvider?.call();
+        final postPaintRect = mapAnnotateCssRectToCaptureRect(
+          cssRect: rect,
+          viewport: viewport,
+          boundaryLogicalSize: postPaintSize,
+        );
+        if (postPaintRect == null) {
+          return (
+            bytes: null,
+            status: AnnotateScreenshotStatus.ambiguousGeometry,
+          );
+        }
+        bytes = await _viewportCapture!(postPaintRect);
+      }
+
+      if (!_isAnnotateSessionActive(session, startGen)) {
+        return (bytes: null, status: AnnotateScreenshotStatus.captureFailed);
       }
       if (bytes != null && bytes.isNotEmpty) {
         return (bytes: bytes, status: AnnotateScreenshotStatus.captured);
@@ -622,7 +904,7 @@ class AgentBrowserController extends ChangeNotifier {
     } catch (_) {
       return (bytes: null, status: AnnotateScreenshotStatus.captureFailed);
     } finally {
-      if (!_disposed && _engine != null) {
+      if (beganCapture && !_disposed && _engine != null) {
         unawaited(
           _engine!
               .runJavaScriptReturningResult(
@@ -777,7 +1059,7 @@ class AgentBrowserController extends ChangeNotifier {
       };
     }
 
-    if (stateChanging && _annotateMode) {
+    if (stateChanging && (_annotateMode || _annotateStarting)) {
       _firstAnswerSent = true;
       return {
         'success': false,
@@ -1074,8 +1356,11 @@ class AgentBrowserController extends ChangeNotifier {
     _annotatePollTimer?.cancel();
     _annotatePollTimer = null;
     _annotateMode = false;
+    _annotateStarting = false;
+    _annotateStagingFrozen = false;
     _annotateStack = AnnotateStack.empty;
     _viewportCapture = null;
+    _viewportLogicalSizeProvider = null;
     _pageGeneration++;
     _teardownEngine();
     super.dispose();

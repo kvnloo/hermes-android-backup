@@ -18734,4 +18734,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => 'تم';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'تم تخطي لقطة الشاشة (عدم تطابق التكبير أو إطار العرض)';
 }

@@ -2777,6 +2777,7 @@ class _NgChatViewState extends State<NgChatView>
       pageUrl: pageUrl,
       service: owner.attachmentService,
       existing: List<AttachmentDraft>.of(_drafts),
+      liveExisting: () => _drafts,
       check: () {
         if (!mounted ||
             !identical(owner, chat) ||
@@ -2788,6 +2789,22 @@ class _NgChatViewState extends State<NgChatView>
         }
       },
       commit: (prompt, crops) {
+        if (!mounted ||
+            !identical(owner, chat) ||
+            _preparing ||
+            owner.running) {
+          throw AttachmentDraftException(
+            context.sharedL10n.release_chat_wait_for_composer,
+          );
+        }
+        // A drop or paste may have staged drafts while the crops prepared.
+        if (crops.isNotEmpty) {
+          owner.attachmentService.validateRemoteDrafts(
+            <AttachmentDraft>[..._drafts, ...crops],
+            maxFileBytes: maxNextGenAttachmentBytes,
+            maxTotalBytes: maxNextGenAttachmentDraftBytes,
+          );
+        }
         setState(() {
           _drafts.addAll(crops);
           appendPreviewText(_input, prompt);

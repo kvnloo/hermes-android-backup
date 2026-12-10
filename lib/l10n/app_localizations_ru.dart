@@ -18978,4 +18978,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => 'Готово';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Снимок пропущен (масштаб страницы или несоответствие области просмотра)';
 }

@@ -8270,5 +8270,6 @@
   "ng_h1ba_annotate_no_screenshot_failed": "Capture indisponible",
   "ng_h1ba_annotate_added_to_chat": "Ajouté au brouillon du chat",
   "ng_h1ba_annotate_failed": "Impossible de démarrer le mode annotation",
-  "ng_h1ba_annotate_done": "Terminé"
+  "ng_h1ba_annotate_done": "Terminé",
+  "ng_h1ba_annotate_no_screenshot_zoom": "Capture ignorée (zoom ou décalage de la fenêtre d'affichage)"
 }

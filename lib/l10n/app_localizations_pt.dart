@@ -19027,6 +19027,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => 'Concluído';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Captura omitida (zoom ou diferença na área visível)';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -38025,4 +38029,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_h1ba_annotate_done => 'Concluído';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Captura ignorada (zoom ou diferença na área visível)';
 }

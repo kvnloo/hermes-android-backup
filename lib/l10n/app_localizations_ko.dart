@@ -18210,4 +18210,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => '완료';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      '페이지 확대/축소 또는 뷰포트 불일치로 스크린샷 생략됨';
 }

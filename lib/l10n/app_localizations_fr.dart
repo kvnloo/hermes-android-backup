@@ -19085,4 +19085,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => 'Terminé';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Capture ignorée (zoom ou décalage de la fenêtre d\'affichage)';
 }

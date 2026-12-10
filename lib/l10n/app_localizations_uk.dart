@@ -18967,4 +18967,8 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => 'Готово';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Знімок пропущено (масштаб сторінки або невідповідність області перегляду)';
 }

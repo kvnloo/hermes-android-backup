@@ -101,15 +101,28 @@ the current route and Ares is in the foreground**:
   20, and never lets page script trigger **Add to chat** or send a turn. It
   uses the platform WebView's own storage, which can be wiped from
   **Settings → Device → Agent browser → Clear browsing data**.
-- **Annotate mode & secret redaction:** while Annotate mode is on, tapping an
+- **Annotate mode & secret redaction:** while Annotate mode is on (only while
+  the owning chat view is mounted and Ares is in the foreground), tapping an
   element or dragging a box adds a numbered pin (up to 20) recording the CSS
-  selector, tag, bounded visible text, bounded redacted HTML, bounding box, and
-  Hermes Desktop's 27 computed styles. Values of password, hidden, OTP, card,
-  `data-secret`, and secret-named fields or attributes are redacted to
-  `[redacted]` on a clone in the page and re-checked in Dart; screenshots are
-  skipped whenever a pin covers a sensitive control. **Add to chat** stages the
-  Desktop-format prompt and `Comment_<N>.png` crops into the composer and exits
-  Annotate mode without submitting the turn.
+  selector, tag, bounded visible text, bounded redacted HTML, bounding box,
+  recorded page URL/origin, and Hermes Desktop's 27 computed styles. Values of
+  detected password, hidden, OTP, card, `data-secret`, and secret-named fields
+  or attributes are redacted to `[redacted]` on a clone in the page and
+  re-checked with a bounded linear scanner in Dart. On Windows WebView2, region
+  screenshots fail closed (and report the omission in the pin and prompt)
+  whenever the padded capture rectangle overlaps a detected visible sensitive
+  control, an embedded surface (`<iframe>`, `<frame>`, `<embed>`, `<object>`), a
+  custom element, or a shadow DOM host/tree, or when page zoom, visual viewport
+  scaling/offset, or paint readiness is ambiguous. This is best-effort
+  heuristic and structural protection, not blanket leak prevention: arbitrary
+  plaintext secrets rendered in ordinary text nodes, unlabelled inputs, images,
+  or `<canvas>` cannot be detected automatically and must be reviewed by the
+  user before sending. Pin markers are synced only into pages matching the pin's
+  recorded `http:`/`https:` origin (never across origins, and invalid/opaque
+  origins fail closed). **Add to chat** freezes annotation, re-validates live
+  composer draft count and byte caps before commit, stages the Desktop-format
+  prompt (preserving per-pin page attribution) and `Comment_<N>.png` crops into
+  the composer, and exits Annotate mode without submitting the turn.
 - **Popups, downloads & permissions:** popups/new windows are denied, external
   apps are never auto-launched, and page permission requests (camera,
   microphone, geolocation) are unconditionally denied.

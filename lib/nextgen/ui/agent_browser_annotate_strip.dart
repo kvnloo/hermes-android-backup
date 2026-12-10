@@ -23,8 +23,20 @@ class AgentBrowserCropBoundary extends SingleChildRenderObjectWidget {
 class AgentBrowserCropLayer extends RenderRepaintBoundary {
   static const double _maxSidePx = 1024.0;
 
+  Size? get logicalSize => attached && hasSize ? size : null;
+
   Future<Uint8List?> captureRegionPng(Rect viewportRect) async {
-    if (!attached || !hasSize || layer is! OffsetLayer) return null;
+    if (!attached || !hasSize || debugNeedsPaint || layer is! OffsetLayer) {
+      return null;
+    }
+    if (!viewportRect.left.isFinite ||
+        !viewportRect.top.isFinite ||
+        !viewportRect.width.isFinite ||
+        !viewportRect.height.isFinite ||
+        viewportRect.width <= 0 ||
+        viewportRect.height <= 0) {
+      return null;
+    }
     final clipped = viewportRect.intersect(Offset.zero & size);
     if (clipped.width < 2 || clipped.height < 2) return null;
     final longest = math.max(clipped.width, clipped.height);
@@ -172,6 +184,8 @@ class AgentBrowserAnnotateStrip extends StatelessWidget {
       AnnotateScreenshotStatus.captured => null,
       AnnotateScreenshotStatus.redactedSecret =>
         l.ng_h1ba_annotate_no_screenshot_secret,
+      AnnotateScreenshotStatus.ambiguousGeometry =>
+        l.ng_h1ba_annotate_no_screenshot_zoom,
       AnnotateScreenshotStatus.platformUnsupported =>
         l.ng_h1ba_annotate_no_screenshot_platform,
       AnnotateScreenshotStatus.captureFailed ||
@@ -407,6 +421,8 @@ class _PinNoteSheetState extends State<_PinNoteSheet> {
             AnnotateScreenshotStatus.captured => null,
             AnnotateScreenshotStatus.redactedSecret =>
               l.ng_h1ba_annotate_no_screenshot_secret,
+            AnnotateScreenshotStatus.ambiguousGeometry =>
+              l.ng_h1ba_annotate_no_screenshot_zoom,
             AnnotateScreenshotStatus.platformUnsupported =>
               l.ng_h1ba_annotate_no_screenshot_platform,
             AnnotateScreenshotStatus.captureFailed ||

@@ -8270,5 +8270,6 @@
   "ng_h1ba_annotate_no_screenshot_failed": "Captura de ecrã indisponível",
   "ng_h1ba_annotate_added_to_chat": "Adicionado ao rascunho do chat",
   "ng_h1ba_annotate_failed": "Não foi possível iniciar o modo de anotação",
-  "ng_h1ba_annotate_done": "Concluído"
+  "ng_h1ba_annotate_done": "Concluído",
+  "ng_h1ba_annotate_no_screenshot_zoom": "Captura omitida (zoom ou diferença na área visível)"
 }

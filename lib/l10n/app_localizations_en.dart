@@ -18750,4 +18750,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => 'Done';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Screenshot skipped (page zoom or viewport mismatch)';
 }

@@ -18209,4 +18209,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => '完了';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'ズームまたは表示領域の不一致のためスクリーンショットを省略';
 }

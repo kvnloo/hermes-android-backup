@@ -19007,4 +19007,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => 'Fertig';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Screenshot übersprungen (Zoom- oder Ansichtsbereich-Abweichung)';
 }

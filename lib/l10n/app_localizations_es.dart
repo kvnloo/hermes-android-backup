@@ -19028,4 +19028,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => 'Listo';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom =>
+      'Captura omitida (zoom o desajuste de la ventana gráfica)';
 }

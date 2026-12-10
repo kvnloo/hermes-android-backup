@@ -132,7 +132,10 @@ class _AgentBrowserPaneState extends State<AgentBrowserPane> {
     super.initState();
     _urlController.text = _ctrl.url;
     _ctrl.addListener(_onControllerChanged);
-    _ctrl.registerViewportCapture(_captureWebViewRegion);
+    _ctrl.registerViewportCapture(
+      _captureWebViewRegion,
+      logicalSizeProvider: _webViewLogicalSize,
+    );
     _urlFocus.addListener(_onUrlFocusChanged);
   }
 
@@ -143,9 +146,18 @@ class _AgentBrowserPaneState extends State<AgentBrowserPane> {
       oldWidget.controller.removeListener(_onControllerChanged);
       oldWidget.controller.registerViewportCapture(null);
       widget.controller.addListener(_onControllerChanged);
-      widget.controller.registerViewportCapture(_captureWebViewRegion);
+      widget.controller.registerViewportCapture(
+        _captureWebViewRegion,
+        logicalSizeProvider: _webViewLogicalSize,
+      );
       _urlController.text = _ctrl.url;
     }
+  }
+
+  Size? _webViewLogicalSize() {
+    final ro = _cropBoundaryKey.currentContext?.findRenderObject();
+    if (ro is! AgentBrowserCropLayer) return null;
+    return ro.logicalSize;
   }
 
   Future<Uint8List?> _captureWebViewRegion(Rect viewportRect) async {
@@ -175,20 +187,23 @@ class _AgentBrowserPaneState extends State<AgentBrowserPane> {
     if (_flushingAnnotations || _ctrl.annotatePins.isEmpty) return;
     final handler = widget.onAddAnnotationsToChat;
     final pins = List<AnnotatePin>.of(_ctrl.annotatePins);
-    final pageUrl = _ctrl.url;
+    final flushedIds = pins.map((p) => p.id).toList(growable: false);
+    final pageUrl = resolveAnnotateBatchUrl(pins, fallbackUrl: _ctrl.url);
+    _ctrl.setAnnotateStagingFrozen(true);
     setState(() => _flushingAnnotations = true);
     try {
       if (handler != null) {
         await handler(pins, pageUrl);
       }
+      await _ctrl.completeAnnotateFlush(flushedPinIds: flushedIds);
       if (!mounted) return;
-      await _ctrl.completeAnnotateFlush();
       if (widget.isSheet) {
         _ctrl.setSheetExpanded(false);
       }
     } catch (e) {
       if (mounted) ngToast(context, e.toString());
     } finally {
+      _ctrl.setAnnotateStagingFrozen(false);
       if (mounted) setState(() => _flushingAnnotations = false);
     }
   }

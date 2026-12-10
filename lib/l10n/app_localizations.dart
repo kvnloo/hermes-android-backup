@@ -30675,6 +30675,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get ng_h1ba_annotate_done;
+
+  /// No description provided for @ng_h1ba_annotate_no_screenshot_zoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot skipped (page zoom or viewport mismatch)'**
+  String get ng_h1ba_annotate_no_screenshot_zoom;
 }
 
 class _AppLocalizationsDelegate

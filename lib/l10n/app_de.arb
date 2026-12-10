@@ -8270,5 +8270,6 @@
   "ng_h1ba_annotate_no_screenshot_failed": "Screenshot nicht verfügbar",
   "ng_h1ba_annotate_added_to_chat": "Zum Chat-Entwurf hinzugefügt",
   "ng_h1ba_annotate_failed": "Anmerkungsmodus konnte nicht gestartet werden",
-  "ng_h1ba_annotate_done": "Fertig"
+  "ng_h1ba_annotate_done": "Fertig",
+  "ng_h1ba_annotate_no_screenshot_zoom": "Screenshot übersprungen (Zoom- oder Ansichtsbereich-Abweichung)"
 }

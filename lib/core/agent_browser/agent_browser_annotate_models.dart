@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' show Rect;
+import 'dart:ui' show Offset, Rect, Size;
 
 import '../models/attachment_draft.dart';
 import '../services/attachment_draft_service.dart';
@@ -108,8 +108,142 @@ enum AnnotateScreenshotStatus {
   captured,
   platformUnsupported,
   redactedSecret,
+  ambiguousGeometry,
   captureFailed,
   attachmentLimitReached,
+}
+
+/// Returns a normalised `scheme://host[:port]` origin for valid `http:` or
+/// `https:` URLs, or `null` for invalid, empty, or opaque origins (fail closed).
+String? annotateOriginOf(String rawUrl) {
+  final trimmed = rawUrl.trim();
+  if (trimmed.isEmpty) return null;
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null || !uri.hasScheme || !uri.hasAuthority) return null;
+  final scheme = uri.scheme.toLowerCase();
+  if (scheme != 'http' && scheme != 'https') return null;
+  if (uri.host.trim().isEmpty || uri.userInfo.isNotEmpty) return null;
+  try {
+    final origin = uri.origin.toLowerCase();
+    return origin.isEmpty ? null : origin;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Live viewport geometry reported by the guest page at capture time.
+class AnnotateViewportMetrics {
+  const AnnotateViewportMetrics({
+    required this.innerWidth,
+    required this.innerHeight,
+    required this.visualViewportScale,
+    required this.visualViewportOffsetLeft,
+    required this.visualViewportOffsetTop,
+    this.devicePixelRatio,
+  });
+
+  final double innerWidth;
+  final double innerHeight;
+  final double visualViewportScale;
+  final double visualViewportOffsetLeft;
+  final double visualViewportOffsetTop;
+  final double? devicePixelRatio;
+
+  static AnnotateViewportMetrics? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    double? finiteNum(Object? v) {
+      if (v is! num) return null;
+      final d = v.toDouble();
+      return d.isFinite ? d : null;
+    }
+
+    final innerWidth = finiteNum(raw['innerWidth']);
+    final innerHeight = finiteNum(raw['innerHeight']);
+    final vvScale = finiteNum(raw['visualViewportScale']);
+    final vvOffLeft = finiteNum(raw['visualViewportOffsetLeft']) ?? 0.0;
+    final vvOffTop = finiteNum(raw['visualViewportOffsetTop']) ?? 0.0;
+    final dpr = finiteNum(raw['devicePixelRatio']);
+    if (innerWidth == null ||
+        innerHeight == null ||
+        vvScale == null ||
+        innerWidth <= 0.0 ||
+        innerHeight <= 0.0 ||
+        vvScale <= 0.0) {
+      return null;
+    }
+    return AnnotateViewportMetrics(
+      innerWidth: innerWidth,
+      innerHeight: innerHeight,
+      visualViewportScale: vvScale,
+      visualViewportOffsetLeft: vvOffLeft,
+      visualViewportOffsetTop: vvOffTop,
+      devicePixelRatio: dpr,
+    );
+  }
+}
+
+/// Validates live CSS/visual viewport geometry against [boundaryLogicalSize]
+/// and maps [cssRect] (padded by [pad]) into capture coordinates.
+///
+/// Fails closed (returns `null`) whenever viewport metrics are missing,
+/// non-finite, pinch-zoomed (`visualViewport.scale != 1`), visually panned
+/// (`visualViewport.offsetLeft/Top != 0`), page-zoomed (`boundary / inner`
+/// differs from 1.0 by more than 2%), or aspect-mismatched.
+Rect? mapAnnotateCssRectToCaptureRect({
+  required AnnotateRect cssRect,
+  required AnnotateViewportMetrics? viewport,
+  Size? boundaryLogicalSize,
+  double pad = annotateCropPad,
+}) {
+  if (viewport == null) return null;
+  if (!cssRect.x.isFinite ||
+      !cssRect.y.isFinite ||
+      !cssRect.width.isFinite ||
+      !cssRect.height.isFinite ||
+      cssRect.width <= 0.0 ||
+      cssRect.height <= 0.0) {
+    return null;
+  }
+  if ((viewport.visualViewportScale - 1.0).abs() > 0.01) return null;
+  if (viewport.visualViewportOffsetLeft.abs() > 1.0 ||
+      viewport.visualViewportOffsetTop.abs() > 1.0) {
+    return null;
+  }
+
+  final paddedCss = cssRect.padded(
+    pad,
+    viewport.innerWidth,
+    viewport.innerHeight,
+  );
+  if (paddedCss.width < 2.0 || paddedCss.height < 2.0) return null;
+
+  if (boundaryLogicalSize == null) {
+    return paddedCss.toUiRect();
+  }
+  if (!boundaryLogicalSize.width.isFinite ||
+      !boundaryLogicalSize.height.isFinite ||
+      boundaryLogicalSize.width < 2.0 ||
+      boundaryLogicalSize.height < 2.0) {
+    return null;
+  }
+
+  final scaleX = boundaryLogicalSize.width / viewport.innerWidth;
+  final scaleY = boundaryLogicalSize.height / viewport.innerHeight;
+  if (!scaleX.isFinite || !scaleY.isFinite) return null;
+  if ((scaleX - 1.0).abs() > 0.02 ||
+      (scaleY - 1.0).abs() > 0.02 ||
+      (scaleX - scaleY).abs() > 0.02) {
+    return null;
+  }
+
+  final mapped = Rect.fromLTWH(
+    paddedCss.x * scaleX,
+    paddedCss.y * scaleY,
+    paddedCss.width * scaleX,
+    paddedCss.height * scaleY,
+  ).intersect(Offset.zero & boundaryLogicalSize);
+  if (mapped.width < 2.0 || mapped.height < 2.0) return null;
+  return mapped;
 }
 
 /// Viewport-relative bounding box in CSS pixels (`AnnotateRect` in `stack.ts`).
@@ -126,12 +260,41 @@ class AnnotateRect {
   final double width;
   final double height;
 
-  AnnotateRect padded([double pad = annotateCropPad]) => AnnotateRect(
-    x: math.max(0.0, x - pad),
-    y: math.max(0.0, y - pad),
-    width: width + pad * 2,
-    height: height + pad * 2,
-  );
+  AnnotateRect padded([
+    double pad = annotateCropPad,
+    double? viewportWidth,
+    double? viewportHeight,
+  ]) {
+    if (!x.isFinite ||
+        !y.isFinite ||
+        !width.isFinite ||
+        !height.isFinite ||
+        width <= 0.0 ||
+        height <= 0.0) {
+      return const AnnotateRect(x: 0.0, y: 0.0, width: 0.0, height: 0.0);
+    }
+    final safePad = pad.isFinite && pad > 0.0 ? pad : 0.0;
+    final left = math.max(0.0, x - safePad);
+    final top = math.max(0.0, y - safePad);
+    var right = x + width + safePad;
+    var bottom = y + height + safePad;
+    if (viewportWidth != null &&
+        viewportWidth.isFinite &&
+        viewportWidth > 0.0) {
+      right = math.min(right, viewportWidth);
+    }
+    if (viewportHeight != null &&
+        viewportHeight.isFinite &&
+        viewportHeight > 0.0) {
+      bottom = math.min(bottom, viewportHeight);
+    }
+    return AnnotateRect(
+      x: left,
+      y: top,
+      width: math.max(0.0, right - left),
+      height: math.max(0.0, bottom - top),
+    );
+  }
 
   Rect toUiRect() => Rect.fromLTWH(x, y, width, height);
 
@@ -245,6 +408,7 @@ class AnnotatePin {
     required this.rect,
     required this.pageUrl,
     required this.pageTitle,
+    this.pageOrigin,
     this.note = '',
     this.identity,
     this.pngBytes,
@@ -258,11 +422,16 @@ class AnnotatePin {
   final AnnotateRect rect;
   final String pageUrl;
   final String pageTitle;
+  final String? pageOrigin;
   final String note;
   final AnnotateIdentity? identity;
   final Uint8List? pngBytes;
   final AnnotateScreenshotStatus screenshotStatus;
   final bool coversSecret;
+
+  /// Normalised `scheme://host[:port]` origin for this pin, or `null` when
+  /// [pageUrl] is empty, invalid, or opaque (fail closed).
+  String? get resolvedPageOrigin => pageOrigin ?? annotateOriginOf(pageUrl);
 
   bool get hasScreenshot =>
       screenshotStatus == AnnotateScreenshotStatus.captured &&
@@ -282,6 +451,7 @@ class AnnotatePin {
     rect: rect,
     pageUrl: pageUrl,
     pageTitle: pageTitle,
+    pageOrigin: pageOrigin,
     note: note ?? this.note,
     identity: identity,
     pngBytes: clearPng ? null : (pngBytes ?? this.pngBytes),
@@ -306,6 +476,7 @@ class AnnotatePinDraft {
     required this.rect,
     required this.pageUrl,
     required this.pageTitle,
+    this.pageOrigin,
     this.note = '',
     this.identity,
     this.pngBytes,
@@ -317,11 +488,14 @@ class AnnotatePinDraft {
   final AnnotateRect rect;
   final String pageUrl;
   final String pageTitle;
+  final String? pageOrigin;
   final String note;
   final AnnotateIdentity? identity;
   final Uint8List? pngBytes;
   final AnnotateScreenshotStatus screenshotStatus;
   final bool coversSecret;
+
+  String? get resolvedPageOrigin => pageOrigin ?? annotateOriginOf(pageUrl);
 }
 
 /// Immutable numbered pin stack matching Desktop `stack.ts`.
@@ -349,6 +523,7 @@ class AnnotateStack {
       rect: draft.rect,
       pageUrl: draft.pageUrl,
       pageTitle: draft.pageTitle,
+      pageOrigin: draft.resolvedPageOrigin,
       note: clipAnnotateText(draft.note, annotateMaxNote),
       identity: draft.identity,
       pngBytes: draft.pngBytes,
@@ -382,6 +557,22 @@ class AnnotateStack {
     );
   }
 
+  /// Removes only the specified flushed pin [ids], keeping any newly picked
+  /// pins and preserving monotonic numbering.
+  AnnotateStack removePinsByIds(Iterable<String> ids) {
+    final idSet = ids is Set<String> ? ids : ids.toSet();
+    if (idSet.isEmpty) return this;
+    final remaining = <AnnotatePin>[
+      for (final pin in pins)
+        if (!idSet.contains(pin.id)) pin,
+    ];
+    if (remaining.length == pins.length) return this;
+    return AnnotateStack(
+      nextNumber: nextNumber,
+      pins: List<AnnotatePin>.unmodifiable(remaining),
+    );
+  }
+
   /// Clears flushed pins while keeping numbers unique for the page session
   /// (`clearAnnotatePins` in Desktop `stack.ts`).
   AnnotateStack clearPins() =>
@@ -398,6 +589,7 @@ class ComposerReadyAnnotation {
     required this.note,
     required this.prompt,
     required this.screenshotStatus,
+    this.pageUrl = '',
     this.identity,
     this.pngBytes,
   });
@@ -406,6 +598,7 @@ class ComposerReadyAnnotation {
   final String note;
   final String prompt;
   final AnnotateScreenshotStatus screenshotStatus;
+  final String pageUrl;
   final AnnotateIdentity? identity;
   final Uint8List? pngBytes;
 
@@ -443,6 +636,8 @@ String _screenshotLine(AnnotatePin pin) {
       'Image ${pin.number} marks the target in blue.',
     AnnotateScreenshotStatus.redactedSecret =>
       'Screenshot: omitted (region covers a sensitive field).',
+    AnnotateScreenshotStatus.ambiguousGeometry =>
+      'Screenshot: omitted (page zoom or viewport geometry mismatch).',
     AnnotateScreenshotStatus.platformUnsupported =>
       'Screenshot: unavailable on this platform.',
     AnnotateScreenshotStatus.attachmentLimitReached =>
@@ -481,6 +676,7 @@ ComposerReadyAnnotation packageAnnotatePin(AnnotatePin pin) {
   return ComposerReadyAnnotation(
     number: pin.number,
     note: note,
+    pageUrl: pin.pageUrl.trim(),
     identity: identity,
     pngBytes: hasImage ? pin.pngBytes : null,
     screenshotStatus: pin.screenshotStatus,
@@ -706,21 +902,73 @@ String _batchGuidance(int groupCount, int total) => <String>[
   'Regroup if the code disagrees with this split — it is derived from the page structure, not from your source layout.',
 ].join(' ');
 
-/// Builds the exact composer prompt Desktop produces (`annotateFlushPrompt` in `pack.ts`).
+/// Resolves the header URL for a batch of pins strictly from the pins' own
+/// recorded URLs rather than whatever page the browser currently displays.
+///
+/// Returns the shared URL when every pin came from the same valid URL, or `''`
+/// when pins span multiple pages or have invalid/opaque origins.
+String resolveAnnotateBatchUrl(List<AnnotatePin> pins, {String? fallbackUrl}) {
+  final validPinUrls = <String>{};
+  var sawInvalidOrEmpty = false;
+  for (final pin in pins) {
+    final trimmed = pin.pageUrl.trim();
+    if (trimmed.isEmpty || annotateOriginOf(trimmed) == null) {
+      sawInvalidOrEmpty = true;
+    } else {
+      validPinUrls.add(trimmed);
+    }
+  }
+  if (validPinUrls.length == 1 && !sawInvalidOrEmpty) {
+    return validPinUrls.single;
+  }
+  if (validPinUrls.isNotEmpty) {
+    return '';
+  }
+  final fallback = (fallbackUrl ?? '').trim();
+  return annotateOriginOf(fallback) != null ? fallback : '';
+}
+
+String _promptWithPageAttribution(ComposerReadyAnnotation item) {
+  final url = item.pageUrl.trim();
+  if (url.isEmpty || annotateOriginOf(url) == null) return item.prompt;
+  final lines = item.prompt.split('\n');
+  if (lines.isEmpty) return item.prompt;
+  return <String>[lines.first, 'Page: $url', ...lines.skip(1)].join('\n');
+}
+
+/// Builds the exact composer prompt Desktop produces (`annotateFlushPrompt` in `pack.ts`),
+/// while preventing cross-origin/cross-page URL misattribution when pins come
+/// from multiple pages.
 String annotateFlushPrompt(
   List<ComposerReadyAnnotation> items, {
   String? pageUrl,
 }) {
   if (items.isEmpty) return '';
-  final trimmedUrl = (pageUrl ?? '').trim();
-  final where = trimmedUrl.isNotEmpty ? ' on $trimmedUrl' : '';
+  final distinctPinUrls = <String>{
+    for (final item in items)
+      if (item.pageUrl.trim().isNotEmpty &&
+          annotateOriginOf(item.pageUrl) != null)
+        item.pageUrl.trim(),
+  };
+  final mixedPages = distinctPinUrls.length > 1;
+  final trimmedOverride = (pageUrl ?? '').trim();
+  final resolvedUrl = mixedPages
+      ? ''
+      : (trimmedOverride.isNotEmpty
+            ? trimmedOverride
+            : (distinctPinUrls.length == 1 ? distinctPinUrls.single : ''));
+  final where = mixedPages
+      ? ' across ${distinctPinUrls.length} pages'
+      : (resolvedUrl.isNotEmpty ? ' on $resolvedUrl' : '');
   final count = items.length;
+  String renderItem(ComposerReadyAnnotation item) =>
+      mixedPages ? _promptWithPageAttribution(item) : item.prompt;
 
   if (count == 1) {
     return <String>[
       'I left a comment$where in the in-app browser. Address it and keep the scope narrow.',
       '',
-      ...items.map((item) => item.prompt),
+      ...items.map(renderItem),
     ].join('\n');
   }
 
@@ -729,14 +977,14 @@ String annotateFlushPrompt(
     return <String>[
       'I left $count comments$where in the in-app browser. Address them and keep the scope narrow.',
       '',
-      ...items.map((item) => item.prompt),
+      ...items.map(renderItem),
     ].join('\n');
   }
 
   final sections = <String>[];
   for (var i = 0; i < groups.length; i++) {
     sections.add(_groupHeading(groups[i], i));
-    sections.addAll(groups[i].items.map((item) => item.prompt));
+    sections.addAll(groups[i].items.map(renderItem));
     sections.add('');
   }
 
@@ -779,6 +1027,7 @@ Future<AnnotateStageResult> stageAgentBrowserAnnotations({
   required String pageUrl,
   required AttachmentDraftService service,
   required List<AttachmentDraft> existing,
+  List<AttachmentDraft> Function()? liveExisting,
   required CommitAgentBrowserAnnotations commit,
   void Function()? check,
   int maxFileBytes = maxNextGenAttachmentBytes,
@@ -790,12 +1039,17 @@ Future<AnnotateStageResult> stageAgentBrowserAnnotations({
 
   final prepared = <AttachmentDraft>[];
   final effectivePins = <AnnotatePin>[];
-  var slotsLeft = math.max(0, maxRemoteAttachmentDrafts - existing.length);
+  List<AttachmentDraft> currentDrafts() => liveExisting?.call() ?? existing;
 
   try {
     for (final pin in pins) {
       check?.call();
       if (pin.hasScreenshot) {
+        final live = currentDrafts();
+        final slotsLeft = math.max(
+          0,
+          maxRemoteAttachmentDrafts - live.length - prepared.length,
+        );
         if (slotsLeft <= 0) {
           effectivePins.add(
             pin.copyWith(
@@ -810,11 +1064,10 @@ Future<AnnotateStageResult> stageAgentBrowserAnnotations({
             png: pin.pngBytes!,
             pin: pin.number,
             displayName: 'Comment_${pin.number}.png',
-            existingDrafts: <AttachmentDraft>[...existing, ...prepared],
+            existingDrafts: <AttachmentDraft>[...live, ...prepared],
             maxTotalBytes: maxTotalBytes,
           );
           prepared.add(draft);
-          slotsLeft--;
           effectivePins.add(pin);
         } on AttachmentDraftException {
           effectivePins.add(
@@ -830,16 +1083,21 @@ Future<AnnotateStageResult> stageAgentBrowserAnnotations({
     }
 
     check?.call();
+    final liveAtCommit = currentDrafts();
     if (prepared.isNotEmpty) {
       service.validateRemoteDrafts(
-        <AttachmentDraft>[...existing, ...prepared],
+        <AttachmentDraft>[...liveAtCommit, ...prepared],
         maxFileBytes: maxFileBytes,
         maxTotalBytes: maxTotalBytes,
       );
     }
 
     final packed = packageAnnotateStack(effectivePins);
-    final prompt = annotateFlushPrompt(packed, pageUrl: pageUrl);
+    final resolvedUrl = resolveAnnotateBatchUrl(
+      effectivePins,
+      fallbackUrl: pageUrl,
+    );
+    final prompt = annotateFlushPrompt(packed, pageUrl: resolvedUrl);
     commit(prompt, prepared);
 
     return AnnotateStageResult(

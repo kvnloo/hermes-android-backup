@@ -8270,5 +8270,6 @@
   "ng_h1ba_annotate_no_screenshot_failed": "スクリーンショットを取得できません",
   "ng_h1ba_annotate_added_to_chat": "チャットの下書きに追加しました",
   "ng_h1ba_annotate_failed": "注釈モードを開始できませんでした",
-  "ng_h1ba_annotate_done": "完了"
+  "ng_h1ba_annotate_done": "完了",
+  "ng_h1ba_annotate_no_screenshot_zoom": "ズームまたは表示領域の不一致のためスクリーンショットを省略"
 }

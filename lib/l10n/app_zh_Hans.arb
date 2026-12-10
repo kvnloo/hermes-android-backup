@@ -8270,5 +8270,6 @@
   "ng_h1ba_annotate_no_screenshot_failed": "截图不可用",
   "ng_h1ba_annotate_added_to_chat": "已添加到聊天草稿",
   "ng_h1ba_annotate_failed": "无法启动批注模式",
-  "ng_h1ba_annotate_done": "完成"
+  "ng_h1ba_annotate_done": "完成",
+  "ng_h1ba_annotate_no_screenshot_zoom": "已跳过截图（页面缩放或视口不匹配）"
 }

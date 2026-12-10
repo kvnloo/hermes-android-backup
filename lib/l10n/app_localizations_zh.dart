@@ -17842,6 +17842,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_h1ba_annotate_done => '完成';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom => '已跳过截图（页面缩放或视口不匹配）';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35682,6 +35685,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_h1ba_annotate_done => '完成';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom => '已跳过截图（页面缩放或视口不匹配）';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -53531,4 +53537,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_h1ba_annotate_done => '完成';
+
+  @override
+  String get ng_h1ba_annotate_no_screenshot_zoom => '已略過截圖（頁面縮放或檢視區不符）';
 }

@@ -33,6 +33,22 @@ void main() {
         if (script.contains('.drain()')) {
           return jsonEncode(<String, Object?>{'events': const <Object?>[]});
         }
+        if (script.contains('.beginCapture(') ||
+            script.contains('.checkCaptureReady(')) {
+          final size = fakeEngine.lastViewportSize ?? const Size(484, 600);
+          return jsonEncode(<String, Object?>{
+            'ok': true,
+            'ready': true,
+            'coversSecret': false,
+            'viewport': <String, Object?>{
+              'innerWidth': size.width,
+              'innerHeight': size.height,
+              'visualViewportScale': 1.0,
+              'visualViewportOffsetLeft': 0.0,
+              'visualViewportOffsetTop': 0.0,
+            },
+          });
+        }
         return jsonEncode(<String, Object?>{'ok': true, 'installed': true});
       },
     );
