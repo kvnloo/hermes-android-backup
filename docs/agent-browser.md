@@ -95,8 +95,21 @@ the current route and Ares is in the foreground**:
   delegate.
 - **Isolation:** the page receives no Ares bridge object, no JavaScript
   channels, no app credentials or gateway handles, and no file/universal-access
-  flags. It uses the platform WebView's own storage, which can be wiped from
+  flags. Annotate mode uses the same pull-only `runJavaScriptReturningResult`
+  boundary (`drain()`), ignores all messages while Annotate is off, accepts
+  only the fixed `pick-element`, `pick-area`, and `end` shapes, caps pins at
+  20, and never lets page script trigger **Add to chat** or send a turn. It
+  uses the platform WebView's own storage, which can be wiped from
   **Settings → Device → Agent browser → Clear browsing data**.
+- **Annotate mode & secret redaction:** while Annotate mode is on, tapping an
+  element or dragging a box adds a numbered pin (up to 20) recording the CSS
+  selector, tag, bounded visible text, bounded redacted HTML, bounding box, and
+  Hermes Desktop's 27 computed styles. Values of password, hidden, OTP, card,
+  `data-secret`, and secret-named fields or attributes are redacted to
+  `[redacted]` on a clone in the page and re-checked in Dart; screenshots are
+  skipped whenever a pin covers a sensitive control. **Add to chat** stages the
+  Desktop-format prompt and `Comment_<N>.png` crops into the composer and exits
+  Annotate mode without submitting the turn.
 - **Popups, downloads & permissions:** popups/new windows are denied, external
   apps are never auto-launched, and page permission requests (camera,
   microphone, geolocation) are unconditionally denied.
@@ -111,13 +124,13 @@ the current route and Ares is in the foreground**:
 
 ## Platform matrix
 
-| Platform | Engine | Status |
-| --- | --- | --- |
-| Android | `webview_flutter` (Android WebView) | Supported (Google Play build compatible; hidden in parked-automotive builds) |
-| iOS | `webview_flutter` (WKWebView) | Supported (respects existing ATS configuration; blocked `http:` loads surface the WebView error) |
-| macOS | `webview_flutter` (WKWebView) | Supported (`com.apple.security.network.client` present in Debug and Release entitlements) |
-| Windows | `webview_windows` (WebView2) | Supported |
-| Linux | None | Unsupported — Settings shows *"Not available on Linux"*, `preview.open` shows a notice with **Open in system browser**, and `preview.act`/`preview.read` answer `agent_browser_unsupported`. |
+| Platform | Engine | Status | Annotate region screenshot |
+| --- | --- | --- | --- |
+| Android | `webview_flutter` (Android WebView) | Supported (Google Play build compatible; hidden in parked-automotive builds) | Degrades honestly to selector + text + box + styles (`webview_flutter` 4.x PlatformView has no region snapshot API) |
+| iOS | `webview_flutter` (WKWebView) | Supported (respects existing ATS configuration; blocked `http:` loads surface the WebView error) | Degrades honestly to selector + text + box + styles |
+| macOS | `webview_flutter` (WKWebView) | Supported (`com.apple.security.network.client` present in Debug and Release entitlements) | Degrades honestly to selector + text + box + styles |
+| Windows | `webview_windows` (WebView2) | Supported | Supported (cropped PNG captured from Texture-backed WebView2, skipped for secret regions) |
+| Linux | None | Unsupported — Settings shows *"Not available on Linux"*, `preview.open` shows a notice with **Open in system browser**, and `preview.act`/`preview.read` answer `agent_browser_unsupported`. | Hidden (no WebView) |
 
 ## Current limits
 

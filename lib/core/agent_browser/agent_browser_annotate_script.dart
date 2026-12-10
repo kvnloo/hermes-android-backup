@@ -88,7 +88,8 @@ abstract final class AgentBrowserAnnotateScript {
   static const String source = r'''(function (doc, win) {
   'use strict';
 
-  var BLUE = '#2F80ED';
+  // Guest-page overlay blue matching Desktop's ANNOTATE_BLUE (#2F80ED).
+  var BLUE = 'rgb(47, 128, 237)';
   var FILL = 'rgba(47, 128, 237, 0.14)';
   var MARKER_SIZE = 22;
   var STROKE = '2px';

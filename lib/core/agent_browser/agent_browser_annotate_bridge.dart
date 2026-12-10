@@ -37,6 +37,12 @@ final class AnnotateEndEvent extends AnnotateBridgeEvent {
 abstract final class AgentBrowserAnnotateBridge {
   static const double _maxCoord = 100000.0;
 
+  /// Upper bound on raw array entries inspected per drain cycle so an untrusted
+  /// page returning thousands of bogus items cannot stall the UI isolate.
+  static const int _maxInspectedEntries = 64;
+
+  static final RegExp _safeTagPattern = RegExp(r'^[a-z][a-z0-9-]{0,31}$');
+
   // Belt-and-suspenders secret detection on the Dart side in case an untrusted
   // page tampers with `coversSecret` or omits in-page clone redaction.
   static final RegExp _secretHtmlTagPattern = RegExp(
@@ -125,9 +131,12 @@ abstract final class AgentBrowserAnnotateBridge {
 
     final remainingSlots = (maxPins - currentPinCount).clamp(0, maxPins);
     var picksAccepted = 0;
+    var inspected = 0;
     final out = <AnnotateBridgeEvent>[];
 
     for (final entry in rawEvents) {
+      if (inspected >= _maxInspectedEntries) break;
+      inspected++;
       if (out.length >= maxPins + 1) break;
       if (entry is! Map) continue;
       final type = entry['type'];
@@ -188,7 +197,10 @@ abstract final class AgentBrowserAnnotateBridge {
   }
 
   static AnnotateIdentity _parseIdentity(Map<dynamic, dynamic> raw) {
-    final tag = raw['tag'] is String ? raw['tag'] as String : 'div';
+    final rawTag = raw['tag'] is String
+        ? (raw['tag'] as String).trim().toLowerCase()
+        : '';
+    final tag = _safeTagPattern.hasMatch(rawTag) ? rawTag : 'div';
     final selector = raw['selector'] is String ? raw['selector'] as String : '';
     final text = raw['text'] is String ? raw['text'] as String : '';
     final rawHtml = raw['html'] is String ? raw['html'] as String : '';
