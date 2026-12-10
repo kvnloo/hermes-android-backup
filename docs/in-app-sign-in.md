@@ -48,9 +48,11 @@ the app, and the browser has the saved passwords, passkeys and sessions.
   for that gateway.
 - How long a sign-in lasts is the provider's decision. Hermes keeps the
   provider's ID token as the session, so the session ends when that token does,
-  and a refresh token is only issued when the provider is asked for one. For
-  Authentik that means adding `offline_access` to the scopes, on the provider
-  in Authentik and in Hermes (check the documentation for your version):
+  and a refresh token is only issued when the provider is asked for one.
+  authentik 2024.2 and later issues one only when the client requests the
+  `offline_access` scope and the provider has the `offline_access` scope
+  mapping selected ([release notes](https://docs.goauthentik.io/releases/2024.2)),
+  so add it in both places:
 
   ```yaml
   dashboard:
