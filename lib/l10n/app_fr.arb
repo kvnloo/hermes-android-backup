@@ -8001,5 +8001,6 @@
   "ng_room_disband_confirm_body": "Cette action est définitive et irréversible. Tout travail en cours dans ce salon sera arrêté.",
   "ng_room_disbanded": "Salon dissous.",
   "ng_room_options": "Options pour {name}",
-  "ng_room_no_server_settings": "Ce serveur Hermes ne prend pas en charge la modification des paramètres du salon depuis Ares."
+  "ng_room_no_server_settings": "Ce serveur Hermes ne prend pas en charge la modification des paramètres du salon depuis Ares.",
+  "ng_h1pa_search_hint": "Rechercher une commande ou coller un identifiant de session"
 }

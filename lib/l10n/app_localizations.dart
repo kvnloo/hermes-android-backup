@@ -29379,6 +29379,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This Hermes server does not support changing room settings from Ares.'**
   String get ng_room_no_server_settings;
+
+  /// No description provided for @ng_h1pa_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search commands or paste a session ID'**
+  String get ng_h1pa_search_hint;
 }
 
 class _AppLocalizationsDelegate

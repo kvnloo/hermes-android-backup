@@ -18192,4 +18192,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Dieser Hermes-Server unterstützt das Ändern von Raumeinstellungen aus Ares nicht.';
+
+  @override
+  String get ng_h1pa_search_hint => 'Befehle suchen oder Sitzungs-ID einfügen';
 }

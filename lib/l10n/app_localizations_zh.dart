@@ -17081,6 +17081,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 服务器不支持从 Ares 修改群聊设置。';
+
+  @override
+  String get ng_h1pa_search_hint => '搜索命令或粘贴会话 ID';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34160,6 +34163,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 服务器不支持从 Ares 修改群聊设置。';
+
+  @override
+  String get ng_h1pa_search_hint => '搜索命令或粘贴会话 ID';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -51248,4 +51254,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_room_no_server_settings => '此 Hermes 伺服器不支援從 Ares 變更群組設定。';
+
+  @override
+  String get ng_h1pa_search_hint => '搜尋指令或貼上工作階段 ID';
 }

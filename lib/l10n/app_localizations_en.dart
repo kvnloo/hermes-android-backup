@@ -17953,4 +17953,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'This Hermes server does not support changing room settings from Ares.';
+
+  @override
+  String get ng_h1pa_search_hint => 'Search commands or paste a session ID';
 }

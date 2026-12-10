@@ -18266,4 +18266,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Ce serveur Hermes ne prend pas en charge la modification des paramètres du salon depuis Ares.';
+
+  @override
+  String get ng_h1pa_search_hint =>
+      'Rechercher une commande ou coller un identifiant de session';
 }

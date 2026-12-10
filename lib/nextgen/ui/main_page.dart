@@ -36,6 +36,7 @@ import 'chat_view.dart';
 import 'insights_page.dart';
 import '../../core/screens/bots_screen.dart';
 import 'more_page.dart';
+import 'projects_page.dart';
 import 'nextgen_scope.dart';
 import 'scheduled_page.dart';
 import 'sessions_sidebar.dart';
@@ -971,139 +972,241 @@ class _NgMainPageState extends State<_NgMainContent>
   void _openCommandPalette() {
     final scope = NgScope.of(context);
     final sessions = _sessions?.sessions ?? const <Session>[];
-    showAppCommandPalette(
-      context,
-      actions: [
+    final projects = scope.gateway.projects(scope.prefs).repository;
+    final refresh = projects.refresh();
+    final actions = [
+      PaletteAction(
+        id: 'new-chat',
+        label: ngL.ng_new_chat,
+        icon: Icons.add_comment_outlined,
+        keywords: const ['compose', 'start', 'new', 'chat'],
+      ),
+      if (supportsServerProfileSwitching(scope.connection))
         PaletteAction(
-          id: 'new-chat',
-          label: ngL.ng_new_chat,
-          icon: Icons.add_comment_outlined,
-          keywords: const ['compose', 'start', 'new', 'chat'],
+          id: 'switch-server-profile',
+          label: ngL.server_profile_switch,
+          hint: scope.gateway.profile ?? ngL.ng_server_default,
+          icon: Icons.layers_outlined,
+          keywords: const ['profile', 'server', 'switch', 'agent'],
         ),
-        if (supportsServerProfileSwitching(scope.connection))
-          PaletteAction(
-            id: 'switch-server-profile',
-            label: ngL.server_profile_switch,
-            hint: scope.gateway.profile ?? ngL.ng_server_default,
-            icon: Icons.layers_outlined,
-            keywords: const ['profile', 'server', 'switch', 'agent'],
+      PaletteAction(
+        id: 'search',
+        label: ngL.palette_search_sessions,
+        icon: Icons.search,
+        keywords: const ['find', 'sessions', 'chats', 'search'],
+      ),
+      if (DesktopIntegration.current != null)
+        PaletteAction(
+          id: 'quick-entry',
+          label: ngL.quick_entry_title,
+          icon: Icons.edit_note_outlined,
+          keywords: const ['hud', 'quick', 'prompt', 'entry', 'hotkey'],
+        ),
+      PaletteAction(
+        id: 'nav-scheduled',
+        label: ngL.ng_scheduled,
+        icon: Icons.schedule,
+        keywords: const ['cron', 'scheduled', 'jobs'],
+      ),
+      PaletteAction(
+        id: 'nav-insights',
+        label: ngL.palette_insights_usage,
+        icon: Icons.insights_outlined,
+        keywords: const ['usage', 'analytics', 'stats'],
+      ),
+      PaletteAction(
+        id: 'nav-capabilities',
+        label: ngL.ng_capabilities,
+        icon: Icons.extension_outlined,
+        keywords: const ['skills', 'plugins', 'mcp', 'tools'],
+      ),
+      PaletteAction(
+        id: 'nav-agents',
+        label: ngL.ng_agents,
+        icon: Icons.smart_toy_outlined,
+        keywords: const ['agents', 'bots', 'rooms', 'routines', 'avatar'],
+      ),
+      PaletteAction(
+        id: 'nav-archived',
+        label: ngL.ng_archived_chats,
+        icon: Icons.archive_outlined,
+        keywords: const ['archive', 'archived'],
+      ),
+      PaletteAction(
+        id: 'nav-more',
+        label: ngL.palette_more_projects,
+        icon: Icons.more_horiz,
+        keywords: const ['projects', 'files', 'memory', 'models'],
+      ),
+      PaletteAction(
+        id: 'settings',
+        label: ngL.ng_settings,
+        icon: Icons.settings,
+        keywords: const [
+          'preferences',
+          'options',
+          'shortcuts',
+          'keep awake',
+          'appearance',
+          'notifications',
+        ],
+      ),
+      for (final session in sessions)
+        PaletteAction(
+          id: 'session:${session.id}',
+          label: ngSessionTitle(session),
+          hint: session.id,
+          icon: Icons.forum_outlined,
+          keywords: [session.id, if (session.model.isNotEmpty) session.model],
+        ),
+    ];
+    void select(PaletteAction action) {
+      if (!mounted || !identical(scope.gateway, NgScope.of(context).gateway)) {
+        return;
+      }
+      if (action.id.startsWith('setting:')) {
+        _go(NgDestination.settings, settingsTarget: action.id.substring(8));
+        return;
+      }
+      if (action.id.startsWith('theme:')) {
+        unawaited(
+          NextGenPreferences.setThemeMode(
+            scope.prefs,
+            ThemeMode.values.byName(action.id.substring(6)),
           ),
-        PaletteAction(
-          id: 'search',
-          label: ngL.palette_search_sessions,
-          icon: Icons.search,
-          keywords: const ['find', 'sessions', 'chats', 'search'],
-        ),
-        if (DesktopIntegration.current != null)
-          PaletteAction(
-            id: 'quick-entry',
-            label: ngL.quick_entry_title,
-            icon: Icons.edit_note_outlined,
-            keywords: const ['hud', 'quick', 'prompt', 'entry', 'hotkey'],
+        );
+        return;
+      }
+      if (action.id.startsWith('accent:')) {
+        unawaited(
+          NextGenPreferences.setAccent(
+            scope.prefs,
+            NgAccent.values.byName(action.id.substring(7)),
           ),
-        PaletteAction(
-          id: 'nav-scheduled',
-          label: ngL.ng_scheduled,
-          icon: Icons.schedule,
-          keywords: const ['cron', 'scheduled', 'jobs'],
-        ),
-        PaletteAction(
-          id: 'nav-insights',
-          label: ngL.palette_insights_usage,
-          icon: Icons.insights_outlined,
-          keywords: const ['usage', 'analytics', 'stats'],
-        ),
-        PaletteAction(
-          id: 'nav-capabilities',
-          label: ngL.ng_capabilities,
-          icon: Icons.extension_outlined,
-          keywords: const ['skills', 'plugins', 'mcp', 'tools'],
-        ),
-        PaletteAction(
-          id: 'nav-agents',
-          label: ngL.ng_agents,
-          icon: Icons.smart_toy_outlined,
-          keywords: const ['agents', 'bots', 'rooms', 'routines', 'avatar'],
-        ),
-        PaletteAction(
-          id: 'nav-archived',
-          label: ngL.ng_archived_chats,
-          icon: Icons.archive_outlined,
-          keywords: const ['archive', 'archived'],
-        ),
-        PaletteAction(
-          id: 'nav-more',
-          label: ngL.palette_more_projects,
-          icon: Icons.more_horiz,
-          keywords: const ['projects', 'files', 'memory', 'models'],
-        ),
-        PaletteAction(
-          id: 'settings',
-          label: ngL.ng_settings,
-          icon: Icons.settings,
-          keywords: const [
-            'preferences',
-            'options',
-            'shortcuts',
-            'keep awake',
-            'appearance',
-            'notifications',
-          ],
-        ),
-        for (final session in sessions)
-          PaletteAction(
-            id: 'session:${session.id}',
-            label: ngSessionTitle(session),
-            hint: session.id,
-            icon: Icons.forum_outlined,
-            keywords: [session.id, if (session.model.isNotEmpty) session.model],
+        );
+        return;
+      }
+      if (action.id.startsWith('project:')) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => NgProjectsPage(
+              initialProjectId: action.id.substring(8),
+              onOpenSession: _open,
+              onNewProjectChat: _newProjectChat,
+            ),
           ),
-      ],
-      onSelected: (action) {
-        if (!mounted) return;
-        if (action.id.startsWith('session:')) {
-          final id = action.id.substring('session:'.length);
-          final match = _sessions?.sessions
-              .where((s) => s.id == id)
-              .firstOrNull;
-          if (match != null) {
-            _open(match);
+        );
+        return;
+      }
+      if (action.id.startsWith('session:')) {
+        final id = action.id.substring('session:'.length);
+        final match = _sessions?.sessions.where((s) => s.id == id).firstOrNull;
+        if (match != null) {
+          _open(match);
+        } else {
+          _openId(id, '');
+        }
+        return;
+      }
+      switch (action.id) {
+        case 'new-chat':
+          _newChat();
+        case 'switch-server-profile':
+          unawaited(_pickServerProfile());
+        case 'search':
+          if (isExpandedWindow(context)) {
+            setState(() => _dockedSidebarCollapsed = false);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _sidebarKey.currentState?.focusSearch();
+            });
+          } else {
+            _focusDrawerSearch = true;
+            _scaffold.currentState?.openDrawer();
           }
-          return;
-        }
-        switch (action.id) {
-          case 'new-chat':
-            _newChat();
-          case 'switch-server-profile':
-            unawaited(_pickServerProfile());
-          case 'search':
-            if (isExpandedWindow(context)) {
-              setState(() => _dockedSidebarCollapsed = false);
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) _sidebarKey.currentState?.focusSearch();
-              });
-            } else {
-              _focusDrawerSearch = true;
-              _scaffold.currentState?.openDrawer();
-            }
-          case 'quick-entry':
-            unawaited(_openQuickEntry());
-          case 'nav-scheduled':
-            _go(NgDestination.scheduled);
-          case 'nav-insights':
-            _go(NgDestination.insights);
-          case 'nav-capabilities':
-            _go(NgDestination.capabilities);
-          case 'nav-agents':
-            _go(NgDestination.agents);
-          case 'nav-archived':
-            _go(NgDestination.archived);
-          case 'nav-more':
-            _go(NgDestination.more);
-          case 'settings':
-            _go(NgDestination.settings);
-        }
-      },
+        case 'quick-entry':
+          unawaited(_openQuickEntry());
+        case 'nav-scheduled':
+          _go(NgDestination.scheduled);
+        case 'nav-insights':
+          _go(NgDestination.insights);
+        case 'nav-capabilities':
+          _go(NgDestination.capabilities);
+        case 'nav-agents':
+          _go(NgDestination.agents);
+        case 'nav-archived':
+          _go(NgDestination.archived);
+        case 'nav-more':
+          _go(NgDestination.more);
+        case 'settings':
+          _go(NgDestination.settings);
+      }
+    }
+
+    showCommandPaletteRoute(
+      context,
+      (_) => NgSettingsPage(
+        catalogueBuilder: (items) => FutureBuilder(
+          future: refresh,
+          builder: (_, snapshot) => CommandPalette(
+            rawSessionLabel: ngL.ng_brand_open_chat,
+            onSelected: select,
+            actions: [
+              ...actions,
+              for (final item in items)
+                for (final entry in [
+                  (item.id, item.title(ngL)),
+                  for (final target in item.targets)
+                    (target.id, target.title(ngL)),
+                ])
+                  PaletteAction(
+                    id: 'setting:${entry.$1}',
+                    label: entry.$2,
+                    hint: item.category.title(ngL),
+                    keywords: [
+                      ngL.ng_settings,
+                      item.title(ngL),
+                      if (item.terms != null) item.terms!(ngL),
+                    ],
+                    icon: item.category.icon,
+                  ),
+              for (final mode in ThemeMode.values)
+                PaletteAction(
+                  id: 'theme:${mode.name}',
+                  label: switch (mode) {
+                    ThemeMode.system => ngL.ng_system,
+                    ThemeMode.light => ngL.ng_light,
+                    ThemeMode.dark => ngL.ng_dark,
+                  },
+                  hint: ngL.ng_theme,
+                  icon: Icons.brightness_6_outlined,
+                ),
+              for (final accent in NgAccent.values)
+                PaletteAction(
+                  id: 'accent:${accent.name}',
+                  label: switch (accent) {
+                    NgAccent.blue => ngL.theme_palette_blue,
+                    NgAccent.violet => ngL.theme_palette_purple,
+                    NgAccent.green => ngL.theme_palette_green,
+                    NgAccent.orange => ngL.theme_palette_orange,
+                    NgAccent.pink => ngL.theme_palette_pink,
+                    NgAccent.teal => ngL.theme_palette_teal,
+                  },
+                  hint: ngL.ng_accent,
+                  keywords: [ngL.ng_theme],
+                  icon: Icons.palette_outlined,
+                ),
+              for (final project
+                  in (snapshot.data ?? projects.current).projects)
+                PaletteAction(
+                  id: 'project:${project.id}',
+                  label: project.name,
+                  hint: ngL.projects,
+                  icon: Icons.folder_outlined,
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -1313,7 +1416,11 @@ class _NgMainPageState extends State<_NgMainContent>
     );
   }
 
-  void _go(NgDestination d, {SettingsCategory? settingsCategory}) {
+  void _go(
+    NgDestination d, {
+    SettingsCategory? settingsCategory,
+    String? settingsTarget,
+  }) {
     _scaffold.currentState?.closeDrawer();
     final Widget page = switch (d) {
       NgDestination.scheduled => NgScheduledPage(onOpenSession: _open),
@@ -1334,6 +1441,7 @@ class _NgMainPageState extends State<_NgMainContent>
       ),
       NgDestination.settings => NgSettingsPage(
         initialCategory: settingsCategory,
+        initialTarget: settingsTarget,
       ),
     };
     Navigator.of(

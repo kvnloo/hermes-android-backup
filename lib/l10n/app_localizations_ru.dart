@@ -18176,4 +18176,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Этот сервер Hermes не поддерживает изменение настроек комнаты из Ares.';
+
+  @override
+  String get ng_h1pa_search_hint =>
+      'Найдите команду или вставьте идентификатор сеанса';
 }

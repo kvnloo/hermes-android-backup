@@ -17945,4 +17945,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'لا يدعم خادم Hermes هذا تغيير إعدادات الغرفة من Ares.';
+
+  @override
+  String get ng_h1pa_search_hint => 'ابحث عن أمر أو الصق معرّف جلسة';
 }

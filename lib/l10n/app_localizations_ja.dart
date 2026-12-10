@@ -17442,4 +17442,7 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'この Hermes サーバーは Ares からのルーム設定の変更に対応していません。';
+
+  @override
+  String get ng_h1pa_search_hint => 'コマンドを検索するか、セッション ID を貼り付け';
 }

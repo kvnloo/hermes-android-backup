@@ -18212,6 +18212,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_room_no_server_settings =>
       'Este servidor Hermes não suporta alterar as definições da sala a partir do Ares.';
+
+  @override
+  String get ng_h1pa_search_hint =>
+      'Pesquisar comandos ou colar um ID de sessão';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36397,4 +36401,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_room_no_server_settings =>
       'Este servidor Hermes não oferece suporte para alterar configurações da sala pelo Ares.';
+
+  @override
+  String get ng_h1pa_search_hint => 'Pesquise comandos ou cole um ID de sessão';
 }

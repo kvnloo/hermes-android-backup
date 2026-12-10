@@ -20,9 +20,11 @@ class NgProjectsPage extends StatelessWidget {
     super.key,
     required this.onOpenSession,
     required this.onNewProjectChat,
+    this.initialProjectId,
   });
 
   final ValueChanged<Session> onOpenSession;
+  final String? initialProjectId;
   final ValueChanged<HermesProject>? onNewProjectChat;
 
   @override
@@ -32,6 +34,7 @@ class NgProjectsPage extends StatelessWidget {
       key: ObjectKey(scope.gateway),
       gateway: scope.gateway,
       preferences: scope.prefs,
+      initialProjectId: initialProjectId,
       onOpenSession: onOpenSession,
       onNewProjectChat: onNewProjectChat,
       onBack: () => Navigator.of(context).pop(),
@@ -43,6 +46,7 @@ class _ProjectsBrowser extends StatefulWidget {
   const _ProjectsBrowser({
     super.key,
     required this.gateway,
+    required this.initialProjectId,
     required this.preferences,
     required this.onOpenSession,
     required this.onNewProjectChat,
@@ -50,6 +54,7 @@ class _ProjectsBrowser extends StatefulWidget {
   });
 
   final NextGenGateway gateway;
+  final String? initialProjectId;
   final SharedPreferences preferences;
   final ValueChanged<Session> onOpenSession;
   final ValueChanged<HermesProject>? onNewProjectChat;
@@ -73,6 +78,9 @@ class _ProjectsBrowserState extends State<_ProjectsBrowser> {
     final projects = widget.gateway.projects(widget.preferences);
     _repository = projects.repository;
     _folderDiscovery = projects.folderDiscovery;
+    if (widget.initialProjectId case final id?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openProject(id));
+    }
   }
 
   void _openSession(Session session) {

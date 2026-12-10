@@ -48,10 +48,14 @@ class NgSettingsPage extends StatefulWidget {
     super.key,
     this.initialCategory,
     this.initialTarget,
+    this.catalogueBuilder,
     this.localBackground,
   });
   final SettingsCategory? initialCategory;
   final String? initialTarget;
+
+  /// Reads the available items without opening controls or probing services.
+  final Widget Function(List<SettingsItem>)? catalogueBuilder;
 
   /// Overrides [LocalCloudBackgroundController.instance] (tests).
   final LocalCloudBackgroundController? localBackground;
@@ -70,6 +74,7 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (widget.catalogueBuilder != null) return;
     final gateway = NgScope.of(context).gateway;
     if (identical(_owner, gateway)) return;
     _owner = gateway;
@@ -154,6 +159,7 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
           connectionManager: scope.connManager,
           initialCategory: widget.initialCategory,
           initialTarget: widget.initialTarget,
+          catalogueBuilder: widget.catalogueBuilder,
           extraItems: [
             SettingsItem(
               id: 'ng.theme',
