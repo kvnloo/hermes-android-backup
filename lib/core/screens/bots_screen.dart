@@ -43,6 +43,7 @@ import 'bots_roster_widgets.dart';
 import 'cross_machine_room_widgets.dart';
 import 'room_settings_screen.dart';
 import 'room_conversation_widgets.dart';
+import 'room_agent_mentions.dart';
 import 'room_conversation_history.dart';
 
 /// Native Bot Mode workspace (`F11`): the bot roster, canonical bot chats,
@@ -6212,23 +6213,25 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                                         child: Text(l.refresh),
                                       ),
                                     ],
-                                    TextField(
-                                      key: const Key('room-message-input'),
+                                    RoomMentionInput(
+                                      key: ValueKey((
+                                        widget.owner,
+                                        widget.route,
+                                        widget.connection,
+                                        room.roomId,
+                                      )),
                                       controller: _messageInput,
                                       enabled:
                                           !room.disbanded &&
                                           !_hasPendingApproval &&
                                           !_sending &&
                                           !_sendUnknown,
-                                      minLines: 1,
-                                      maxLines: 3,
-                                      maxLength: 65536,
-                                      decoration: InputDecoration(
-                                        hintText: l.ng_bots_room_hint,
-                                        border: const OutlineInputBorder(),
-                                        alignLabelWithHint: true,
-                                        counterText: '',
-                                      ),
+                                      canMention: !sendBlocked && !_sendUnknown,
+                                      isCurrent: () =>
+                                          _target != null && _owns(_target!),
+                                      presentation: presentation,
+                                      pickerHeight: (constraints.maxHeight * .2)
+                                          .clamp(48.0, 180.0),
                                     ),
                                     if (_uploading) ...[
                                       const SizedBox(height: 8),
