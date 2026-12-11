@@ -8007,7 +8007,13 @@
   "ng_h1se_inbox_running": "Em execução",
   "ng_h1se_inbox_unread": "Não lido",
   "ng_h1se_inbox_unread_count": "{count} por ler",
-  "@ng_h1se_inbox_unread_count": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_inbox_unread_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_inbox_no_preview": "Sem pré-visualização disponível",
   "ng_h1se_inbox_empty_title": "A caixa de entrada está vazia",
   "ng_h1se_inbox_empty_body": "As tarefas agendadas configuradas para entrega na caixa de entrada aparecerão aqui.",
@@ -8026,14 +8032,38 @@
   "ng_h1se_hk_stat_messages": "Mensagens",
   "ng_h1se_hk_actions_section": "Manutenção",
   "ng_h1se_hk_delete_empty": "Eliminar chats vazios ({count})",
-  "@ng_h1se_hk_delete_empty": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_delete_empty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_delete_empty_none": "Sem chats vazios para eliminar",
   "ng_h1se_hk_delete_empty_confirm_title": "Eliminar {count} chats vazios?",
-  "@ng_h1se_hk_delete_empty_confirm_title": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_delete_empty_confirm_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_delete_empty_confirm_body": "Isto remove permanentemente {count} chats vazios terminados. Os chats ativos e arquivados mantêm-se.",
-  "@ng_h1se_hk_delete_empty_confirm_body": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_delete_empty_confirm_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_deleted_empty_result": "{count} chats vazios eliminados.",
-  "@ng_h1se_hk_deleted_empty_result": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_deleted_empty_result": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_prune": "Limpar chats antigos",
   "ng_h1se_hk_prune_subtitle": "Remover chats terminados com mais do que um número de dias",
   "ng_h1se_hk_prune_days_label": "Mais antigos que (dias)",
@@ -8042,17 +8072,53 @@
   "ng_h1se_hk_prune_invalid_days": "Introduza pelo menos 1 dia.",
   "ng_h1se_hk_prune_none_matched": "Nenhum chat terminado corresponde a este limite.",
   "ng_h1se_hk_prune_confirm_title": "Limpar {count} chats?",
-  "@ng_h1se_hk_prune_confirm_title": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_prune_confirm_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_prune_confirm_body": "{count} chats terminados com mais de {days} dias serão eliminados permanentemente.",
-  "@ng_h1se_hk_prune_confirm_body": {"placeholders": {"count": {"type": "int"}, "days": {"type": "int"}}},
+  "@ng_h1se_hk_prune_confirm_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_prune_confirm_skipped": "{skipped} chats ativos serão ignorados.",
-  "@ng_h1se_hk_prune_confirm_skipped": {"placeholders": {"skipped": {"type": "int"}}},
+  "@ng_h1se_hk_prune_confirm_skipped": {
+    "placeholders": {
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_prune_done": "{count} chats limpos.",
-  "@ng_h1se_hk_prune_done": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_prune_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_import": "Importar chats (JSON)",
   "ng_h1se_hk_import_subtitle": "Restaurar ficheiros JSON de sessões exportadas neste perfil",
   "ng_h1se_hk_import_done": "{imported} chats importados ({skipped} ignorados).",
-  "@ng_h1se_hk_import_done": {"placeholders": {"imported": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@ng_h1se_hk_import_done": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_import_invalid": "Esse ficheiro não é uma exportação JSON de sessão válida.",
   "ng_h1se_hk_export_chat": "Exportar chat como JSON",
   "ng_h1se_hk_export_saved": "Chat exportado como JSON.",
@@ -8060,34 +8126,85 @@
   "ng_h1se_hk_select_all": "Selecionar tudo",
   "ng_h1se_hk_clear_selection": "Limpar",
   "ng_h1se_hk_delete_selected": "Eliminar selecionados ({count})",
-  "@ng_h1se_hk_delete_selected": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_delete_selected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_bulk_confirm_title": "Eliminar {count} chats?",
-  "@ng_h1se_hk_bulk_confirm_title": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_bulk_confirm_title": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_bulk_confirm_body": "{count} chats selecionados serão eliminados permanentemente.",
-  "@ng_h1se_hk_bulk_confirm_body": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_bulk_confirm_body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_bulk_deleted": "{count} chats eliminados.",
-  "@ng_h1se_hk_bulk_deleted": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_hk_bulk_deleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_bulk_deleted_with_skipped": "{deleted} chats eliminados ({skipped} ativos ignorados).",
-  "@ng_h1se_hk_bulk_deleted_with_skipped": {"placeholders": {"deleted": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@ng_h1se_hk_bulk_deleted_with_skipped": {
+    "placeholders": {
+      "deleted": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_hk_unavailable": "Limpeza de sessões indisponível",
   "ng_h1se_hk_unavailable_body": "Este servidor Hermes não suporta os endpoints de limpeza de sessões.",
   "ng_h1se_hk_load_failed": "Não foi possível carregar os dados de limpeza",
   "ng_h1se_undo_last_turn": "Anular último turno",
   "ng_h1se_undo_done": "Último turno anulado ({count} mensagens removidas).",
-  "@ng_h1se_undo_done": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_undo_done": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_undo_nothing": "Nada para anular.",
   "ng_h1se_undo_usage": "Utilização: /undo [N] (número inteiro positivo de turnos).",
   "ng_h1se_undo_busy_running": "Pare primeiro a resposta atual e depois anule.",
   "ng_h1se_undo_busy_compressing": "Um /compress está em curso; tente anular quando terminar.",
   "ng_h1se_queue_held_banner": "Fila retida após paragem",
   "ng_h1se_queue_held_count": "Fila retida após paragem ({count} em espera)",
-  "@ng_h1se_queue_held_count": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1se_queue_held_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1se_queue_resume": "Retomar fila",
   "ng_h1se_queue_resumed": "Fila retomada.",
   "ng_h1se_queue_held_subtitle": "As mensagens em fila permanecem em pausa até retomar ou enviar uma nova mensagem.",
   "ng_h1tt_show_all": "Mostrar tudo",
   "ng_h1tt_show_all_with_size": "Mostrar tudo ({size})",
-  "@ng_h1tt_show_all_with_size": {"placeholders": {"size": {"type": "String"}}},
+  "@ng_h1tt_show_all_with_size": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1tt_loading_full_message": "A carregar mensagem completa…",
   "ng_h1tt_full_message_failed": "Não foi possível carregar a mensagem completa",
   "ng_h1tt_retry": "Tentar novamente",
@@ -8095,44 +8212,137 @@
   "ng_h1tt_viewing_earlier_history": "A ver histórico anterior",
   "ng_h1tt_jump_to_latest": "Ir para o mais recente",
   "ng_h1tt_timeline_count": "{loaded} de {total} pedidos",
-  "@ng_h1tt_timeline_count": {"placeholders": {"loaded": {"type": "int"}, "total": {"type": "int"}}},
+  "@ng_h1tt_timeline_count": {
+    "placeholders": {
+      "loaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1tt_timeline_loading_page": "A saltar para o pedido…",
   "ng_h1tt_timeline_jump_failed": "Não foi possível carregar essa parte da transcrição",
   "ng_h1tt_sticky_prompt_label": "Ir para o pedido: {preview}",
-  "@ng_h1tt_sticky_prompt_label": {"placeholders": {"preview": {"type": "String"}}},
+  "@ng_h1tt_sticky_prompt_label": {
+    "placeholders": {
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1tt_timeline_rail_label": "Cronologia da conversa",
   "ng_h1tt_timeline_marker_label": "Pedido {index} de {total}: {preview}",
-  "@ng_h1tt_timeline_marker_label": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}, "preview": {"type": "String"}}},
+  "@ng_h1tt_timeline_marker_label": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1tt_timeline_position": "{index} / {total}",
-  "@ng_h1tt_timeline_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "@ng_h1tt_timeline_position": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1pa_search_hint": "Pesquisar comandos ou colar um ID de sessão",
   "ng_h1pa_cache_warm": "Cache do prompt válida por mais {time}",
-  "@ng_h1pa_cache_warm": {"placeholders": {"time": {"type": "String"}}},
+  "@ng_h1pa_cache_warm": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1pa_cache_cold": "Cache do prompt expirada",
   "ng_h1pa_turn_time": "Tempo da interação: {time}",
-  "@ng_h1pa_turn_time": {"placeholders": {"time": {"type": "String"}}},
+  "@ng_h1pa_turn_time": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_remove_server_title": "Remover {name}?",
-  "@ng_h1ad_mcp_remove_server_title": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_remove_server_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_remove_server_body": "Isto remove {name} dos servidores MCP deste perfil.",
-  "@ng_h1ad_mcp_remove_server_body": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_remove_server_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_sign_in": "Iniciar sessão",
   "ng_h1ad_mcp_oauth_title": "Iniciar sessão em {name}",
-  "@ng_h1ad_mcp_oauth_title": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_oauth_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_oauth_starting": "A iniciar sessão com OAuth...",
   "ng_h1ad_mcp_oauth_waiting": "Conclua o início de sessão no seu navegador e regresse aqui.",
   "ng_h1ad_mcp_oauth_open_browser": "Abrir no navegador",
   "ng_h1ad_mcp_oauth_browser_failed": "Não foi possível abrir o navegador automaticamente. Abra esta ligação manualmente:",
   "ng_h1ad_mcp_oauth_approved": "Sessão iniciada em {name}.",
-  "@ng_h1ad_mcp_oauth_approved": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_oauth_approved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_oauth_approved_tools": "Sessão iniciada em {name} ({count} ferramentas disponíveis).",
-  "@ng_h1ad_mcp_oauth_approved_tools": {"placeholders": {"name": {"type": "String"}, "count": {"type": "int"}}},
+  "@ng_h1ad_mcp_oauth_approved_tools": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_mcp_oauth_failed": "Falha ao iniciar sessão: {error}",
-  "@ng_h1ad_mcp_oauth_failed": {"placeholders": {"error": {"type": "String"}}},
+  "@ng_h1ad_mcp_oauth_failed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_oauth_timeout": "Tempo limite esgotado ao aguardar autorização no navegador.",
   "ng_h1ad_mcp_oauth_cancelled": "Início de sessão cancelado.",
   "ng_h1ad_mcp_tool_filter": "Filtro de ferramentas",
   "ng_h1ad_mcp_tool_filter_title": "Filtro de ferramentas para {name}",
-  "@ng_h1ad_mcp_tool_filter_title": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_tool_filter_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_filter_mode": "Modo de filtro",
   "ng_h1ad_mcp_filter_all": "Todas as ferramentas",
   "ng_h1ad_mcp_filter_include": "Incluir apenas as ferramentas listadas",
@@ -8140,11 +8350,29 @@
   "ng_h1ad_mcp_filter_names_label": "Nomes das ferramentas (um por linha ou separados por vírgulas)",
   "ng_h1ad_mcp_filter_load_tools": "Carregar ferramentas do servidor",
   "ng_h1ad_mcp_filter_summary_include": "Incluir: {count}",
-  "@ng_h1ad_mcp_filter_summary_include": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1ad_mcp_filter_summary_include": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_mcp_filter_summary_exclude": "Excluir: {count}",
-  "@ng_h1ad_mcp_filter_summary_exclude": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1ad_mcp_filter_summary_exclude": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_mcp_plugin_badge": "Plugin: {plugin}",
-  "@ng_h1ad_mcp_plugin_badge": {"placeholders": {"plugin": {"type": "String"}}},
+  "@ng_h1ad_mcp_plugin_badge": {
+    "placeholders": {
+      "plugin": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_oauth_badge": "OAuth",
   "ng_h1ad_mcp_error_not_removed": "O servidor não foi removido.",
   "ng_h1ad_mcp_error_oauth_missing": "O gateway não devolveu um fluxo OAuth.",
@@ -8169,7 +8397,13 @@
   "ng_h1ad_hub_check_updates": "Procurar atualizações",
   "ng_h1ad_hub_checking_updates": "A procurar atualizações...",
   "ng_h1ad_hub_updates_available": "{count} atualizações de competências disponíveis",
-  "@ng_h1ad_hub_updates_available": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1ad_hub_updates_available": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_hub_no_updates": "Todas as competências do hub estão atualizadas.",
   "ng_h1ad_hub_update_badge": "Atualização disponível",
   "ng_h1ad_hub_section_title": "Skills Hub",
@@ -8178,24 +8412,54 @@
   "ng_h1ad_hub_source_label": "Origem",
   "ng_h1ad_hub_source_all": "Todas as origens",
   "ng_h1ad_hub_source_rate_limited": "{label} (limite de pedidos)",
-  "@ng_h1ad_hub_source_rate_limited": {"placeholders": {"label": {"type": "String"}}},
+  "@ng_h1ad_hub_source_rate_limited": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_hub_search_label": "Pesquisar competências",
   "ng_h1ad_hub_search_button": "Pesquisar",
   "ng_h1ad_hub_featured": "Em destaque",
   "ng_h1ad_hub_no_results": "Nenhuma competência correspondente encontrada.",
   "ng_h1ad_hub_empty_official": "Nenhuma competência oficial opcional encontrada.",
   "ng_h1ad_hub_timed_out": "Algumas origens excederam o tempo limite: {sources}",
-  "@ng_h1ad_hub_timed_out": {"placeholders": {"sources": {"type": "String"}}},
+  "@ng_h1ad_hub_timed_out": {
+    "placeholders": {
+      "sources": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_hub_preview": "Pré-visualizar",
   "ng_h1ad_hub_preview_loading": "A carregar pré-visualização da competência...",
   "ng_h1ad_hub_preview_files": "Ficheiros ({count})",
-  "@ng_h1ad_hub_preview_files": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1ad_hub_preview_files": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_hub_preview_empty_md": "Esta competência não tem conteúdo SKILL.md.",
   "ng_h1ad_hub_installed": "Instalada",
   "ng_h1ad_hub_uninstall_title": "Desinstalar {name}?",
-  "@ng_h1ad_hub_uninstall_title": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_hub_uninstall_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_hub_uninstall_body": "Isto remove a competência do hub {name} deste perfil.",
-  "@ng_h1ad_hub_uninstall_body": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_hub_uninstall_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_hub_uninstall": "Desinstalar",
   "ng_h1ad_hub_error_preview_missing": "A pré-visualização da competência não foi devolvida.",
   "ng_h1ad_mcp_edit_config": "Editar configuração",
@@ -8209,17 +8473,47 @@
   "ng_h1ad_mcp_config_keep_editing": "Continuar a editar",
   "ng_h1ad_mcp_config_discard": "Descartar",
   "ng_h1ad_mcp_config_parse_error": "JSON inválido na linha {line}, coluna {column}: {error}",
-  "@ng_h1ad_mcp_config_parse_error": {"placeholders": {"line": {"type": "int"}, "column": {"type": "int"}, "error": {"type": "String"}}},
+  "@ng_h1ad_mcp_config_parse_error": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_config_root_object": "A configuração tem de ser um objeto JSON.",
   "ng_h1ad_mcp_config_wrap_server": "Envolve a entrada do servidor em mcpServers com um nome de servidor.",
   "ng_h1ad_mcp_config_wrapper_object": "mcpServers tem de ser um objeto JSON que associa nomes de servidores às respetivas configurações.",
   "ng_h1ad_mcp_config_entry_name_empty": "Cada servidor MCP tem de ter um nome não vazio.",
   "ng_h1ad_mcp_config_entry_object": "O servidor '{name}' tem de ser um objeto JSON.",
-  "@ng_h1ad_mcp_config_entry_object": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1ad_mcp_config_entry_object": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_config_redacted_notice": "Alguns valores de credenciais foram ocultados ao carregar ({fields}). Substitui cada valor ocultado pelo segredo real ou por uma referência de variável de ambiente antes de guardar.",
-  "@ng_h1ad_mcp_config_redacted_notice": {"placeholders": {"fields": {"type": "String"}}},
+  "@ng_h1ad_mcp_config_redacted_notice": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_config_redacted_refuse": "Não é possível guardar valores de credenciais ocultados ({fields}). Substitui-os pelo segredo real ou por uma referência de variável de ambiente.",
-  "@ng_h1ad_mcp_config_redacted_refuse": {"placeholders": {"fields": {"type": "String"}}},
+  "@ng_h1ad_mcp_config_redacted_refuse": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1ad_mcp_error_config_not_saved": "A configuração MCP não foi guardada.",
   "ng_h1ad_mcp_error_redacted_credentials": "Não é possível guardar valores de credenciais ocultados. Substitui-os pelo segredo real ou por uma referência de variável de ambiente.",
   "ng_h1ad_skill_new": "Nova competência",
@@ -8238,20 +8532,50 @@
   "ng_h1ad_skill_discard_body": "O teu rascunho de competência não foi criado.",
   "ng_h1ad_skill_err_name_required": "O nome da competência é obrigatório.",
   "ng_h1ad_skill_err_name_too_long": "O nome da competência pode ter no máximo {max} caracteres.",
-  "@ng_h1ad_skill_err_name_too_long": {"placeholders": {"max": {"type": "int"}}},
+  "@ng_h1ad_skill_err_name_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_skill_err_name_invalid": "Usa letras minúsculas, números, hífenes, pontos e sublinhados, começando por uma letra ou um número.",
   "ng_h1ad_skill_err_category_too_long": "A categoria pode ter no máximo {max} caracteres.",
-  "@ng_h1ad_skill_err_category_too_long": {"placeholders": {"max": {"type": "int"}}},
+  "@ng_h1ad_skill_err_category_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_skill_err_category_invalid": "A categoria tem de ser um único nome com letras minúsculas, números, hífenes, pontos e sublinhados.",
   "ng_h1ad_skill_err_description_required": "A descrição é obrigatória.",
   "ng_h1ad_skill_err_description_too_long": "A descrição pode ter no máximo {max} caracteres.",
-  "@ng_h1ad_skill_err_description_too_long": {"placeholders": {"max": {"type": "int"}}},
+  "@ng_h1ad_skill_err_description_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_skill_err_body_required": "As instruções da competência são obrigatórias.",
   "ng_h1ad_skill_err_content_too_long": "O conteúdo de SKILL.md excede {max} caracteres.",
-  "@ng_h1ad_skill_err_content_too_long": {"placeholders": {"max": {"type": "int"}}},
+  "@ng_h1ad_skill_err_content_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ad_skill_error_not_created": "A competência não foi criada.",
   "ng_h1cr_remove_reference": "Remover {label}",
-  "@ng_h1cr_remove_reference": {"placeholders": {"label": {"type": "String"}}},
+  "@ng_h1cr_remove_reference": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cr_mention_session_meta": "Associar um chat anterior",
   "ng_h1cr_no_matching_sessions": "Sem chats correspondentes",
   "ng_h1cr_untitled_chat": "Chat sem título",
@@ -8265,17 +8589,50 @@
   "ng_h1ba_annotate_stop": "Parar de anotar",
   "ng_h1ba_annotate_banner_hint": "Toque num elemento ou arraste uma caixa para afixar",
   "ng_h1ba_annotate_add_to_chat": "Adicionar ao chat ({count})",
-  "@ng_h1ba_annotate_add_to_chat": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1ba_annotate_add_to_chat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ba_annotate_pin_area": "Área ({width}×{height})",
-  "@ng_h1ba_annotate_pin_area": {"placeholders": {"width": {"type": "int"}, "height": {"type": "int"}}},
+  "@ng_h1ba_annotate_pin_area": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ba_annotate_remove_pin": "Remover marcador {number}",
-  "@ng_h1ba_annotate_remove_pin": {"placeholders": {"number": {"type": "int"}}},
+  "@ng_h1ba_annotate_remove_pin": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ba_annotate_pin_dialog_title": "Marcador {number}",
-  "@ng_h1ba_annotate_pin_dialog_title": {"placeholders": {"number": {"type": "int"}}},
+  "@ng_h1ba_annotate_pin_dialog_title": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ba_annotate_note_hint": "Adicionar um comentário para Hermes…",
   "ng_h1ba_annotate_save_note": "Guardar",
   "ng_h1ba_annotate_cap_reached": "Limite de marcadores atingido ({max})",
-  "@ng_h1ba_annotate_cap_reached": {"placeholders": {"max": {"type": "int"}}},
+  "@ng_h1ba_annotate_cap_reached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1ba_annotate_no_screenshot_platform": "Sem captura de ecrã nesta plataforma",
   "ng_h1ba_annotate_no_screenshot_secret": "Captura omitida (campo sensível)",
   "ng_h1ba_annotate_no_screenshot_failed": "Captura de ecrã indisponível",
@@ -8298,7 +8655,13 @@
   "ng_h1mg_wa_qr_semantics": "Código QR de emparelhamento do WhatsApp",
   "ng_h1mg_wa_connected": "WhatsApp associado",
   "ng_h1mg_wa_linked_account": "Conta associada: {account}",
-  "@ng_h1mg_wa_linked_account": {"placeholders": {"account": {"type": "String"}}},
+  "@ng_h1mg_wa_linked_account": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_wa_apply": "Guardar e ativar WhatsApp",
   "ng_h1mg_wa_expired": "Este código QR do WhatsApp expirou. Inicie um novo emparelhamento para tentar novamente.",
   "ng_h1mg_wa_start_again": "Começar novamente",
@@ -8314,7 +8677,13 @@
   "ng_h1mg_room_members_max_reached": "Máximo de 6 membros selecionado.",
   "ng_h1mg_room_pending_actions_title": "Ações pendentes da sala",
   "ng_h1mg_room_approval_prompt": "{name} precisa de aprovação",
-  "@ng_h1mg_room_approval_prompt": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_approval_prompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_approval_action_label": "Ação",
   "ng_h1mg_room_approval_command_label": "Comando",
   "ng_h1mg_room_approval_details_missing": "Os detalhes da aprovação estão incompletos. Atualize antes de permitir.",
@@ -8322,16 +8691,40 @@
   "ng_h1mg_room_approval_deny": "Recusar",
   "ng_h1mg_room_approval_blocks_send": "Resolva a aprovação pendente antes de enviar uma nova mensagem.",
   "ng_h1mg_room_retry_prompt": "{name} precisa de confirmação para tentar novamente",
-  "@ng_h1mg_room_retry_prompt": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_retry_prompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_retry_action": "Tentar novamente",
   "ng_h1mg_room_discard_prompt": "{name} tem um turno incerto",
-  "@ng_h1mg_room_discard_prompt": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_discard_prompt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_discard_action": "Descartar",
   "ng_h1mg_room_discard_confirm_title": "Descartar turno incerto?",
   "ng_h1mg_room_discard_confirm_body": "O turno de {name} pode já ter começado. Descartar remove-o desta sala.",
-  "@ng_h1mg_room_discard_confirm_body": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_discard_confirm_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_continue_paused": "Em pausa após {count} mensagens",
-  "@ng_h1mg_room_continue_paused": {"placeholders": {"count": {"type": "int"}}},
+  "@ng_h1mg_room_continue_paused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1mg_room_continue_action": "Continuar",
   "ng_h1mg_room_continued_notice": "Discussão continuada",
   "ng_h1mg_room_attach_file": "Anexar ficheiro",
@@ -8340,14 +8733,38 @@
   "ng_h1mg_room_attachment_limit_reached": "Até 8 anexos por mensagem.",
   "ng_h1mg_room_attachment_upload_failed": "Não foi possível carregar o anexo.",
   "ng_h1mg_room_attachment_download": "Transferir {name}",
-  "@ng_h1mg_room_attachment_download": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_attachment_download": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_attachment_saved": "{name} guardado.",
-  "@ng_h1mg_room_attachment_saved": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_attachment_saved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_attachment_download_failed": "Não foi possível transferir o anexo.",
   "ng_h1mg_room_remove_attachment": "Remover {name}",
-  "@ng_h1mg_room_remove_attachment": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1mg_room_remove_attachment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_action_failed": "Falha na ação da sala: {detail}",
-  "@ng_h1mg_room_action_failed": {"placeholders": {"detail": {"type": "String"}}},
+  "@ng_h1mg_room_action_failed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_room_disbanded_notice": "Esta sala foi dissolvida e é só de leitura.",
   "ng_h1mg_channel_test_action": "Testar ligação",
   "ng_h1mg_channel_testing": "A testar…",
@@ -8361,15 +8778,48 @@
   "ng_h1mg_catalog_install_action": "Instalar",
   "ng_h1mg_catalog_installing": "A instalar…",
   "ng_h1mg_catalog_install_confirm_title": "Instalar {title}?",
-  "@ng_h1mg_catalog_install_confirm_title": {"placeholders": {"title": {"type": "String"}}},
+  "@ng_h1mg_catalog_install_confirm_title": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_catalog_install_confirm_body": "Instalar e ativar o plugin de mensagens {title} em {scope}?",
-  "@ng_h1mg_catalog_install_confirm_body": {"placeholders": {"title": {"type": "String"}, "scope": {"type": "String"}}},
+  "@ng_h1mg_catalog_install_confirm_body": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_catalog_blocked_command": "Instalar no terminal: {command}",
-  "@ng_h1mg_catalog_blocked_command": {"placeholders": {"command": {"type": "String"}}},
+  "@ng_h1mg_catalog_blocked_command": {
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_catalog_installed_success": "{title} instalado e ativado.",
-  "@ng_h1mg_catalog_installed_success": {"placeholders": {"title": {"type": "String"}}},
+  "@ng_h1mg_catalog_installed_success": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_catalog_install_failed": "Não foi possível instalar {title}.",
-  "@ng_h1mg_catalog_install_failed": {"placeholders": {"title": {"type": "String"}}},
+  "@ng_h1mg_catalog_install_failed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_section_title": "Messaging Relay",
   "ng_h1mg_relay_section_subtitle": "Associe contas de chat ao bot partilhado desta gateway.",
   "ng_h1mg_relay_not_ready": "O Messaging Relay ainda não está pronto. Verifique se a gateway está em execução e tente novamente.",
@@ -8379,27 +8829,66 @@
   "ng_h1mg_relay_linked_accounts": "Contas associadas",
   "ng_h1mg_relay_no_linked_accounts": "Ainda não há contas associadas.",
   "ng_h1mg_relay_link_action": "Associar {platform}",
-  "@ng_h1mg_relay_link_action": {"placeholders": {"platform": {"type": "String"}}},
+  "@ng_h1mg_relay_link_action": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_link_another": "Associar outra conta {platform}",
-  "@ng_h1mg_relay_link_another": {"placeholders": {"platform": {"type": "String"}}},
+  "@ng_h1mg_relay_link_another": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_send_command_hint": "Envie este comando único ao bot partilhado:",
   "ng_h1mg_relay_copy_command": "Copiar comando",
   "ng_h1mg_relay_copied": "Comando copiado.",
   "ng_h1mg_relay_open_bot": "Abrir bot partilhado",
   "ng_h1mg_relay_qr_semantics": "Código QR para abrir o bot partilhado de {platform}",
-  "@ng_h1mg_relay_qr_semantics": {"placeholders": {"platform": {"type": "String"}}},
+  "@ng_h1mg_relay_qr_semantics": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_waiting": "A aguardar confirmação da associação…",
   "ng_h1mg_relay_linked_success": "Conta {platform} associada.",
-  "@ng_h1mg_relay_linked_success": {"placeholders": {"platform": {"type": "String"}}},
+  "@ng_h1mg_relay_linked_success": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_link_expired": "O código de associação expirou. Comece novamente para obter um novo código.",
   "ng_h1mg_relay_link_refused": "O pedido de associação foi recusado.",
   "ng_h1mg_relay_link_no_new_account": "Nenhuma nova conta {platform} foi associada.",
-  "@ng_h1mg_relay_link_no_new_account": {"placeholders": {"platform": {"type": "String"}}},
+  "@ng_h1mg_relay_link_no_new_account": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_cancel_link": "Cancelar associação",
   "ng_h1mg_relay_unlink_action": "Desassociar",
   "ng_h1mg_relay_unlink_confirm_title": "Desassociar conta?",
   "ng_h1mg_relay_unlink_confirm_body": "Remover {account} de {platform}? Deixará de contactar este agente até voltar a ser associada.",
-  "@ng_h1mg_relay_unlink_confirm_body": {"placeholders": {"account": {"type": "String"}, "platform": {"type": "String"}}},
+  "@ng_h1mg_relay_unlink_confirm_body": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1mg_relay_unlinked_success": "Conta desassociada.",
   "ng_h1mg_relay_open_url_failed": "Não foi possível abrir a ligação no navegador.",
   "ng_h1mg_relay_request_failed": "Não foi possível concluir a ação de relay.",
@@ -8426,23 +8915,71 @@
   "ng_h1cp_cloud_reconnect": "Religar",
   "ng_h1cp_cloud_start_confirm_title": "Iniciar máquina na nuvem?",
   "ng_h1cp_cloud_start_confirm_body": "Iniciar {name} acorda-a no Hermes Cloud e consome o seu saldo da Nous Cloud enquanto estiver em execução.",
-  "@ng_h1cp_cloud_start_confirm_body": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1cp_cloud_start_confirm_body": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_start_min_balance": "Saldo mínimo exigido indicado pelo servidor: {amount}.",
-  "@ng_h1cp_cloud_start_min_balance": {"placeholders": {"amount": {"type": "String"}}},
+  "@ng_h1cp_cloud_start_min_balance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_started": "{name} está em execução.",
-  "@ng_h1cp_cloud_started": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1cp_cloud_started": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_starting_notice": "{name} está a iniciar. Atualize em breve para ligar assim que estiver pronta.",
-  "@ng_h1cp_cloud_starting_notice": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1cp_cloud_starting_notice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_connected": "{name} guardada e autorizada.",
-  "@ng_h1cp_cloud_connected": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1cp_cloud_connected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_reconnected": "{name} religada.",
-  "@ng_h1cp_cloud_reconnected": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1cp_cloud_reconnected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_err_insufficient_balance": "O seu saldo é demasiado baixo para iniciar esta máquina. Adicione créditos no Nous Portal e tente novamente.",
   "ng_h1cp_cloud_err_insufficient_balance_min": "Iniciar esta máquina requer um saldo mínimo de {amount}. Adicione créditos no Nous Portal e tente novamente.",
-  "@ng_h1cp_cloud_err_insufficient_balance_min": {"placeholders": {"amount": {"type": "String"}}},
+  "@ng_h1cp_cloud_err_insufficient_balance_min": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_cloud_err_rate_limited": "Demasiados pedidos ao Hermes Cloud. Aguarde um momento e tente novamente.",
   "ng_h1cp_cloud_err_rate_limited_wait": "O Hermes Cloud está a limitar pedidos. Tente novamente dentro de {seconds} s.",
-  "@ng_h1cp_cloud_err_rate_limited_wait": {"placeholders": {"seconds": {"type": "int"}}},
+  "@ng_h1cp_cloud_err_rate_limited_wait": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1cp_cloud_err_signin_required": "A sua sessão no Nous Portal expirou. Inicie sessão novamente no gateway.",
   "ng_h1cp_cloud_err_forbidden": "A sua conta não tem permissão para efetuar esta ação nesta máquina.",
   "ng_h1cp_cloud_err_not_ready": "Esta máquina ainda não está pronta. Atualize a lista e tente novamente.",
@@ -8453,13 +8990,43 @@
   "ng_h1cp_billing_usage_plan": "Plano",
   "ng_h1cp_billing_usage_topup": "Carregamento",
   "ng_h1cp_billing_usage_bar_summary": "{remaining} restantes de {total} ({spent} gastos)",
-  "@ng_h1cp_billing_usage_bar_summary": {"placeholders": {"remaining": {"type": "String"}, "total": {"type": "String"}, "spent": {"type": "String"}}},
+  "@ng_h1cp_billing_usage_bar_summary": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "spent": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_usage_pct_used": "{pct}% utilizado",
-  "@ng_h1cp_billing_usage_pct_used": {"placeholders": {"pct": {"type": "int"}}},
+  "@ng_h1cp_billing_usage_pct_used": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "ng_h1cp_billing_usage_total_spendable": "Total disponível: {amount}",
-  "@ng_h1cp_billing_usage_total_spendable": {"placeholders": {"amount": {"type": "String"}}},
+  "@ng_h1cp_billing_usage_total_spendable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_usage_renews": "Renova em {when}",
-  "@ng_h1cp_billing_usage_renews": {"placeholders": {"when": {"type": "String"}}},
+  "@ng_h1cp_billing_usage_renews": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_usage_load": "Verificar utilização",
   "ng_h1cp_billing_usage_refresh": "Atualizar utilização",
   "ng_h1cp_billing_step_up_title": "Aprovar gastos remotos",
@@ -8467,7 +9034,13 @@
   "ng_h1cp_billing_step_up_start": "Aprovar no navegador",
   "ng_h1cp_billing_step_up_waiting": "A aguardar código de verificação do gateway…",
   "ng_h1cp_billing_step_up_enter_code": "Abra o Nous Portal e introduza o código {code} para aprovar o acesso de faturação.",
-  "@ng_h1cp_billing_step_up_enter_code": {"placeholders": {"code": {"type": "String"}}},
+  "@ng_h1cp_billing_step_up_enter_code": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_step_up_open": "Abrir página de aprovação",
   "ng_h1cp_billing_step_up_copy_code": "Copiar código",
   "ng_h1cp_billing_step_up_code_copied": "Código de verificação copiado.",
@@ -8481,19 +9054,73 @@
   "ng_h1cp_billing_upgrade_action": "Atualizar plano agora",
   "ng_h1cp_billing_upgrade_confirm_title": "Confirmar atualização de plano",
   "ng_h1cp_billing_upgrade_confirm_amount": "Atualizar para {plan} ({price}/mês) e debitar {amount} agora no cartão guardado?",
-  "@ng_h1cp_billing_upgrade_confirm_amount": {"placeholders": {"plan": {"type": "String"}, "price": {"type": "String"}, "amount": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_confirm_amount": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_confirm_prorated": "Atualizar para {plan} ({price}/mês) e debitar o valor proporcional agora no cartão guardado?",
-  "@ng_h1cp_billing_upgrade_confirm_prorated": {"placeholders": {"plan": {"type": "String"}, "price": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_confirm_prorated": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_confirm_amount_no_price": "Atualizar para {plan} e debitar {amount} agora no cartão guardado?",
-  "@ng_h1cp_billing_upgrade_confirm_amount_no_price": {"placeholders": {"plan": {"type": "String"}, "amount": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_confirm_amount_no_price": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_confirm_prorated_no_price": "Atualizar para {plan} e debitar o valor proporcional agora no cartão guardado?",
-  "@ng_h1cp_billing_upgrade_confirm_prorated_no_price": {"placeholders": {"plan": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_confirm_prorated_no_price": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_credits_delta": "Alteração de créditos mensais: {delta}",
-  "@ng_h1cp_billing_upgrade_credits_delta": {"placeholders": {"delta": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_credits_delta": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_done": "Plano atualizado para {plan}.",
-  "@ng_h1cp_billing_upgrade_done": {"placeholders": {"plan": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_done": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_already": "Já se encontra no plano {plan}.",
-  "@ng_h1cp_billing_upgrade_already": {"placeholders": {"plan": {"type": "String"}}},
+  "@ng_h1cp_billing_upgrade_already": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_upgrade_requires_action": "É necessária uma confirmação de pagamento adicional no navegador para concluir a atualização.",
   "ng_h1cp_billing_upgrade_open_recovery": "Concluir confirmação no navegador",
   "ng_h1cp_billing_upgrade_payment_failed": "O pagamento da atualização falhou. Atualize o método de pagamento no Nous Portal e tente novamente.",
@@ -8502,16 +9129,49 @@
   "ng_h1cp_billing_upgrade_retry_body": "Tentar novamente o mesmo pedido de atualização com a mesma chave de idempotência? Isto não inicia uma segunda atualização.",
   "ng_h1cp_billing_upgrade_unsupported": "Este gateway não suporta atualizações de plano na aplicação. Atualize no Nous Portal.",
   "ng_h1cp_billing_pending_cancel": "O seu plano {plan} está agendado para cancelar em {when}.",
-  "@ng_h1cp_billing_pending_cancel": {"placeholders": {"plan": {"type": "String"}, "when": {"type": "String"}}},
+  "@ng_h1cp_billing_pending_cancel": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_pending_downgrade": "O seu plano está agendado para mudar para {plan} em {when}.",
-  "@ng_h1cp_billing_pending_downgrade": {"placeholders": {"plan": {"type": "String"}, "when": {"type": "String"}}},
+  "@ng_h1cp_billing_pending_downgrade": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_resume_action": "Retomar subscrição",
   "ng_h1cp_billing_keep_plan_action": "Manter plano atual",
   "ng_h1cp_billing_resume_confirm_title": "Retomar subscrição?",
   "ng_h1cp_billing_resume_confirm_price": "Cancelar a alteração agendada e manter {plan} ({price}/mês) com renovação automática?",
-  "@ng_h1cp_billing_resume_confirm_price": {"placeholders": {"plan": {"type": "String"}, "price": {"type": "String"}}},
+  "@ng_h1cp_billing_resume_confirm_price": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_resume_confirm": "Cancelar a alteração agendada e manter {plan} com renovação automática?",
-  "@ng_h1cp_billing_resume_confirm": {"placeholders": {"plan": {"type": "String"}}},
+  "@ng_h1cp_billing_resume_confirm": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1cp_billing_resume_done": "Subscrição retomada. O seu plano atual continua ativo.",
   "ng_h1cp_billing_auth_expired": "A sua sessão de faturação do Nous Portal expirou ou foi revogada. Volte a ligar no Nous Portal e atualize.",
   "ng_h1cp_billing_open_portal": "Abrir Nous Portal",
@@ -8522,12 +9182,36 @@
   "ng_h1xm_peer_discover_action": "Descobrir bots pares",
   "ng_h1xm_peer_discovering": "A verificar capacidades da gateway par…",
   "ng_h1xm_peer_discover_failed": "Não foi possível verificar {gateway}: {reason}",
-  "@ng_h1xm_peer_discover_failed": {"placeholders": {"gateway": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ng_h1xm_peer_discover_failed": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_no_bots": "Nenhum bot encontrado em {gateway}.",
-  "@ng_h1xm_peer_no_bots": {"placeholders": {"gateway": {"type": "String"}}},
+  "@ng_h1xm_peer_no_bots": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_ready_badge": "Pronto",
   "ng_h1xm_peer_setup_needed": "{gateway} ainda não pode emprestar este bot: {reason}",
-  "@ng_h1xm_peer_setup_needed": {"placeholders": {"gateway": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ng_h1xm_peer_setup_needed": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_setup_api_server": "Ative o servidor API (gateway.platforms.api_server) e reinicie o Hermes lá.",
   "ng_h1xm_peer_setup_run_storage": "Certifique-se de que o Hermes consegue gravar registos duráveis nesse computador e reinicie-o.",
   "ng_h1xm_peer_setup_room_key": "Certifique-se de que o Hermes consegue criar a chave RoomLink nesse computador.",
@@ -8538,35 +9222,110 @@
   "ng_h1xm_peer_setup_generic": "Atualize o Hermes lá, ative o servidor API com gateway.room_link_url e mantenha as aprovações ativas.",
   "ng_h1xm_peer_grant_confirm_title": "Autorizar concessão de sala entre máquinas?",
   "ng_h1xm_peer_grant_confirm_body": "Emitir concessões RoomLink limitadas à sala nas gateways pares selecionadas e registá-las em {home}: {targets}",
-  "@ng_h1xm_peer_grant_confirm_body": {"placeholders": {"home": {"type": "String"}, "targets": {"type": "String"}}},
+  "@ng_h1xm_peer_grant_confirm_body": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "targets": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_grant_confirm_action": "Autorizar e integrar",
   "ng_h1xm_peer_created_unjoined": "Sala criada, mas {names} ainda não concluiu a entrada. Use Voltar a ligar par na sala.",
-  "@ng_h1xm_peer_created_unjoined": {"placeholders": {"names": {"type": "String"}}},
+  "@ng_h1xm_peer_created_unjoined": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_room_authority_line": "Autoridade: {gateway} · época {epoch}",
-  "@ng_h1xm_room_authority_line": {"placeholders": {"gateway": {"type": "String"}, "epoch": {"type": "String"}}},
+  "@ng_h1xm_room_authority_line": {
+    "placeholders": {
+      "gateway": {
+        "type": "String"
+      },
+      "epoch": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_badge_ready": "ligado",
   "ng_h1xm_peer_badge_missing": "não entrou",
   "ng_h1xm_peer_badge_reauth": "acesso expirado",
   "ng_h1xm_peer_badge_offline": "offline",
   "ng_h1xm_peer_join_section": "Membros entre máquinas",
   "ng_h1xm_peer_status_missing": "{name} ainda não entrou nesta sala.",
-  "@ng_h1xm_peer_status_missing": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_status_missing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_status_reauth": "O acesso de {name} expirou. Selecione a gateway dele e confirme para emitir uma nova concessão.",
-  "@ng_h1xm_peer_status_reauth": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_status_reauth": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_status_offline": "Não foi possível contactar a gateway de {name}. A próxima mensagem tentará novamente ou pode religá-lo.",
-  "@ng_h1xm_peer_status_offline": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_status_offline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_rejoin_action": "Voltar a ligar par",
   "ng_h1xm_peer_rejoin_select_gateway": "Selecionar gateway guardada para {name}",
-  "@ng_h1xm_peer_rejoin_select_gateway": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_rejoin_select_gateway": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_rejoin_no_saved": "Adicione e inicie sessão primeiro na gateway deste membro e tente novamente.",
   "ng_h1xm_peer_rejoin_failed": "Não foi possível integrar {name}: {reason}",
-  "@ng_h1xm_peer_rejoin_failed": {"placeholders": {"name": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ng_h1xm_peer_rejoin_failed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_rejoin_success": "{name} entrou na sala.",
-  "@ng_h1xm_peer_rejoin_success": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_rejoin_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_start_without_action": "Iniciar nova sala sem {name}",
-  "@ng_h1xm_peer_start_without_action": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_start_without_action": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_start_without_confirm_title": "Iniciar nova sala sem {name}?",
-  "@ng_h1xm_peer_start_without_confirm_title": {"placeholders": {"name": {"type": "String"}}},
+  "@ng_h1xm_peer_start_without_confirm_title": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_peer_start_without_confirm_body": "Cria uma nova sala com os restantes membros. A sala original só é dissolvida depois de todos os pares restantes entrarem e confirmarem paragem e revogação. Mensagens anteriores não são copiadas.",
   "ng_h1xm_peer_start_without_confirm_button": "Iniciar nova sala",
   "ng_h1xm_peer_start_without_kept": "Nova sala criada, mas a original foi mantida porque alguns membros não concluíram a migração.",
@@ -8582,7 +9341,13 @@
   "ng_h1xm_waits_approval": "A aguardar por si — aprovar ou recusar",
   "ng_h1xm_waits_clarify": "A aguardar por si — responder à pergunta",
   "ng_h1xm_waits_failed": "Falhou: {reason}",
-  "@ng_h1xm_waits_failed": {"placeholders": {"reason": {"type": "String"}}},
+  "@ng_h1xm_waits_failed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_waits_unknown_outcome": "Resultado desconhecido",
   "ng_h1xm_waits_never_resent": "Nada aqui é reenviado automaticamente. Um resultado desconhecido significa que o colega já pode ter atuado — abra o chat dele antes de pedir novamente.",
   "ng_h1xm_waits_stale": "Não foi possível atualizar — a mostrar o último estado conhecido.",
@@ -8593,31 +9358,109 @@
   "ng_h1xm_dm_target_bot": "Bot destino",
   "ng_h1xm_dm_message_label": "Mensagem",
   "ng_h1xm_dm_message_hint": "Enviar mensagem direta de @{sender} para um bot na gateway par selecionada",
-  "@ng_h1xm_dm_message_hint": {"placeholders": {"sender": {"type": "String"}}},
+  "@ng_h1xm_dm_message_hint": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_dm_send_action": "Enviar DM entre gateways",
   "ng_h1xm_dm_confirm_title": "Enviar DM de bot entre gateways?",
   "ng_h1xm_dm_confirm_body": "Entregar esta mensagem de @{sender} ({home}) para @{target} em {peer}?",
-  "@ng_h1xm_dm_confirm_body": {"placeholders": {"sender": {"type": "String"}, "home": {"type": "String"}, "target": {"type": "String"}, "peer": {"type": "String"}}},
+  "@ng_h1xm_dm_confirm_body": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "home": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "peer": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_dm_settled": "Entregue a @{target}: {reply}",
-  "@ng_h1xm_dm_settled": {"placeholders": {"target": {"type": "String"}, "reply": {"type": "String"}}},
+  "@ng_h1xm_dm_settled": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "reply": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_dm_in_progress": "Admitido em @{target} ({status}). Verifique o chat para a resposta.",
-  "@ng_h1xm_dm_in_progress": {"placeholders": {"target": {"type": "String"}, "status": {"type": "String"}}},
+  "@ng_h1xm_dm_in_progress": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_dm_failed": "Falha na entrega a @{target}: {reason}",
-  "@ng_h1xm_dm_failed": {"placeholders": {"target": {"type": "String"}, "reason": {"type": "String"}}},
+  "@ng_h1xm_dm_failed": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_dm_unknown": "O resultado da entrega a @{target} é desconhecido. Não reenvie automaticamente — verifique primeiro o chat do bot destino.",
-  "@ng_h1xm_dm_unknown": {"placeholders": {"target": {"type": "String"}}},
+  "@ng_h1xm_dm_unknown": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_relay_ops_section": "Lista par e retransmissão de saída",
   "ng_h1xm_relay_sync_action": "Sincronizar listas pares",
   "ng_h1xm_relay_sync_confirm_title": "Sincronizar listas de agentes entre gateways?",
   "ng_h1xm_relay_sync_confirm_body": "Partilhar identificadores e nomes de agentes entre {home} e {peer} para que os bots comuniquem entre gateways?",
-  "@ng_h1xm_relay_sync_confirm_body": {"placeholders": {"home": {"type": "String"}, "peer": {"type": "String"}}},
+  "@ng_h1xm_relay_sync_confirm_body": {
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "peer": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_relay_sync_done": "{homeCount} agentes locais e {peerCount} pares sincronizados.",
-  "@ng_h1xm_relay_sync_done": {"placeholders": {"homeCount": {"type": "String"}, "peerCount": {"type": "String"}}},
+  "@ng_h1xm_relay_sync_done": {
+    "placeholders": {
+      "homeCount": {
+        "type": "String"
+      },
+      "peerCount": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_relay_drain_action": "Retransmitir caixa de saída",
   "ng_h1xm_relay_outbox_pending_badge": "Saída pendente",
   "ng_h1xm_relay_drain_empty": "Sem envelopes pendentes entre gateways.",
   "ng_h1xm_relay_drain_summary": "{count} envelopes de saída processados.",
-  "@ng_h1xm_relay_drain_summary": {"placeholders": {"count": {"type": "String"}}},
+  "@ng_h1xm_relay_drain_summary": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "ng_h1xm_relay_no_peers": "Adicione outra ligação de gateway autenticada para usar salas e retransmissão entre gateways.",
   "ng_h1xm_peer_changed_refresh": "As ligações de pares guardadas foram alteradas. Selecione e confirme novamente o par atualizado.",
   "ng_h1xm_relay_sync_unavailable": "A sincronização de listas entre pares está desativada porque os gateways substituem toda a lista remota ao sincronizar, o que removeria outros pares.",
@@ -8670,7 +9513,7 @@
   "ng_cacheui_setting_animate_subtitle": "Reproduzir movimento subtil de chama e floco de neve no ícone da cache",
   "ng_cacheui_setting_animate_disabled_hint": "Ative o estado da cache do prompt para animar o ícone",
   "ng_discover_title": "Descobrir",
-  "ng_discover_more_subtitle": "Explorar e instalar competências e plugins",
+  "ng_discover_more_subtitle": "Explorar e instalar plugins, ferramentas e competências",
   "ng_discover_skills_tab": "Competências",
   "ng_discover_plugins_tab": "Plugins",
   "ng_discover_filter_all": "Todos",
@@ -8758,18 +9601,92 @@
   "ng_discover_pending_install": "Pendente…",
   "ng_discover_outcome_unknown_button": "Resultado desconhecido",
   "ng_discover_install_spawned_pending": "Instalação em curso em {target}. Atualize para verificar.",
-  "@ng_discover_install_spawned_pending": {"placeholders": {"target": {"type": "String"}}},
   "ng_discover_install_failed": "Falha na instalação: {detail}",
-  "@ng_discover_install_failed": {"placeholders": {"detail": {"type": "String"}}},
   "ng_discover_skill_caution_unavailable": "A instalação com aviso não está disponível neste gateway (--yes não envia --force).\n\nReveja os resultados e execute manualmente no anfitrião se confiar:\n{command}",
-  "@ng_discover_skill_caution_unavailable": {"placeholders": {"command": {"type": "String"}}},
   "ng_discover_disable_still_running": "{name} desativado na configuração; os processadores ativos continuam em execução até reiniciar manualmente o gateway.",
-  "@ng_discover_disable_still_running": {"placeholders": {"name": {"type": "String"}}},
   "ng_discover_disabled_still_running_note": "Desativado na configuração; os processadores ativos continuam a correr até ao reinício manual.",
   "ng_discover_missing_deps_banner": "{name} está no disco, mas dependências em falta exigem reiniciar manualmente o gateway: {deps}",
-  "@ng_discover_missing_deps_banner": {"placeholders": {"name": {"type": "String"}, "deps": {"type": "String"}}},
   "ng_discover_update_restart_banner": "{name} atualizado no disco. Reinicie manualmente o gateway para o ativar.",
-  "@ng_discover_update_restart_banner": {"placeholders": {"name": {"type": "String"}}},
   "ng_discover_source_drifted": "A origem do catálogo para {name} mudou antes do envio. Atualize e confirme novamente.",
-  "@ng_discover_source_drifted": {"placeholders": {"name": {"type": "String"}}}
+  "ng_discover_notice_title": "Explorar diretórios públicos?",
+  "ng_discover_notice_body": "Descobrir contacta hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh e GitHub ou servidores de multimédia para imagens e vídeos de demonstração. Apenas a pesquisa é enviada — nunca as suas credenciais, cookies, conversas ou ID do dispositivo.",
+  "ng_discover_notice_continue": "Continuar",
+  "ng_discover_notice_not_now": "Agora não",
+  "ng_discover_installs_go_to": "As instalações vão para {target}",
+  "ng_discover_switch_target": "Mudar",
+  "ng_discover_disconnected_banner": "Não ligado ao Hermes. Pode explorar, mas a instalação não está disponível.",
+  "ng_discover_disconnected_reason": "Ligue-se ao Hermes para instalar",
+  "ng_discover_search_hint": "Pesquisar plugins, ferramentas e competências",
+  "ng_discover_kind_all": "Tudo",
+  "ng_discover_kind_plugins": "Plugins",
+  "ng_discover_kind_tools": "Ferramentas",
+  "ng_discover_kind_skills": "Competências",
+  "ng_discover_kind_plugin_singular": "Plugin",
+  "ng_discover_kind_tool_singular": "Ferramenta",
+  "ng_discover_kind_skill_singular": "Competência",
+  "ng_discover_cat_browser": "Navegador",
+  "ng_discover_cat_writing": "Escrita",
+  "ng_discover_cat_design": "Design",
+  "ng_discover_cat_coding": "Programação",
+  "ng_discover_cat_research": "Investigação",
+  "ng_discover_cat_data": "Dados",
+  "ng_discover_cat_productivity": "Produtividade",
+  "ng_discover_cat_media": "Multimédia",
+  "ng_discover_cat_voice": "Voz",
+  "ng_discover_cat_memory": "Memória",
+  "ng_discover_cat_automation": "Automação",
+  "ng_discover_cat_models": "Modelos",
+  "ng_discover_cat_messaging": "Mensagens",
+  "ng_discover_cat_desktop": "Ambiente de trabalho",
+  "ng_discover_section_for_you": "Para si",
+  "ng_discover_section_popular": "Populares",
+  "ng_discover_section_official_verified": "Oficiais e verificados",
+  "ng_discover_section_new": "Novidades",
+  "ng_discover_section_new_catalogue": "Novo desde a sua última visita",
+  "ng_discover_section_browse_sh": "Competências web (browse.sh)",
+  "ng_discover_section_hub": "Centro de competências Hermes",
+  "ng_discover_section_search_results": "Resultados da pesquisa",
+  "ng_discover_tier_official": "Oficial",
+  "ng_discover_tier_verified": "Verificado",
+  "ng_discover_tier_community": "Comunidade",
+  "ng_discover_tier_unknown": "Não verificado",
+  "ng_discover_tier_official_desc": "Mantido pela Nous Research e fixado num commit revisto.",
+  "ng_discover_tier_verified_desc": "Revisto pela Nous Research ou verificado pelo diretório.",
+  "ng_discover_tier_community_desc": "Publicado pela comunidade. O Hermes analisa-o antes de instalar.",
+  "ng_discover_tier_unknown_desc": "O diretório não indicou o nível de confiança. O Hermes analisa-o antes de instalar.",
+  "ng_discover_dir_hermes_catalogue": "Catálogo Hermes",
+  "ng_discover_dir_clawhub": "ClawHub",
+  "ng_discover_dir_browse_sh": "browse.sh",
+  "ng_discover_dir_hermes_hub": "Centro Hermes",
+  "ng_discover_stat_downloads": "{count} transferências",
+  "ng_discover_stat_installs": "{count} instalações",
+  "ng_discover_stat_stars": "{count} estrelas",
+  "ng_discover_stale_cache": "Cópia offline",
+  "ng_discover_section_error": "Não foi possível carregar este diretório.",
+  "ng_discover_no_results": "Sem plugins, ferramentas ou competências correspondentes.",
+  "ng_discover_by_maintainer": "Por {maintainer}",
+  "ng_discover_version": "Versão {version}",
+  "ng_discover_what_it_adds": "O que adiciona",
+  "ng_discover_adds_tools": "Ferramentas",
+  "ng_discover_adds_hooks": "Hooks",
+  "ng_discover_adds_middleware": "Middleware",
+  "ng_discover_requires_env": "Variáveis de ambiente obrigatórias",
+  "ng_discover_known_issues": "Problemas conhecidos",
+  "ng_discover_screenshots": "Capturas de ecrã",
+  "ng_discover_demo": "Demonstração",
+  "ng_discover_play_demo": "Reproduzir demonstração",
+  "ng_discover_open_external_video": "Abrir vídeo externamente",
+  "ng_discover_open_docs": "Abrir documentação",
+  "ng_discover_skill_preview": "Pré-visualização de SKILL.md",
+  "ng_discover_installed": "Instalado",
+  "ng_discover_confirm_title": "Instalar {name}?",
+  "ng_discover_confirm_body": "Instalar {name} de {directory} ({tier}) em {target}.",
+  "ng_discover_community_warning": "Não revisto pela Nous; o Hermes analisa-o antes de instalar.",
+  "ng_discover_install_refused": "Instalação recusada",
+  "ng_discover_scan_blocked": "Bloqueado pela análise de segurança",
+  "ng_discover_consent_title": "Capacidades adicionais necessárias",
+  "ng_discover_consent_accept": "Aceitar e instalar",
+  "ng_discover_close": "Fechar",
+  "ng_discover_setting_title": "Diretórios públicos do Descobrir",
+  "ng_discover_setting_subtitle": "Permitir que o Descobrir contacte hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh e GitHub/multimédia. Desativar interrompe imediatamente os pedidos externos."
 }

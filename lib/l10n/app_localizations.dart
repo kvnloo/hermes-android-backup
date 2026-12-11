@@ -32678,7 +32678,7 @@ abstract class AppLocalizations {
   /// No description provided for @ng_discover_more_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Browse and install skills and plugins'**
+  /// **'Browse and install plugins, tools and skills'**
   String get ng_discover_more_subtitle;
 
   /// No description provided for @ng_discover_skills_tab.
@@ -33244,6 +33244,497 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Catalog source for {name} changed before dispatch. Refresh and confirm the updated source.'**
   String ng_discover_source_drifted(String name);
+
+  /// No description provided for @ng_discover_notice_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse public directories?'**
+  String get ng_discover_notice_title;
+
+  /// No description provided for @ng_discover_notice_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover contacts hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, and GitHub or listed HTTPS media hosts for artwork and demo videos. Only your search query is sent — never your credentials, cookies, chats or device ID.'**
+  String get ng_discover_notice_body;
+
+  /// No description provided for @ng_discover_notice_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get ng_discover_notice_continue;
+
+  /// No description provided for @ng_discover_notice_not_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get ng_discover_notice_not_now;
+
+  /// No description provided for @ng_discover_installs_go_to.
+  ///
+  /// In en, this message translates to:
+  /// **'Installs go to {target}'**
+  String ng_discover_installs_go_to(String target);
+
+  /// No description provided for @ng_discover_switch_target.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get ng_discover_switch_target;
+
+  /// No description provided for @ng_discover_disconnected_banner.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to Hermes. You can browse, but installing is unavailable.'**
+  String get ng_discover_disconnected_banner;
+
+  /// No description provided for @ng_discover_disconnected_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Hermes to install'**
+  String get ng_discover_disconnected_reason;
+
+  /// No description provided for @ng_discover_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search plugins, tools and skills'**
+  String get ng_discover_search_hint;
+
+  /// No description provided for @ng_discover_kind_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ng_discover_kind_all;
+
+  /// No description provided for @ng_discover_kind_plugins.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins'**
+  String get ng_discover_kind_plugins;
+
+  /// No description provided for @ng_discover_kind_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get ng_discover_kind_tools;
+
+  /// No description provided for @ng_discover_kind_skills.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get ng_discover_kind_skills;
+
+  /// No description provided for @ng_discover_kind_plugin_singular.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin'**
+  String get ng_discover_kind_plugin_singular;
+
+  /// No description provided for @ng_discover_kind_tool_singular.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool'**
+  String get ng_discover_kind_tool_singular;
+
+  /// No description provided for @ng_discover_kind_skill_singular.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill'**
+  String get ng_discover_kind_skill_singular;
+
+  /// No description provided for @ng_discover_cat_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser'**
+  String get ng_discover_cat_browser;
+
+  /// No description provided for @ng_discover_cat_writing.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing'**
+  String get ng_discover_cat_writing;
+
+  /// No description provided for @ng_discover_cat_design.
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get ng_discover_cat_design;
+
+  /// No description provided for @ng_discover_cat_coding.
+  ///
+  /// In en, this message translates to:
+  /// **'Coding'**
+  String get ng_discover_cat_coding;
+
+  /// No description provided for @ng_discover_cat_research.
+  ///
+  /// In en, this message translates to:
+  /// **'Research'**
+  String get ng_discover_cat_research;
+
+  /// No description provided for @ng_discover_cat_data.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get ng_discover_cat_data;
+
+  /// No description provided for @ng_discover_cat_productivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity'**
+  String get ng_discover_cat_productivity;
+
+  /// No description provided for @ng_discover_cat_media.
+  ///
+  /// In en, this message translates to:
+  /// **'Media'**
+  String get ng_discover_cat_media;
+
+  /// No description provided for @ng_discover_cat_voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get ng_discover_cat_voice;
+
+  /// No description provided for @ng_discover_cat_memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get ng_discover_cat_memory;
+
+  /// No description provided for @ng_discover_cat_automation.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation'**
+  String get ng_discover_cat_automation;
+
+  /// No description provided for @ng_discover_cat_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Models'**
+  String get ng_discover_cat_models;
+
+  /// No description provided for @ng_discover_cat_messaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging'**
+  String get ng_discover_cat_messaging;
+
+  /// No description provided for @ng_discover_cat_desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get ng_discover_cat_desktop;
+
+  /// No description provided for @ng_discover_section_for_you.
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get ng_discover_section_for_you;
+
+  /// No description provided for @ng_discover_section_popular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get ng_discover_section_popular;
+
+  /// No description provided for @ng_discover_section_official_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Official and verified'**
+  String get ng_discover_section_official_verified;
+
+  /// No description provided for @ng_discover_section_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get ng_discover_section_new;
+
+  /// No description provided for @ng_discover_section_new_catalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'New since your last visit'**
+  String get ng_discover_section_new_catalogue;
+
+  /// No description provided for @ng_discover_section_browse_sh.
+  ///
+  /// In en, this message translates to:
+  /// **'Site skills (browse.sh)'**
+  String get ng_discover_section_browse_sh;
+
+  /// No description provided for @ng_discover_section_hub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes Skills Hub'**
+  String get ng_discover_section_hub;
+
+  /// No description provided for @ng_discover_section_search_results.
+  ///
+  /// In en, this message translates to:
+  /// **'Search results'**
+  String get ng_discover_section_search_results;
+
+  /// No description provided for @ng_discover_tier_official.
+  ///
+  /// In en, this message translates to:
+  /// **'Official'**
+  String get ng_discover_tier_official;
+
+  /// No description provided for @ng_discover_tier_verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get ng_discover_tier_verified;
+
+  /// No description provided for @ng_discover_tier_community.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get ng_discover_tier_community;
+
+  /// No description provided for @ng_discover_tier_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified'**
+  String get ng_discover_tier_unknown;
+
+  /// No description provided for @ng_discover_tier_official_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintained by Nous Research and pinned to a reviewed commit.'**
+  String get ng_discover_tier_official_desc;
+
+  /// No description provided for @ng_discover_tier_verified_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed by Nous Research or verified by its directory.'**
+  String get ng_discover_tier_verified_desc;
+
+  /// No description provided for @ng_discover_tier_community_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Published by the community. Hermes scans it before installing.'**
+  String get ng_discover_tier_community_desc;
+
+  /// No description provided for @ng_discover_tier_unknown_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust level was not reported by the directory. Hermes scans it before installing.'**
+  String get ng_discover_tier_unknown_desc;
+
+  /// No description provided for @ng_discover_dir_hermes_catalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes Catalogue'**
+  String get ng_discover_dir_hermes_catalogue;
+
+  /// No description provided for @ng_discover_dir_clawhub.
+  ///
+  /// In en, this message translates to:
+  /// **'ClawHub'**
+  String get ng_discover_dir_clawhub;
+
+  /// No description provided for @ng_discover_dir_browse_sh.
+  ///
+  /// In en, this message translates to:
+  /// **'browse.sh'**
+  String get ng_discover_dir_browse_sh;
+
+  /// No description provided for @ng_discover_dir_hermes_hub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes Hub'**
+  String get ng_discover_dir_hermes_hub;
+
+  /// No description provided for @ng_discover_stat_downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} downloads'**
+  String ng_discover_stat_downloads(String count);
+
+  /// No description provided for @ng_discover_stat_installs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} installs'**
+  String ng_discover_stat_installs(String count);
+
+  /// No description provided for @ng_discover_stat_stars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stars'**
+  String ng_discover_stat_stars(String count);
+
+  /// No description provided for @ng_discover_stale_cache.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline copy'**
+  String get ng_discover_stale_cache;
+
+  /// No description provided for @ng_discover_section_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this directory.'**
+  String get ng_discover_section_error;
+
+  /// No description provided for @ng_discover_no_results.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching plugins, tools or skills.'**
+  String get ng_discover_no_results;
+
+  /// No description provided for @ng_discover_by_maintainer.
+  ///
+  /// In en, this message translates to:
+  /// **'By {maintainer}'**
+  String ng_discover_by_maintainer(String maintainer);
+
+  /// No description provided for @ng_discover_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String ng_discover_version(String version);
+
+  /// No description provided for @ng_discover_what_it_adds.
+  ///
+  /// In en, this message translates to:
+  /// **'What it adds'**
+  String get ng_discover_what_it_adds;
+
+  /// No description provided for @ng_discover_adds_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get ng_discover_adds_tools;
+
+  /// No description provided for @ng_discover_adds_hooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Hooks'**
+  String get ng_discover_adds_hooks;
+
+  /// No description provided for @ng_discover_adds_middleware.
+  ///
+  /// In en, this message translates to:
+  /// **'Middleware'**
+  String get ng_discover_adds_middleware;
+
+  /// No description provided for @ng_discover_requires_env.
+  ///
+  /// In en, this message translates to:
+  /// **'Required environment variables'**
+  String get ng_discover_requires_env;
+
+  /// No description provided for @ng_discover_known_issues.
+  ///
+  /// In en, this message translates to:
+  /// **'Known issues'**
+  String get ng_discover_known_issues;
+
+  /// No description provided for @ng_discover_screenshots.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshots'**
+  String get ng_discover_screenshots;
+
+  /// No description provided for @ng_discover_demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo'**
+  String get ng_discover_demo;
+
+  /// No description provided for @ng_discover_play_demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Play demo'**
+  String get ng_discover_play_demo;
+
+  /// No description provided for @ng_discover_open_external_video.
+  ///
+  /// In en, this message translates to:
+  /// **'Open video externally'**
+  String get ng_discover_open_external_video;
+
+  /// No description provided for @ng_discover_open_docs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open documentation'**
+  String get ng_discover_open_docs;
+
+  /// No description provided for @ng_discover_skill_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'SKILL.md preview'**
+  String get ng_discover_skill_preview;
+
+  /// No description provided for @ng_discover_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get ng_discover_installed;
+
+  /// No description provided for @ng_discover_confirm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name}?'**
+  String ng_discover_confirm_title(String name);
+
+  /// No description provided for @ng_discover_confirm_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name} from {directory} ({tier}) onto {target}.'**
+  String ng_discover_confirm_body(
+    String name,
+    String directory,
+    String tier,
+    String target,
+  );
+
+  /// No description provided for @ng_discover_community_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reviewed by Nous; Hermes scans it before installing.'**
+  String get ng_discover_community_warning;
+
+  /// No description provided for @ng_discover_install_refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation refused'**
+  String get ng_discover_install_refused;
+
+  /// No description provided for @ng_discover_scan_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by security scan'**
+  String get ng_discover_scan_blocked;
+
+  /// No description provided for @ng_discover_consent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional capabilities required'**
+  String get ng_discover_consent_title;
+
+  /// No description provided for @ng_discover_consent_accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and install'**
+  String get ng_discover_consent_accept;
+
+  /// No description provided for @ng_discover_close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get ng_discover_close;
+
+  /// No description provided for @ng_discover_setting_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover public directories'**
+  String get ng_discover_setting_title;
+
+  /// No description provided for @ng_discover_setting_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Discover to contact hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, and GitHub/media hosts. Turning this off immediately halts external directory requests.'**
+  String get ng_discover_setting_subtitle;
 }
 
 class _AppLocalizationsDelegate

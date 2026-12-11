@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../nextgen/theme/nextgen_theme.dart';
 import '../l10n/l10n.dart';
+import '../parked_automotive.dart';
 import '../widgets/markdown_file_preview.dart';
 import '../services/live_change_refresher.dart';
 import '../services/ws_client.dart';
@@ -49,6 +50,7 @@ class CapabilityAdminScreen extends StatefulWidget {
     this.discoverOwner,
     this.discoverPublicPluginFeedFetcher,
     this.onOpenHost,
+    this.automotiveOverride,
     super.key,
   });
 
@@ -61,6 +63,9 @@ class CapabilityAdminScreen extends StatefulWidget {
   final DiscoverPublicPluginFeedFetcher? discoverPublicPluginFeedFetcher;
   final VoidCallback? onOpenHost;
 
+  @visibleForTesting
+  final bool? automotiveOverride;
+
   @override
   State<CapabilityAdminScreen> createState() => _CapabilityAdminScreenState();
 }
@@ -68,9 +73,10 @@ class CapabilityAdminScreen extends StatefulWidget {
 class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
   @override
   Widget build(BuildContext context) {
+    final showDiscover = !(widget.automotiveOverride ?? isParkedAutomotive);
     return DefaultTabController(
-      length: 5,
-      initialIndex: widget.initialTabIndex.clamp(0, 4),
+      length: showDiscover ? 5 : 4,
+      initialIndex: widget.initialTabIndex.clamp(0, showDiscover ? 4 : 3),
       child: Scaffold(
         appBar: AppBar(
           title: Text(context.sharedL10n.rel_ops_cap_capabilities),
@@ -81,10 +87,11 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
               Tab(text: context.sharedL10n.rel_ops_cap_plugins),
               Tab(text: context.sharedL10n.rel_ops_cap_connectors),
               Tab(text: context.sharedL10n.rel_ops_cap_backends),
-              Tab(
-                key: const Key('cap-tab-discover'),
-                text: context.sharedL10n.ng_discover_title,
-              ),
+              if (showDiscover)
+                Tab(
+                  key: const Key('cap-tab-discover'),
+                  text: context.sharedL10n.ng_discover_title,
+                ),
             ],
           ),
         ),
@@ -99,12 +106,13 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
               oauthPollInterval: widget.oauthPollInterval,
             ),
             _BackendsTab(admin: widget.admin),
-            DiscoverCatalogueView(
-              admin: widget.admin,
-              owner: widget.discoverOwner,
-              publicPluginFeedFetcher: widget.discoverPublicPluginFeedFetcher,
-              onOpenHost: widget.onOpenHost,
-            ),
+            if (showDiscover)
+              DiscoverCatalogueView(
+                admin: widget.admin,
+                owner: widget.discoverOwner,
+                publicPluginFeedFetcher: widget.discoverPublicPluginFeedFetcher,
+                onOpenHost: widget.onOpenHost,
+              ),
           ],
         ),
       ),
@@ -843,12 +851,14 @@ class _SkillsTabState extends State<_SkillsTab> with WidgetsBindingObserver {
               onPressed: () => _run(widget.admin.updateHubSkills()),
               child: Text(l10n.rel_ops_cap_update_all),
             ),
-            TextButton.icon(
-              key: const Key('skills-open-discover'),
-              onPressed: () => DefaultTabController.maybeOf(context)?.animateTo(4),
-              icon: const Icon(Icons.explore_outlined, size: 16),
-              label: Text(l10n.ng_discover_title),
-            ),
+            if (!isParkedAutomotive)
+              TextButton.icon(
+                key: const Key('skills-open-discover'),
+                onPressed: () =>
+                    DefaultTabController.maybeOf(context)?.animateTo(4),
+                icon: const Icon(Icons.explore_outlined, size: 16),
+                label: Text(l10n.ng_discover_title),
+              ),
           ],
         ),
         if (_checkingUpdates) const LinearProgressIndicator(),
@@ -1583,12 +1593,14 @@ class _PluginsTabState extends State<_PluginsTab> {
               }),
               child: Text(context.sharedL10n.rel_ops_cap_update_plugins),
             ),
-            TextButton.icon(
-              key: const Key('plugins-open-discover'),
-              onPressed: () => DefaultTabController.maybeOf(context)?.animateTo(4),
-              icon: const Icon(Icons.explore_outlined, size: 16),
-              label: Text(context.sharedL10n.ng_discover_title),
-            ),
+            if (!isParkedAutomotive)
+              TextButton.icon(
+                key: const Key('plugins-open-discover'),
+                onPressed: () =>
+                    DefaultTabController.maybeOf(context)?.animateTo(4),
+                icon: const Icon(Icons.explore_outlined, size: 16),
+                label: Text(context.sharedL10n.ng_discover_title),
+              ),
             if (_pendingName != null)
               TextButton(
                 key: const Key('plugin-accept'),

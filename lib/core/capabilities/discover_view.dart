@@ -1,19 +1,27 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../nextgen/data/discover/directory_clients.dart' as ng_dir;
+import '../../nextgen/data/discover/discover_models.dart' as ng_discover;
+import '../../nextgen/data/discover/plugin_catalog_client.dart' as ng_cat_client;
+import '../../nextgen/data/nextgen_gateway.dart' show NgConnectionPhase;
 import '../../nextgen/nextgen_l10n.dart';
 import '../../nextgen/theme/nextgen_theme.dart';
 import '../../nextgen/ui/nextgen_scope.dart';
 import '../../nextgen/ui/widgets.dart';
 import '../l10n/l10n.dart';
+import '../parked_automotive.dart';
 import 'capability_admin.dart';
+import 'discover_artwork.dart';
 import 'discover_controller.dart';
 import 'discover_detail_sheet.dart';
 import 'discover_models.dart';
 
-/// Shared reachable Discover Skills & Plugins view used by both `NgMorePage`
-/// (`NgDiscoverPage`) and `CapabilityAdminScreen` (`Discover` tab).
+/// Shared reachable Discover Plugins, Tools & Skills view used by both
+/// `NgMorePage` / sidebar (`NgDiscoverPage`) and `CapabilityAdminScreen`
+/// (`Discover` tab).
 class DiscoverCatalogueView extends StatefulWidget {
   const DiscoverCatalogueView({
     super.key,
@@ -21,7 +29,17 @@ class DiscoverCatalogueView extends StatefulWidget {
     this.owner,
     this.publicPluginFeedFetcher,
     this.initialCategory = DiscoverCategory.skills,
+    this.initialKindFilter,
+    this.isGatewayConnected = true,
     this.onOpenHost,
+    this.onSwitchTarget,
+    this.onLaunchUrl,
+    this.debugInlineVideoSupported,
+    this.automotiveOverride,
+    this.prefs,
+    this.catalogClient,
+    this.clawHubClient,
+    this.browseShClient,
     this.controllerForTesting,
   });
 
@@ -29,7 +47,24 @@ class DiscoverCatalogueView extends StatefulWidget {
   final DiscoverOwnerSnapshot? owner;
   final DiscoverPublicPluginFeedFetcher? publicPluginFeedFetcher;
   final DiscoverCategory initialCategory;
+  final DiscoverKindFilter? initialKindFilter;
+  final bool isGatewayConnected;
   final VoidCallback? onOpenHost;
+  final VoidCallback? onSwitchTarget;
+
+  @visibleForTesting
+  final Future<bool> Function(Uri uri)? onLaunchUrl;
+
+  @visibleForTesting
+  final bool? debugInlineVideoSupported;
+
+  @visibleForTesting
+  final bool? automotiveOverride;
+
+  final SharedPreferences? prefs;
+  final ng_cat_client.PluginCatalogClient? catalogClient;
+  final ng_dir.ClawHubClient? clawHubClient;
+  final ng_dir.BrowseShClient? browseShClient;
 
   @visibleForTesting
   final DiscoverController? controllerForTesting;
@@ -47,6 +82,9 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
   String? _actionBanner;
   bool _actionBannerIsError = false;
   bool _ownerChangedNotice = false;
+  bool _noticeDismissed = false;
+
+  bool get _isParked => widget.automotiveOverride ?? isParkedAutomotive;
 
   @override
   void initState() {
@@ -63,17 +101,29 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           admin: widget.admin,
           owner: initialOwner,
           initialCategory: widget.initialCategory,
+          initialKindFilter: widget.initialKindFilter,
           publicPluginFeedFetcher: widget.publicPluginFeedFetcher,
+          prefs: widget.prefs,
+          catalogClient: widget.catalogClient,
+          clawHubClient: widget.clawHubClient,
+          browseShClient: widget.browseShClient,
+          isGatewayConnected: widget.isGatewayConnected,
         );
     if (widget.controllerForTesting == null) {
       _ownedController = controller;
     }
     _controller = controller;
     _controller.onOwnerInvalidated = _handleOwnerInvalidated;
-    if (widget.controllerForTesting != null &&
-        widget.initialCategory != _controller.category) {
-      _controller.setCategory(widget.initialCategory);
-    } else {
+    if (widget.controllerForTesting != null) {
+      if (widget.initialKindFilter != null &&
+          widget.initialKindFilter != _controller.kindFilter) {
+        _controller.setKindFilter(widget.initialKindFilter!);
+      } else if (widget.initialKindFilter == null &&
+          widget.initialCategory != _controller.category) {
+        _controller.setCategory(widget.initialCategory);
+      }
+    }
+    if (!_isParked) {
       unawaited(_controller.loadInitial());
     }
   }
@@ -89,7 +139,8 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.admin != widget.admin ||
         oldWidget.owner != widget.owner ||
-        oldWidget.publicPluginFeedFetcher != widget.publicPluginFeedFetcher) {
+        oldWidget.publicPluginFeedFetcher != widget.publicPluginFeedFetcher ||
+        oldWidget.isGatewayConnected != widget.isGatewayConnected) {
       _syncScopeBinding(forceAdmin: true);
     }
   }
@@ -101,6 +152,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
         admin: widget.admin,
         nextOwner: widget.owner!,
         publicPluginFeedFetcher: widget.publicPluginFeedFetcher,
+        isGatewayConnected: widget.isGatewayConnected,
       );
       return;
     }
@@ -114,10 +166,16 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       final nextAdmin = forceAdmin
           ? widget.admin
           : gw.capabilityAdmin();
+      final gwConnected =
+          !widget.isGatewayConnected
+              ? false
+              : (gw.state.phase != NgConnectionPhase.failed &&
+                    gw.state.phase != NgConnectionPhase.sessionExpired);
       _controller.updateBinding(
         admin: nextAdmin,
         nextOwner: nextOwner,
         publicPluginFeedFetcher: widget.publicPluginFeedFetcher,
+        isGatewayConnected: gwConnected,
       );
       return;
     }
@@ -129,6 +187,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           gatewayIdentity: widget.admin,
         ),
         publicPluginFeedFetcher: widget.publicPluginFeedFetcher,
+        isGatewayConnected: widget.isGatewayConnected,
       );
     }
   }
@@ -172,7 +231,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     _setBanner(null);
     final q = _searchController.text;
     _controller.setQuery(q);
-    if (_controller.category == DiscoverCategory.skills) {
+    if (_controller.showsSkills && _controller.isGatewayConnected) {
       await _controller.searchSkillsHub(q);
     }
   }
@@ -181,17 +240,24 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     final l10n = context.sharedL10n;
     final capturedEpoch = _controller.epoch;
     final capturedOwner = _controller.owner;
-    if (_controller.isInstallBlocked(item.keyId)) return;
+    if (!_controller.isGatewayConnected ||
+        _controller.isInstallBlocked(item.keyId)) {
+      return;
+    }
 
     final sourceLabel = item.identifier.isNotEmpty
         ? item.identifier
         : item.name;
+    final isCommunity =
+        item.discoverTier == ng_discover.DiscoverTier.community ||
+        item.discoverTier == ng_discover.DiscoverTier.unknown;
     final confirmed = await showDiscoverInstallConfirmDialog(
       context,
       owner: capturedOwner,
-      itemName: item.name,
+      itemName: item.displayName,
       source: sourceLabel,
       isPlugin: false,
+      isCommunity: isCommunity,
       registerCloser: _registerCloser,
     );
     if (!confirmed ||
@@ -358,7 +424,10 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     final l10n = context.sharedL10n;
     final capturedEpoch = _controller.epoch;
     final capturedOwner = _controller.owner;
-    if (_controller.isInstallBlocked(item.keyId)) return;
+    if (!_controller.isGatewayConnected ||
+        _controller.isInstallBlocked(item.keyId)) {
+      return;
+    }
 
     final confirmedIdentifier = item.installIdentifier.trim();
     if (confirmedIdentifier.isEmpty) {
@@ -432,12 +501,16 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       sha: commitSha,
     );
 
+    final isCommunity =
+        item.discoverTier == ng_discover.DiscoverTier.community ||
+        item.discoverTier == ng_discover.DiscoverTier.unknown;
     final confirmed = await showDiscoverInstallConfirmDialog(
       context,
       owner: capturedOwner,
       itemName: item.displayName,
       source: confirmedSource.identifier,
       isPlugin: true,
+      isCommunity: isCommunity,
       commitSha: confirmedSource.sha,
       components: components,
       warnings: warnings,
@@ -803,16 +876,32 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
   Widget build(BuildContext context) {
     final c = NgColors.of(context);
     final l10n = context.sharedL10n;
+    if (_isParked) {
+      return Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: NgEmpty(
+            key: const Key('discover-automotive-disabled'),
+            icon: Icons.directions_car_outlined,
+            title: l10n.ng_discover_title,
+            body: l10n.ng_discover_disconnected_reason,
+          ),
+        ),
+      );
+    }
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) {
-        final isSkills = _controller.category == DiscoverCategory.skills;
-        final skillItems = isSkills
+        final kind = _controller.kindFilter;
+        final isAll = kind == DiscoverKindFilter.all;
+        final isSkills = kind == DiscoverKindFilter.skills;
+        final skillItems = (isSkills || isAll)
             ? _controller.buildSkillItems()
             : const <DiscoverSkillItem>[];
-        final pluginItems = isSkills
-            ? const <DiscoverPluginItem>[]
-            : _controller.buildPluginItems();
+        final pluginItems = (!isSkills || isAll)
+            ? _controller.buildPluginItems()
+            : const <DiscoverPluginItem>[];
 
         return Align(
           alignment: Alignment.topCenter,
@@ -820,15 +909,32 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
             constraints: const BoxConstraints(maxWidth: 960),
             child: ListView(
               key: const Key('discover-list'),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: [
                 _buildHeaderRow(c, l10n),
-                const SizedBox(height: 12),
+                if (!_controller.isGatewayConnected) ...[
+                  const SizedBox(height: 4),
+                  _BannerCard(
+                    key: const ValueKey('discover-disconnected-banner'),
+                    text: l10n.ng_discover_disconnected_banner,
+                    color: c.warning,
+                    background: c.warningSoft,
+                  ),
+                ],
+                if (!_controller.noticeAccepted &&
+                    (!_noticeDismissed ||
+                        _controller.pluginCatalogNeedsConsent)) ...[
+                  const SizedBox(height: 4),
+                  _buildNoticeCard(c, l10n),
+                ],
+                const SizedBox(height: 4),
                 _buildCategoryControls(c, l10n),
-                const SizedBox(height: 12),
-                _buildSearchAndActions(c, l10n, isSkills),
-                const SizedBox(height: 10),
-                _buildFilterControls(c, l10n, isSkills),
+                const SizedBox(height: 4),
+                _buildTopicCategoryChips(c),
+                const SizedBox(height: 4),
+                _buildSearchAndActions(c, l10n, isSkills, isAll),
+                const SizedBox(height: 4),
+                _buildFilterControls(c, l10n, isSkills, isAll),
                 if (_ownerChangedNotice) ...[
                   const SizedBox(height: 10),
                   _BannerCard(
@@ -862,9 +968,11 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                     onAction: widget.onOpenHost,
                   ),
                 ],
-                ..._buildUpdateBanner(c, l10n, isSkills),
-                const SizedBox(height: 12),
-                if (isSkills)
+                ..._buildUpdateBanner(c, l10n, isSkills, isAll),
+                const SizedBox(height: 4),
+                if (isAll)
+                  ..._buildHomeBody(c, l10n, skillItems, pluginItems)
+                else if (isSkills)
                   ..._buildSkillsBody(c, l10n, skillItems)
                 else
                   ..._buildPluginsBody(c, l10n, pluginItems),
@@ -876,8 +984,78 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     );
   }
 
+  Widget _buildNoticeCard(NgColors c, AppLocalizations l10n) {
+    return NgCard(
+      key: const ValueKey('discover-notice-card'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.explore_outlined, color: c.accentText, size: 15),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.ng_discover_notice_title,
+                  style: NgType.label.copyWith(color: c.text),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l10n.ng_discover_notice_body,
+            style: NgType.caption.copyWith(color: c.text2),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              FilledButton(
+                key: const ValueKey('discover-notice-continue'),
+                style: FilledButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  minimumSize: const Size(0, 28),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: () {
+                  setState(() => _noticeDismissed = false);
+                  unawaited(_controller.acceptNotice());
+                },
+                child: Text(l10n.ng_discover_notice_continue),
+              ),
+              TextButton(
+                key: const ValueKey('discover-notice-not-now'),
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  minimumSize: const Size(0, 28),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: () {
+                  setState(() => _noticeDismissed = true);
+                  unawaited(_controller.revokeNotice());
+                },
+                child: Text(l10n.ng_discover_notice_not_now),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildHeaderRow(NgColors c, AppLocalizations l10n) {
-    final sourceLabel = _controller.category == DiscoverCategory.plugins
+    final sourceLabel = _controller.showsPluginsOrTools
         ? switch (_controller.pluginCatalogSource) {
             DiscoverPluginCatalogSource.gateway =>
               l10n.ng_discover_source_gateway,
@@ -897,6 +1075,23 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           icon: Icons.dns_outlined,
           tone: NgTone.neutral,
         ),
+        if (widget.onSwitchTarget != null)
+          TextButton(
+            key: const ValueKey('discover-switch-target'),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: widget.onSwitchTarget,
+            child: Text(
+              l10n.ng_discover_switch_target,
+              style: NgType.caption.copyWith(
+                color: c.accentText,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         if (sourceLabel != null)
           NgPill(
             sourceLabel,
@@ -904,28 +1099,109 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
             icon: Icons.verified_outlined,
             tone: NgTone.accent,
           ),
+        if (_controller.pluginCatalogIsStale)
+          NgPill(
+            l10n.ng_discover_stale_cache,
+            key: const Key('discover-stale-pill'),
+            icon: Icons.cloud_off_outlined,
+            tone: NgTone.warning,
+          ),
       ],
     );
   }
 
   Widget _buildCategoryControls(NgColors c, AppLocalizations l10n) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        ChoiceChip(
-          key: const Key('discover-category-skills'),
-          label: Text(l10n.ng_discover_skills_tab),
-          selected: _controller.category == DiscoverCategory.skills,
-          onSelected: (_) => _controller.setCategory(DiscoverCategory.skills),
-        ),
-        ChoiceChip(
-          key: const Key('discover-category-plugins'),
-          label: Text(l10n.ng_discover_plugins_tab),
-          selected: _controller.category == DiscoverCategory.plugins,
-          onSelected: (_) => _controller.setCategory(DiscoverCategory.plugins),
-        ),
-      ],
+    final kind = _controller.kindFilter;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          ChoiceChip(
+            key: const ValueKey('discover-kind-all'),
+            visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            label: Text(l10n.ng_discover_kind_all),
+            selected: kind == DiscoverKindFilter.all,
+            onSelected: (_) => _controller.setKindFilter(DiscoverKindFilter.all),
+          ),
+          const SizedBox(width: 8),
+          KeyedSubtree(
+            key: const ValueKey('discover-kind-plugin'),
+            child: ChoiceChip(
+              key: const Key('discover-category-plugins'),
+              visualDensity: VisualDensity.compact,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              label: Text(l10n.ng_discover_kind_plugins),
+              selected: kind == DiscoverKindFilter.plugins,
+              onSelected: (_) =>
+                  _controller.setKindFilter(DiscoverKindFilter.plugins),
+            ),
+          ),
+          const SizedBox(width: 8),
+          ChoiceChip(
+            key: const ValueKey('discover-kind-tool'),
+            visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            label: Text(l10n.ng_discover_kind_tools),
+            selected: kind == DiscoverKindFilter.tools,
+            onSelected: (_) =>
+                _controller.setKindFilter(DiscoverKindFilter.tools),
+          ),
+          const SizedBox(width: 8),
+          KeyedSubtree(
+            key: const ValueKey('discover-kind-skill'),
+            child: ChoiceChip(
+              key: const Key('discover-category-skills'),
+              visualDensity: VisualDensity.compact,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              label: Text(l10n.ng_discover_kind_skills),
+              selected: kind == DiscoverKindFilter.skills,
+              onSelected: (_) =>
+                  _controller.setKindFilter(DiscoverKindFilter.skills),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopicCategoryChips(NgColors c) {
+    return SingleChildScrollView(
+      key: const ValueKey('discover-category-chips'),
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final category in DiscoverTopicCategory.values) ...[
+            FilterChip(
+              key: ValueKey('discover-cat-${category.name}'),
+              visualDensity: VisualDensity.compact,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              label: Text(discoverCategoryLabel(context, category)),
+              selected: _controller.selectedTopicCategories.contains(category),
+              showCheckmark: false,
+              labelStyle: NgType.caption.copyWith(
+                color: _controller.selectedTopicCategories.contains(category)
+                    ? c.accentText
+                    : c.text2,
+                fontWeight:
+                    _controller.selectedTopicCategories.contains(category)
+                    ? FontWeight.w600
+                    : FontWeight.w500,
+              ),
+              selectedColor: c.accentSoft,
+              backgroundColor: c.surface,
+              side: BorderSide(
+                color: _controller.selectedTopicCategories.contains(category)
+                    ? c.accent
+                    : c.stroke,
+              ),
+              shape: const StadiumBorder(),
+              onSelected: (_) => _controller.toggleTopicCategory(category),
+            ),
+            const SizedBox(width: 6),
+          ],
+        ],
+      ),
     );
   }
 
@@ -933,6 +1209,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     NgColors c,
     AppLocalizations l10n,
     bool isSkills,
+    bool isAll,
   ) {
     final checking = isSkills
         ? _controller.checkingSkillUpdates
@@ -949,10 +1226,17 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           },
           onSubmitted: (_) => _submitSearch(),
           decoration: InputDecoration(
-            hintText: isSkills
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 8,
+            ),
+            hintText: isAll
+                ? l10n.ng_discover_search_hint
+                : isSkills
                 ? l10n.ng_discover_search_skills_hint
                 : l10n.ng_discover_search_plugins_hint,
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: const Icon(Icons.search, size: 18),
             suffixIcon: _searchController.text.isNotEmpty
                 ? IconButton(
                     key: const Key('discover-search-clear'),
@@ -960,35 +1244,45 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                       _searchController.clear();
                       _controller.setQuery('');
                     },
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(Icons.close, size: 18),
                   )
                 : IconButton(
                     key: const Key('discover-search-submit'),
                     onPressed: _submitSearch,
-                    icon: const Icon(Icons.arrow_forward),
+                    icon: const Icon(Icons.arrow_forward, size: 18),
                   ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Wrap(
           spacing: 8,
-          runSpacing: 8,
+          runSpacing: 6,
           children: [
             OutlinedButton.icon(
               key: const Key('discover-refresh-button'),
-              onPressed: () => isSkills
+              style: OutlinedButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () => isAll
+                  ? _controller.loadAll(forceRefresh: true)
+                  : isSkills
                   ? _controller.loadSkills()
-                  : _controller.loadPlugins(),
+                  : _controller.loadPlugins(forceRefresh: true),
               icon: const Icon(Icons.refresh, size: 16),
               label: Text(l10n.ng_discover_refresh),
             ),
-            if ((isSkills && _controller.skillUpdatesSupported) ||
-                (!isSkills && _controller.pluginUpdatesSupported))
+            if ((_controller.showsSkills && _controller.skillUpdatesSupported) ||
+                (!_controller.showsSkills && _controller.pluginUpdatesSupported))
               OutlinedButton.icon(
                 key: const Key('discover-check-updates'),
-                onPressed: checking
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: checking || !_controller.isGatewayConnected
                     ? null
-                    : () => isSkills
+                    : () => (_controller.showsSkills && (isSkills || isAll))
                           ? _controller.checkSkillUpdates()
                           : _controller.checkPluginUpdates(),
                 icon: const Icon(Icons.system_update_alt, size: 16),
@@ -998,10 +1292,16 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                       : l10n.ng_discover_check_updates,
                 ),
               ),
-            if (!isSkills)
+            if (_controller.showsPluginsOrTools)
               FilledButton.tonalIcon(
                 key: const Key('discover-git-install-button'),
-                onPressed: _openGitPluginInstallSheet,
+                style: FilledButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: _controller.isGatewayConnected
+                    ? _openGitPluginInstallSheet
+                    : null,
                 icon: const Icon(Icons.add_link, size: 16),
                 label: Text(l10n.ng_discover_install_from_git),
               ),
@@ -1015,145 +1315,490 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     NgColors c,
     AppLocalizations l10n,
     bool isSkills,
+    bool isAll,
   ) {
     final sources =
         _controller.sourcesCatalog?.sources ?? const <SkillHubSource>[];
     final pluginCategories = _controller.availablePluginCategories;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            ChoiceChip(
-              key: const Key('discover-filter-all'),
-              label: Text(l10n.ng_discover_filter_all),
-              selected: _controller.filter == DiscoverFilterMode.all,
-              onSelected: (_) => _controller.setFilter(DiscoverFilterMode.all),
-            ),
-            ChoiceChip(
-              key: const Key('discover-filter-available'),
-              label: Text(l10n.ng_discover_filter_available),
-              selected: _controller.filter == DiscoverFilterMode.available,
-              onSelected: (_) =>
-                  _controller.setFilter(DiscoverFilterMode.available),
-            ),
-            ChoiceChip(
-              key: const Key('discover-filter-installed'),
-              label: Text(l10n.ng_discover_filter_installed),
-              selected: _controller.filter == DiscoverFilterMode.installed,
-              onSelected: (_) =>
-                  _controller.setFilter(DiscoverFilterMode.installed),
-            ),
-          ],
+        ChoiceChip(
+          key: const Key('discover-filter-all'),
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          label: Text(l10n.ng_discover_filter_all),
+          selected: _controller.filter == DiscoverFilterMode.all,
+          onSelected: (_) => _controller.setFilter(DiscoverFilterMode.all),
         ),
-        if (isSkills && sources.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            key: ValueKey(
-              'discover-skill-source-${_controller.selectedSkillSource}',
-            ),
-            initialValue: _controller.selectedSkillSource,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: l10n.ng_discover_source_filter_label,
-            ),
-            items: [
-              DropdownMenuItem(
-                value: 'all',
-                child: Text(l10n.ng_discover_source_all),
+        ChoiceChip(
+          key: const Key('discover-filter-available'),
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          label: Text(l10n.ng_discover_filter_available),
+          selected: _controller.filter == DiscoverFilterMode.available,
+          onSelected: (_) =>
+              _controller.setFilter(DiscoverFilterMode.available),
+        ),
+        ChoiceChip(
+          key: const Key('discover-filter-installed'),
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          label: Text(l10n.ng_discover_filter_installed),
+          selected: _controller.filter == DiscoverFilterMode.installed,
+          onSelected: (_) =>
+              _controller.setFilter(DiscoverFilterMode.installed),
+        ),
+        if ((isSkills || isAll) && sources.isNotEmpty)
+          SizedBox(
+            width: 210,
+            child: DropdownButtonFormField<String>(
+              key: ValueKey(
+                'discover-skill-source-${_controller.selectedSkillSource}',
               ),
-              for (final src in sources)
+              initialValue: _controller.selectedSkillSource,
+              isDense: true,
+              isExpanded: true,
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                labelText: l10n.ng_discover_source_filter_label,
+              ),
+              items: [
                 DropdownMenuItem(
-                  value: src.id,
-                  child: Text(
-                    src.rateLimited
-                        ? l10n.ng_h1ad_hub_source_rate_limited(src.label)
-                        : src.label,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  value: 'all',
+                  child: Text(l10n.ng_discover_source_all),
                 ),
-            ],
-            onChanged: (value) {
-              if (value != null) _controller.setSelectedSkillSource(value);
-            },
+                for (final src in sources)
+                  DropdownMenuItem(
+                    value: src.id,
+                    child: Text(
+                      src.rateLimited
+                          ? l10n.ng_h1ad_hub_source_rate_limited(src.label)
+                          : src.label,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) _controller.setSelectedSkillSource(value);
+              },
+            ),
           ),
-        ] else if (!isSkills) ...[
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              SizedBox(
-                width: 170,
-                child: DropdownButtonFormField<String>(
-                  key: ValueKey(
-                    'discover-plugin-tier-${_controller.selectedPluginTier}',
-                  ),
-                  initialValue: _controller.selectedPluginTier,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l10n.ng_discover_tier_filter_label,
-                  ),
-                  items: [
-                    DropdownMenuItem(
-                      value: 'all',
-                      child: Text(l10n.ng_discover_tier_all),
-                    ),
-                    const DropdownMenuItem(
-                      value: 'official',
-                      child: Text('official'),
-                    ),
-                    const DropdownMenuItem(
-                      value: 'verified',
-                      child: Text('verified'),
-                    ),
-                    const DropdownMenuItem(
-                      value: 'community',
-                      child: Text('community'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) _controller.setSelectedPluginTier(value);
-                  },
-                ),
+        if (!isSkills && !isAll) ...[
+          SizedBox(
+            width: 155,
+            child: DropdownButtonFormField<String>(
+              key: ValueKey(
+                'discover-plugin-tier-${_controller.selectedPluginTier}',
               ),
-              if (pluginCategories.isNotEmpty)
-                SizedBox(
-                  width: 170,
-                  child: DropdownButtonFormField<String>(
-                    key: ValueKey(
-                      'discover-plugin-cat-${_controller.selectedPluginCategory}',
-                    ),
-                    initialValue: _controller.selectedPluginCategory,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: l10n.ng_discover_category_filter_label,
-                    ),
-                    items: [
-                      DropdownMenuItem(
-                        value: 'all',
-                        child: Text(l10n.ng_discover_category_all),
-                      ),
-                      for (final cat in pluginCategories)
-                        DropdownMenuItem(
-                          value: cat,
-                          child: Text(cat, overflow: TextOverflow.ellipsis),
-                        ),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) {
-                        _controller.setSelectedPluginCategory(value);
-                      }
-                    },
-                  ),
+              initialValue: _controller.selectedPluginTier,
+              isDense: true,
+              isExpanded: true,
+              decoration: InputDecoration(
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
                 ),
-            ],
+                labelText: l10n.ng_discover_tier_filter_label,
+              ),
+              items: [
+                DropdownMenuItem(
+                  value: 'all',
+                  child: Text(l10n.ng_discover_tier_all),
+                ),
+                const DropdownMenuItem(
+                  value: 'official',
+                  child: Text('official'),
+                ),
+                const DropdownMenuItem(
+                  value: 'verified',
+                  child: Text('verified'),
+                ),
+                const DropdownMenuItem(
+                  value: 'community',
+                  child: Text('community'),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) _controller.setSelectedPluginTier(value);
+              },
+            ),
           ),
+          if (pluginCategories.isNotEmpty)
+            SizedBox(
+              width: 155,
+              child: DropdownButtonFormField<String>(
+                key: ValueKey(
+                  'discover-plugin-cat-${_controller.selectedPluginCategory}',
+                ),
+                initialValue: _controller.selectedPluginCategory,
+                isDense: true,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  labelText: l10n.ng_discover_category_filter_label,
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: 'all',
+                    child: Text(l10n.ng_discover_category_all),
+                  ),
+                  for (final cat in pluginCategories)
+                    DropdownMenuItem(
+                      value: cat,
+                      child: Text(cat, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (value) {
+                  if (value != null) {
+                    _controller.setSelectedPluginCategory(value);
+                  }
+                },
+              ),
+            ),
         ],
       ],
+    );
+  }
+
+  List<Widget> _buildHomeBody(
+    NgColors c,
+    AppLocalizations l10n,
+    List<DiscoverSkillItem> hubSkills,
+    List<DiscoverPluginItem> plugins,
+  ) {
+    final widgets = <Widget>[];
+    final loading =
+        _controller.skillsInstalledStatus == DiscoverLoadStatus.loading ||
+        _controller.skillsCatalogueStatus == DiscoverLoadStatus.loading ||
+        _controller.pluginsCatalogueStatus == DiscoverLoadStatus.loading ||
+        _controller.searchingSkills ||
+        _controller.remoteExternalSearchLoading;
+    if (loading) {
+      widgets.add(
+        const Padding(
+          padding: EdgeInsets.only(bottom: 10),
+          child: LinearProgressIndicator(key: Key('discover-loading')),
+        ),
+      );
+    }
+
+    if (_controller.pluginsCatalogueStatus == DiscoverLoadStatus.permissionDenied) {
+      widgets.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: _StateBanner(
+            key: const Key('discover-permission-denied'),
+            icon: Icons.lock_outline,
+            title: l10n.ng_discover_permission_denied_title,
+            body:
+                _controller.pluginsCatalogueError ??
+                l10n.ng_discover_permission_denied_body,
+            actionLabel: l10n.ng_discover_retry,
+            onAction: _controller.loadPluginsCatalogue,
+            toneColor: c.danger,
+          ),
+        ),
+      );
+    }
+
+    // Filtered, installed-only, or active search mode -> clean deduplicated list
+    final hasActiveSearchOrFilter =
+        _controller.isSearching ||
+        _controller.filter != DiscoverFilterMode.all ||
+        _controller.selectedTopicCategories.isNotEmpty ||
+        _controller.selectedSkillSource != 'all';
+    if (hasActiveSearchOrFilter) {
+      final seenSkillKeys = <String>{};
+      final combinedSkills = <DiscoverSkillItem>[];
+      for (final s in [
+        ...hubSkills,
+        if (_controller.isSearching)
+          ..._controller.combinedExternalSkillSearchResults
+        else ...[
+          ..._controller.popularSkillsItems,
+          ..._controller.newSkillsItems,
+          ..._controller.browseShSkillItems,
+        ],
+      ]) {
+        if (seenSkillKeys.add(s.keyId)) {
+          combinedSkills.add(s);
+        }
+      }
+      if (plugins.isEmpty && combinedSkills.isEmpty && !loading) {
+        widgets.add(
+          NgEmpty(
+            key: const ValueKey('discover-filtered-empty'),
+            icon: Icons.filter_alt_off_outlined,
+            title: l10n.ng_discover_no_results,
+            action: FilledButton.tonal(
+              key: const Key('discover-clear-filters'),
+              onPressed: () {
+                _searchController.clear();
+                _controller.clearFilters();
+              },
+              child: Text(l10n.ng_discover_clear_filters),
+            ),
+          ),
+        );
+        return widgets;
+      }
+      for (final p in plugins) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _buildPluginCard(c, l10n, p),
+          ),
+        );
+      }
+      for (final s in combinedSkills) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _buildSkillCard(c, l10n, s),
+          ),
+        );
+      }
+      return widgets;
+    }
+
+    // Curated rich Discover home sections
+    void addPluginSection({
+      required Key key,
+      required String title,
+      required List<DiscoverPluginItem> items,
+      Widget? trailing,
+      String? error,
+      VoidCallback? onRetry,
+    }) {
+      if (items.isEmpty && error == null) return;
+      widgets.add(NgSectionLabel(title, key: key, trailing: trailing));
+      if (error != null && items.isEmpty) {
+        widgets.add(_sectionErrorCard(c, l10n, error, onRetry));
+        return;
+      }
+      for (final item in items) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _buildPluginCard(c, l10n, item),
+          ),
+        );
+      }
+    }
+
+    void addSkillSection({
+      required Key key,
+      required String title,
+      required List<DiscoverSkillItem> items,
+      bool isLoading = false,
+      String? error,
+      VoidCallback? onRetry,
+    }) {
+      if (items.isEmpty && !isLoading && error == null) return;
+      widgets.add(NgSectionLabel(title, key: key));
+      if (isLoading && items.isEmpty) {
+        widgets.add(
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          ),
+        );
+        return;
+      }
+      if (error != null && items.isEmpty) {
+        widgets.add(_sectionErrorCard(c, l10n, error, onRetry));
+        return;
+      }
+      for (final item in items) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _buildSkillCard(c, l10n, item),
+          ),
+        );
+      }
+    }
+
+    // 1. For you (only when connected Hermes reports installed items)
+    final forYou = _controller.forYouRecommendations;
+    if (forYou.pluginsAndTools.isNotEmpty || forYou.skills.isNotEmpty) {
+      widgets.add(
+        NgSectionLabel(
+          l10n.ng_discover_section_for_you,
+          key: const ValueKey('discover-section-for-you'),
+        ),
+      );
+      for (final p in forYou.pluginsAndTools) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _buildPluginCard(c, l10n, p),
+          ),
+        );
+      }
+      for (final s in forYou.skills) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _buildSkillCard(c, l10n, s),
+          ),
+        );
+      }
+    }
+
+    // 2. Popular (ClawHub + browse.sh when notice accepted)
+    if (_controller.noticeAccepted) {
+      final popular = _controller.popularSkillsItems;
+      final popularErr =
+          _controller.clawHubPopularState.items.isEmpty &&
+              _controller.browseShState.items.isEmpty
+          ? (_controller.clawHubPopularState.error ??
+                _controller.browseShState.error)
+          : null;
+      addSkillSection(
+        key: const ValueKey('discover-section-popular'),
+        title: l10n.ng_discover_section_popular,
+        items: popular,
+        isLoading: _controller.clawHubPopularState.loading && popular.isEmpty,
+        error: popularErr,
+        onRetry: () {
+          unawaited(_controller.loadClawHubPopular());
+          unawaited(_controller.loadBrowseSh(forceRefresh: true));
+        },
+      );
+    }
+
+    // 3. Official and verified (Hermes plugin/tool catalogue)
+    final officialPlugins = _controller.officialAndVerifiedPluginItems;
+    addPluginSection(
+      key: const ValueKey('discover-section-official-verified'),
+      title: l10n.ng_discover_section_official_verified,
+      items: officialPlugins,
+      trailing: _controller.pluginCatalogIsStale
+          ? NgPill(l10n.ng_discover_stale_cache, tone: NgTone.warning)
+          : null,
+      error: _controller.pluginsCatalogueStatus == DiscoverLoadStatus.error
+          ? _controller.pluginsCatalogueError
+          : null,
+      onRetry: () => unawaited(_controller.loadPluginsCatalogue(forceRefresh: true)),
+    );
+
+    // 4. New (ClawHub sort=newest)
+    if (_controller.noticeAccepted) {
+      addSkillSection(
+        key: const ValueKey('discover-section-new'),
+        title: l10n.ng_discover_section_new,
+        items: _controller.newSkillsItems,
+        isLoading: _controller.clawHubNewState.loading,
+        error: _controller.clawHubNewState.error,
+        onRetry: () => unawaited(_controller.loadClawHubNew()),
+      );
+    }
+
+    // 5. New since your last visit
+    final newCat = _controller.newCataloguePluginItems;
+    if (newCat.isNotEmpty) {
+      addPluginSection(
+        key: const ValueKey('discover-section-new-catalogue'),
+        title: l10n.ng_discover_section_new_catalogue,
+        items: newCat,
+      );
+    }
+
+    // 6. Site skills (browse.sh)
+    if (_controller.noticeAccepted) {
+      addSkillSection(
+        key: const ValueKey('discover-section-browse-sh'),
+        title: l10n.ng_discover_section_browse_sh,
+        items: _controller.browseShSkillItems,
+        isLoading: _controller.browseShState.loading,
+        error: _controller.browseShState.error,
+        onRetry: () => unawaited(_controller.loadBrowseSh(forceRefresh: true)),
+      );
+    }
+
+    // 7. Connected Hermes Skills Hub
+    addSkillSection(
+      key: const ValueKey('discover-section-hub'),
+      title: l10n.ng_discover_section_hub,
+      items: hubSkills,
+      isLoading: _controller.skillsCatalogueStatus == DiscoverLoadStatus.loading,
+      error: _controller.skillsCatalogueStatus == DiscoverLoadStatus.error
+          ? _controller.skillsCatalogueError
+          : null,
+      onRetry: _controller.loadSkills,
+    );
+
+    // 8. Remaining community/installed plugins not shown in Official & Verified
+    final officialNames = {for (final p in officialPlugins) p.name};
+    final remainingPlugins = plugins
+        .where((p) => !officialNames.contains(p.name))
+        .toList(growable: false);
+    if (remainingPlugins.isNotEmpty) {
+      addPluginSection(
+        key: const ValueKey('discover-section-plugins-other'),
+        title: l10n.ng_discover_plugins_tab,
+        items: remainingPlugins,
+      );
+    }
+
+    return widgets;
+  }
+
+  Widget _sectionErrorCard(
+    NgColors c,
+    AppLocalizations l10n,
+    String error,
+    VoidCallback? onRetry,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: NgCard(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline, size: 18, color: c.danger),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.ng_discover_section_error,
+                    style: NgType.label.copyWith(color: c.text),
+                  ),
+                  Text(
+                    error,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: NgType.caption.copyWith(color: c.text3),
+                  ),
+                ],
+              ),
+            ),
+            if (onRetry != null) ...[
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: onRetry,
+                child: Text(l10n.ng_discover_retry),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -1161,8 +1806,9 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     NgColors c,
     AppLocalizations l10n,
     bool isSkills,
+    bool isAll,
   ) {
-    if (isSkills) {
+    if (isSkills || isAll) {
       if (_controller.checkingSkillUpdates) {
         return const [
           SizedBox(height: 8),
@@ -1360,11 +2006,31 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       );
     }
 
-    if (items.isEmpty && !loading) {
+    final allSkills = <DiscoverSkillItem>[];
+    final seenIds = <String>{};
+    void absorb(Iterable<DiscoverSkillItem> list) {
+      for (final s in list) {
+        if (seenIds.add(s.keyId)) allSkills.add(s);
+      }
+    }
+
+    absorb(items);
+    if (_controller.noticeAccepted) {
+      if (_controller.isSearching) {
+        absorb(_controller.combinedExternalSkillSearchResults);
+      } else {
+        absorb(_controller.popularSkillsItems);
+        absorb(_controller.newSkillsItems);
+        absorb(_controller.browseShSkillItems);
+      }
+    }
+
+    if (allSkills.isEmpty && !loading) {
       final hasFilter =
           _controller.query.trim().isNotEmpty ||
           _controller.filter != DiscoverFilterMode.all ||
-          _controller.selectedSkillSource != 'all';
+          _controller.selectedSkillSource != 'all' ||
+          _controller.selectedTopicCategories.isNotEmpty;
       if (catStatus != DiscoverLoadStatus.permissionDenied &&
           catStatus != DiscoverLoadStatus.unsupported &&
           catStatus != DiscoverLoadStatus.error) {
@@ -1392,7 +2058,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       return widgets;
     }
 
-    for (final item in items) {
+    for (final item in allSkills) {
       widgets.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
@@ -1434,6 +2100,8 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
         onInstall: _installSkillFlow,
         onToggle: _toggleSkillFlow,
         onRemove: _removeSkillFlow,
+        onLaunchUrl: widget.onLaunchUrl,
+        debugInlineVideoSupported: widget.debugInlineVideoSupported,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1441,10 +2109,30 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              DiscoverArtwork(
+                name: item.displayName,
+                imageUrl: item.heroImageUrl,
+                width: 40,
+                height: 40,
+                cacheWidth: 160,
+                radius: NgRadii.md,
+                allowNetworkImages: _controller.noticeAccepted,
+              ),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  item.name,
-                  style: NgType.label.copyWith(color: c.text),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.displayName,
+                      style: NgType.label.copyWith(color: c.text),
+                    ),
+                    if (item.displayName != item.name)
+                      Text(
+                        item.name,
+                        style: NgType.caption.copyWith(color: c.text3),
+                      ),
+                  ],
                 ),
               ),
               if (item.installed)
@@ -1485,6 +2173,8 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                   l10n.ng_discover_status_update_available,
                   tone: NgTone.warning,
                 ),
+              if (discoverPrimaryStatLabel(context, item.stats) != null)
+                NgPill(discoverPrimaryStatLabel(context, item.stats)!),
             ],
           ),
           if (isSpawned) ...[
@@ -1527,13 +2217,17 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                   onInstall: _installSkillFlow,
                   onToggle: _toggleSkillFlow,
                   onRemove: _removeSkillFlow,
+                  onLaunchUrl: widget.onLaunchUrl,
+                  debugInlineVideoSupported: widget.debugInlineVideoSupported,
                 ),
                 child: Text(l10n.ng_discover_details),
               ),
               if (!item.installed)
                 FilledButton(
                   key: Key('discover-skill-install-${item.name}'),
-                  onPressed: blocked ? null : () => _installSkillFlow(item),
+                  onPressed: blocked || !_controller.isGatewayConnected
+                      ? null
+                      : () => _installSkillFlow(item),
                   child: Text(
                     uncertain != null
                         ? l10n.ng_discover_outcome_unknown_button
@@ -1656,8 +2350,10 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           _controller.query.trim().isNotEmpty ||
           _controller.filter != DiscoverFilterMode.all ||
           _controller.selectedPluginTier != 'all' ||
-          _controller.selectedPluginCategory != 'all';
-      if (catStatus != DiscoverLoadStatus.permissionDenied &&
+          _controller.selectedPluginCategory != 'all' ||
+          _controller.selectedTopicCategories.isNotEmpty;
+      if (!_controller.pluginCatalogNeedsConsent &&
+          catStatus != DiscoverLoadStatus.permissionDenied &&
           catStatus != DiscoverLoadStatus.unsupported &&
           catStatus != DiscoverLoadStatus.error) {
         widgets.add(
@@ -1729,6 +2425,8 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
         onToggle: _togglePluginFlow,
         onUpdate: _updatePluginFlow,
         onRemove: _removePluginFlow,
+        onLaunchUrl: widget.onLaunchUrl,
+        debugInlineVideoSupported: widget.debugInlineVideoSupported,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1736,6 +2434,16 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              DiscoverArtwork(
+                name: item.displayName,
+                imageUrl: item.heroImageUrl,
+                width: 40,
+                height: 40,
+                cacheWidth: 160,
+                radius: NgRadii.md,
+                allowNetworkImages: _controller.noticeAccepted,
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   item.displayName,
@@ -1770,6 +2478,16 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
             runSpacing: 4,
             children: [
               if (item.tier.isNotEmpty) NgPill(item.tier),
+              if (item.isTool)
+                NgPill(
+                  l10n.ng_discover_kind_tool_singular,
+                  tone: NgTone.accent,
+                ),
+              if (item.isNewSinceLastVisit)
+                NgPill(
+                  l10n.ng_discover_section_new,
+                  tone: NgTone.success,
+                ),
               if (item.category.isNotEmpty) NgPill(item.category),
               if (item.version.isNotEmpty) NgPill('v${item.version}'),
               if (item.sha.length >= 8) NgPill(item.sha.substring(0, 8)),
@@ -1851,13 +2569,17 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                   onToggle: _togglePluginFlow,
                   onUpdate: _updatePluginFlow,
                   onRemove: _removePluginFlow,
+                  onLaunchUrl: widget.onLaunchUrl,
+                  debugInlineVideoSupported: widget.debugInlineVideoSupported,
                 ),
                 child: Text(l10n.ng_discover_details),
               ),
               if (!item.installed)
                 FilledButton(
                   key: Key('discover-plugin-install-${item.name}'),
-                  onPressed: blocked ? null : () => _installPluginFlow(item),
+                  onPressed: blocked || !_controller.isGatewayConnected
+                      ? null
+                      : () => _installPluginFlow(item),
                   child: Text(
                     uncertain != null
                         ? l10n.ng_discover_outcome_unknown_button
@@ -1902,14 +2624,36 @@ class DiscoverCatalogueScreen extends StatelessWidget {
     this.owner,
     this.publicPluginFeedFetcher,
     this.initialCategory = DiscoverCategory.skills,
+    this.initialKindFilter,
+    this.isGatewayConnected = true,
     this.onOpenHost,
+    this.onSwitchTarget,
+    this.onLaunchUrl,
+    this.debugInlineVideoSupported,
+    this.automotiveOverride,
+    this.prefs,
+    this.catalogClient,
+    this.clawHubClient,
+    this.browseShClient,
+    this.controllerForTesting,
   });
 
   final CapabilityAdmin admin;
   final DiscoverOwnerSnapshot? owner;
   final DiscoverPublicPluginFeedFetcher? publicPluginFeedFetcher;
   final DiscoverCategory initialCategory;
+  final DiscoverKindFilter? initialKindFilter;
+  final bool isGatewayConnected;
   final VoidCallback? onOpenHost;
+  final VoidCallback? onSwitchTarget;
+  final Future<bool> Function(Uri uri)? onLaunchUrl;
+  final bool? debugInlineVideoSupported;
+  final bool? automotiveOverride;
+  final SharedPreferences? prefs;
+  final ng_cat_client.PluginCatalogClient? catalogClient;
+  final ng_dir.ClawHubClient? clawHubClient;
+  final ng_dir.BrowseShClient? browseShClient;
+  final DiscoverController? controllerForTesting;
 
   @override
   Widget build(BuildContext context) {
@@ -1925,7 +2669,18 @@ class DiscoverCatalogueScreen extends StatelessWidget {
           owner: owner,
           publicPluginFeedFetcher: publicPluginFeedFetcher,
           initialCategory: initialCategory,
+          initialKindFilter: initialKindFilter,
+          isGatewayConnected: isGatewayConnected,
           onOpenHost: onOpenHost,
+          onSwitchTarget: onSwitchTarget,
+          onLaunchUrl: onLaunchUrl,
+          debugInlineVideoSupported: debugInlineVideoSupported,
+          automotiveOverride: automotiveOverride,
+          prefs: prefs,
+          catalogClient: catalogClient,
+          clawHubClient: clawHubClient,
+          browseShClient: browseShClient,
+          controllerForTesting: controllerForTesting,
         ),
       ),
     );

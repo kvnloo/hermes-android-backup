@@ -20391,7 +20391,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ng_discover_more_subtitle =>
-      'Parcourir et installer des compétences et extensions';
+      'Parcourir et installer des plugins, outils et compétences';
 
   @override
   String get ng_discover_skills_tab => 'Compétences';
@@ -20742,4 +20742,281 @@ class AppLocalizationsFr extends AppLocalizations {
   String ng_discover_source_drifted(String name) {
     return 'La source du catalogue pour $name a changé avant l’envoi. Actualisez et confirmez à nouveau.';
   }
+
+  @override
+  String get ng_discover_notice_title => 'Parcourir les répertoires publics ?';
+
+  @override
+  String get ng_discover_notice_body =>
+      'Découvrir contacte hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh ainsi que GitHub et les hôtes multimédias pour les images et vidéos de démonstration. Seule votre recherche est envoyée — jamais vos identifiants, cookies, discussions ni l’identifiant de l’appareil.';
+
+  @override
+  String get ng_discover_notice_continue => 'Continuer';
+
+  @override
+  String get ng_discover_notice_not_now => 'Pas maintenant';
+
+  @override
+  String ng_discover_installs_go_to(String target) {
+    return 'Les installations vont sur $target';
+  }
+
+  @override
+  String get ng_discover_switch_target => 'Changer';
+
+  @override
+  String get ng_discover_disconnected_banner =>
+      'Non connecté à Hermes. Vous pouvez parcourir, mais l’installation est indisponible.';
+
+  @override
+  String get ng_discover_disconnected_reason =>
+      'Connectez-vous à Hermes pour installer';
+
+  @override
+  String get ng_discover_search_hint =>
+      'Rechercher des plugins, outils et compétences';
+
+  @override
+  String get ng_discover_kind_all => 'Tout';
+
+  @override
+  String get ng_discover_kind_plugins => 'Plugins';
+
+  @override
+  String get ng_discover_kind_tools => 'Outils';
+
+  @override
+  String get ng_discover_kind_skills => 'Compétences';
+
+  @override
+  String get ng_discover_kind_plugin_singular => 'Plugin';
+
+  @override
+  String get ng_discover_kind_tool_singular => 'Outil';
+
+  @override
+  String get ng_discover_kind_skill_singular => 'Compétence';
+
+  @override
+  String get ng_discover_cat_browser => 'Navigateur';
+
+  @override
+  String get ng_discover_cat_writing => 'Rédaction';
+
+  @override
+  String get ng_discover_cat_design => 'Design';
+
+  @override
+  String get ng_discover_cat_coding => 'Code';
+
+  @override
+  String get ng_discover_cat_research => 'Recherche';
+
+  @override
+  String get ng_discover_cat_data => 'Données';
+
+  @override
+  String get ng_discover_cat_productivity => 'Productivité';
+
+  @override
+  String get ng_discover_cat_media => 'Médias';
+
+  @override
+  String get ng_discover_cat_voice => 'Voix';
+
+  @override
+  String get ng_discover_cat_memory => 'Mémoire';
+
+  @override
+  String get ng_discover_cat_automation => 'Automatisation';
+
+  @override
+  String get ng_discover_cat_models => 'Modèles';
+
+  @override
+  String get ng_discover_cat_messaging => 'Messagerie';
+
+  @override
+  String get ng_discover_cat_desktop => 'Bureau';
+
+  @override
+  String get ng_discover_section_for_you => 'Pour vous';
+
+  @override
+  String get ng_discover_section_popular => 'Populaires';
+
+  @override
+  String get ng_discover_section_official_verified => 'Officiels et vérifiés';
+
+  @override
+  String get ng_discover_section_new => 'Nouveautés';
+
+  @override
+  String get ng_discover_section_new_catalogue =>
+      'Nouveau depuis votre dernière visite';
+
+  @override
+  String get ng_discover_section_browse_sh => 'Compétences web (browse.sh)';
+
+  @override
+  String get ng_discover_section_hub => 'Hub de compétences Hermes';
+
+  @override
+  String get ng_discover_section_search_results => 'Résultats de recherche';
+
+  @override
+  String get ng_discover_tier_official => 'Officiel';
+
+  @override
+  String get ng_discover_tier_verified => 'Vérifié';
+
+  @override
+  String get ng_discover_tier_community => 'Communauté';
+
+  @override
+  String get ng_discover_tier_unknown => 'Non vérifié';
+
+  @override
+  String get ng_discover_tier_official_desc =>
+      'Maintenu par Nous Research et épinglé sur un commit vérifié.';
+
+  @override
+  String get ng_discover_tier_verified_desc =>
+      'Vérifié par Nous Research ou par son répertoire.';
+
+  @override
+  String get ng_discover_tier_community_desc =>
+      'Publié par la communauté. Hermes l’analyse avant l’installation.';
+
+  @override
+  String get ng_discover_tier_unknown_desc =>
+      'Le répertoire n’a pas indiqué de niveau de confiance. Hermes l’analyse avant l’installation.';
+
+  @override
+  String get ng_discover_dir_hermes_catalogue => 'Catalogue Hermes';
+
+  @override
+  String get ng_discover_dir_clawhub => 'ClawHub';
+
+  @override
+  String get ng_discover_dir_browse_sh => 'browse.sh';
+
+  @override
+  String get ng_discover_dir_hermes_hub => 'Hub Hermes';
+
+  @override
+  String ng_discover_stat_downloads(String count) {
+    return '$count téléchargements';
+  }
+
+  @override
+  String ng_discover_stat_installs(String count) {
+    return '$count installations';
+  }
+
+  @override
+  String ng_discover_stat_stars(String count) {
+    return '$count étoiles';
+  }
+
+  @override
+  String get ng_discover_stale_cache => 'Copie hors ligne';
+
+  @override
+  String get ng_discover_section_error =>
+      'Impossible de charger ce répertoire.';
+
+  @override
+  String get ng_discover_no_results =>
+      'Aucun plugin, outil ou compétence correspondant.';
+
+  @override
+  String ng_discover_by_maintainer(String maintainer) {
+    return 'Par $maintainer';
+  }
+
+  @override
+  String ng_discover_version(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get ng_discover_what_it_adds => 'Ce qui est ajouté';
+
+  @override
+  String get ng_discover_adds_tools => 'Outils';
+
+  @override
+  String get ng_discover_adds_hooks => 'Hooks';
+
+  @override
+  String get ng_discover_adds_middleware => 'Middleware';
+
+  @override
+  String get ng_discover_requires_env => 'Variables d’environnement requises';
+
+  @override
+  String get ng_discover_known_issues => 'Problèmes connus';
+
+  @override
+  String get ng_discover_screenshots => 'Captures d’écran';
+
+  @override
+  String get ng_discover_demo => 'Démo';
+
+  @override
+  String get ng_discover_play_demo => 'Lire la démo';
+
+  @override
+  String get ng_discover_open_external_video => 'Ouvrir la vidéo en externe';
+
+  @override
+  String get ng_discover_open_docs => 'Ouvrir la documentation';
+
+  @override
+  String get ng_discover_skill_preview => 'Aperçu de SKILL.md';
+
+  @override
+  String get ng_discover_installed => 'Installé';
+
+  @override
+  String ng_discover_confirm_title(String name) {
+    return 'Installer $name ?';
+  }
+
+  @override
+  String ng_discover_confirm_body(
+    String name,
+    String directory,
+    String tier,
+    String target,
+  ) {
+    return 'Installer $name depuis $directory ($tier) sur $target.';
+  }
+
+  @override
+  String get ng_discover_community_warning =>
+      'Non vérifié par Nous ; Hermes l’analyse avant l’installation.';
+
+  @override
+  String get ng_discover_install_refused => 'Installation refusée';
+
+  @override
+  String get ng_discover_scan_blocked => 'Bloqué par l’analyse de sécurité';
+
+  @override
+  String get ng_discover_consent_title => 'Capacités supplémentaires requises';
+
+  @override
+  String get ng_discover_consent_accept => 'Accepter et installer';
+
+  @override
+  String get ng_discover_close => 'Fermer';
+
+  @override
+  String get ng_discover_setting_title => 'Annuaires publics Découvrir';
+
+  @override
+  String get ng_discover_setting_subtitle =>
+      'Autoriser Découvrir à contacter hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh et GitHub/hôtes multimédias. La désactivation arrête immédiatement les requêtes externes.';
 }

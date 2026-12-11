@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../nextgen/data/discover/discover_models.dart'
+    show isSafeRasterImageUrl, isStreamableVideoUrl, partitionMediaUrls;
 import '../services/connection_manager.dart';
 import '../services/ws_client.dart';
 
@@ -784,6 +786,10 @@ class PluginCatalogEntry {
     this.installedSha,
     this.updateAvailable = false,
     this.runtimeStatus,
+    this.imageUrl,
+    this.screenshots = const [],
+    this.videoUrls = const [],
+    this.tags = const [],
   });
 
   final String name;
@@ -808,6 +814,10 @@ class PluginCatalogEntry {
   final String? installedSha;
   final bool updateAvailable;
   final String? runtimeStatus;
+  final String? imageUrl;
+  final List<String> screenshots;
+  final List<String> videoUrls;
+  final List<String> tags;
 
   String get displayName => title.trim().isNotEmpty ? title.trim() : name;
 
@@ -2668,6 +2678,21 @@ class CapabilityAdmin {
         for (final item in raw)
           if ('$item'.trim().isNotEmpty) '$item'.trim(),
     ];
+    final rawImage = row['image'] is String
+        ? (row['image'] as String).trim()
+        : '';
+    final mediaCandidates = <String>[
+      ...strList(row['screenshots']),
+      ...strList(row['videos']),
+      if (row['video'] is String) row['video'] as String,
+      if (row['demo_video'] is String) row['demo_video'] as String,
+      if (row['demoVideo'] is String) row['demoVideo'] as String,
+    ];
+    if (isStreamableVideoUrl(rawImage)) {
+      mediaCandidates.add(rawImage);
+    }
+    final partitioned = partitionMediaUrls(mediaCandidates);
+    final imageUrl = isSafeRasterImageUrl(rawImage) ? rawImage : null;
     return PluginCatalogEntry(
       name: _clean(row['name']?.toString()) ?? '',
       title: _clean(row['title']?.toString()) ?? '',
@@ -2698,6 +2723,10 @@ class CapabilityAdmin {
       installedSha: _clean(row['installed_sha']?.toString()),
       updateAvailable: row['update_available'] == true,
       runtimeStatus: _clean(row['runtime_status']?.toString()),
+      imageUrl: imageUrl,
+      screenshots: partitioned.screenshots,
+      videoUrls: partitioned.videos,
+      tags: strList(row['tags']),
     );
   }
 

@@ -121,6 +121,10 @@ final ValueNotifier<bool> nextGenSidebarAgentsEnabled = ValueNotifier(true);
 /// uses the browser on its own computer. Default ON.
 final ValueNotifier<bool> nextGenHostBrowserInChat = ValueNotifier(true);
 
+/// Whether the user has consented to Discover contacting public extension
+/// directories. Default OFF until the one-time notice is accepted.
+final ValueNotifier<bool> nextGenDiscoverNoticeAccepted = ValueNotifier(false);
+
 /// The accents NextGen offers (Kyllene's palette: one blue, five others).
 enum NgAccent { blue, violet, green, orange, pink, teal }
 
@@ -160,6 +164,7 @@ abstract final class NextGenPreferences {
   static const sidebarAgentsCollapsedKey = 'nextgen_sidebar_agents_collapsed';
   static const sidebarCollapsedAgentsKeyPrefix =
       'nextgen_sidebar_agents_folded.';
+  static const discoverNoticeAcceptedKey = 'nextgen_discover_notice_accepted';
   static const starredModelsKey = 'nextgen_starred_models';
   static const recentModelsKey = 'nextgen_recent_models';
   static const lastSessionKeyPrefix = 'nextgen_last_session.';
@@ -244,6 +249,7 @@ abstract final class NextGenPreferences {
     look.glow = prefs.getBool(glowKey) ?? true;
     nextGenSidebarAgentsEnabled.value = showSidebarAgents(prefs);
     nextGenHostBrowserInChat.value = hostBrowserInChat(prefs);
+    nextGenDiscoverNoticeAccepted.value = discoverNoticeAccepted(prefs);
     AgentBrowserPlatform.enabledNotifier.value = agentBrowserEnabled(prefs);
     PromptCacheUiPreferenceStore.loadFromPrefs(prefs);
   }
@@ -337,6 +343,26 @@ abstract final class NextGenPreferences {
       await prefs.setBool(sidebarAgentsCollapsedKey, collapsed);
     } catch (_) {
       // Collapse state still holds for this visit if storage fails.
+    }
+  }
+
+  static bool discoverNoticeAccepted(SharedPreferences prefs) {
+    try {
+      return prefs.getBool(discoverNoticeAcceptedKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> setDiscoverNoticeAccepted(
+    SharedPreferences prefs,
+    bool accepted,
+  ) async {
+    nextGenDiscoverNoticeAccepted.value = accepted;
+    try {
+      await prefs.setBool(discoverNoticeAcceptedKey, accepted);
+    } catch (_) {
+      // Best-effort persistence; session state still holds.
     }
   }
 

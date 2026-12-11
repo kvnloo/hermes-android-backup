@@ -421,7 +421,7 @@ void main() {
     );
 
     testWidgets(
-      'tapping Agents header label and Agents grid tile both open NgDestination.agents',
+      'tapping Agents header label opens NgDestination.agents and Discover grid tile opens NgDestination.discover',
       (tester) async {
         tester.view.physicalSize = const Size(900, 1200);
         tester.view.devicePixelRatio = 1;
@@ -464,10 +464,10 @@ void main() {
         expect(destinations, [NgDestination.agents]);
         expect(find.text('WorkBot'), findsWidgets);
 
-        // Existing grid tile still navigates to NgDestination.agents.
-        await tester.tap(find.byIcon(Icons.smart_toy_outlined));
+        // Restored Discover grid tile navigates to NgDestination.discover.
+        await tester.tap(find.byIcon(Icons.explore_outlined));
         await _settle(tester);
-        expect(destinations, [NgDestination.agents, NgDestination.agents]);
+        expect(destinations, [NgDestination.agents, NgDestination.discover]);
       },
     );
 

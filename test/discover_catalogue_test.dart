@@ -500,6 +500,10 @@ Future<void> _waitFor(WidgetTester tester, Finder finder) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets(
     'Reachable More -> Discover full skills & plugins flow (browse, search, preview, cancel, install, reopen, manage)',
     (tester) async {
@@ -964,7 +968,8 @@ void main() {
       );
       expect(publicFetchCalls, 0);
 
-      // 404 triggers Desktop public feed fallback
+      // 404 stops at privacy consent gate before any public fallback fetch,
+      // then loads Desktop public feed ONLY after Continue is tapped.
       final admin404 = CapabilityAdmin(
         rest: (method, path, {query, body, timeout}) async =>
             const CapabilityResponse(404, '{"detail":"Not Found"}'),
@@ -999,6 +1004,11 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
+      expect(publicFetchCalls, 0);
+      expect(find.byKey(const ValueKey('discover-notice-card')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('discover-notice-continue')));
       await tester.pumpAndSettle();
       expect(publicFetchCalls, 1);
       expect(find.text('Desktop Feed Plugin'), findsOneWidget);

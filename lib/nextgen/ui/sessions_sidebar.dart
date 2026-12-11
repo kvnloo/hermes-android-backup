@@ -10,6 +10,7 @@ import '../../core/bots/agent_activity.dart';
 import '../../core/bots/bot_face_builder.dart';
 import '../../core/bots/room_medallion.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/parked_automotive.dart';
 import '../../core/models/hermes_project.dart';
 import '../../core/models/session.dart';
 import '../../core/models/session_search_hit.dart';
@@ -1284,8 +1285,20 @@ class NgSessionsSidebarState extends State<NgSessionsSidebar> {
         ),
         Row(
           children: [
-            // Archived chats live under More; this slot opens the agents.
-            tile(Icons.smart_toy_outlined, ngL.ng_agents, NgDestination.agents),
+            // Discover replaces Agents in the grid; Agents remains in the
+            // section header and under More.
+            if (isParkedAutomotive)
+              tile(
+                Icons.smart_toy_outlined,
+                ngL.ng_agents,
+                NgDestination.agents,
+              )
+            else
+              tile(
+                Icons.explore_outlined,
+                ngL.ng_discover_title,
+                NgDestination.discover,
+              ),
             tile(Icons.apps, ngL.ng_more, NgDestination.more),
             tile(
               Icons.settings_outlined,

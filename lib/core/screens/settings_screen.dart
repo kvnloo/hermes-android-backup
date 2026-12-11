@@ -31,6 +31,7 @@ import '../widgets/keyboard_shortcuts_settings_card.dart';
 import '../theme/hermes_theme.dart';
 import '../presentation/presentation_settings.dart';
 import '../../main.dart';
+import '../../nextgen/nextgen_preferences.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../services/legal_links.dart';
 import '../desktop/desktop_integration_card.dart';
@@ -403,6 +404,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ),
+        if (!isParkedAutomotive)
+          SettingsItem(
+            id: 'privacy.discover_directories',
+            category: SettingsCategory.security,
+            title: (l) => l.ng_discover_setting_title,
+            summary: (l) => l.ng_discover_setting_subtitle,
+            terms: (l) =>
+                '${l.ng_discover_title} ${l.ng_discover_setting_title} ${l.ng_discover_setting_subtitle}',
+            targets: [
+              SettingsTarget(
+                'privacy.discover_directories',
+                (l) => l.ng_discover_setting_title,
+                const ValueKey('settings-discover-directories-switch'),
+              ),
+            ],
+            builder: (context) => ValueListenableBuilder<bool>(
+              valueListenable: nextGenDiscoverNoticeAccepted,
+              builder: (context, _, _) {
+                final accepted = NextGenPreferences.discoverNoticeAccepted(
+                  prefs,
+                );
+                return Card(
+                  child: SwitchListTile(
+                    key: const ValueKey('settings-discover-directories-switch'),
+                    secondary: const Icon(Icons.explore_outlined),
+                    title: Text(context.l10n.ng_discover_setting_title),
+                    subtitle: Text(context.l10n.ng_discover_setting_subtitle),
+                    value: accepted,
+                    onChanged: (value) => unawaited(
+                      NextGenPreferences.setDiscoverNoticeAccepted(
+                        prefs,
+                        value,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         SettingsItem(
           id: 'about.privacy',
           category: SettingsCategory.security,

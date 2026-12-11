@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/bots/bot_face_builder.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/parked_automotive.dart';
 import '../../core/services/android_share_intent_service.dart';
 import '../../core/services/android_launch_intent_service.dart';
 import '../../core/models/hermes_project.dart';
@@ -1037,12 +1038,20 @@ class _NgMainPageState extends State<_NgMainContent>
         icon: Icons.extension_outlined,
         keywords: const ['skills', 'plugins', 'mcp', 'tools'],
       ),
-      PaletteAction(
-        id: 'nav-discover',
-        label: ngL.ng_discover_title,
-        icon: Icons.explore_outlined,
-        keywords: const ['discover', 'catalog', 'skills', 'plugins', 'install'],
-      ),
+      if (!isParkedAutomotive)
+        PaletteAction(
+          id: 'nav-discover',
+          label: ngL.ng_discover_title,
+          icon: Icons.explore_outlined,
+          keywords: const [
+            'discover',
+            'catalog',
+            'plugins',
+            'tools',
+            'skills',
+            'install',
+          ],
+        ),
       PaletteAction(
         id: 'nav-agents',
         label: ngL.ng_agents,
@@ -1312,7 +1321,8 @@ class _NgMainPageState extends State<_NgMainContent>
             path == '/plugins' ||
             path == '/mcp') {
           _go(NgDestination.capabilities);
-        } else if (path == '/discover' || path == '/catalog') {
+        } else if (!isParkedAutomotive &&
+            (path == '/discover' || path == '/catalog')) {
           _go(NgDestination.discover);
         } else if (path == '/agents' || path == '/bots') {
           _go(NgDestination.agents);
@@ -1470,6 +1480,7 @@ class _NgMainPageState extends State<_NgMainContent>
     SettingsCategory? settingsCategory,
     String? settingsTarget,
   }) {
+    if (d == NgDestination.discover && isParkedAutomotive) return;
     _scaffold.currentState?.closeDrawer();
     final Widget page = switch (d) {
       NgDestination.scheduled => NgScheduledPage(
