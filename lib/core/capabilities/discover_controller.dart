@@ -16,6 +16,7 @@ import '../../nextgen/data/discover/discover_ranking.dart' as ng_rank;
 import '../../nextgen/data/discover/plugin_catalog_client.dart'
     as ng_cat_client;
 import '../../nextgen/nextgen_preferences.dart';
+import '../../nextgen/nextgen_l10n.dart';
 import '../services/connection_mutation_barrier.dart';
 import 'capability_admin.dart';
 import 'discover_install_registry.dart';
@@ -1266,31 +1267,33 @@ class DiscoverController extends ChangeNotifier {
   }
 
   Future<void> checkSkillUpdates() async {
-    if (_checkingSkillUpdates) return;
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    bool admitted() =>
+        isEpochCurrent(capturedEpoch, capturedOwner) && _isGatewayConnected;
+    if (_checkingSkillUpdates || !admitted()) return;
     _checkingSkillUpdates = true;
+    _skillUpdatesChecked = false;
     _skillUpdatesError = null;
     _safeNotify();
     try {
-      final updates = await _admin.skillHubUpdates();
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
-      _checkingSkillUpdates = false;
+      final updates = await _admin.skillHubUpdates(maySend: admitted);
+      if (!admitted()) return;
       _skillUpdatesChecked = true;
       _skillUpdatesSupported = true;
       _skillUpdates = updates;
-      _skillUpdatesError = null;
-    } catch (error) {
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
-      _checkingSkillUpdates = false;
+    } catch (error, stack) {
+      if (!admitted()) return;
       if (error is CapabilityException && error.notSupported) {
         _skillUpdatesSupported = false;
-        _skillUpdatesError = error.message;
-      } else {
-        _skillUpdatesError = _errorText(error);
+      }
+      _skillUpdatesError = _updateCheckErrorText(error, stack);
+    } finally {
+      if (isEpochCurrent(capturedEpoch, capturedOwner)) {
+        _checkingSkillUpdates = false;
+        _safeNotify();
       }
     }
-    _safeNotify();
   }
 
   Future<SkillHubPreview?> fetchSkillPreview(String identifier) async {
@@ -2453,32 +2456,61 @@ class DiscoverController extends ChangeNotifier {
   }
 
   Future<void> checkPluginUpdates() async {
-    if (_checkingPluginUpdates) return;
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    bool admitted() =>
+        isEpochCurrent(capturedEpoch, capturedOwner) && _isGatewayConnected;
+    if (_checkingPluginUpdates || !admitted()) return;
     _checkingPluginUpdates = true;
+    _pluginUpdatesChecked = false;
     _pluginUpdatesError = null;
     _safeNotify();
     try {
-      final rows = await _admin.checkPluginUpdates();
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
-      _checkingPluginUpdates = false;
-      _pluginUpdatesChecked = true;
+      final rows = await _admin.checkPluginUpdates(maySend: admitted);
+      if (!admitted()) return;
       _pluginUpdatesSupported = true;
       _pluginCheckRows = rows;
-      _pluginUpdatesError = null;
+      // Keep the operation single-flight through its inventory refresh. A
+      // second click must not duplicate per-plugin remote checks in this gap.
       await loadPluginsInventory();
-    } catch (error) {
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
-      _checkingPluginUpdates = false;
+      if (!admitted()) return;
+      _pluginUpdatesChecked = true;
+    } catch (error, stack) {
+      if (!admitted()) return;
       if (error is CapabilityException && error.pluginActionUnsupported) {
         _pluginUpdatesSupported = false;
-        _pluginUpdatesError = error.message;
-      } else {
-        _pluginUpdatesError = _errorText(error);
+      }
+      _pluginUpdatesError = _updateCheckErrorText(error, stack);
+    } finally {
+      if (isEpochCurrent(capturedEpoch, capturedOwner)) {
+        _checkingPluginUpdates = false;
+        _safeNotify();
       }
     }
-    _safeNotify();
+  }
+
+  static String _updateCheckErrorText(Object error, StackTrace stack) {
+    if (error is Error) {
+      // Unexpected programmer errors remain visible to Flutter diagnostics;
+      // never report a remote response body, URL or credential as the error.
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: StateError(
+            'Unexpected Discover update check failure (${error.runtimeType})',
+          ),
+          stack: stack,
+          library: 'Discover update checking',
+        ),
+      );
+    }
+    final status = error is CapabilityException ? error.statusCode : null;
+    final code = error is CapabilityException ? error.rpcCode : null;
+    final detail = status != null
+        ? ' (HTTP $status)'
+        : code != null
+        ? ' (RPC $code)'
+        : '';
+    return '${ngL.ng_discover_update_check_unavailable}$detail';
   }
 
   Future<PluginMutation?> updatePlugin(

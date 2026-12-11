@@ -20445,6 +20445,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get ng_discover_update_check_unavailable =>
+      'Não foi possível concluir a verificação. Verifique a ligação e tente novamente.';
+
+  @override
+  String get ng_discover_update_check_partial =>
+      'Não foi possível verificar alguns plugins instalados. Tente novamente mais tarde.';
+
+  @override
   String get ng_discover_empty_title => 'Ainda não há nada aqui';
 
   @override
@@ -41639,6 +41647,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String ng_discover_update_check_failed(String error) {
     return 'Falha ao verificar atualizações: $error';
   }
+
+  @override
+  String get ng_discover_update_check_unavailable =>
+      'Não foi possível concluir a verificação. Confira a conexão e tente novamente.';
+
+  @override
+  String get ng_discover_update_check_partial =>
+      'Não foi possível verificar alguns plugins instalados. Tente novamente mais tarde.';
 
   @override
   String get ng_discover_empty_title => 'Ainda não há nada aqui';

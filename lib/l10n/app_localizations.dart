@@ -32891,6 +32891,18 @@ abstract class AppLocalizations {
   /// **'Update check failed: {error}'**
   String ng_discover_update_check_failed(String error);
 
+  /// No description provided for @ng_discover_update_check_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The check could not finish. Check the connection and try again.'**
+  String get ng_discover_update_check_unavailable;
+
+  /// No description provided for @ng_discover_update_check_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Some installed plugins could not be checked. Try again later.'**
+  String get ng_discover_update_check_partial;
+
   /// No description provided for @ng_discover_empty_title.
   ///
   /// In en, this message translates to:

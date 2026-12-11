@@ -10507,6 +10507,8 @@
   "ng_discover_no_updates": "皆已是最新版本。",
   "ng_discover_updates_found": "{count, plural, other{{count} 個可用更新}}",
   "ng_discover_update_check_failed": "檢查更新失敗：{error}",
+  "ng_discover_update_check_unavailable": "無法完成檢查。請檢查連線後重試。",
+  "ng_discover_update_check_partial": "部分已安裝外掛程式無法檢查。請稍後重試。",
   "ng_discover_empty_title": "尚無內容",
   "ng_discover_empty_filtered": "沒有符合目前搜尋或篩選條件的項目。",
   "ng_discover_clear_filters": "清除篩選",

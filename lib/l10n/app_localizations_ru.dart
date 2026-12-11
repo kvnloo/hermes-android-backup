@@ -20393,6 +20393,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get ng_discover_update_check_unavailable =>
+      'Не удалось завершить проверку. Проверьте подключение и повторите попытку.';
+
+  @override
+  String get ng_discover_update_check_partial =>
+      'Не удалось проверить некоторые установленные плагины. Повторите попытку позже.';
+
+  @override
   String get ng_discover_empty_title => 'Пока ничего нет';
 
   @override

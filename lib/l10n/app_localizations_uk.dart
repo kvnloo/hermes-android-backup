@@ -20384,6 +20384,14 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get ng_discover_update_check_unavailable =>
+      'Не вдалося завершити перевірку. Перевірте з’єднання та спробуйте ще раз.';
+
+  @override
+  String get ng_discover_update_check_partial =>
+      'Не вдалося перевірити деякі встановлені плагіни. Спробуйте пізніше.';
+
+  @override
   String get ng_discover_empty_title => 'Поки що порожньо';
 
   @override

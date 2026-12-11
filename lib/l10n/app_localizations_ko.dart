@@ -19574,6 +19574,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get ng_discover_update_check_unavailable =>
+      '확인을 완료하지 못했습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get ng_discover_update_check_partial =>
+      '설치된 일부 플러그인을 확인하지 못했습니다. 나중에 다시 시도하세요.';
+
+  @override
   String get ng_discover_empty_title => '아직 항목이 없습니다';
 
   @override

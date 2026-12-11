@@ -1227,7 +1227,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     bool isSkills,
     bool isAll,
   ) {
-    final checking = isSkills
+    final checking = (isSkills || isAll)
         ? _controller.checkingSkillUpdates
         : _controller.checkingPluginUpdates;
     return Column(
@@ -1847,6 +1847,13 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
             ),
             color: c.danger,
             background: c.dangerSoft,
+            actionKey: const Key('discover-updates-retry'),
+            actionLabel: l10n.ng_discover_retry,
+            onAction:
+                _controller.skillUpdatesSupported &&
+                    _controller.isGatewayConnected
+                ? _controller.checkSkillUpdates
+                : null,
           ),
         ];
       }
@@ -1894,6 +1901,13 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           ),
           color: c.danger,
           background: c.dangerSoft,
+          actionKey: const Key('discover-updates-retry'),
+          actionLabel: l10n.ng_discover_retry,
+          onAction:
+              _controller.pluginUpdatesSupported &&
+                  _controller.isGatewayConnected
+              ? _controller.checkPluginUpdates
+              : null,
         ),
       ];
     }
@@ -1901,20 +1915,39 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       final count = _controller.pluginCheckRows
           .where((r) => r.updateAvailable == true)
           .length;
+      final incomplete = _controller.pluginCheckRows.any(
+        (row) => row.updateAvailable == null,
+      );
       return [
-        const SizedBox(height: 10),
-        _BannerCard(
-          key: Key(
-            count == 0
-                ? 'discover-updates-empty'
-                : 'discover-updates-available',
+        if (incomplete) ...[
+          const SizedBox(height: 10),
+          _BannerCard(
+            key: const Key('discover-updates-partial'),
+            text: l10n.ng_discover_update_check_partial,
+            color: c.warning,
+            background: c.warningSoft,
+            actionKey: const Key('discover-updates-retry'),
+            actionLabel: l10n.ng_discover_retry,
+            onAction: _controller.isGatewayConnected
+                ? _controller.checkPluginUpdates
+                : null,
           ),
-          text: count == 0
-              ? l10n.ng_discover_no_updates
-              : l10n.ng_discover_updates_found(count),
-          color: count == 0 ? c.text2 : c.warning,
-          background: count == 0 ? c.surface2 : c.warningSoft,
-        ),
+        ],
+        if (count > 0 || !incomplete) ...[
+          const SizedBox(height: 10),
+          _BannerCard(
+            key: Key(
+              count == 0
+                  ? 'discover-updates-empty'
+                  : 'discover-updates-available',
+            ),
+            text: count == 0
+                ? l10n.ng_discover_no_updates
+                : l10n.ng_discover_updates_found(count),
+            color: count == 0 ? c.text2 : c.warning,
+            background: count == 0 ? c.surface2 : c.warningSoft,
+          ),
+        ],
       ];
     }
     return const [];
@@ -2730,6 +2763,7 @@ class _BannerCard extends StatelessWidget {
     required this.background,
     this.actionLabel,
     this.onAction,
+    this.actionKey,
   });
 
   final String text;
@@ -2737,6 +2771,7 @@ class _BannerCard extends StatelessWidget {
   final Color background;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final Key? actionKey;
 
   @override
   Widget build(BuildContext context) {
@@ -2753,7 +2788,11 @@ class _BannerCard extends StatelessWidget {
           Text(text, style: NgType.bodySmall.copyWith(color: color)),
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 8),
-            TextButton(onPressed: onAction, child: Text(actionLabel!)),
+            TextButton(
+              key: actionKey,
+              onPressed: onAction,
+              child: Text(actionLabel!),
+            ),
           ],
         ],
       ),

@@ -10495,6 +10495,8 @@
   "ng_discover_no_updates": "كل شيء محدّث.",
   "ng_discover_updates_found": "{count, plural, =0{لا توجد تحديثات} =1{تحديث واحد متاح} =2{تحديثان متاحان} few{{count} تحديثات متاحة} many{{count} تحديثًا متاحًا} other{{count} تحديث متاح}}",
   "ng_discover_update_check_failed": "فشل التحقق من التحديثات: {error}",
+  "ng_discover_update_check_unavailable": "تعذر إكمال التحقق. تحقق من الاتصال وحاول مجددًا.",
+  "ng_discover_update_check_partial": "تعذر التحقق من بعض الإضافات المثبتة. حاول مجددًا لاحقًا.",
   "ng_discover_empty_title": "لا يوجد شيء هنا بعد",
   "ng_discover_empty_filtered": "لا توجد عناصر تطابق البحث أو عوامل التصفية الحالية.",
   "ng_discover_clear_filters": "مسح عوامل التصفية",

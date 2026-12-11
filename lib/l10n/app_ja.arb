@@ -9549,6 +9549,8 @@
   "ng_discover_no_updates": "すべて最新です。",
   "ng_discover_updates_found": "{count, plural, other{{count} 件の更新が利用可能}}",
   "ng_discover_update_check_failed": "更新の確認に失敗しました: {error}",
+  "ng_discover_update_check_unavailable": "確認を完了できませんでした。接続を確認して、もう一度お試しください。",
+  "ng_discover_update_check_partial": "一部のインストール済みプラグインを確認できませんでした。しばらくしてから再試行してください。",
   "ng_discover_empty_title": "まだ項目がありません",
   "ng_discover_empty_filtered": "現在の検索またはフィルターに一致する項目はありません。",
   "ng_discover_clear_filters": "フィルターをクリア",

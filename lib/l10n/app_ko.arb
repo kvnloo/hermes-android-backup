@@ -9549,6 +9549,8 @@
   "ng_discover_no_updates": "모두 최신 상태입니다.",
   "ng_discover_updates_found": "{count, plural, other{업데이트 {count}개 가능}}",
   "ng_discover_update_check_failed": "업데이트 확인 실패: {error}",
+  "ng_discover_update_check_unavailable": "확인을 완료하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+  "ng_discover_update_check_partial": "설치된 일부 플러그인을 확인하지 못했습니다. 나중에 다시 시도하세요.",
   "ng_discover_empty_title": "아직 항목이 없습니다",
   "ng_discover_empty_filtered": "현재 검색 또는 필터와 일치하는 항목이 없습니다.",
   "ng_discover_clear_filters": "필터 초기화",
