@@ -120,11 +120,14 @@ def verify(apk: Path, *, proof=False, root=ROOT):
         elfs={name:z.read(name) for name in names if name.endswith('.so')}
         nested={}
         metadata={}
+        packaged_licences={}
         import email
         for name in names:
             if name.endswith('.imy'):
                 with zipfile.ZipFile(io.BytesIO(z.read(name))) as sub:
                     for path in sub.namelist():
+                        if '.dist-info/' in path and any(token in path.lower() for token in ('license','copying','notice')) and not path.endswith('/'):
+                            packaged_licences[path]=sub.read(path)
                         if path.endswith('.dist-info/METADATA'):
                             record=email.message_from_bytes(sub.read(path))
                             key=re.sub(r'[-_.]+','-',record['Name']).lower()
@@ -143,6 +146,11 @@ def verify(apk: Path, *, proof=False, root=ROOT):
             path=staged/'wheels'/wheel['filename']
             _verify_file(path,expected_sha256=wheel['sha256'],expected_bytes=wheel['bytes'])
             with zipfile.ZipFile(path) as w:
+                licences=[n for n in w.namelist() if '.dist-info/' in n and
+                          any(token in n.lower() for token in ('license','copying','notice')) and not n.endswith('/')]
+                if not licences: raise ValueError('Native wheel has no licence evidence: '+path.name)
+                for name in licences:
+                    verify_notice(packaged_licences.get(name,b''),w.read(name),name)
                 modules=[n for n in w.namelist() if n.endswith('.so')]
                 if not modules: raise ValueError('Native wheel silently stubbed: '+path.name)
                 for name in modules:

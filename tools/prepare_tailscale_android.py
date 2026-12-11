@@ -13,6 +13,14 @@ def sha(path):
 
 def verify_inputs(root=ROOT):
     lock = json.loads((root / 'native/tailscale/android-artifacts.lock.json').read_text())
+    module = root / 'native/tailscale'
+    for path in module.rglob('*'):
+        if ('build' in path.relative_to(module).parts or not path.is_file() or
+                path.name.endswith('_test.go')):
+            continue
+        if path.suffix in ('.go', '.c', '.h', '.s', '.S', '.syso'):
+            if path.relative_to(root).as_posix() not in lock['source_sha256']:
+                raise ValueError('Unpinned Tailscale source input: ' + path.relative_to(root).as_posix())
     for name, digest in lock['source_sha256'].items():
         if sha(root / name) != digest:
             raise ValueError(f'Tailscale source input changed without reviewed lock: {name}')

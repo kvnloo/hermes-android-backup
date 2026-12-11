@@ -54,6 +54,8 @@ class FullCandidateContractTests(unittest.TestCase):
             (r/'source').write_bytes(b'drift')
             (r/'native/tailscale/android-artifacts.lock.json').write_text(json.dumps({'source_sha256':{'source':'0'*64},'libraries':{}}))
             with self.assertRaisesRegex(ValueError,'source input changed'): verify_inputs(r)
+            (r/'native/tailscale/new_feature.go').write_text('package main')
+            with self.assertRaisesRegex(ValueError,'Unpinned Tailscale source input'): verify_inputs(r)
 
     def test_packaged_stub_flags_and_empty_or_altered_licences_rejected(self):
         valid={'fullPrivateCandidate':True,'localRuntime':True,'embeddedTailscale':True,
