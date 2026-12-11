@@ -52,6 +52,13 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        if (BuildConfig.DEBUG) {
+            runCatching {
+                Class.forName("com.hermesagent.hermes_android.FullFeatureProofHost")
+                    .getMethod("install", android.app.Activity::class.java, FlutterEngine::class.java)
+                    .invoke(null, this, flutterEngine)
+            }
+        }
         VoiceDraftMedia.install(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
             "com.hermesagent.hermes_android/recording_screen").setMethodCallHandler { call, result ->
