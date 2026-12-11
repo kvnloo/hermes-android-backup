@@ -17,6 +17,7 @@ import '../bots/room_medallion.dart';
 import '../bubbles/agent_bubbles_controller.dart';
 import '../bubbles/agent_bubbles_prefs.dart';
 import '../l10n/l10n.dart';
+import '../l10n/room_send_l10n.dart';
 import '../services/connection_manager.dart';
 import '../services/connection_mutation_barrier.dart';
 import '../services/bot_desktop_session.dart';
@@ -4452,7 +4453,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
   final _messageInput = TextEditingController();
   String? _sendEventId;
   String? _sendPayloadKey;
-  String? _sendError;
+  RoomSendFailurePresentation? _sendFailure;
   bool _sendUnknown = false;
   bool _sendNeedsRecheck = false;
   bool _sending = false;
@@ -4968,7 +4969,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
       _sending = false;
       _sendEventId = null;
       _sendPayloadKey = null;
-      _sendError = null;
+      _sendFailure = null;
       _sendUnknown = false;
       _sendNeedsRecheck = false;
       _messageInput.clear();
@@ -5599,7 +5600,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
         _sendEventId == eventId;
     setState(() {
       _sending = true;
-      _sendError = null;
+      _sendFailure = null;
     });
     try {
       await target.roomSend(roomId, payload, eventId: eventId);
@@ -5631,13 +5632,11 @@ class _BotRoomScreenState extends State<BotRoomScreen>
       setState(() {
         _sendUnknown = !knownNotAdmitted;
         _sendNeedsRecheck = refusal != null;
-        _sendError = [
-          if (refusal != null) '${refusal.message} (RPC ${refusal.code})',
-          if (knownNotAdmitted)
-            'This attempt was not admitted. Your draft and files are kept.'
-          else
-            'Delivery is unconfirmed. Your draft and files are kept. Retry uses the same message ID, not a new message.',
-        ].join(' ');
+        _sendFailure = RoomSendFailurePresentation(
+          code: refusal?.code,
+          reason: refusal?.reasonCode,
+          admitted: refusal?.admitted,
+        );
       });
     } finally {
       if (current()) setState(() => _sending = false);
@@ -5871,10 +5870,11 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                   ),
                 ],
                 const SizedBox(height: 8),
-                if (_sendError != null || _sendCapabilityBlocked) ...[
+                if (_sendFailure != null || _sendCapabilityBlocked) ...[
                   Text(
-                    _sendError ??
-                        RoomRefusal.sendExplanation(
+                    _sendFailure?.localize(l) ??
+                        localizedRoomSendExplanation(
+                          l,
                           _caps!.supports('groups.send') ? 4123 : -32601,
                           null,
                         ),
@@ -6059,7 +6059,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                   .map((e) => '${e.key}: ${e.value}')
                   .join(', '),
             if (driver?.lastError != null)
-              'Room execution reported a problem. Recheck the room status.',
+              context.sharedL10n.ng_room_execution_problem,
             if (room.disbanded) context.sharedL10n.ng_bots_room_disbanded,
           ].join(' · '),
         ),

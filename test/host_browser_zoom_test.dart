@@ -69,6 +69,8 @@ class ZoomHostFixture implements HostBrowserSource {
   bool inputAllowed = true;
   List<HostBrowserTab> open = [tabA];
   Completer<void>? hold;
+  Completer<void>? holdInput;
+  Object? frameError;
   final inputs = <(String, HostBrowserInput)>[];
   final widths = <int>[];
   @override
@@ -88,7 +90,9 @@ class ZoomHostFixture implements HostBrowserSource {
     required int width,
   }) async {
     widths.add(width);
+    final error = frameError;
     await hold?.future;
+    if (error != null) throw error;
     return HostBrowserFrame(
       bytes: syntheticPng,
       etag: '"${version++}"',
@@ -98,8 +102,10 @@ class ZoomHostFixture implements HostBrowserSource {
   }
 
   @override
-  Future<void> input(HostBrowserTab tab, HostBrowserInput input) async =>
-      inputs.add((tab.id, input));
+  Future<void> input(HostBrowserTab tab, HostBrowserInput input) async {
+    inputs.add((tab.id, input));
+    await holdInput?.future;
+  }
 }
 
 Finder key(String value) => find.byKey(ValueKey(value));
@@ -541,6 +547,74 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'queued remote clicks cannot use superseded frame geometry or source owners',
+    (tester) async {
+      for (final replaceOwner in [false, true]) {
+        final host = ZoomHostFixture()..holdInput = Completer<void>();
+        await showZoom(tester, host);
+        await enableControl(tester);
+        final center = tester.getCenter(key('host-browser-viewport'));
+        await tester.tapAt(center);
+        await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 1));
+        expect(host.inputs.length, 1);
+        await tester.tapAt(center + const Offset(30, 0));
+        await tester.pump(kDoubleTapTimeout + const Duration(milliseconds: 1));
+        expect(
+          host.inputs.length,
+          1,
+          reason: 'The second send is still queued',
+        );
+        final replacement = ZoomHostFixture();
+        if (replaceOwner) {
+          await tester.pumpWidget(
+            zoomApp(NgHostBrowserPage(source: replacement)),
+          );
+        } else {
+          host.height = 1280;
+          await tester.pump(NgHostBrowserPage.fastPoll);
+        }
+        await tester.pump();
+        await tester.pump();
+        host.holdInput!.complete();
+        await tester.pump();
+        await tester.pump();
+        expect(
+          host.inputs.length,
+          1,
+          reason: 'Stale queued coordinates must be dropped',
+        );
+        expect(replacement.inputs, isEmpty);
+        await closeZoom(tester);
+      }
+    },
+  );
+
+  testWidgets(
+    'late tab-closed reply for old image never removes the selected tab',
+    (tester) async {
+      final host = ZoomHostFixture()..open = [tabA, tabB];
+      await showZoom(tester, host);
+      host.hold = Completer<void>();
+      host.frameError = const HostBrowserException(404, 'closed');
+      await tester.pump(NgHostBrowserPage.fastPoll);
+      await tester.tap(key('host-browser-tabs'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(CheckedPopupMenuItem<String>, 'Second fixture'),
+      );
+      await tester.pump();
+      host.frameError = null;
+      host.hold!.complete();
+      host.hold = null;
+      await tester.pumpAndSettle();
+      expect(find.text('Second fixture'), findsOneWidget);
+      expect(key('host-browser-frame'), findsOneWidget);
+      expect(key('host-browser-error'), findsNothing);
+      await closeZoom(tester);
+    },
+  );
 
   test(
     'letterboxed image mapping rejects margins and inverts one transform',

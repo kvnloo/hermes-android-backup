@@ -17650,6 +17650,59 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get ng_room_send_unsupported =>
+      'Este gateway não suporta mensagens de sala. Atualize-o e volte a verificar.';
+
+  @override
+  String get ng_room_send_denied =>
+      'O gateway recusou esta mensagem de sala. Verifique as permissões de ligação e volte a verificar.';
+
+  @override
+  String get ng_room_send_owner_unreachable =>
+      'O gateway responsável por esta sala não respondeu. Verifique a sua disponibilidade e volte a verificar.';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      'O processo de execução da sala está indisponível. Peça ao operador do gateway que o verifique e volte a verificar. O estado de controlo da sala não indica que o processo esteja pronto.';
+
+  @override
+  String get ng_room_send_runtime_required =>
+      'O processo de execução da sala está indisponível. Peça ao operador do gateway que o verifique e volte a verificar.';
+
+  @override
+  String get ng_room_send_account_denied =>
+      'O gateway recusou esta mensagem de sala. Verifique as permissões de ligação e a conta selecionada e volte a verificar.';
+
+  @override
+  String get ng_room_send_approval_pending =>
+      'A sala aguarda aprovação. Reveja as ações pendentes e volte a verificar.';
+
+  @override
+  String get ng_room_send_room_missing =>
+      'Esta sala já não está disponível. Volte a verificar a sala antes de enviar.';
+
+  @override
+  String get ng_room_send_unconfirmed =>
+      'O gateway não conseguiu confirmar esta mensagem de sala. Volte a verificar a sala antes de tentar novamente.';
+
+  @override
+  String get ng_room_send_not_admitted =>
+      'Esta tentativa não foi admitida para processamento. O rascunho e os ficheiros foram mantidos.';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      'A entrega não está confirmada. O rascunho e os ficheiros foram mantidos. Tentar novamente usa o mesmo identificador de mensagem, sem criar uma nova mensagem.';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation (RPC $code)';
+  }
+
+  @override
+  String get ng_room_execution_problem =>
+      'A execução da sala comunicou um problema. Volte a verificar o estado da sala.';
+
+  @override
   String get ng_host_browser_zoom_in => 'Ampliar';
 
   @override
@@ -38854,6 +38907,59 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     );
     return '$_temp0 quando a versão mais recente do Hermes e seu mecanismo de modelos estiverem instalados.';
   }
+
+  @override
+  String get ng_room_send_unsupported =>
+      'Este gateway não oferece suporte a mensagens de sala. Atualize-o e verifique novamente.';
+
+  @override
+  String get ng_room_send_denied =>
+      'O gateway recusou esta mensagem de sala. Confira as permissões de conexão e verifique novamente.';
+
+  @override
+  String get ng_room_send_owner_unreachable =>
+      'O gateway responsável por esta sala não respondeu. Confira a disponibilidade dele e verifique novamente.';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      'O processo de execução da sala está indisponível. Peça ao operador do gateway para verificá-lo e depois verifique novamente. O estado de controle da sala não indica que o processo esteja pronto.';
+
+  @override
+  String get ng_room_send_runtime_required =>
+      'O processo de execução da sala está indisponível. Peça ao operador do gateway para verificá-lo e depois verifique novamente.';
+
+  @override
+  String get ng_room_send_account_denied =>
+      'O gateway recusou esta mensagem de sala. Confira as permissões de conexão e a conta selecionada e verifique novamente.';
+
+  @override
+  String get ng_room_send_approval_pending =>
+      'A sala está aguardando aprovação. Revise as ações pendentes e verifique novamente.';
+
+  @override
+  String get ng_room_send_room_missing =>
+      'Esta sala não está mais disponível. Verifique a sala novamente antes de enviar.';
+
+  @override
+  String get ng_room_send_unconfirmed =>
+      'O gateway não conseguiu confirmar esta mensagem de sala. Verifique a sala novamente antes de tentar de novo.';
+
+  @override
+  String get ng_room_send_not_admitted =>
+      'Esta tentativa não foi admitida para processamento. Seu rascunho e seus arquivos foram mantidos.';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      'A entrega não está confirmada. Seu rascunho e seus arquivos foram mantidos. Tentar novamente usa o mesmo identificador de mensagem, sem criar uma nova mensagem.';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation (RPC $code)';
+  }
+
+  @override
+  String get ng_room_execution_problem =>
+      'A execução da sala informou um problema. Verifique o estado da sala novamente.';
 
   @override
   String get ng_host_browser_zoom_in => 'Aumentar zoom';

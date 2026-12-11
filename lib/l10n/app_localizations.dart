@@ -28432,6 +28432,84 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 more model appears} other{{count} more models appear}} once the latest Hermes and its model engine are installed.'**
   String ng_desktop_local_catalog_engine_hint(int count);
 
+  /// No description provided for @ng_room_send_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This gateway does not support room messages. Update the gateway, then recheck.'**
+  String get ng_room_send_unsupported;
+
+  /// No description provided for @ng_room_send_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway denied this room message. Check your connection permissions, then recheck.'**
+  String get ng_room_send_denied;
+
+  /// No description provided for @ng_room_send_owner_unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway that owns this room did not answer. Check its availability, then recheck.'**
+  String get ng_room_send_owner_unreachable;
+
+  /// No description provided for @ng_room_send_worker_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The room worker is unavailable. Ask the gateway operator to check the worker, then recheck. The room control status is not worker readiness.'**
+  String get ng_room_send_worker_unavailable;
+
+  /// No description provided for @ng_room_send_runtime_required.
+  ///
+  /// In en, this message translates to:
+  /// **'The room worker is unavailable. Ask the gateway operator to check the worker, then recheck.'**
+  String get ng_room_send_runtime_required;
+
+  /// No description provided for @ng_room_send_account_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway denied this room message. Check your connection permissions and selected account, then recheck.'**
+  String get ng_room_send_account_denied;
+
+  /// No description provided for @ng_room_send_approval_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'The room is waiting for approval. Review its pending actions, then recheck.'**
+  String get ng_room_send_approval_pending;
+
+  /// No description provided for @ng_room_send_room_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'This room is no longer available. Recheck the room before sending.'**
+  String get ng_room_send_room_missing;
+
+  /// No description provided for @ng_room_send_unconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway could not confirm this room message. Recheck the room before retrying.'**
+  String get ng_room_send_unconfirmed;
+
+  /// No description provided for @ng_room_send_not_admitted.
+  ///
+  /// In en, this message translates to:
+  /// **'This attempt was not admitted. Your draft and files are kept.'**
+  String get ng_room_send_not_admitted;
+
+  /// No description provided for @ng_room_send_unknown_kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery is unconfirmed. Your draft and files are kept. Retry uses the same message ID, not a new message.'**
+  String get ng_room_send_unknown_kept;
+
+  /// No description provided for @ng_room_send_rpc_code.
+  ///
+  /// In en, this message translates to:
+  /// **'{explanation} (RPC {code})'**
+  String ng_room_send_rpc_code(String explanation, int code);
+
+  /// No description provided for @ng_room_execution_problem.
+  ///
+  /// In en, this message translates to:
+  /// **'Room execution reported a problem. Recheck the room status.'**
+  String get ng_room_execution_problem;
+
   /// No description provided for @ng_host_browser_zoom_in.
   ///
   /// In en, this message translates to:

@@ -17652,6 +17652,59 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get ng_room_send_unsupported =>
+      'Esta puerta de enlace no admite mensajes de sala. Actualízala y vuelve a comprobarlo.';
+
+  @override
+  String get ng_room_send_denied =>
+      'La puerta de enlace rechazó este mensaje de sala. Revisa los permisos de conexión y vuelve a comprobarlo.';
+
+  @override
+  String get ng_room_send_owner_unreachable =>
+      'La puerta de enlace responsable de esta sala no respondió. Comprueba su disponibilidad y vuelve a comprobarlo.';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      'El proceso de ejecución de la sala no está disponible. Pide al administrador de la puerta de enlace que lo revise y vuelve a comprobarlo. El estado de control de la sala no indica que el proceso esté listo.';
+
+  @override
+  String get ng_room_send_runtime_required =>
+      'El proceso de ejecución de la sala no está disponible. Pide al administrador de la puerta de enlace que lo revise y vuelve a comprobarlo.';
+
+  @override
+  String get ng_room_send_account_denied =>
+      'La puerta de enlace rechazó este mensaje de sala. Revisa los permisos de conexión y la cuenta seleccionada y vuelve a comprobarlo.';
+
+  @override
+  String get ng_room_send_approval_pending =>
+      'La sala espera una aprobación. Revisa sus acciones pendientes y vuelve a comprobarlo.';
+
+  @override
+  String get ng_room_send_room_missing =>
+      'Esta sala ya no está disponible. Vuelve a comprobar la sala antes de enviar.';
+
+  @override
+  String get ng_room_send_unconfirmed =>
+      'La puerta de enlace no pudo confirmar este mensaje de sala. Vuelve a comprobar la sala antes de reintentarlo.';
+
+  @override
+  String get ng_room_send_not_admitted =>
+      'Este intento no fue admitido para su procesamiento. Se conservan tu borrador y tus archivos.';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      'La entrega no está confirmada. Se conservan tu borrador y tus archivos. El reintento usa el mismo identificador de mensaje, no un mensaje nuevo.';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation (RPC $code)';
+  }
+
+  @override
+  String get ng_room_execution_problem =>
+      'La ejecución de la sala informó de un problema. Vuelve a comprobar el estado de la sala.';
+
+  @override
   String get ng_host_browser_zoom_in => 'Acercar';
 
   @override

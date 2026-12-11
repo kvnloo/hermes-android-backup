@@ -17604,6 +17604,59 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get ng_room_send_unsupported =>
+      'Цей шлюз не підтримує повідомлення кімнат. Оновіть шлюз і перевірте знову.';
+
+  @override
+  String get ng_room_send_denied =>
+      'Шлюз відхилив це повідомлення кімнати. Перевірте дозволи підключення та повторіть перевірку.';
+
+  @override
+  String get ng_room_send_owner_unreachable =>
+      'Шлюз, якому належить ця кімната, не відповів. Перевірте його доступність і повторіть перевірку.';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      'Робочий процес кімнати недоступний. Попросіть оператора шлюзу перевірити його та повторіть перевірку. Стан керування кімнатою не означає готовність робочого процесу.';
+
+  @override
+  String get ng_room_send_runtime_required =>
+      'Робочий процес кімнати недоступний. Попросіть оператора шлюзу перевірити його та повторіть перевірку.';
+
+  @override
+  String get ng_room_send_account_denied =>
+      'Шлюз відхилив це повідомлення кімнати. Перевірте дозволи підключення й вибраний обліковий запис та повторіть перевірку.';
+
+  @override
+  String get ng_room_send_approval_pending =>
+      'Кімната очікує схвалення. Перегляньте дії, що очікують, і повторіть перевірку.';
+
+  @override
+  String get ng_room_send_room_missing =>
+      'Ця кімната більше недоступна. Перевірте кімнату перед надсиланням.';
+
+  @override
+  String get ng_room_send_unconfirmed =>
+      'Шлюз не зміг підтвердити це повідомлення кімнати. Перевірте кімнату перед повторною спробою.';
+
+  @override
+  String get ng_room_send_not_admitted =>
+      'Цю спробу не було прийнято до обробки. Чернетку й файли збережено.';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      'Доставку не підтверджено. Чернетку й файли збережено. Повторна спроба використовує той самий ідентифікатор повідомлення, а не нове повідомлення.';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation (RPC $code)';
+  }
+
+  @override
+  String get ng_room_execution_problem =>
+      'Під час виконання завдань кімнати виникла проблема. Перевірте стан кімнати знову.';
+
+  @override
   String get ng_host_browser_zoom_in => 'Збільшити';
 
   @override

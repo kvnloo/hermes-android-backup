@@ -17393,6 +17393,59 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get ng_room_send_unsupported =>
+      'هذه البوابة لا تدعم رسائل الغرف. حدّث البوابة، ثم أعد التحقق.';
+
+  @override
+  String get ng_room_send_denied =>
+      'رفضت البوابة رسالة الغرفة هذه. تحقق من أذونات الاتصال، ثم أعد التحقق.';
+
+  @override
+  String get ng_room_send_owner_unreachable =>
+      'لم تستجب البوابة المالكة لهذه الغرفة. تحقق من توفرها، ثم أعد التحقق.';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      'عامل تنفيذ الغرفة غير متاح. اطلب من مشغّل البوابة فحصه، ثم أعد التحقق. حالة التحكم بالغرفة لا تعني أن عامل التنفيذ جاهز.';
+
+  @override
+  String get ng_room_send_runtime_required =>
+      'عامل تنفيذ الغرفة غير متاح. اطلب من مشغّل البوابة فحصه، ثم أعد التحقق.';
+
+  @override
+  String get ng_room_send_account_denied =>
+      'رفضت البوابة رسالة الغرفة هذه. تحقق من أذونات الاتصال والحساب المحدد، ثم أعد التحقق.';
+
+  @override
+  String get ng_room_send_approval_pending =>
+      'تنتظر الغرفة موافقة. راجع الإجراءات المعلقة، ثم أعد التحقق.';
+
+  @override
+  String get ng_room_send_room_missing =>
+      'لم تعد هذه الغرفة متاحة. أعد التحقق من الغرفة قبل الإرسال.';
+
+  @override
+  String get ng_room_send_unconfirmed =>
+      'لم تتمكن البوابة من تأكيد رسالة الغرفة هذه. أعد التحقق من الغرفة قبل إعادة المحاولة.';
+
+  @override
+  String get ng_room_send_not_admitted =>
+      'لم تُقبل هذه المحاولة للمعالجة. تم الاحتفاظ بالمسودة والملفات.';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      'لم يتم تأكيد التسليم. تم الاحتفاظ بالمسودة والملفات. تستخدم إعادة المحاولة معرّف الرسالة نفسه، ولا تنشئ رسالة جديدة.';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation (RPC $code)';
+  }
+
+  @override
+  String get ng_room_execution_problem =>
+      'أبلغ تنفيذ الغرفة عن مشكلة. أعد التحقق من حالة الغرفة.';
+
+  @override
   String get ng_host_browser_zoom_in => 'تكبير العرض';
 
   @override

@@ -16908,6 +16908,58 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get ng_room_send_unsupported =>
+      '이 게이트웨이는 방 메시지를 지원하지 않습니다. 게이트웨이를 업데이트한 뒤 다시 확인하세요.';
+
+  @override
+  String get ng_room_send_denied =>
+      '게이트웨이가 이 방 메시지를 거부했습니다. 연결 권한을 확인한 뒤 다시 확인하세요.';
+
+  @override
+  String get ng_room_send_owner_unreachable =>
+      '이 방을 소유한 게이트웨이가 응답하지 않았습니다. 사용 가능한 상태인지 확인한 뒤 다시 확인하세요.';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      '방 실행 작업자를 사용할 수 없습니다. 게이트웨이 운영자에게 작업자 점검을 요청한 뒤 다시 확인하세요. 방의 제어 상태가 작업자의 준비 상태를 의미하지는 않습니다.';
+
+  @override
+  String get ng_room_send_runtime_required =>
+      '방 실행 작업자를 사용할 수 없습니다. 게이트웨이 운영자에게 작업자 점검을 요청한 뒤 다시 확인하세요.';
+
+  @override
+  String get ng_room_send_account_denied =>
+      '게이트웨이가 이 방 메시지를 거부했습니다. 연결 권한과 선택한 계정을 확인한 뒤 다시 확인하세요.';
+
+  @override
+  String get ng_room_send_approval_pending =>
+      '방이 승인을 기다리고 있습니다. 대기 중인 작업을 검토한 뒤 다시 확인하세요.';
+
+  @override
+  String get ng_room_send_room_missing =>
+      '이 방은 더 이상 사용할 수 없습니다. 보내기 전에 방을 다시 확인하세요.';
+
+  @override
+  String get ng_room_send_unconfirmed =>
+      '게이트웨이가 이 방 메시지를 확인하지 못했습니다. 재시도하기 전에 방을 다시 확인하세요.';
+
+  @override
+  String get ng_room_send_not_admitted =>
+      '이 시도는 처리 대상으로 접수되지 않았습니다. 초안과 파일이 보관됩니다.';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      '전달 여부가 확인되지 않았습니다. 초안과 파일이 보관됩니다. 재시도는 새 메시지를 만들지 않고 같은 메시지 ID를 사용합니다.';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation (RPC $code)';
+  }
+
+  @override
+  String get ng_room_execution_problem => '방 실행 중 문제가 보고되었습니다. 방 상태를 다시 확인하세요.';
+
+  @override
   String get ng_host_browser_zoom_in => '확대';
 
   @override
