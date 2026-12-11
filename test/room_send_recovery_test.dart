@@ -246,6 +246,12 @@ void _extraTests() {
       await tester.scrollUntilVisible(
         find.byKey(const Key('room-message-input')),
         250,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('room-pinned-composer')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       await botsShown(tester, find.byKey(const Key('room-message-input')));
       expect(

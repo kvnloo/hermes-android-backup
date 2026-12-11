@@ -28,6 +28,7 @@ import 'package:hermes_android/nextgen/theme/nextgen_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/bots_review_fixture.dart';
+import 'support/room_conversation_scroll.dart';
 import 'support/strict_authority_gateway.dart';
 
 const _validDigestA =
@@ -177,7 +178,13 @@ class _FakeLoopbackGateway {
             ? Map<String, dynamic>.from(frame['params'] as Map)
             : <String, dynamic>{};
         if (method == 'gateway.ping') {
-          ws.add(jsonEncode({'jsonrpc': '2.0', 'id': id, 'result': {'ok': true}}));
+          ws.add(
+            jsonEncode({
+              'jsonrpc': '2.0',
+              'id': id,
+              'result': {'ok': true},
+            }),
+          );
           return;
         }
         calls.add((method: method, params: params));
@@ -295,10 +302,7 @@ class _FakeWidgetPeerSession implements PeerGatewaySession {
   }
 }
 
-Widget _sizedApp(
-  Widget home, {
-  double textScale = 1.0,
-}) => MaterialApp(
+Widget _sizedApp(Widget home, {double textScale = 1.0}) => MaterialApp(
   theme: nextGenTheme(Brightness.light, NextGenLook.instance),
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -320,25 +324,22 @@ void main() {
     test(
       'validateRoomLinkUrl accepts HTTPS & loopback HTTP only, rejects plaintext remote/userinfo/query/fragment',
       () {
-        expect(
-          validateRoomLinkUrl('https://peer.example.com:8443/p/bot/'),
-          (
-            url: 'https://peer.example.com:8443/p/bot',
-            transportSecurity: 'tls',
-          ),
-        );
-        expect(
-          validateRoomLinkUrl('http://127.0.0.1:9119/'),
-          (url: 'http://127.0.0.1:9119', transportSecurity: 'loopback'),
-        );
-        expect(
-          validateRoomLinkUrl('http://localhost:9119'),
-          (url: 'http://localhost:9119', transportSecurity: 'loopback'),
-        );
-        expect(
-          validateRoomLinkUrl('http://[::1]:9119'),
-          (url: 'http://[::1]:9119', transportSecurity: 'loopback'),
-        );
+        expect(validateRoomLinkUrl('https://peer.example.com:8443/p/bot/'), (
+          url: 'https://peer.example.com:8443/p/bot',
+          transportSecurity: 'tls',
+        ));
+        expect(validateRoomLinkUrl('http://127.0.0.1:9119/'), (
+          url: 'http://127.0.0.1:9119',
+          transportSecurity: 'loopback',
+        ));
+        expect(validateRoomLinkUrl('http://localhost:9119'), (
+          url: 'http://localhost:9119',
+          transportSecurity: 'loopback',
+        ));
+        expect(validateRoomLinkUrl('http://[::1]:9119'), (
+          url: 'http://[::1]:9119',
+          transportSecurity: 'loopback',
+        ));
 
         for (final bad in [
           '',
@@ -458,7 +459,10 @@ void main() {
             'transport_security': 'tls',
           },
         });
-        expect(inv.toString(), isNot(contains('super-secret-room-grant-token')));
+        expect(
+          inv.toString(),
+          isNot(contains('super-secret-room-grant-token')),
+        );
         expect(inv.toString(), contains('REDACTED'));
       },
     );
@@ -922,13 +926,15 @@ void main() {
             peerConnection: peerConnB,
           ),
           throwsA(
-            isA<PeerJoinException>().having((e) => e.reason, 'reason', 'room_ended'),
+            isA<PeerJoinException>().having(
+              (e) => e.reason,
+              'reason',
+              'room_ended',
+            ),
           ),
         );
         expect(
-          gatewayB.calls
-              .where((c) => c.method == 'groups.peer.invite')
-              .length,
+          gatewayB.calls.where((c) => c.method == 'groups.peer.invite').length,
           invitesBefore,
         );
         expect(gatewayA.contractRefusals, isEmpty);
@@ -1131,10 +1137,7 @@ void main() {
             .single
             .params;
         expect(directDeliver['author'], isA<Map>());
-        expect(
-          (directDeliver['author'] as Map)['id'],
-          'bot:conn-home-a/alpha',
-        );
+        expect((directDeliver['author'] as Map)['id'], 'bot:conn-home-a/alpha');
         expect(
           directDeliver['message'],
           contains('(@alpha@conn-home-a): Hello across hosts'),
@@ -1314,7 +1317,11 @@ void main() {
 
         // Bounded offline retry: attempts 1 and 2 do not post terminal reply;
         // attempt 3 hits `maxOfflineRetries` and settles with `runtime_offline`.
-        for (var i = 1; i <= CrossGatewayBotRelayService.maxOfflineRetries; i++) {
+        for (
+          var i = 1;
+          i <= CrossGatewayBotRelayService.maxOfflineRetries;
+          i++
+        ) {
           final pass = await relay.drainAndRelayOutbox(
             homeTarget: homeTarget,
             selectedPeers: [offlinePeer],
@@ -1341,7 +1348,9 @@ void main() {
 
         // `startAgainWithoutPeer` keeps original when a remaining peer fails to
         // join, and disbands original when no peer remains (or all seat).
-        final coordinator = CrossMachineRoomCoordinator(homeConnection: homeConn);
+        final coordinator = CrossMachineRoomCoordinator(
+          homeConnection: homeConn,
+        );
         final mixedRoom = RoomSummary.fromJson({
           'room_id': 'room-orig',
           'name': 'Mixed Room',
@@ -1438,8 +1447,13 @@ void main() {
         );
         addTearDown(gatewayA.close);
 
-        final homeConn = gatewayA.savedConnection(id: 'sec-home', label: 'Home');
-        final coordinator = CrossMachineRoomCoordinator(homeConnection: homeConn);
+        final homeConn = gatewayA.savedConnection(
+          id: 'sec-home',
+          label: 'Home',
+        );
+        final coordinator = CrossMachineRoomCoordinator(
+          homeConnection: homeConn,
+        );
 
         // Same-ID or same-origin peer is rejected before dialing.
         await expectLater(
@@ -1907,12 +1921,12 @@ void main() {
         expect(deliveredOnC, isEmpty);
         expect(gatewayC.observedHeaders, isEmpty);
         // C must NOT receive a terminal `bot_relay.reply` (`runtime_offline`).
-        expect(
-          replyCalls.where((r) => r['id'] == _validDeliveryId2),
-          isEmpty,
-        );
+        expect(replyCalls.where((r) => r['id'] == _validDeliveryId2), isEmpty);
         expect(repliesById.containsKey(_validDeliveryId2), isFalse);
-        expect(passB.where((r) => r.envelope.id == _validDeliveryId1), hasLength(1));
+        expect(
+          passB.where((r) => r.envelope.id == _validDeliveryId1),
+          hasLength(1),
+        );
         expect(passB.where((r) => r.envelope.id == _validDeliveryId2), isEmpty);
 
         // Pass 2: explicitly select C and drain -> delivers & ACKs original ID once.
@@ -2008,10 +2022,7 @@ void main() {
 
         final relay = CrossGatewayBotRelayService(homeConnection: homeConn);
         await expectLater(
-          relay.syncPeerRosters(
-            homeTarget: homeTarget,
-            peerConnection: peerB,
-          ),
+          relay.syncPeerRosters(homeTarget: homeTarget, peerConnection: peerB),
           throwsA(
             isA<WorkspaceException>().having(
               (e) => e.reason,
@@ -2267,7 +2278,9 @@ void main() {
           signInMethod: 'token',
           deploymentToken: 'peer-ui-token',
         );
-        final peerGateway = _RelayBotsReviewGateway(installIdOverride: 'studio');
+        final peerGateway = _RelayBotsReviewGateway(
+          installIdOverride: 'studio',
+        );
         var peerProbed = false;
         peerGateway.roomOverride = (method, params) {
           if (method == 'groups.capabilities') {
@@ -2365,7 +2378,10 @@ void main() {
 
         // Must NOT auto-dial peer on open.
         expect(peerProbed, isFalse);
-        expect(find.byKey(const Key('room-create-peer-section')), findsOneWidget);
+        expect(
+          find.byKey(const Key('room-create-peer-section')),
+          findsOneWidget,
+        );
 
         // User explicitly taps Discover peer bots.
         await tester.ensureVisible(
@@ -2402,9 +2418,7 @@ void main() {
           find.byKey(const Key('room-peer-chip-peer-ui-1-workbot')),
         );
         await tester.pumpAndSettle();
-        await tester.ensureVisible(
-          find.byKey(const Key('room-create-submit')),
-        );
+        await tester.ensureVisible(find.byKey(const Key('room-create-submit')));
         await tester.tap(find.byKey(const Key('room-create-submit')));
         await tester.pumpAndSettle();
 
@@ -2418,9 +2432,7 @@ void main() {
         expect(submitted, isNull);
 
         // Submitting again and confirming completes submission.
-        await tester.ensureVisible(
-          find.byKey(const Key('room-create-submit')),
-        );
+        await tester.ensureVisible(find.byKey(const Key('room-create-submit')));
         await tester.tap(find.byKey(const Key('room-create-submit')));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('room-peer-grant-confirm')));
@@ -2440,7 +2452,9 @@ void main() {
         addTearDown(tester.view.reset);
 
         final homeGateway = BotsReviewGateway();
-        final peerGateway = _RelayBotsReviewGateway(installIdOverride: 'studio');
+        final peerGateway = _RelayBotsReviewGateway(
+          installIdOverride: 'studio',
+        );
         var peerRegistered = false;
 
         final peerRoom = RoomSummary.fromJson({
@@ -2666,7 +2680,8 @@ void main() {
         final incompleteApproval = find.byKey(
           const Key('room-approval-incomplete-task-peer-1'),
         );
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           incompleteApproval,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -2679,10 +2694,9 @@ void main() {
         expect(incompleteApproval, findsOneWidget);
 
         // Scroll back to peer join section & missing status row.
-        final rejoinBtn = find.byKey(
-          const Key('room-peer-rejoin-beta-studio'),
-        );
-        await tester.scrollUntilVisible(
+        final rejoinBtn = find.byKey(const Key('room-peer-rejoin-beta-studio'));
+        await scrollRoomTarget(
+          tester,
           rejoinBtn,
           -200,
           scrollable: find.byType(Scrollable).first,
@@ -2750,9 +2764,13 @@ void main() {
               };
             case 'bot_relay.roster.sync':
               homeSynced = true;
-              return {'result': {'count': 2}};
+              return {
+                'result': {'count': 2},
+              };
             case 'bot_relay.outbox.drain':
-              return {'result': {'envelopes': const []}};
+              return {
+                'result': {'envelopes': const []},
+              };
             default:
               return null;
           }
@@ -2774,7 +2792,9 @@ void main() {
               };
             case 'bot_relay.roster.sync':
               peerSynced = true;
-              return {'result': {'count': 2}};
+              return {
+                'result': {'count': 2},
+              };
             default:
               return null;
           }
@@ -2956,7 +2976,8 @@ void main() {
         final researchChip = find.byKey(
           const Key('room-member-chip-researchbot'),
         );
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           peerChip,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -2979,7 +3000,8 @@ void main() {
         homeGateway.bumpRoomRevision('room-mixed-settings');
 
         final saveMembers = find.byKey(const Key('room-settings-members-save'));
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           saveMembers,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -3081,7 +3103,8 @@ void main() {
         final withoutBtn = find.byKey(
           const Key('room-peer-without-beta-studio'),
         );
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           withoutBtn,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -3233,7 +3256,9 @@ void main() {
     testWidgets(
       'Finding 1 (HIGH, UI): mutated peer in CreateRoomSheet rejects during confirmation without calling onCreate or opening peer client',
       (tester) async {
-        final peerGateway = _RelayBotsReviewGateway(installIdOverride: 'studio');
+        final peerGateway = _RelayBotsReviewGateway(
+          installIdOverride: 'studio',
+        );
         peerGateway.roomOverride = (method, params) {
           if (method == 'groups.capabilities') {
             final profile = params['profile'] as String? ?? 'workbot';
@@ -3465,7 +3490,9 @@ void main() {
       'Finding 1 (HIGH, UI): mutated peer during BotRoomScreen Rejoin grant confirmation rejects before peer dial or home state probe',
       (tester) async {
         final homeGateway = BotsReviewGateway();
-        final peerGateway = _RelayBotsReviewGateway(installIdOverride: 'studio');
+        final peerGateway = _RelayBotsReviewGateway(
+          installIdOverride: 'studio',
+        );
         final peerRoom = RoomSummary.fromJson({
           'room_id': 'room-rejoin-stale',
           'name': 'Rejoin Stale',
@@ -3573,9 +3600,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final rejoinBtn = find.byKey(
-          const Key('room-peer-rejoin-beta-studio'),
-        );
+        final rejoinBtn = find.byKey(const Key('room-peer-rejoin-beta-studio'));
         await tester.ensureVisible(rejoinBtn);
         await tester.tap(rejoinBtn);
         await tester.pumpAndSettle();

@@ -29,6 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'support/bots_review_fixture.dart';
+import 'support/room_conversation_scroll.dart';
 import 'support/strict_authority_gateway.dart';
 
 const _digestB =
@@ -174,7 +175,13 @@ class _StrictLoopbackGateway {
             ? Map<String, dynamic>.from(frame['params'] as Map)
             : <String, dynamic>{};
         if (method == 'gateway.ping') {
-          ws.add(jsonEncode({'jsonrpc': '2.0', 'id': id, 'result': {'ok': true}}));
+          ws.add(
+            jsonEncode({
+              'jsonrpc': '2.0',
+              'id': id,
+              'result': {'ok': true},
+            }),
+          );
           return;
         }
         calls.add((method: method, params: params));
@@ -254,7 +261,9 @@ Widget _sizedApp(Widget home, {double textScale = 1.0}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+    data: MediaQuery.of(
+      context,
+    ).copyWith(textScaler: TextScaler.linear(textScale)),
     child: child!,
   ),
   home: home,
@@ -391,9 +400,21 @@ void main() {
         };
         final peerRoutes = <String, List<Map<String, dynamic>>>{
           'room-orig-3gw': [
-            {'room_id': 'room-orig-3gw', 'member_id': 'beta-b', 'status': 'ready'},
-            {'room_id': 'room-orig-3gw', 'member_id': 'gamma-c', 'status': 'ready'},
-            {'room_id': 'room-orig-3gw', 'member_id': 'delta-d', 'status': 'unavailable'},
+            {
+              'room_id': 'room-orig-3gw',
+              'member_id': 'beta-b',
+              'status': 'ready',
+            },
+            {
+              'room_id': 'room-orig-3gw',
+              'member_id': 'gamma-c',
+              'status': 'ready',
+            },
+            {
+              'room_id': 'room-orig-3gw',
+              'member_id': 'delta-d',
+              'status': 'unavailable',
+            },
           ],
         };
         final disbandCalls = <String>[];
@@ -637,10 +658,10 @@ void main() {
         expect(loadedSameOwner.originalAuthorityEpoch, 2);
         expect(loadedSameOwner.originalRevision, 5);
         expect(loadedSameOwner.removedMemberId, 'delta-d');
-        expect(
-          loadedSameOwner.requiredPeers.map((p) => p.memberId),
-          ['beta-b', 'gamma-c'],
-        );
+        expect(loadedSameOwner.requiredPeers.map((p) => p.memberId), [
+          'beta-b',
+          'gamma-c',
+        ]);
 
         // Account isolation checks: different connection ID, profile, username, token.
         final otherIdConn = gatewayHome.savedConnection(
@@ -730,10 +751,9 @@ void main() {
           partialState,
         );
         expect(partialReadiness.ready, isFalse);
-        expect(
-          partialReadiness.unreadyPeers.map((u) => u.peer.memberId),
-          ['gamma-c'],
-        );
+        expect(partialReadiness.unreadyPeers.map((u) => u.peer.memberId), [
+          'gamma-c',
+        ]);
 
         final abortedPartial = await coordinator2.completeRoomMigration(
           homeTarget: homeTarget,
@@ -889,10 +909,11 @@ void main() {
           throwsA(isA<WorkspaceException>()),
         );
         expect(rooms, hasLength(2));
-        _assertNoSecretsInPrefs(
-          await SharedPreferences.getInstance(),
-          ['lost-tok', 'lost-hdr', 'secret-api-key-conn-lost'],
-        );
+        _assertNoSecretsInPrefs(await SharedPreferences.getInstance(), [
+          'lost-tok',
+          'lost-hdr',
+          'secret-api-key-conn-lost',
+        ]);
 
         // Simulate full app/memory wipe of in-memory intent cache, keeping SharedPreferences.
         CrossMachineRoomCoordinator.clearStartWithoutPeerIntents();
@@ -1011,8 +1032,16 @@ void main() {
                   'pending_actions': const [],
                   'peer_routes': id == 'room-repl-uncommitted'
                       ? [
-                          {'room_id': id, 'member_id': 'beta-b', 'status': 'ready'},
-                          {'room_id': id, 'member_id': 'gamma-c', 'status': 'ready'},
+                          {
+                            'room_id': id,
+                            'member_id': 'beta-b',
+                            'status': 'ready',
+                          },
+                          {
+                            'room_id': id,
+                            'member_id': 'gamma-c',
+                            'status': 'ready',
+                          },
                         ]
                       : const [],
                 },
@@ -1105,14 +1134,8 @@ void main() {
         );
         expect(secondTry.status, MigrationCompletionStatus.completed);
         expect(uncommittedDisbands, hasLength(2));
-        expect(
-          uncommittedDisbands[0]['cancel_id'],
-          'cancel-retry-same-id',
-        );
-        expect(
-          uncommittedDisbands[1]['cancel_id'],
-          'cancel-retry-same-id',
-        );
+        expect(uncommittedDisbands[0]['cancel_id'], 'cancel-retry-same-id');
+        expect(uncommittedDisbands[1]['cancel_id'], 'cancel-retry-same-id');
         expect(gwRetryDisband.contractRefusals, isEmpty);
         expect(gateway.contractRefusals, isEmpty);
       },
@@ -1154,8 +1177,16 @@ void main() {
                 .toList(),
           );
           var replRoutes = <Map<String, dynamic>>[
-            {'room_id': repl['room_id'], 'member_id': 'beta-b', 'status': 'ready'},
-            {'room_id': repl['room_id'], 'member_id': 'gamma-c', 'status': 'ready'},
+            {
+              'room_id': repl['room_id'],
+              'member_id': 'beta-b',
+              'status': 'ready',
+            },
+            {
+              'room_id': repl['room_id'],
+              'member_id': 'gamma-c',
+              'status': 'ready',
+            },
           ];
           var disbandCalls = 0;
 
@@ -1271,8 +1302,16 @@ void main() {
               orig['disbanded_at'] = 1750000200.0;
             case 'replacement_offline':
               replRoutes = [
-                {'room_id': repl['room_id'], 'member_id': 'beta-b', 'status': 'ready'},
-                {'room_id': repl['room_id'], 'member_id': 'gamma-c', 'status': 'unavailable'},
+                {
+                  'room_id': repl['room_id'],
+                  'member_id': 'beta-b',
+                  'status': 'ready',
+                },
+                {
+                  'room_id': repl['room_id'],
+                  'member_id': 'gamma-c',
+                  'status': 'unavailable',
+                },
               ];
             case 'replacement_missing_member':
               (repl['members'] as List).removeWhere(
@@ -1284,7 +1323,11 @@ void main() {
             homeTarget: target,
             record: record,
           );
-          expect(disbandCalls, 0, reason: 'Drift $driftKind must never disband');
+          expect(
+            disbandCalls,
+            0,
+            reason: 'Drift $driftKind must never disband',
+          );
           expect(
             await RoomMigrationStore.readForReplacementRoom(
               homeConnection: botsReviewConnection,
@@ -1297,25 +1340,37 @@ void main() {
 
           switch (driftKind) {
             case 'authority':
-              expect(res.status, MigrationCompletionStatus.abortedOriginalDrifted);
+              expect(
+                res.status,
+                MigrationCompletionStatus.abortedOriginalDrifted,
+              );
               expect(
                 res.originalCheck?.driftReasons,
                 contains(MigrationDriftReason.authorityChanged),
               );
             case 'epoch':
-              expect(res.status, MigrationCompletionStatus.abortedOriginalDrifted);
+              expect(
+                res.status,
+                MigrationCompletionStatus.abortedOriginalDrifted,
+              );
               expect(
                 res.originalCheck?.driftReasons,
                 contains(MigrationDriftReason.epochChanged),
               );
             case 'revision':
-              expect(res.status, MigrationCompletionStatus.abortedOriginalDrifted);
+              expect(
+                res.status,
+                MigrationCompletionStatus.abortedOriginalDrifted,
+              );
               expect(
                 res.originalCheck?.driftReasons,
                 contains(MigrationDriftReason.revisionChanged),
               );
             case 'membership':
-              expect(res.status, MigrationCompletionStatus.abortedOriginalDrifted);
+              expect(
+                res.status,
+                MigrationCompletionStatus.abortedOriginalDrifted,
+              );
               expect(
                 res.originalCheck?.driftReasons,
                 contains(MigrationDriftReason.membershipChanged),
@@ -1364,9 +1419,21 @@ void main() {
         };
         final routes = <String, List<Map<String, dynamic>>>{
           'room-ui-multi': [
-            {'room_id': 'room-ui-multi', 'member_id': 'beta-b', 'status': 'ready'},
-            {'room_id': 'room-ui-multi', 'member_id': 'gamma-c', 'status': 'ready'},
-            {'room_id': 'room-ui-multi', 'member_id': 'delta-d', 'status': 'unavailable'},
+            {
+              'room_id': 'room-ui-multi',
+              'member_id': 'beta-b',
+              'status': 'ready',
+            },
+            {
+              'room_id': 'room-ui-multi',
+              'member_id': 'gamma-c',
+              'status': 'ready',
+            },
+            {
+              'room_id': 'room-ui-multi',
+              'member_id': 'delta-d',
+              'status': 'unavailable',
+            },
           ],
         };
         final disbandedIds = <String>[];
@@ -1577,7 +1644,8 @@ void main() {
         await tester.pumpAndSettle();
 
         final withoutBtn = find.byKey(const Key('room-peer-without-delta-d'));
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           withoutBtn,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -1591,7 +1659,8 @@ void main() {
         expect(replacementRoomId, isNotNull);
         expect(disbandedIds, isEmpty);
         final migrationCard = find.byKey(const Key('room-migration-card'));
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           migrationCard,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -1623,7 +1692,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           migrationCard,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -1636,8 +1706,11 @@ void main() {
         );
 
         // Open original room via link and navigate back.
-        final openOrigBtn = find.byKey(const Key('room-migration-open-original'));
-        await tester.scrollUntilVisible(
+        final openOrigBtn = find.byKey(
+          const Key('room-migration-open-original'),
+        );
+        await scrollRoomTarget(
+          tester,
           openOrigBtn,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -1648,7 +1721,8 @@ void main() {
         final outgoingBanner = find.byKey(
           const Key('room-migration-outgoing-banner'),
         );
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           outgoingBanner,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -1660,7 +1734,8 @@ void main() {
 
         // 3) Rejoin first peer (beta-b) -> Finish migration still NOT offered!
         final rejoinBeta = find.byKey(const Key('room-peer-rejoin-beta-b'));
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           rejoinBeta,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -1685,7 +1760,8 @@ void main() {
 
         // 4) Rejoin second peer (gamma-c) -> Finish migration NOW offered, still NO auto-disband!
         final rejoinGamma = find.byKey(const Key('room-peer-rejoin-gamma-c'));
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           rejoinGamma,
           -200,
           scrollable: find.byType(Scrollable).first,
@@ -1721,7 +1797,8 @@ void main() {
         expect(disbandedIds, isEmpty);
         expect(find.byKey(const Key('room-peer-join-section')), findsNothing);
         final finishBtn = find.byKey(const Key('room-migration-finish-button'));
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           finishBtn,
           -200,
           scrollable: find.byType(Scrollable).first,
@@ -1759,7 +1836,9 @@ void main() {
         // 6) Confirm Finish migration -> disbands original and clears card.
         await tester.tap(finishBtn);
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('room-migration-finish-confirm')));
+        await tester.tap(
+          find.byKey(const Key('room-migration-finish-confirm')),
+        );
         await tester.pumpAndSettle();
 
         expect(disbandedIds, ['room-ui-multi']);
@@ -2053,7 +2132,8 @@ void main() {
         await tester.pumpAndSettle();
 
         final finishBtn = find.byKey(const Key('room-migration-finish-button'));
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           finishBtn,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -2062,7 +2142,9 @@ void main() {
         expect(finishBtn, findsOneWidget);
         await tester.tap(finishBtn);
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('room-migration-finish-confirm')));
+        await tester.tap(
+          find.byKey(const Key('room-migration-finish-confirm')),
+        );
         await tester.pumpAndSettle();
 
         expect(disbandCalls, 1);
@@ -2073,7 +2155,9 @@ void main() {
         origRoom['revision'] = 3;
         await tester.tap(finishBtn);
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('room-migration-finish-confirm')));
+        await tester.tap(
+          find.byKey(const Key('room-migration-finish-confirm')),
+        );
         await tester.pumpAndSettle();
 
         expect(disbandCalls, 1); // No disband sent on drifted source!
@@ -2084,7 +2168,9 @@ void main() {
         expect(find.byKey(const Key('room-migration-error')), findsOneWidget);
 
         // Case D: Explicit abandonment requires confirmation and clears tracking without ending original.
-        await tester.tap(find.byKey(const Key('room-migration-abandon-button')));
+        await tester.tap(
+          find.byKey(const Key('room-migration-abandon-button')),
+        );
         await tester.pumpAndSettle();
         expect(
           find.byKey(const Key('room-migration-abandon-dialog')),
@@ -2233,10 +2319,14 @@ void main() {
         await tester.pumpAndSettle();
 
         // Owner/connection mutates while confirmation dialog is open.
-        final lease = ConnectionMutationBarrier.begin([botsReviewConnection.id]);
+        final lease = ConnectionMutationBarrier.begin([
+          botsReviewConnection.id,
+        ]);
         lease.release();
 
-        await tester.tap(find.byKey(const Key('room-migration-finish-confirm')));
+        await tester.tap(
+          find.byKey(const Key('room-migration-finish-confirm')),
+        );
         await tester.pumpAndSettle();
 
         expect(disbandCalls, 0);
@@ -2436,7 +2526,10 @@ void main() {
           homeTarget: target2,
           record: record,
         );
-        expect(completion.status, MigrationCompletionStatus.abortedOriginalDrifted);
+        expect(
+          completion.status,
+          MigrationCompletionStatus.abortedOriginalDrifted,
+        );
         expect(
           completion.originalCheck?.driftReasons,
           containsAll([
@@ -2723,7 +2816,12 @@ void main() {
         expect(createCalls, hasLength(2));
         expect(createCalls[1]['room_id'], handoffReplId);
         expect(
-          rooms.keys.where((k) => k != 'room-orig-f2' && k != 'room-orig-f2b' && k != droppedReplId),
+          rooms.keys.where(
+            (k) =>
+                k != 'room-orig-f2' &&
+                k != 'room-orig-f2b' &&
+                k != droppedReplId,
+          ),
           [handoffReplId],
         );
       },
@@ -2806,16 +2904,8 @@ void main() {
             roomId: 'repl-h',
             name: 'Repl H',
             members: [
-              RoomMember(
-                memberId: 'a',
-                profile: 'a',
-                handle: 'a',
-              ),
-              RoomMember(
-                memberId: 'b',
-                profile: 'b',
-                handle: 'b',
-              ),
+              RoomMember(memberId: 'a', profile: 'a', handle: 'a'),
+              RoomMember(memberId: 'b', profile: 'b', handle: 'b'),
             ],
           ),
         );
@@ -2841,21 +2931,24 @@ void main() {
           'other-host.example.com',
           const AccessToken('cf-other', 'sec-other'),
         );
-        expect(
-          RoomMigrationStore.ownerKeyFor(baseConn, profile: 'work'),
-          keyA,
-        );
+        expect(RoomMigrationStore.ownerKeyFor(baseConn, profile: 'work'), keyA);
         await HermesSignInVault.instance.setAccessToken(
           'gw.example.com',
           const AccessToken('cf-1', 'sec-1'),
         );
-        final keyCf1 = RoomMigrationStore.ownerKeyFor(baseConn, profile: 'work');
+        final keyCf1 = RoomMigrationStore.ownerKeyFor(
+          baseConn,
+          profile: 'work',
+        );
         expect(keyCf1, isNot(keyA));
         await HermesSignInVault.instance.setAccessToken(
           'gw.example.com',
           const AccessToken('cf-1', 'sec-2'),
         );
-        final keyCf2 = RoomMigrationStore.ownerKeyFor(baseConn, profile: 'work');
+        final keyCf2 = RoomMigrationStore.ownerKeyFor(
+          baseConn,
+          profile: 'work',
+        );
         expect(keyCf2, isNot(keyCf1));
         await HermesSignInVault.instance.setAccessToken('gw.example.com', null);
         await HermesSignInVault.instance.setAccessToken(
@@ -2966,7 +3059,8 @@ void main() {
           ),
         );
         expect(
-          () => RoomMigrationStore.ownerKeyFor(missingCertConn, profile: 'work'),
+          () =>
+              RoomMigrationStore.ownerKeyFor(missingCertConn, profile: 'work'),
           throwsA(isA<Exception>()),
         );
         final wrongPassCertConn = baseConn.copyWith(
@@ -2985,10 +3079,13 @@ void main() {
           throwsA(isA<Exception>()),
         );
 
-        _assertNoSecretsInPrefs(
-          await SharedPreferences.getInstance(),
-          const ['proxy-secret-a', 'proxy-secret-b', 'sec-1', 'sec-2', 'wrong-password'],
-        );
+        _assertNoSecretsInPrefs(await SharedPreferences.getInstance(), const [
+          'proxy-secret-a',
+          'proxy-secret-b',
+          'sec-1',
+          'sec-2',
+          'wrong-password',
+        ]);
       },
     );
 
@@ -2998,7 +3095,9 @@ void main() {
         final originalStore = SharedPreferencesStorePlatform.instance;
         final rejectingPrefs = _RejectingMigrationPrefs();
         SharedPreferencesStorePlatform.instance = rejectingPrefs;
-        addTearDown(() => SharedPreferencesStorePlatform.instance = originalStore);
+        addTearDown(
+          () => SharedPreferencesStorePlatform.instance = originalStore,
+        );
 
         final createCalls = <Map<String, dynamic>>[];
         final disbandCalls = <Map<String, dynamic>>[];
@@ -3117,9 +3216,8 @@ void main() {
         // closed and never treat read failure as absent intent.
         final readFailCoord = CrossMachineRoomCoordinator(
           homeConnection: homeConn,
-          preferences: () async => _ThrowingReadPrefs(
-            await SharedPreferences.getInstance(),
-          ),
+          preferences: () async =>
+              _ThrowingReadPrefs(await SharedPreferences.getInstance()),
         );
         await expectLater(
           readFailCoord.startAgainWithoutPeer(
@@ -3163,10 +3261,11 @@ void main() {
         expect(createCalls, hasLength(1));
         final replId = createdRes.replacementRoom.roomId;
 
-        final activeBeforeDisband = (await coord.loadMigrationForReplacementRoom(
-          homeTarget: target,
-          replacementRoomId: replId,
-        ))!;
+        final activeBeforeDisband = (await coord
+            .loadMigrationForReplacementRoom(
+              homeTarget: target,
+              replacementRoomId: replId,
+            ))!;
         expect(activeBeforeDisband.status, RoomMigrationStatus.active);
 
         // 2. Pre-disband write-ahead failure (both false ack and thrown write)
@@ -3230,10 +3329,7 @@ void main() {
           ..rejectWrites = true
           ..throwWrites = false;
         await expectLater(
-          coord.abandonRoomMigration(
-            homeTarget: target,
-            record: cleanupRec,
-          ),
+          coord.abandonRoomMigration(homeTarget: target, record: cleanupRec),
           throwsA(isA<Exception>()),
         );
         rejectingPrefs.rejectWrites = false;
@@ -3291,7 +3387,9 @@ void main() {
         final originalStore = SharedPreferencesStorePlatform.instance;
         final rejectingPrefs = _RejectingMigrationPrefs();
         SharedPreferencesStorePlatform.instance = rejectingPrefs;
-        addTearDown(() => SharedPreferencesStorePlatform.instance = originalStore);
+        addTearDown(
+          () => SharedPreferencesStorePlatform.instance = originalStore,
+        );
 
         final homeGateway = BotsReviewGateway();
         homeGateway.roomMethods = [
@@ -3428,7 +3526,8 @@ void main() {
         await tester.pumpAndSettle();
 
         final finishBtn = find.byKey(const Key('room-migration-finish-button'));
-        await tester.scrollUntilVisible(
+        await scrollRoomTarget(
+          tester,
           finishBtn,
           200,
           scrollable: find.byType(Scrollable).first,
@@ -3440,7 +3539,9 @@ void main() {
           ..throwWrites = false;
         await tester.tap(finishBtn);
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('room-migration-finish-confirm')));
+        await tester.tap(
+          find.byKey(const Key('room-migration-finish-confirm')),
+        );
         await tester.pumpAndSettle();
         expect(disbandCalls, 0);
         expect(find.byKey(const Key('room-migration-card')), findsOneWidget);
@@ -3452,7 +3553,9 @@ void main() {
           ..throwWrites = false;
         await tester.tap(finishBtn);
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('room-migration-finish-confirm')));
+        await tester.tap(
+          find.byKey(const Key('room-migration-finish-confirm')),
+        );
         await tester.pumpAndSettle();
         expect(disbandCalls, 1);
         expect(origRoom['disbanded_at'], isNotNull);

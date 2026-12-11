@@ -947,7 +947,12 @@ void main() {
         await tester.scrollUntilVisible(
           find.byKey(const Key('room-send-button')),
           120,
-          scrollable: find.byType(Scrollable).first,
+          scrollable: find
+              .descendant(
+                of: find.byKey(const Key('room-conversation-list')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
         );
         expect(
           tester
@@ -1070,21 +1075,24 @@ void main() {
           );
           await botsShown(tester, find.text('Ops Room'));
           await botsStep(tester, 4);
-          await tester.scrollUntilVisible(
-            find.byKey(const Key('room-pending-actions-header')),
-            80,
-            scrollable: find.byType(Scrollable).first,
-          );
-          expect(
-            find.byKey(const Key('room-pending-actions-header')),
-            findsOneWidget,
-          );
-          await tester.scrollUntilVisible(
-            find.byKey(const Key('room-continue-2')),
-            80,
-            scrollable: find.byType(Scrollable).first,
-          );
-          expect(find.byKey(const Key('room-continue-2')), findsOneWidget);
+          final timeline = find.byKey(const Key('room-conversation-list'));
+          // Opening a chat now follows its newest content, not the settings at
+          // the start. Verify both controls explicitly from the history start.
+          for (final key in [
+            'room-continue-2',
+            'room-pending-actions-header',
+          ]) {
+            tester.widget<ListView>(timeline).controller!.jumpTo(0);
+            await tester.pump();
+            await tester.scrollUntilVisible(
+              find.byKey(Key(key)),
+              80,
+              scrollable: find
+                  .descendant(of: timeline, matching: find.byType(Scrollable))
+                  .first,
+            );
+            expect(find.byKey(Key(key)), findsOneWidget);
+          }
           await tester.pump();
         } finally {
           FlutterError.onError = prev;

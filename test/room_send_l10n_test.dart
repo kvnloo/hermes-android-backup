@@ -84,7 +84,12 @@ Future<void> _sendFixture(WidgetTester tester) async {
   await tester.scrollUntilVisible(
     input,
     220,
-    scrollable: find.byType(Scrollable).first,
+    scrollable: find
+        .descendant(
+          of: find.byKey(const Key('room-pinned-composer')),
+          matching: find.byType(Scrollable),
+        )
+        .first,
     maxScrolls: 30,
   );
   await tester.ensureVisible(input);
@@ -279,7 +284,12 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(const Key('room-header-medallion')),
         -220,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('room-pinned-composer')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
         maxScrolls: 30,
       );
       await tester.pumpAndSettle();
@@ -306,7 +316,12 @@ void main() {
       await tester.scrollUntilVisible(
         error,
         -180,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('room-pinned-composer')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
         maxScrolls: 30,
       );
       await tester.pumpAndSettle();
@@ -324,7 +339,12 @@ void main() {
       expect(tester.takeException(), isNull);
       await _captureError(tester, '$locale-320-2x');
       final scroll = tester.state<ScrollableState>(
-        find.byType(Scrollable).first,
+        find
+            .descendant(
+              of: find.byKey(const Key('room-pinned-composer')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       final errorBottomInContent =
           tester.getRect(error).bottom + scroll.position.pixels;
@@ -332,7 +352,12 @@ void main() {
       await tester.scrollUntilVisible(
         recheck,
         180,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('room-pinned-composer')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
         maxScrolls: 30,
       );
       await tester.pumpAndSettle();
