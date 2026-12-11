@@ -120,6 +120,7 @@ class MainActivity : FlutterActivity() {
         androidUserCaStore?.close()
         androidUserCaStore = AndroidUserCaStore(flutterEngine.dartExecutor.binaryMessenger)
         BackgroundWorkPlatform.install(this, flutterEngine.dartExecutor.binaryMessenger)
+        FreeModelsBackgroundPlatform.install(this, flutterEngine.dartExecutor.binaryMessenger)
         MobilePushPlugin.install(flutterEngine)
         if (!BuildConfig.PARKED_AUTOMOTIVE) {
             AutoMessagingPlugin.install(flutterEngine)
@@ -241,6 +242,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        FreeModelsBackgroundPlatform.releaseCommit(flutterEngine.dartExecutor.binaryMessenger)
         deepLinkChannel?.setMethodCallHandler(null)
         deepLinkChannel = null
         deepLinkReady = false

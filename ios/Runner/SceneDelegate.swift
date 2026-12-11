@@ -6,6 +6,7 @@ class SceneDelegate: FlutterSceneDelegate {
   private var keepAwake: AresKeepAwakeChannel?
   private var viewportChannel: AresViewportChannel?
   private var phoneUse: PhoneUsePlugin?
+  private var freeModelsBg: FreeModelsBackgroundChannel?
   #if ARES_LOCAL_RUNTIME
   private var localRuntime: AresLocalRuntimeHost?
   #endif
@@ -46,6 +47,7 @@ class SceneDelegate: FlutterSceneDelegate {
     keepAwake = AresKeepAwakeChannel(messenger: controller.binaryMessenger)
     viewportChannel = AresViewportChannel(messenger: controller.binaryMessenger, window: window)
     phoneUse = PhoneUsePlugin(messenger: controller.binaryMessenger)
+    freeModelsBg = FreeModelsBackgroundChannel(messenger: controller.binaryMessenger)
     #if ARES_LOCAL_RUNTIME
     localRuntime = AresLocalRuntimeHost(messenger: controller.binaryMessenger)
     #endif

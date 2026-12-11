@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../free_models/free_models_entry.dart';
 import '../parked_automotive.dart';
 import '../settings/settings_browser.dart';
 import 'model_picker_settings_screen.dart';
@@ -922,6 +923,10 @@ class _NotificationSettingsState extends State<_NotificationSettings>
         HermesNotificationKind.backgroundDone => l10n.background_task_completed,
         HermesNotificationKind.credits => l10n.credit_notifications,
         HermesNotificationKind.plugin => l10n.plugin_notifications,
+        HermesNotificationKind.newFreeModels =>
+          l10n.ng_free_models_notify_new_title,
+        HermesNotificationKind.assignedFreeModelUnavailable =>
+          l10n.ng_free_models_notify_unavailable_title,
       };
 
   static String _kindDescription(
@@ -939,6 +944,10 @@ class _NotificationSettingsState extends State<_NotificationSettings>
       context.l10n.credit_notifications_description,
     HermesNotificationKind.plugin =>
       context.l10n.plugin_notifications_description,
+    HermesNotificationKind.newFreeModels =>
+      context.l10n.ng_free_models_notify_new_hint,
+    HermesNotificationKind.assignedFreeModelUnavailable =>
+      context.l10n.ng_free_models_notify_unavailable_hint,
   };
 
   Future<void> _sendTest() async {
@@ -990,11 +999,49 @@ class _NotificationSettingsState extends State<_NotificationSettings>
                 subtitle: Text(_kindDescription(context, kind)),
                 value: prefs.enabled && prefs.kinds[kind] == true,
                 onChanged: prefs.enabled
-                    ? (on) =>
-                          unawaited(NotificationPrefsStore.setKind(kind, on))
+                    ? (on) {
+                        if (kind == HermesNotificationKind.newFreeModels ||
+                            kind ==
+                                HermesNotificationKind
+                                    .assignedFreeModelUnavailable) {
+                          final settings = context
+                              .findAncestorWidgetOfExactType<SettingsScreen>();
+                          final manager = settings?.connectionManager;
+                          if (settings != null && manager != null) {
+                            unawaited(
+                              FreeModelsMonitorRegistry.forSavedConnection(
+                                manager,
+                                settings.connection,
+                                dashboardClient: settings.dashboardClient,
+                              ).setNotificationKindEnabled(kind, on),
+                            );
+                            return;
+                          }
+                        }
+                        unawaited(NotificationPrefsStore.setKind(kind, on));
+                      }
                     : null,
               ),
             ],
+            const Divider(height: 1),
+            ListTile(
+              key: const ValueKey('classic-open-free-models'),
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: Text(context.l10n.ng_free_models_open_monitor),
+              onTap: () {
+                final settings = context
+                    .findAncestorWidgetOfExactType<SettingsScreen>();
+                final manager = settings?.connectionManager;
+                if (settings != null && manager != null) {
+                  FreeModelsMonitorRegistry.forSavedConnection(
+                    manager,
+                    settings.connection,
+                    dashboardClient: settings.dashboardClient,
+                  );
+                  unawaited(openFreeModelsPage(context, prefs: manager.prefs));
+                }
+              },
+            ),
             const Divider(height: 1),
             ListTile(
               key: const ValueKey('notifications-test'),

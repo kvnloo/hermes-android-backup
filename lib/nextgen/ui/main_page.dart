@@ -7,6 +7,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../core/bots/bot_face_builder.dart';
+import '../../core/free_models/free_models_entry.dart';
+import '../../core/free_models/free_models_page.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/parked_automotive.dart';
 import '../../core/services/android_share_intent_service.dart';
@@ -163,7 +165,13 @@ class _NgMainPageState extends State<_NgMainContent>
       });
     }
     nextGenOpenRequest.addListener(_onOpenRequest);
+    nextGenFreeModelsOpenRequest.addListener(_onFreeModelsOpenRequest);
     nextGenNotificationAnswer.addListener(_onNotificationAnswer);
+    if (nextGenFreeModelsOpenRequest.value != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onFreeModelsOpenRequest();
+      });
+    }
   }
 
   @override
@@ -177,6 +185,7 @@ class _NgMainPageState extends State<_NgMainContent>
       HermesDeepLinkService.shared.pendingLink.removeListener(deepLinkListener);
     }
     nextGenOpenRequest.removeListener(_onOpenRequest);
+    nextGenFreeModelsOpenRequest.removeListener(_onFreeModelsOpenRequest);
     nextGenNotificationAnswer.removeListener(_onNotificationAnswer);
     _requestSub?.cancel();
     _withdrawnSub?.cancel();
@@ -283,6 +292,47 @@ class _NgMainPageState extends State<_NgMainContent>
     _scaffold.currentState?.closeDrawer();
     if (id == _chat?.storedId) return;
     _openId(id, '');
+  }
+
+  void _onFreeModelsOpenRequest() {
+    final request = nextGenFreeModelsOpenRequest.value;
+    if (request == null || !mounted || isParkedAutomotive) return;
+    final scope = NgScope.of(context);
+    nextGenFreeModelsOpenRequest.value = null;
+    if (ConnectionMutationBarrier.isPending(scope.connection.id)) return;
+    final matchesAccount =
+        scope.connection.id == request.connectionId &&
+        (!request.hasProfile ||
+            normalizeServerProfile(request.profile) == scope.gateway.profile);
+    if (!matchesAccount) {
+      ngToast(context, ngL.ng_free_models_tap_wrong_account);
+      return;
+    }
+    if (request.accountBinding != null || request.originMutation != null) {
+      if (!NotificationApprovalAuthority.matchesOrigin(
+        scope.connection,
+        request.accountBinding,
+        request.originMutation,
+      )) {
+        return;
+      }
+    }
+    _scaffold.currentState?.closeDrawer();
+    final filter = switch (request.filter) {
+      'new' => FreeModelsFilter.newModels,
+      'assigned' => FreeModelsFilter.assigned,
+      'removed' => FreeModelsFilter.removed,
+      'paid' => FreeModelsFilter.noLongerFree,
+      _ => FreeModelsFilter.allAvailable,
+    };
+    unawaited(
+      openFreeModelsPage(
+        context,
+        initialProvider: request.provider,
+        initialModelId: request.modelId,
+        initialFilter: filter,
+      ),
+    );
   }
 
   void _bindChatCallbacks(NgScope scope, NgChatController chat) {

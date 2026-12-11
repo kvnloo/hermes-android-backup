@@ -20103,4 +20103,201 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ng_gap_clarify_picker_busy => '別の画像選択を開く前に現在の選択を完了してください。';
+
+  @override
+  String get ng_free_models_title => '無料モデル';
+
+  @override
+  String get ng_free_models_subtitle => '利用中のプロバイダーと割り当て済み無料モデルを監視';
+
+  @override
+  String get ng_free_models_notify_new_title => '新しい無料モデル';
+
+  @override
+  String get ng_free_models_notify_new_hint => '設定済みプロバイダーに新しい無料モデルが追加されたときに通知';
+
+  @override
+  String get ng_free_models_notify_unavailable_title => '割り当て済み無料モデルが利用不可';
+
+  @override
+  String get ng_free_models_notify_unavailable_hint =>
+      '割り当て中の無料モデルが削除または有料化されたときに通知';
+
+  @override
+  String get ng_free_models_consent_title => 'プロバイダーカタログの直接確認';
+
+  @override
+  String get ng_free_models_consent_body =>
+      'Aresは公開モデルカタログへ未認証のGETリクエストのみを送信します。チャット内容、クエリ、APIキー、ゲートウェイトークン、Cookieは一切送信されません。';
+
+  @override
+  String get ng_free_models_consent_accept => '続行してカタログを読み込む';
+
+  @override
+  String get ng_free_models_consent_enable => '許可して有効化';
+
+  @override
+  String get ng_free_models_automotive_blocked =>
+      '駐車中オートモーティブモードでは無料モデルカタログの閲覧とバックグラウンドチェックは利用できません。';
+
+  @override
+  String get ng_free_models_refresh => 'カタログを更新';
+
+  @override
+  String ng_free_models_last_checked(String time) {
+    return '最終確認: $time';
+  }
+
+  @override
+  String get ng_free_models_never_checked => '未確認';
+
+  @override
+  String get ng_free_models_checking => 'カタログを確認中…';
+
+  @override
+  String get ng_free_models_stale => '古い情報';
+
+  @override
+  String get ng_free_models_search_hint => 'モデル名、ID、プロバイダーを検索';
+
+  @override
+  String get ng_free_models_filter_all_providers => 'すべてのプロバイダー';
+
+  @override
+  String get ng_free_models_filter_all => 'すべて利用可能';
+
+  @override
+  String get ng_free_models_filter_new => '新規';
+
+  @override
+  String get ng_free_models_filter_assigned => '割り当て済み';
+
+  @override
+  String get ng_free_models_filter_removed => '削除済み';
+
+  @override
+  String get ng_free_models_filter_paid => '有料化';
+
+  @override
+  String get ng_free_models_providers_heading => '設定済みプロバイダー';
+
+  @override
+  String get ng_free_models_no_providers => 'このゲートウェイプロファイルに設定済みプロバイダーがありません。';
+
+  @override
+  String get ng_free_models_unsupported_pricing => '価格カタログ未対応';
+
+  @override
+  String get ng_free_models_provider_error => '確認に失敗 — 前回の有効なスナップショットを表示中';
+
+  @override
+  String get ng_free_models_assigned_heading => '割り当て済みの無料モデル';
+
+  @override
+  String get ng_free_models_available_heading => '利用可能な無料モデル';
+
+  @override
+  String get ng_free_models_empty_models => '一致する無料モデルが見つかりません。';
+
+  @override
+  String get ng_free_models_status_free => '無料';
+
+  @override
+  String get ng_free_models_status_new => '新規無料';
+
+  @override
+  String get ng_free_models_status_removed => '削除済み';
+
+  @override
+  String get ng_free_models_status_paid => '有料化';
+
+  @override
+  String get ng_free_models_status_rate_limited => 'レート制限あり';
+
+  @override
+  String get ng_free_models_status_unknown => '価格不明';
+
+  @override
+  String ng_free_models_context_tokens(String count) {
+    return 'コンテキスト $count';
+  }
+
+  @override
+  String get ng_free_models_tools => 'ツール';
+
+  @override
+  String get ng_free_models_reasoning => '推論';
+
+  @override
+  String get ng_free_models_allocations_heading => 'Ares 割り当て';
+
+  @override
+  String ng_free_models_coverage_partial(String reasons) {
+    return '一部のみ取得: $reasons';
+  }
+
+  @override
+  String get ng_free_models_open_pricing => 'プロバイダー価格表を開く';
+
+  @override
+  String get ng_free_models_open_models => 'モデル管理を開く';
+
+  @override
+  String get ng_free_models_open_agents => 'エージェントを開く';
+
+  @override
+  String get ng_free_models_open_providers => 'プロバイダーを開く';
+
+  @override
+  String get ng_free_models_master_off_hint => '端末の通知が「設定 → 通知」でオフになっています。';
+
+  @override
+  String get ng_free_models_open_settings => '通知設定';
+
+  @override
+  String get ng_free_models_permission_denied_hint => 'OSにより通知の許可が拒否されています。';
+
+  @override
+  String get ng_free_models_grant_permission => '通知を許可';
+
+  @override
+  String get ng_free_models_schedule_note =>
+      '確認は約60分ごと（OSのベストエフォート；強制停止やバッテリー制限で一時停止）および期限切れ時のアプリ復帰時に実行されます。公開制限はアカウント枠を保証しません。';
+
+  @override
+  String ng_free_models_batch_new_title(String count, String provider) {
+    return '$providerに$count件の新しい無料モデル';
+  }
+
+  @override
+  String ng_free_models_single_new_title(String provider) {
+    return '$providerに新しい無料モデル';
+  }
+
+  @override
+  String get ng_free_models_removed_alert_title => '割り当て済み無料モデルが削除されました';
+
+  @override
+  String get ng_free_models_paid_alert_title => '割り当て済み無料モデルが有料になりました';
+
+  @override
+  String ng_free_models_alert_affected(
+    String model,
+    String provider,
+    String targets,
+  ) {
+    return '$model ($provider) — 使用中: $targets';
+  }
+
+  @override
+  String get ng_free_models_tap_wrong_account =>
+      'この通知を表示するには元のゲートウェイとプロファイルに切り替えてください。';
+
+  @override
+  String ng_free_models_alias_mapping(String alias, String canonical) {
+    return 'エイリアス $alias → $canonical';
+  }
+
+  @override
+  String get ng_free_models_open_monitor => '無料モデルを見る';
 }

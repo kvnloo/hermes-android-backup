@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/free_models/free_models_entry.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/parked_automotive.dart';
 import '../../core/models/hermes_project.dart';
@@ -419,6 +420,13 @@ class NgMorePage extends StatelessWidget {
                       client: scope.gateway.dashboard,
                     ),
                   ),
+                ),
+                NgRow(
+                  key: const ValueKey('ng-more-free-models'),
+                  icon: Icons.auto_awesome_outlined,
+                  title: ngL.ng_free_models_title,
+                  subtitle: ngL.ng_free_models_subtitle,
+                  onTap: () => unawaited(openFreeModelsPage(context)),
                 ),
                 NgRow(
                   icon: Icons.key_outlined,

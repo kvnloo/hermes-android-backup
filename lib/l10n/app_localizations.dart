@@ -33777,6 +33777,358 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish the active image selection before opening another.'**
   String get ng_gap_clarify_picker_busy;
+
+  /// No description provided for @ng_free_models_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Free models'**
+  String get ng_free_models_title;
+
+  /// No description provided for @ng_free_models_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitor free models on your providers and allocations'**
+  String get ng_free_models_subtitle;
+
+  /// No description provided for @ng_free_models_notify_new_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New free models'**
+  String get ng_free_models_notify_new_title;
+
+  /// No description provided for @ng_free_models_notify_new_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when a new free model appears on your configured providers'**
+  String get ng_free_models_notify_new_hint;
+
+  /// No description provided for @ng_free_models_notify_unavailable_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned free model unavailable'**
+  String get ng_free_models_notify_unavailable_title;
+
+  /// No description provided for @ng_free_models_notify_unavailable_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when an allocated free model is removed or becomes paid'**
+  String get ng_free_models_notify_unavailable_hint;
+
+  /// No description provided for @ng_free_models_consent_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct provider catalog checks'**
+  String get ng_free_models_consent_title;
+
+  /// No description provided for @ng_free_models_consent_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Ares sends unauthenticated GET requests only to public provider model catalogs. No chat messages, queries, API keys, gateway tokens, or cookies are sent.'**
+  String get ng_free_models_consent_body;
+
+  /// No description provided for @ng_free_models_consent_accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue & load catalogs'**
+  String get ng_free_models_consent_accept;
+
+  /// No description provided for @ng_free_models_consent_enable.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow & enable'**
+  String get ng_free_models_consent_enable;
+
+  /// No description provided for @ng_free_models_automotive_blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Free model catalog browsing and background polling are unavailable in Parked Automotive mode.'**
+  String get ng_free_models_automotive_blocked;
+
+  /// No description provided for @ng_free_models_refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh catalogs'**
+  String get ng_free_models_refresh;
+
+  /// No description provided for @ng_free_models_last_checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check: {time}'**
+  String ng_free_models_last_checked(String time);
+
+  /// No description provided for @ng_free_models_never_checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get ng_free_models_never_checked;
+
+  /// No description provided for @ng_free_models_checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking catalogs…'**
+  String get ng_free_models_checking;
+
+  /// No description provided for @ng_free_models_stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale'**
+  String get ng_free_models_stale;
+
+  /// No description provided for @ng_free_models_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search models, IDs, or providers'**
+  String get ng_free_models_search_hint;
+
+  /// No description provided for @ng_free_models_filter_all_providers.
+  ///
+  /// In en, this message translates to:
+  /// **'All providers'**
+  String get ng_free_models_filter_all_providers;
+
+  /// No description provided for @ng_free_models_filter_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All available'**
+  String get ng_free_models_filter_all;
+
+  /// No description provided for @ng_free_models_filter_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get ng_free_models_filter_new;
+
+  /// No description provided for @ng_free_models_filter_assigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get ng_free_models_filter_assigned;
+
+  /// No description provided for @ng_free_models_filter_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get ng_free_models_filter_removed;
+
+  /// No description provided for @ng_free_models_filter_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer free'**
+  String get ng_free_models_filter_paid;
+
+  /// No description provided for @ng_free_models_providers_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured providers'**
+  String get ng_free_models_providers_heading;
+
+  /// No description provided for @ng_free_models_no_providers.
+  ///
+  /// In en, this message translates to:
+  /// **'No configured providers found on this gateway profile.'**
+  String get ng_free_models_no_providers;
+
+  /// No description provided for @ng_free_models_unsupported_pricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported pricing catalog'**
+  String get ng_free_models_unsupported_pricing;
+
+  /// No description provided for @ng_free_models_provider_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed — showing last valid snapshot'**
+  String get ng_free_models_provider_error;
+
+  /// No description provided for @ng_free_models_assigned_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocated free models'**
+  String get ng_free_models_assigned_heading;
+
+  /// No description provided for @ng_free_models_available_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Available free models'**
+  String get ng_free_models_available_heading;
+
+  /// No description provided for @ng_free_models_empty_models.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching free models found.'**
+  String get ng_free_models_empty_models;
+
+  /// No description provided for @ng_free_models_status_free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get ng_free_models_status_free;
+
+  /// No description provided for @ng_free_models_status_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New free'**
+  String get ng_free_models_status_new;
+
+  /// No description provided for @ng_free_models_status_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get ng_free_models_status_removed;
+
+  /// No description provided for @ng_free_models_status_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer free'**
+  String get ng_free_models_status_paid;
+
+  /// No description provided for @ng_free_models_status_rate_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate-limited'**
+  String get ng_free_models_status_rate_limited;
+
+  /// No description provided for @ng_free_models_status_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown price'**
+  String get ng_free_models_status_unknown;
+
+  /// No description provided for @ng_free_models_context_tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} context'**
+  String ng_free_models_context_tokens(String count);
+
+  /// No description provided for @ng_free_models_tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get ng_free_models_tools;
+
+  /// No description provided for @ng_free_models_reasoning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasoning'**
+  String get ng_free_models_reasoning;
+
+  /// No description provided for @ng_free_models_allocations_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Ares allocations'**
+  String get ng_free_models_allocations_heading;
+
+  /// No description provided for @ng_free_models_coverage_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial inventory: {reasons}'**
+  String ng_free_models_coverage_partial(String reasons);
+
+  /// No description provided for @ng_free_models_open_pricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Open provider pricing'**
+  String get ng_free_models_open_pricing;
+
+  /// No description provided for @ng_free_models_open_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Model Management'**
+  String get ng_free_models_open_models;
+
+  /// No description provided for @ng_free_models_open_agents.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Agents'**
+  String get ng_free_models_open_agents;
+
+  /// No description provided for @ng_free_models_open_providers.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Providers'**
+  String get ng_free_models_open_providers;
+
+  /// No description provided for @ng_free_models_master_off_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Device notifications are turned off in Settings → Notifications.'**
+  String get ng_free_models_master_off_hint;
+
+  /// No description provided for @ng_free_models_open_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get ng_free_models_open_settings;
+
+  /// No description provided for @ng_free_models_permission_denied_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission is denied by the OS.'**
+  String get ng_free_models_permission_denied_hint;
+
+  /// No description provided for @ng_free_models_grant_permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get ng_free_models_grant_permission;
+
+  /// No description provided for @ng_free_models_schedule_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks run about every 60 minutes (OS best-effort; paused by force-stop or system battery limits) and on app resume if stale. Public catalog limits do not guarantee account quota.'**
+  String get ng_free_models_schedule_note;
+
+  /// No description provided for @ng_free_models_batch_new_title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new free models on {provider}'**
+  String ng_free_models_batch_new_title(String count, String provider);
+
+  /// No description provided for @ng_free_models_single_new_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New free model on {provider}'**
+  String ng_free_models_single_new_title(String provider);
+
+  /// No description provided for @ng_free_models_removed_alert_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned free model removed'**
+  String get ng_free_models_removed_alert_title;
+
+  /// No description provided for @ng_free_models_paid_alert_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned free model is now paid'**
+  String get ng_free_models_paid_alert_title;
+
+  /// No description provided for @ng_free_models_alert_affected.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} ({provider}) — used by: {targets}'**
+  String ng_free_models_alert_affected(
+    String model,
+    String provider,
+    String targets,
+  );
+
+  /// No description provided for @ng_free_models_tap_wrong_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to that gateway and profile to view this alert.'**
+  String get ng_free_models_tap_wrong_account;
+
+  /// No description provided for @ng_free_models_alias_mapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Alias {alias} → {canonical}'**
+  String ng_free_models_alias_mapping(String alias, String canonical);
+
+  /// No description provided for @ng_free_models_open_monitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse free models'**
+  String get ng_free_models_open_monitor;
 }
 
 class _AppLocalizationsDelegate
