@@ -67,6 +67,22 @@ class FullCandidateContractTests(unittest.TestCase):
         for data in (b'',b'fake notice'):
             with self.assertRaises(ValueError): verify_notice(data,b'actual copyright','licence')
 
+    def test_python_reflection_targets_survive_release_shrinking(self):
+        import re
+        root = build.ROOT
+        python_sources = root / 'android/local-runtime-android/src/main/python'
+        targets = set()
+        for source in python_sources.rglob('*.py'):
+            targets.update(re.findall(r'''jclass\(['"](com\.hermesagent\.[^'"]+)['"]\)''', source.read_text()))
+        self.assertTrue(targets, 'No production Python reflection targets inspected')
+        rules = (root / 'android/app/reflection-proguard-rules.pro').read_text()
+        compact = re.sub(r'\s+', '', rules)
+        for target in targets:
+            self.assertIn('-keepclass' + target + '{*;}', compact,
+                          'Python-loaded JNI class must survive R8: ' + target)
+        gradle = (root / 'android/app/build.gradle.kts').read_text()
+        self.assertIn('"reflection-proguard-rules.pro"', gradle)
+
     def test_default_native_and_dart_agree_and_all_abis_are_required(self):
         r=build.ROOT
         gradle=(r/'android/app/build.gradle.kts').read_text()
