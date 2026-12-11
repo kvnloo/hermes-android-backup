@@ -717,11 +717,22 @@ void main() {
         expect(find.textContaining('Needs setup'), findsWidgets);
         expect(find.textContaining('Restart required'), findsWidgets);
 
-        // 9. Remove plugin confirmation names gateway & cancel sends no RPC
+        // 9. Remove plugin confirmation names gateway & cancel sends no RPC.
+        // The install receipt precedes its cache/inventory revalidation. Wait
+        // for that real completion, not just the earlier restart banner.
         await tester.ensureVisible(
           find.byKey(const Key('discover-detail-remove')),
         );
         await tester.pumpAndSettle();
+        await _waitFor(
+          tester,
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is OutlinedButton &&
+                widget.key == const Key('discover-detail-remove') &&
+                widget.onPressed != null,
+          ),
+        );
         await tester.tap(find.byKey(const Key('discover-detail-remove')));
         await tester.pumpAndSettle();
         expect(find.textContaining('Fixture Gateway · work'), findsWidgets);
@@ -1006,7 +1017,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(publicFetchCalls, 0);
-      expect(find.byKey(const ValueKey('discover-notice-card')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('discover-notice-card')),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byKey(const ValueKey('discover-notice-continue')));
       await tester.pumpAndSettle();

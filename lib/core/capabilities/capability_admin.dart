@@ -9,6 +9,13 @@ import '../../nextgen/data/discover/discover_models.dart'
 import '../services/connection_manager.dart';
 import '../services/ws_client.dart';
 
+/// Cache invalidation only; carries no request values or credentials.
+final _capabilityCatalogueChanges = StreamController<String>.broadcast(
+  sync: true,
+);
+Stream<String> get capabilityCatalogueMutations =>
+    _capabilityCatalogueChanges.stream;
+
 /// One dashboard HTTP result. Bodies are decoded by [CapabilityAdmin]; callers
 /// do not log them.
 typedef CapabilityRest =
@@ -1891,6 +1898,12 @@ class CapabilityAdmin {
     if (gate != null && !gate()) {
       throw const CapabilityException.superseded();
     }
+    final changesSkills =
+        method != 'GET' &&
+        (path == 'skills' || path.startsWith('skills/')) &&
+        !path.endsWith('/scan') &&
+        !path.endsWith('/preview');
+    if (changesSkills) _capabilityCatalogueChanges.add('skills');
     final CapabilityResponse response;
     try {
       final guarded = _guardedRest;
@@ -1931,6 +1944,7 @@ class CapabilityAdmin {
             response.statusCode == 408 || response.statusCode == 504,
       );
     }
+    if (changesSkills) _capabilityCatalogueChanges.add('skills:done');
     final raw = response.body.trim();
     if (raw.isEmpty) return null;
     try {
@@ -1991,14 +2005,30 @@ class CapabilityAdmin {
     if (gate != null && !gate()) {
       throw const CapabilityException.superseded();
     }
+    final action = params['action'];
+    final changesPlugins =
+        method == 'plugins.manage' &&
+        ({
+              'toggle',
+              'install',
+              'install_desktop',
+              'remove_desktop',
+              'update',
+              'remove',
+              'update_all',
+            }.contains(action) ||
+            action == 'settings' && params['values'] != null);
+    if (changesPlugins) _capabilityCatalogueChanges.add('plugins');
     final selected = profile;
     final payload = selected == null || params.containsKey('profile')
         ? params
         : {...params, 'profile': selected};
     try {
-      return guarded != null
+      final result = guarded != null
           ? await guarded(method, payload, maySend: gate)
           : await rpc!(method, payload);
+      if (changesPlugins) _capabilityCatalogueChanges.add('plugins:done');
+      return result;
     } on CapabilityException {
       rethrow;
     } on JsonRpcError catch (error) {
@@ -2441,7 +2471,9 @@ class CapabilityAdmin {
     final decoded = await _send(
       'GET',
       'skills/hub/updates',
-      timeout: const Duration(seconds: 120),
+      // This read checks every installed upstream source. A real authenticated
+      // check took 116.6s locally, leaving no mobile margin under the old 120s.
+      timeout: const Duration(minutes: 5),
       maySend: maySend,
     );
     return _updateCheckRows(decoded, 'updates').map((row) {

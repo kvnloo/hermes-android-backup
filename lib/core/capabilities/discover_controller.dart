@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
@@ -18,12 +19,15 @@ import '../../nextgen/data/discover/plugin_catalog_client.dart'
 import '../../nextgen/nextgen_preferences.dart';
 import '../../nextgen/nextgen_l10n.dart';
 import '../services/connection_mutation_barrier.dart';
+import '../services/hermes_sign_in.dart' show HermesSignInVault;
 import 'capability_admin.dart';
 import 'discover_install_registry.dart';
 import 'discover_models.dart';
 
 export '../../nextgen/data/discover/discover_models.dart'
     show DiscoverSectionState;
+
+part 'discover_snapshot_cache.dart';
 
 /// Canonical Desktop public plugin catalogue URL
 /// (`apps/desktop/src/app/capabilities/catalog/catalog-data.ts:60`,
@@ -78,8 +82,12 @@ class DiscoverController extends ChangeNotifier {
     ng_dir.BrowseShClient? browseShClient,
     this.cacheDirectoryProvider,
     this.searchDebounce = const Duration(milliseconds: 250),
+    DateTime Function()? cacheClock,
+    bool cacheMetadata = false,
     bool isGatewayConnected = true,
-  }) : _kindFilter =
+  }) : _cacheMetadataEnabled = cacheMetadata,
+       _cacheClock = cacheClock ?? DateTime.now,
+       _kindFilter =
            initialKindFilter ??
            (initialCategory == DiscoverCategory.plugins
                ? DiscoverKindFilter.plugins
@@ -103,6 +111,10 @@ class DiscoverController extends ChangeNotifier {
        _noticeAccepted = prefs != null
            ? NextGenPreferences.discoverNoticeAccepted(prefs)
            : nextGenDiscoverNoticeAccepted.value {
+    _cacheEntryKind = _kindFilter;
+    _bindMetadataCache();
+    _restoreMetadataCache();
+    _DiscoverSnapshots.changed.addListener(_onMetadataInvalidated);
     ConnectionMutationBarrier.addListener(_onBarrierChanged);
     nextGenDiscoverNoticeAccepted.addListener(_onConsentNotifierChanged);
   }
@@ -119,6 +131,50 @@ class DiscoverController extends ChangeNotifier {
   final Future<Directory?> Function()? cacheDirectoryProvider;
   final Duration searchDebounce;
   bool _isGatewayConnected;
+  final DateTime Function() _cacheClock;
+  final bool _cacheMetadataEnabled;
+  late final DiscoverKindFilter _cacheEntryKind;
+  _DiscoverCacheKey? _metadataCacheKey;
+  final _metadataDates = <_DiscoverCell, DateTime>{};
+  int _observedMetadataRevision = 0;
+  bool _restoredMetadata = false;
+  bool _metadataInvalidated = false;
+  bool _metadataIdentityRevoked = false;
+  int _updateEvidenceEpoch = 0;
+  double _scrollOffset = 0;
+  Future<void>? _initialFlight;
+  int? _initialFlightRevision;
+
+  bool get hasCachedMetadata => _restoredMetadata;
+  double get cachedScrollOffset => _scrollOffset;
+  bool get catalogueActionsEnabled => _canMutateMetadata(_kindFilter);
+  bool get skillActionsEnabled => _canMutateMetadata(DiscoverKindFilter.skills);
+  bool get pluginActionsEnabled =>
+      _canMutateMetadata(DiscoverKindFilter.plugins);
+  bool get skillManagementEnabled =>
+      _canMutateMetadata(DiscoverKindFilter.skills, needsCatalogue: false);
+  bool get pluginManagementEnabled =>
+      _canMutateMetadata(DiscoverKindFilter.plugins, needsCatalogue: false);
+  static void clearCatalogueMemoryCache() => _DiscoverSnapshots.clear();
+  @visibleForTesting
+  static Map<String, int> get catalogueMemoryStatistics => {
+    'owners': _DiscoverSnapshots.entries.length,
+    'pending': _DiscoverSnapshots._flights.length,
+    'rows': _DiscoverSnapshots.entries.values.fold(
+      0,
+      (sum, entry) =>
+          sum + entry.cells.values.fold<int>(0, (n, cell) => n + cell.rows),
+    ),
+  };
+  static void observeCatalogueChanges(
+    Object gateway,
+    Stream<String> events,
+    Stream<void> reconnects,
+  ) => _DiscoverSnapshots.observe(gateway, events, reconnects);
+  void saveScrollOffset(double offset) {
+    _scrollOffset = offset;
+    _saveMetadataPresentation();
+  }
 
   http.Client? _ownedHttpClient;
   ng_cat_client.PluginCatalogClient? _ownedPublicCatalogClient;
@@ -311,6 +367,9 @@ class DiscoverController extends ChangeNotifier {
       _installRecords[keyId]?.status == DiscoverInstallStatus.spawned;
 
   bool isInstallBlocked(String keyId) =>
+      !(keyId.startsWith('skill:')
+          ? skillActionsEnabled
+          : pluginActionsEnabled) ||
       _inFlightKeys.contains(keyId) ||
       (_installRecords[keyId]?.blocksNewInstall ?? false);
 
@@ -429,6 +488,13 @@ class DiscoverController extends ChangeNotifier {
   }
 
   Future<void> revokeNotice({bool persist = true}) async {
+    _DiscoverSnapshots.purgePublic();
+    for (final cell in _publicCells) {
+      _metadataDates.remove(cell);
+    }
+    if (_pluginCatalogSource == DiscoverPluginCatalogSource.desktopPublicFeed) {
+      _metadataDates.remove(_DiscoverCell.pluginCatalogue);
+    }
     _externalConsentEpoch++;
     _searchTimer?.cancel();
     _remoteSearchGeneration++;
@@ -501,10 +567,27 @@ class DiscoverController extends ChangeNotifier {
     _admin = admin;
     if (!ownerChanged && !fetcherChanged && !connChanged) {
       _owner = nextOwner;
+      if (_metadataIdentityRevoked) {
+        _bindMetadataCache();
+        _restoreMetadataCache();
+        unawaited(loadInitial());
+      }
       return;
+    }
+    final oldCache = _metadataCacheKey;
+    if ((ownerChanged || fetcherChanged) && oldCache != null) {
+      _DiscoverSnapshots.invalidate(oldCache.identity);
     }
     _owner = nextOwner;
     _invalidateOwnerState();
+    _bindMetadataCache();
+    _restoreMetadataCache();
+    if (connChanged && _isGatewayConnected && _metadataCacheKey != null) {
+      _DiscoverSnapshots.invalidate(
+        _metadataCacheKey!.identity,
+        cells: _DiscoverCell.values.toSet(),
+      );
+    }
     unawaited(loadInitial());
   }
 
@@ -516,6 +599,17 @@ class DiscoverController extends ChangeNotifier {
   }
 
   void _invalidateOwnerState() {
+    _initialFlight = null;
+    _metadataDates.clear();
+    _restoredMetadata = false;
+    _metadataInvalidated = false;
+    _scrollOffset = 0;
+    _query = '';
+    _filter = DiscoverFilterMode.all;
+    _selectedSkillSource = 'all';
+    _selectedPluginTier = 'all';
+    _selectedPluginCategory = 'all';
+    _selectedTopicCategories.clear();
     _mergedPluginItems = null;
     _epoch++;
     _externalConsentEpoch++;
@@ -589,12 +683,15 @@ class DiscoverController extends ChangeNotifier {
   List<DiscoverPluginItem>? _mergedPluginItems;
 
   void _safeNotify() {
+    _saveMetadataPresentation();
     _mergedPluginItems = null;
     if (!_disposed) notifyListeners();
   }
 
   @override
   void dispose() {
+    _saveMetadataPresentation();
+    _DiscoverSnapshots.changed.removeListener(_onMetadataInvalidated);
     _disposed = true;
     _epoch++;
     _externalConsentEpoch++;
@@ -623,6 +720,8 @@ class DiscoverController extends ChangeNotifier {
   void setKindFilter(DiscoverKindFilter next) {
     if (_kindFilter == next) return;
     _kindFilter = next;
+    // Status filtering is domain-specific; do not carry Skills/Installed into an empty Plugins domain.
+    _filter = DiscoverFilterMode.all;
     _category = switch (next) {
       DiscoverKindFilter.plugins ||
       DiscoverKindFilter.tools => DiscoverCategory.plugins,
@@ -630,6 +729,10 @@ class DiscoverController extends ChangeNotifier {
       DiscoverKindFilter.all => DiscoverCategory.skills,
     };
     _safeNotify();
+    if (_metadataCacheKey != null) {
+      unawaited(loadInitial());
+      return;
+    }
     if ((next == DiscoverKindFilter.plugins ||
             next == DiscoverKindFilter.tools ||
             next == DiscoverKindFilter.all) &&
@@ -785,8 +888,10 @@ class DiscoverController extends ChangeNotifier {
       for (final entry in loaded.entries) {
         _installRecords.putIfAbsent(entry.key, () => entry.value);
       }
-      _reconcileSkillUncertainStates();
-      _reconcilePluginUncertainStates();
+      if (!_restoredMetadata) {
+        _reconcileSkillUncertainStates();
+        _reconcilePluginUncertainStates();
+      }
       _safeNotify();
       completer.complete();
     } catch (error, stackTrace) {
@@ -868,20 +973,52 @@ class DiscoverController extends ChangeNotifier {
     return null;
   }
 
-  Future<void> loadInitial() async {
-    await _ensureConsentLoaded();
-    await _ensureRegistryLoaded();
-    if (_kindFilter == DiscoverKindFilter.all) {
-      await loadAll();
+  Future<void> loadInitial() {
+    final revision = _metadataRevision;
+    final existing = _initialFlight;
+    if (existing != null && _initialFlightRevision == revision) return existing;
+    late Future<void> pending;
+    pending = _loadMissingMetadata().whenComplete(() {
+      if (identical(_initialFlight, pending)) _initialFlight = null;
+    });
+    _initialFlight = pending;
+    _initialFlightRevision = revision;
+    return pending;
+  }
+
+  Future<void> refreshCatalogue() async {
+    if (_disposed || !_owner.isBarrierCurrent()) return;
+    if (_metadataIdentityRevoked) _bindMetadataCache();
+    _clearUpdateEvidence();
+    final active = _initialFlight;
+    if (active != null && _initialFlightRevision == _metadataRevision) {
+      await active;
       return;
     }
-    if (_kindFilter == DiscoverKindFilter.skills) {
-      await loadSkills();
-      if (_noticeAccepted) {
-        await loadExternalSkillsDirectories();
+    final key = _metadataCacheKey;
+    if (key != null) {
+      _DiscoverSnapshots.invalidate(
+        key.identity,
+        cells: _DiscoverCell.values.toSet(),
+      );
+    }
+    if (!_isGatewayConnected && _restoredMetadata) {
+      _safeNotify();
+      return;
+    }
+    if (key == null) {
+      if (_kindFilter == DiscoverKindFilter.all) {
+        await loadAll(forceRefresh: true);
+      } else if (_kindFilter == DiscoverKindFilter.skills) {
+        await loadSkills();
+        if (_noticeAccepted) {
+          await loadExternalSkillsDirectories(forceRefresh: true);
+        }
+      } else {
+        await loadPlugins(forceRefresh: true);
       }
     } else {
-      await loadPlugins();
+      await loadInitial();
     }
   }
 
@@ -951,6 +1088,7 @@ class DiscoverController extends ChangeNotifier {
         return;
       }
       clawHubPopularState = ng_sec.DiscoverSectionState(items: res.items);
+      _rememberPublic(_DiscoverCell.popular, res.items);
     } catch (error) {
       if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
         return;
@@ -978,6 +1116,7 @@ class DiscoverController extends ChangeNotifier {
         return;
       }
       clawHubNewState = ng_sec.DiscoverSectionState(items: res.items);
+      _rememberPublic(_DiscoverCell.newest, res.items);
     } catch (error) {
       if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
         return;
@@ -1007,6 +1146,7 @@ class DiscoverController extends ChangeNotifier {
         return;
       }
       browseShState = ng_sec.DiscoverSectionState(items: items);
+      _rememberPublic(_DiscoverCell.browse, items);
     } catch (error) {
       if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
         return;
@@ -1022,8 +1162,10 @@ class DiscoverController extends ChangeNotifier {
   Future<void> loadForYouSkills() async {
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    final metadataRevision = _metadataRevision;
     final capturedConsent = _externalConsentEpoch;
-    if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent) ||
+    if (!(isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent) &&
+            metadataRevision == _metadataRevision) ||
         !hasKnownInstalls) {
       return;
     }
@@ -1046,7 +1188,10 @@ class DiscoverController extends ChangeNotifier {
       ],
       maxKeywords: 2,
     );
-    if (keywords.isEmpty) return;
+    if (keywords.isEmpty) {
+      _rememberPublic(_DiscoverCell.forYou, const []);
+      return;
+    }
     forYouSkillsState = forYouSkillsState.copyWith(
       loading: true,
       clearError: true,
@@ -1058,7 +1203,8 @@ class DiscoverController extends ChangeNotifier {
         search: keywords.first,
         limit: 15,
       );
-      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+      if (!(isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent) &&
+          metadataRevision == _metadataRevision)) {
         return;
       }
       final installedNames = {
@@ -1068,8 +1214,10 @@ class DiscoverController extends ChangeNotifier {
           .where((item) => !installedNames.contains(item.name.toLowerCase()))
           .toList(growable: false);
       forYouSkillsState = ng_sec.DiscoverSectionState(items: filtered);
+      _rememberPublic(_DiscoverCell.forYou, filtered);
     } catch (error) {
-      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+      if (!(isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent) &&
+          metadataRevision == _metadataRevision)) {
         return;
       }
       forYouSkillsState = forYouSkillsState.copyWith(
@@ -1110,6 +1258,7 @@ class DiscoverController extends ChangeNotifier {
   Future<void> loadSkillsInventory() async {
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    final metadataRevision = _metadataRevision;
     if (!_isGatewayConnected) {
       _installedSkills = const [];
       _skillsInstalledStatus = DiscoverLoadStatus.empty;
@@ -1121,16 +1270,32 @@ class DiscoverController extends ChangeNotifier {
     _skillsInstalledError = null;
     _safeNotify();
     try {
-      final skills = await _admin.skills();
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+      final skills = await _readMetadata(
+        'skill-inventory',
+        (admin) => admin.skills(),
+      );
+      if (!_metadataReadCurrent(
+        capturedEpoch,
+        capturedOwner,
+        metadataRevision,
+      )) {
+        return;
+      }
       _installedSkills = skills;
       _skillsInstalledStatus = skills.isEmpty
           ? DiscoverLoadStatus.empty
           : DiscoverLoadStatus.ready;
       _skillsInstalledError = null;
       _reconcileSkillUncertainStates();
+      _rememberSkillInventory();
     } catch (error) {
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+      if (!_metadataReadCurrent(
+        capturedEpoch,
+        capturedOwner,
+        metadataRevision,
+      )) {
+        return;
+      }
       _skillsInstalledStatus = _classifyError(error);
       _skillsInstalledError = _errorText(error);
     }
@@ -1140,6 +1305,7 @@ class DiscoverController extends ChangeNotifier {
   Future<void> loadSkillsCatalogue() async {
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    final metadataRevision = _metadataRevision;
     if (!_isGatewayConnected) {
       _officialSkills = const [];
       _sourcesCatalog = null;
@@ -1157,11 +1323,26 @@ class DiscoverController extends ChangeNotifier {
     Object? firstError;
 
     try {
-      official = await _admin.officialHubSkills();
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+      official = await _readMetadata(
+        'skill-official',
+        (admin) => admin.officialHubSkills(),
+      );
+      if (!_metadataReadCurrent(
+        capturedEpoch,
+        capturedOwner,
+        metadataRevision,
+      )) {
+        return;
+      }
       _officialSupported = true;
     } catch (error) {
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+      if (!_metadataReadCurrent(
+        capturedEpoch,
+        capturedOwner,
+        metadataRevision,
+      )) {
+        return;
+      }
       if (error is CapabilityException && error.notSupported) {
         _officialSupported = false;
       } else {
@@ -1170,15 +1351,30 @@ class DiscoverController extends ChangeNotifier {
     }
 
     try {
-      sources = await _admin.skillHubSources();
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+      sources = await _readMetadata(
+        'skill-sources',
+        (admin) => admin.skillHubSources(),
+      );
+      if (!_metadataReadCurrent(
+        capturedEpoch,
+        capturedOwner,
+        metadataRevision,
+      )) {
+        return;
+      }
       _sourcesSupported = true;
       final validIds = {'all', for (final s in sources.sources) s.id};
       if (!validIds.contains(_selectedSkillSource)) {
         _selectedSkillSource = 'all';
       }
     } catch (error) {
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+      if (!_metadataReadCurrent(
+        capturedEpoch,
+        capturedOwner,
+        metadataRevision,
+      )) {
+        return;
+      }
       if (error is CapabilityException && error.notSupported) {
         _sourcesSupported = false;
       } else {
@@ -1186,7 +1382,9 @@ class DiscoverController extends ChangeNotifier {
       }
     }
 
-    if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+    if (!_metadataReadCurrent(capturedEpoch, capturedOwner, metadataRevision)) {
+      return;
+    }
     if (official != null) _officialSkills = official;
     if (sources != null) _sourcesCatalog = sources;
 
@@ -1211,6 +1409,7 @@ class DiscoverController extends ChangeNotifier {
         _skillsCatalogueError = _errorText(firstError);
       }
     }
+    _rememberSkillCatalogue();
     _reconcileSkillUncertainStates();
     _safeNotify();
   }
@@ -1269,8 +1468,12 @@ class DiscoverController extends ChangeNotifier {
   Future<void> checkSkillUpdates() async {
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    final metadataRevision = _metadataRevision;
+    final evidenceEpoch = _updateEvidenceEpoch;
     bool admitted() =>
-        isEpochCurrent(capturedEpoch, capturedOwner) && _isGatewayConnected;
+        _metadataReadCurrent(capturedEpoch, capturedOwner, metadataRevision) &&
+        evidenceEpoch == _updateEvidenceEpoch &&
+        _isGatewayConnected;
     if (_checkingSkillUpdates || !admitted()) return;
     _checkingSkillUpdates = true;
     _skillUpdatesChecked = false;
@@ -1289,7 +1492,12 @@ class DiscoverController extends ChangeNotifier {
       }
       _skillUpdatesError = _updateCheckErrorText(error, stack);
     } finally {
-      if (isEpochCurrent(capturedEpoch, capturedOwner)) {
+      if (evidenceEpoch == _updateEvidenceEpoch &&
+          _metadataReadCurrent(
+            capturedEpoch,
+            capturedOwner,
+            metadataRevision,
+          )) {
         _checkingSkillUpdates = false;
         _safeNotify();
       }
@@ -1317,6 +1525,7 @@ class DiscoverController extends ChangeNotifier {
     DiscoverSkillItem item, {
     bool force = false,
   }) async {
+    if (!_canMutateMetadata(DiscoverKindFilter.skills)) return null;
     if (force) return null;
     final keyId = item.keyId;
     final ident = item.identifier.trim().isNotEmpty
@@ -1493,6 +1702,7 @@ class DiscoverController extends ChangeNotifier {
       if (isEpochCurrent(capturedEpoch, capturedOwner)) {
         _inFlightKeys.remove(keyId);
         _safeNotify();
+        if (_metadataCacheKey != null) await _finishMetadataMutation();
       }
     }
   }
@@ -1704,6 +1914,7 @@ class DiscoverController extends ChangeNotifier {
   }
 
   Future<void> setSkillEnabled(DiscoverSkillItem item, bool enabled) async {
+    if (!skillManagementEnabled) return;
     final keyId = item.keyId;
     if (_inFlightKeys.contains(keyId)) return;
     final capturedEpoch = _epoch;
@@ -1722,11 +1933,13 @@ class DiscoverController extends ChangeNotifier {
       if (isEpochCurrent(capturedEpoch, capturedOwner)) {
         _inFlightKeys.remove(keyId);
         _safeNotify();
+        if (_metadataCacheKey != null) await _finishMetadataMutation();
       }
     }
   }
 
   Future<void> uninstallSkill(DiscoverSkillItem item) async {
+    if (!skillManagementEnabled) return;
     final keyId = item.keyId;
     if (_inFlightKeys.contains(keyId)) return;
     final capturedEpoch = _epoch;
@@ -1747,11 +1960,13 @@ class DiscoverController extends ChangeNotifier {
       if (isEpochCurrent(capturedEpoch, capturedOwner)) {
         _inFlightKeys.remove(keyId);
         _safeNotify();
+        if (_metadataCacheKey != null) await _finishMetadataMutation();
       }
     }
   }
 
   Future<void> updateAllHubSkills() async {
+    if (!_canMutateMetadata(DiscoverKindFilter.skills)) return;
     const keyId = 'skill:__update_all__';
     if (_inFlightKeys.contains(keyId)) return;
     final capturedEpoch = _epoch;
@@ -1769,6 +1984,7 @@ class DiscoverController extends ChangeNotifier {
       if (isEpochCurrent(capturedEpoch, capturedOwner)) {
         _inFlightKeys.remove(keyId);
         _safeNotify();
+        if (_metadataCacheKey != null) await _finishMetadataMutation();
       }
     }
   }
@@ -1788,6 +2004,7 @@ class DiscoverController extends ChangeNotifier {
   Future<void> loadPluginsInventory() async {
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    final metadataRevision = _metadataRevision;
     if (!_isGatewayConnected) {
       _installedPlugins = const [];
       _pluginsInstalledStatus = DiscoverLoadStatus.empty;
@@ -1799,16 +2016,32 @@ class DiscoverController extends ChangeNotifier {
     _pluginsInstalledError = null;
     _safeNotify();
     try {
-      final list = await _admin.plugins();
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+      final list = await _readMetadata(
+        'plugin-inventory',
+        (admin) => admin.plugins(),
+      );
+      if (!_metadataReadCurrent(
+        capturedEpoch,
+        capturedOwner,
+        metadataRevision,
+      )) {
+        return;
+      }
       _installedPlugins = list;
       _pluginsInstalledStatus = list.isEmpty
           ? DiscoverLoadStatus.empty
           : DiscoverLoadStatus.ready;
       _pluginsInstalledError = null;
       _reconcilePluginUncertainStates();
+      _rememberPluginInventory();
     } catch (error) {
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+      if (!_metadataReadCurrent(
+        capturedEpoch,
+        capturedOwner,
+        metadataRevision,
+      )) {
+        return;
+      }
       _pluginsInstalledStatus = _classifyError(error);
       _pluginsInstalledError = _errorText(error);
     }
@@ -1819,17 +2052,29 @@ class DiscoverController extends ChangeNotifier {
     await _ensureConsentLoaded();
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    final metadataRevision = _metadataRevision;
     final capturedConsent = _externalConsentEpoch;
     _pluginsCatalogueStatus = DiscoverLoadStatus.loading;
     _pluginsCatalogueError = null;
     _pluginCatalogNeedsConsent = false;
     _pluginCatalogIsStale = false;
+    _validateMetadataSelectors();
+    _rememberPluginCatalogue();
     _safeNotify();
 
     if (_isGatewayConnected) {
       try {
-        final feed = await _admin.dashboardPluginCatalog();
-        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+        final feed = await _readMetadata(
+          'plugin-catalogue',
+          (admin) => admin.dashboardPluginCatalog(),
+        );
+        if (!_metadataReadCurrent(
+          capturedEpoch,
+          capturedOwner,
+          metadataRevision,
+        )) {
+          return;
+        }
         _pluginCatalogEntries = feed.entries;
         _removedPlugins = feed.removed;
         _catalogGeneratedAt = feed.generatedAt;
@@ -1843,15 +2088,31 @@ class DiscoverController extends ChangeNotifier {
           feed,
           capturedEpoch: capturedEpoch,
         );
-        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+        if (!_metadataReadCurrent(
+          capturedEpoch,
+          capturedOwner,
+          metadataRevision,
+        )) {
+          return;
+        }
         _reconcilePluginUncertainStates();
+        _validateMetadataSelectors();
+        _rememberPluginCatalogue();
         _safeNotify();
         return;
       } on CapabilityException catch (error) {
-        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+        if (!_metadataReadCurrent(
+          capturedEpoch,
+          capturedOwner,
+          metadataRevision,
+        )) {
+          return;
+        }
         if (error.permissionDenied) {
           _pluginsCatalogueStatus = DiscoverLoadStatus.permissionDenied;
           _pluginsCatalogueError = error.message;
+          _validateMetadataSelectors();
+          _rememberPluginCatalogue();
           _safeNotify();
           return;
         }
@@ -1860,25 +2121,47 @@ class DiscoverController extends ChangeNotifier {
             capturedOwner,
             capturedEpoch: capturedEpoch,
           );
-          if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+          if (!_metadataReadCurrent(
+            capturedEpoch,
+            capturedOwner,
+            metadataRevision,
+          )) {
+            return;
+          }
           if (!restored) {
             _pluginsCatalogueStatus = _classifyError(error);
             _pluginsCatalogueError = error.message;
           }
+          _validateMetadataSelectors();
+          _rememberPluginCatalogue();
           _safeNotify();
           return;
         }
       } catch (error) {
-        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+        if (!_metadataReadCurrent(
+          capturedEpoch,
+          capturedOwner,
+          metadataRevision,
+        )) {
+          return;
+        }
         final restored = await _tryRestoreGatewayCatalogCache(
           capturedOwner,
           capturedEpoch: capturedEpoch,
         );
-        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+        if (!_metadataReadCurrent(
+          capturedEpoch,
+          capturedOwner,
+          metadataRevision,
+        )) {
+          return;
+        }
         if (!restored) {
           _pluginsCatalogueStatus = _classifyError(error);
           _pluginsCatalogueError = _errorText(error);
         }
+        _validateMetadataSelectors();
+        _rememberPluginCatalogue();
         _safeNotify();
         return;
       }
@@ -1891,6 +2174,8 @@ class DiscoverController extends ChangeNotifier {
       _pluginCatalogSource = DiscoverPluginCatalogSource.none;
       _pluginsCatalogueStatus = DiscoverLoadStatus.empty;
       _pluginsCatalogueError = null;
+      _validateMetadataSelectors();
+      _rememberPluginCatalogue();
       _safeNotify();
       return;
     }
@@ -1946,6 +2231,8 @@ class DiscoverController extends ChangeNotifier {
       _pluginsCatalogueStatus = DiscoverLoadStatus.unsupported;
       _pluginsCatalogueError = _errorText(error);
     }
+    _validateMetadataSelectors();
+    _rememberPluginCatalogue();
     _safeNotify();
   }
 
@@ -2209,6 +2496,7 @@ class DiscoverController extends ChangeNotifier {
     bool force = false,
     bool enable = true,
   }) async {
+    if (!_canMutateMetadata(DiscoverKindFilter.plugins)) return null;
     final cleanCatalog = catalogName?.trim();
     final trimmedId = identifier.trim();
     final itemName = (cleanCatalog != null && cleanCatalog.isNotEmpty)
@@ -2351,6 +2639,7 @@ class DiscoverController extends ChangeNotifier {
       if (isEpochCurrent(capturedEpoch, capturedOwner)) {
         _inFlightKeys.remove(keyId);
         _safeNotify();
+        if (_metadataCacheKey != null) await _finishMetadataMutation();
       }
     }
   }
@@ -2359,6 +2648,7 @@ class DiscoverController extends ChangeNotifier {
     DiscoverPluginItem item,
     bool enable,
   ) async {
+    if (!pluginManagementEnabled) return null;
     final record = item.installedRecord;
     final key = record?.key.trim() ?? '';
     final keyId = item.keyId;
@@ -2419,11 +2709,13 @@ class DiscoverController extends ChangeNotifier {
       if (isEpochCurrent(capturedEpoch, capturedOwner)) {
         _inFlightKeys.remove(keyId);
         _safeNotify();
+        if (_metadataCacheKey != null) await _finishMetadataMutation();
       }
     }
   }
 
   Future<void> removePlugin(DiscoverPluginItem item) async {
+    if (!pluginManagementEnabled) return;
     if (!item.removable) return;
     final keyId = item.keyId;
     if (_inFlightKeys.contains(keyId)) return;
@@ -2451,6 +2743,7 @@ class DiscoverController extends ChangeNotifier {
       if (isEpochCurrent(capturedEpoch, capturedOwner)) {
         _inFlightKeys.remove(keyId);
         _safeNotify();
+        if (_metadataCacheKey != null) await _finishMetadataMutation();
       }
     }
   }
@@ -2458,8 +2751,12 @@ class DiscoverController extends ChangeNotifier {
   Future<void> checkPluginUpdates() async {
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    final metadataRevision = _metadataRevision;
+    final evidenceEpoch = _updateEvidenceEpoch;
     bool admitted() =>
-        isEpochCurrent(capturedEpoch, capturedOwner) && _isGatewayConnected;
+        _metadataReadCurrent(capturedEpoch, capturedOwner, metadataRevision) &&
+        evidenceEpoch == _updateEvidenceEpoch &&
+        _isGatewayConnected;
     if (_checkingPluginUpdates || !admitted()) return;
     _checkingPluginUpdates = true;
     _pluginUpdatesChecked = false;
@@ -2482,7 +2779,12 @@ class DiscoverController extends ChangeNotifier {
       }
       _pluginUpdatesError = _updateCheckErrorText(error, stack);
     } finally {
-      if (isEpochCurrent(capturedEpoch, capturedOwner)) {
+      if (evidenceEpoch == _updateEvidenceEpoch &&
+          _metadataReadCurrent(
+            capturedEpoch,
+            capturedOwner,
+            metadataRevision,
+          )) {
         _checkingPluginUpdates = false;
         _safeNotify();
       }
@@ -2518,6 +2820,7 @@ class DiscoverController extends ChangeNotifier {
     bool force = false,
     bool acceptCapabilities = false,
   }) async {
+    if (!_canMutateMetadata(DiscoverKindFilter.plugins)) return null;
     final keyId = item.keyId;
     if (_inFlightKeys.contains(keyId)) return null;
     final capturedEpoch = _epoch;
@@ -2583,6 +2886,7 @@ class DiscoverController extends ChangeNotifier {
       if (isEpochCurrent(capturedEpoch, capturedOwner)) {
         _inFlightKeys.remove(keyId);
         _safeNotify();
+        if (_metadataCacheKey != null) await _finishMetadataMutation();
       }
     }
   }

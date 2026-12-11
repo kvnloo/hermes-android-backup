@@ -761,7 +761,8 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
                   if (!current.installed)
                     FilledButton(
                       key: const Key('discover-detail-install'),
-                      onPressed: blocked || !widget.controller.isGatewayConnected
+                      onPressed:
+                          blocked || !widget.controller.isGatewayConnected
                           ? null
                           : () => widget.onInstall(current),
                       child: Text(
@@ -776,7 +777,8 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
                     if (current.installedRecord != null)
                       OutlinedButton(
                         key: const Key('discover-detail-toggle'),
-                        onPressed: busy
+                        onPressed:
+                            busy || !widget.controller.skillManagementEnabled
                             ? null
                             : () => widget.onToggle(current, !current.enabled),
                         child: Text(
@@ -788,7 +790,10 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
                     if (current.hubUninstallable || current.editable)
                       OutlinedButton(
                         key: const Key('discover-detail-remove'),
-                        onPressed: busy ? null : () => widget.onRemove(current),
+                        onPressed:
+                            busy || !widget.controller.skillManagementEnabled
+                            ? null
+                            : () => widget.onRemove(current),
                         child: Text(l10n.ng_discover_remove),
                       ),
                   ],
@@ -1069,7 +1074,9 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
                       if (onLaunchUrl != null) {
                         unawaited(onLaunchUrl!(docsUri));
                       } else {
-                        unawaited(openMarkdownWebLink(context, current.docsUrl));
+                        unawaited(
+                          openMarkdownWebLink(context, current.docsUrl),
+                        );
                       }
                     },
                     icon: Icon(
@@ -1150,7 +1157,7 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
                     if ((current.installedRecord?.key ?? '').isNotEmpty)
                       OutlinedButton(
                         key: const Key('discover-detail-toggle'),
-                        onPressed: busy
+                        onPressed: busy || !controller.pluginManagementEnabled
                             ? null
                             : () => onToggle(current, !current.enabled),
                         child: Text(
@@ -1162,13 +1169,17 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
                     if (current.updateAvailable)
                       FilledButton.tonal(
                         key: const Key('discover-detail-update'),
-                        onPressed: busy ? null : () => onUpdate(current),
+                        onPressed: busy || !controller.pluginActionsEnabled
+                            ? null
+                            : () => onUpdate(current),
                         child: Text(l10n.ng_discover_update),
                       ),
                     if (current.removable)
                       OutlinedButton(
                         key: const Key('discover-detail-remove'),
-                        onPressed: busy ? null : () => onRemove(current),
+                        onPressed: busy || !controller.pluginManagementEnabled
+                            ? null
+                            : () => onRemove(current),
                         child: Text(l10n.ng_discover_remove),
                       ),
                   ],

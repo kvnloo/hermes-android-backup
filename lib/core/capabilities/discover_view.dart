@@ -43,6 +43,7 @@ class DiscoverCatalogueView extends StatefulWidget {
     this.clawHubClient,
     this.browseShClient,
     this.controllerForTesting,
+    this.cacheClock,
   });
 
   final CapabilityAdmin admin;
@@ -71,6 +72,9 @@ class DiscoverCatalogueView extends StatefulWidget {
   @visibleForTesting
   final DiscoverController? controllerForTesting;
 
+  @visibleForTesting
+  final DateTime Function()? cacheClock;
+
   @override
   State<DiscoverCatalogueView> createState() => _DiscoverCatalogueViewState();
 }
@@ -79,6 +83,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
   DiscoverController? _ownedController;
   late DiscoverController _controller;
   final _searchController = TextEditingController();
+  late final ScrollController _catalogueScroll;
   final List<DiscoverModalCloser> _activeClosers = <DiscoverModalCloser>[];
 
   String? _actionBanner;
@@ -111,11 +116,19 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
           clawHubClient: widget.clawHubClient,
           browseShClient: widget.browseShClient,
           isGatewayConnected: widget.isGatewayConnected,
+          cacheClock: widget.cacheClock,
+          cacheMetadata: true,
         );
     if (widget.controllerForTesting == null) {
       _ownedController = controller;
     }
     _controller = controller;
+    _catalogueScroll = ScrollController(
+      initialScrollOffset: controller.cachedScrollOffset,
+    );
+    _catalogueScroll.addListener(_rememberScroll);
+    _searchController.text = controller.query;
+    _opening = !controller.hasCachedMetadata;
     _controller.onOwnerInvalidated = _handleOwnerInvalidated;
     if (widget.controllerForTesting != null) {
       if (widget.initialKindFilter != null &&
@@ -131,6 +144,12 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_loadOpening());
       });
+    }
+  }
+
+  void _rememberScroll() {
+    if (_catalogueScroll.hasClients) {
+      _controller.saveScrollOffset(_catalogueScroll.offset);
     }
   }
 
@@ -160,6 +179,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
   }
 
   void _syncScopeBinding({bool forceAdmin = false}) {
+    final oldEpoch = _controller.epoch;
     final scope = NgScope.maybeOf(context);
     if (widget.owner != null) {
       _controller.updateBinding(
@@ -168,10 +188,16 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
         publicPluginFeedFetcher: widget.publicPluginFeedFetcher,
         isGatewayConnected: widget.isGatewayConnected,
       );
+      _syncRestoredPresentation(oldEpoch);
       return;
     }
     if (scope != null) {
       final gw = scope.gateway;
+      DiscoverController.observeCatalogueChanges(
+        gw,
+        gw.events.map((event) => event.type),
+        gw.reconnected,
+      );
       final nextOwner = DiscoverOwnerSnapshot.fromConnection(
         gw.connection,
         gatewayIdentity: gw,
@@ -188,6 +214,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
         publicPluginFeedFetcher: widget.publicPluginFeedFetcher,
         isGatewayConnected: gwConnected,
       );
+      _syncRestoredPresentation(oldEpoch);
       return;
     }
     if (forceAdmin) {
@@ -200,7 +227,27 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
         publicPluginFeedFetcher: widget.publicPluginFeedFetcher,
         isGatewayConnected: widget.isGatewayConnected,
       );
+      _syncRestoredPresentation(oldEpoch);
     }
+  }
+
+  void _syncRestoredPresentation(int previousEpoch) {
+    if (previousEpoch == _controller.epoch) return;
+    if (_searchController.text != _controller.query) {
+      _searchController.text = _controller.query;
+    }
+    final offset = _controller.cachedScrollOffset;
+    final epoch = _controller.epoch;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          epoch != _controller.epoch ||
+          !_catalogueScroll.hasClients) {
+        return;
+      }
+      _catalogueScroll.jumpTo(
+        offset.clamp(0, _catalogueScroll.position.maxScrollExtent),
+      );
+    });
   }
 
   void _handleOwnerInvalidated() {
@@ -227,6 +274,8 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
   @override
   void dispose() {
     _controller.onOwnerInvalidated = null;
+    _catalogueScroll.removeListener(_rememberScroll);
+    _catalogueScroll.dispose();
     _ownedController?.dispose();
     _searchController.dispose();
     super.dispose();
@@ -924,6 +973,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
             constraints: const BoxConstraints(maxWidth: 960),
             child: ListView(
               key: const Key('discover-list'),
+              controller: _catalogueScroll,
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: [
                 _buildHeaderRow(c, l10n),
@@ -1280,11 +1330,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                 visualDensity: VisualDensity.compact,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              onPressed: () => isAll
-                  ? _controller.loadAll(forceRefresh: true)
-                  : isSkills
-                  ? _controller.loadSkills()
-                  : _controller.loadPlugins(forceRefresh: true),
+              onPressed: _controller.refreshCatalogue,
               icon: const Icon(Icons.refresh, size: 16),
               label: Text(l10n.ng_discover_refresh),
             ),
@@ -1317,7 +1363,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                   visualDensity: VisualDensity.compact,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                onPressed: _controller.isGatewayConnected
+                onPressed: _controller.catalogueActionsEnabled
                     ? _openGitPluginInstallSheet
                     : null,
                 icon: const Icon(Icons.add_link, size: 16),
@@ -2289,7 +2335,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
               if (!item.installed)
                 FilledButton(
                   key: Key('discover-skill-install-${item.name}'),
-                  onPressed: blocked || !_controller.isGatewayConnected
+                  onPressed: blocked || !_controller.catalogueActionsEnabled
                       ? null
                       : () => _installSkillFlow(item),
                   child: Text(
@@ -2645,7 +2691,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
               if (!item.installed)
                 FilledButton(
                   key: Key('discover-plugin-install-${item.name}'),
-                  onPressed: blocked || !_controller.isGatewayConnected
+                  onPressed: blocked || !_controller.catalogueActionsEnabled
                       ? null
                       : () => _installPluginFlow(item),
                   child: Text(
@@ -2704,6 +2750,7 @@ class DiscoverCatalogueScreen extends StatelessWidget {
     this.clawHubClient,
     this.browseShClient,
     this.controllerForTesting,
+    this.cacheClock,
   });
 
   final CapabilityAdmin admin;
@@ -2722,6 +2769,9 @@ class DiscoverCatalogueScreen extends StatelessWidget {
   final ng_dir.ClawHubClient? clawHubClient;
   final ng_dir.BrowseShClient? browseShClient;
   final DiscoverController? controllerForTesting;
+
+  @visibleForTesting
+  final DateTime Function()? cacheClock;
 
   @override
   Widget build(BuildContext context) {
@@ -2749,6 +2799,7 @@ class DiscoverCatalogueScreen extends StatelessWidget {
           clawHubClient: clawHubClient,
           browseShClient: browseShClient,
           controllerForTesting: controllerForTesting,
+          cacheClock: cacheClock,
         ),
       ),
     );
