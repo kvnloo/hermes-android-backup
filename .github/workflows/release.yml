@@ -45,7 +45,7 @@ jobs:
 
       - name: Verify release scripts and README release window
         run: |
-          python3 -m unittest scripts.test_check_readme_release_window scripts.test_publish_github_release scripts.test_native_ci_config scripts.test_verify_release_apks scripts.test_licence_evidence scripts.test_release_candidate_materials scripts.test_apk_update_guardrails scripts.test_notification_icons scripts.test_verify_play_bundle
+          python3 -m unittest scripts.test_check_readme_release_window scripts.test_publish_github_release scripts.test_native_ci_config scripts.test_verify_release_apks tools.test_full_android_candidate scripts.test_licence_evidence scripts.test_release_candidate_materials scripts.test_apk_update_guardrails scripts.test_notification_icons scripts.test_verify_play_bundle
           python3 -m unittest discover -s tools -p test_embedded_push_materials.py
           python3 scripts/check_readme_release_window.py
 
@@ -54,6 +54,14 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+
+      - name: Set up pinned embedded Tailscale compiler
+        uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.4'
+          cache-dependency-path: native/tailscale/go.sum
+      - name: Install pinned Tailscale NDK
+        run: sdkmanager 'ndk;28.2.13676358'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -437,6 +445,12 @@ jobs:
         with:
           flutter-version: '3.44.0'
           channel: stable
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.4'
+          cache-dependency-path: native/tailscale/go.sum
+      - name: Install pinned Tailscale NDK
+        run: sdkmanager 'ndk;28.2.13676358'
       - name: Prepare pinned verification tools and dependencies
         run: |
           set -euo pipefail
