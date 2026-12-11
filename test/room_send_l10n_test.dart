@@ -224,9 +224,18 @@ void main() {
             );
           }
         }
-        final typed = arb['@ng_room_send_rpc_code']['placeholders'];
-        expect(typed['explanation']['type'], 'String');
-        expect(typed['code']['type'], 'int');
+        if (file.path.endsWith('app_en.arb')) {
+          final typed = arb['@ng_room_send_rpc_code']['placeholders'];
+          expect(typed['explanation']['type'], 'String');
+          expect(typed['code']['type'], 'int');
+        } else {
+          expect(
+            arb.containsKey('@ng_room_send_rpc_code'),
+            isFalse,
+            reason:
+                '${file.path}: placeholder metadata belongs in English only',
+          );
+        }
       }
     },
   );

@@ -8803,7 +8803,6 @@
   "ng_room_send_unknown_kept": "لم يتم تأكيد التسليم. تم الاحتفاظ بالمسودة والملفات. تستخدم إعادة المحاولة معرّف الرسالة نفسه، ولا تنشئ رسالة جديدة.",
   "ng_room_send_rpc_code": "{explanation} (RPC {code})",
   "ng_room_execution_problem": "أبلغ تنفيذ الغرفة عن مشكلة. أعد التحقق من حالة الغرفة.",
-  "@ng_room_send_rpc_code": {"placeholders": {"explanation": {"type": "String"}, "code": {"type": "int"}}},
   "ng_host_browser_zoom_in": "تكبير العرض",
   "ng_host_browser_zoom_out": "تصغير العرض",
   "ng_host_browser_zoom_reset": "إعادة الضبط لملاءمة الصورة",

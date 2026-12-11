@@ -7857,7 +7857,6 @@
   "ng_room_send_unknown_kept": "A entrega não está confirmada. O rascunho e os ficheiros foram mantidos. Tentar novamente usa o mesmo identificador de mensagem, sem criar uma nova mensagem.",
   "ng_room_send_rpc_code": "{explanation} (RPC {code})",
   "ng_room_execution_problem": "A execução da sala comunicou um problema. Volte a verificar o estado da sala.",
-  "@ng_room_send_rpc_code": {"placeholders": {"explanation": {"type": "String"}, "code": {"type": "int"}}},
   "ng_host_browser_zoom_in": "Ampliar",
   "ng_host_browser_zoom_out": "Reduzir",
   "ng_host_browser_zoom_reset": "Repor a imagem completa",

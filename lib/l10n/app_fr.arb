@@ -7857,7 +7857,6 @@
   "ng_room_send_unknown_kept": "La remise n’est pas confirmée. Votre brouillon et vos fichiers sont conservés. Réessayer utilise le même identifiant de message, sans créer de nouveau message.",
   "ng_room_send_rpc_code": "{explanation} (RPC {code})",
   "ng_room_execution_problem": "L’exécution du salon a signalé un problème. Vérifiez à nouveau l’état du salon.",
-  "@ng_room_send_rpc_code": {"placeholders": {"explanation": {"type": "String"}, "code": {"type": "int"}}},
   "ng_host_browser_zoom_in": "Agrandir",
   "ng_host_browser_zoom_out": "Réduire",
   "ng_host_browser_zoom_reset": "Rétablir l’image entière",

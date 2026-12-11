@@ -7857,7 +7857,6 @@
   "ng_room_send_unknown_kept": "尚未确认送达。草稿和文件均已保留。重试会使用相同的消息 ID，而不会新建消息。",
   "ng_room_send_rpc_code": "{explanation}（RPC {code}）",
   "ng_room_execution_problem": "房间执行时报告了问题。请重新检查房间状态。",
-  "@ng_room_send_rpc_code": {"placeholders": {"explanation": {"type": "String"}, "code": {"type": "int"}}},
   "ng_host_browser_zoom_in": "放大",
   "ng_host_browser_zoom_out": "缩小",
   "ng_host_browser_zoom_reset": "重置为完整显示",

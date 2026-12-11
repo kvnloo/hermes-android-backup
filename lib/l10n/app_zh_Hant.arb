@@ -8815,7 +8815,6 @@
   "ng_room_send_unknown_kept": "尚未確認送達。草稿和檔案均已保留。重試會使用相同的訊息 ID，而不會建立新訊息。",
   "ng_room_send_rpc_code": "{explanation}（RPC {code}）",
   "ng_room_execution_problem": "聊天室執行時回報了問題。請重新檢查聊天室狀態。",
-  "@ng_room_send_rpc_code": {"placeholders": {"explanation": {"type": "String"}, "code": {"type": "int"}}},
   "ng_host_browser_zoom_in": "放大",
   "ng_host_browser_zoom_out": "縮小",
   "ng_host_browser_zoom_reset": "重設為完整顯示",

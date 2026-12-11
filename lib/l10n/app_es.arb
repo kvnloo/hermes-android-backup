@@ -7857,7 +7857,6 @@
   "ng_room_send_unknown_kept": "La entrega no está confirmada. Se conservan tu borrador y tus archivos. El reintento usa el mismo identificador de mensaje, no un mensaje nuevo.",
   "ng_room_send_rpc_code": "{explanation} (RPC {code})",
   "ng_room_execution_problem": "La ejecución de la sala informó de un problema. Vuelve a comprobar el estado de la sala.",
-  "@ng_room_send_rpc_code": {"placeholders": {"explanation": {"type": "String"}, "code": {"type": "int"}}},
   "ng_host_browser_zoom_in": "Acercar",
   "ng_host_browser_zoom_out": "Alejar",
   "ng_host_browser_zoom_reset": "Restablecer para ver la imagen completa",

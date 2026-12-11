@@ -7857,7 +7857,6 @@
   "ng_room_send_unknown_kept": "Доставка не подтверждена. Черновик и файлы сохранены. При повторной попытке используется тот же идентификатор сообщения, а не новое сообщение.",
   "ng_room_send_rpc_code": "{explanation} (RPC {code})",
   "ng_room_execution_problem": "При выполнении задач комнаты возникла проблема. Проверьте состояние комнаты снова.",
-  "@ng_room_send_rpc_code": {"placeholders": {"explanation": {"type": "String"}, "code": {"type": "int"}}},
   "ng_host_browser_zoom_in": "Увеличить",
   "ng_host_browser_zoom_out": "Уменьшить",
   "ng_host_browser_zoom_reset": "Показать изображение целиком",

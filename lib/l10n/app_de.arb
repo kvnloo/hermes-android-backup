@@ -7857,7 +7857,6 @@
   "ng_room_send_unknown_kept": "Die Zustellung ist unbestätigt. Dein Entwurf und deine Dateien bleiben erhalten. Ein erneuter Versuch verwendet dieselbe Nachrichten-ID, keine neue Nachricht.",
   "ng_room_send_rpc_code": "{explanation} (RPC {code})",
   "ng_room_execution_problem": "Die Raumausführung hat ein Problem gemeldet. Prüfe den Raumstatus erneut.",
-  "@ng_room_send_rpc_code": {"placeholders": {"explanation": {"type": "String"}, "code": {"type": "int"}}},
   "ng_host_browser_zoom_in": "Vergrößern",
   "ng_host_browser_zoom_out": "Verkleinern",
   "ng_host_browser_zoom_reset": "Auf die Ansicht zurücksetzen",

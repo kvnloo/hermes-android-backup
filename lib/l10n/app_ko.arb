@@ -7857,7 +7857,6 @@
   "ng_room_send_unknown_kept": "전달 여부가 확인되지 않았습니다. 초안과 파일이 보관됩니다. 재시도는 새 메시지를 만들지 않고 같은 메시지 ID를 사용합니다.",
   "ng_room_send_rpc_code": "{explanation} (RPC {code})",
   "ng_room_execution_problem": "방 실행 중 문제가 보고되었습니다. 방 상태를 다시 확인하세요.",
-  "@ng_room_send_rpc_code": {"placeholders": {"explanation": {"type": "String"}, "code": {"type": "int"}}},
   "ng_host_browser_zoom_in": "확대",
   "ng_host_browser_zoom_out": "축소",
   "ng_host_browser_zoom_reset": "화면에 맞게 초기화",
