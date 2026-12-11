@@ -18,7 +18,8 @@ object FullFeaturePythonProof {
         val python = Python.getInstance()
         val module = python.getModule("ares_local_runtime.full_feature_proof")
         val json = JSONObject(module.callAttr("run", dir.absolutePath,
-            File(context.applicationInfo.nativeLibraryDir, "libares_llama.so").absolutePath).toString())
+            File(context.applicationInfo.nativeLibraryDir, "libares_llama.so").absolutePath,
+            context.applicationInfo.sourceDir, context.applicationInfo.nativeLibraryDir).toString())
         return json.keys().asSequence().associateWith { key -> plain(json.get(key)) }
     }
 
