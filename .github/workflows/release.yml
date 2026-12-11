@@ -51,7 +51,7 @@ jobs:
 
       - name: Verify release scripts and README release window
         run: |
-          python3 -m unittest scripts.test_check_readme_release_window scripts.test_publish_github_release scripts.test_native_ci_config scripts.test_verify_release_apks tools.test_full_android_candidate scripts.test_licence_evidence scripts.test_release_candidate_materials scripts.test_apk_update_guardrails scripts.test_notification_icons scripts.test_verify_play_bundle scripts.test_store_policy_sources
+          python3 -m unittest scripts.test_check_readme_release_window scripts.test_publish_github_release scripts.test_finalise_full_github_release scripts.test_native_ci_config scripts.test_verify_release_apks tools.test_full_android_candidate scripts.test_licence_evidence scripts.test_release_candidate_materials scripts.test_apk_update_guardrails scripts.test_notification_icons scripts.test_verify_play_bundle scripts.test_store_policy_sources
           python3 -m unittest discover -s tools -p test_embedded_push_materials.py
           python3 scripts/check_readme_release_window.py
 
@@ -430,7 +430,14 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY"
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_NAME" == v5.3.* ]]; then
+            # The native full ARM64 is attached and verified locally later.
+            test "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          fi
+          # Upload-only, no --clobber and never gh release edit/create here.
+          gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY"
 
   automotive:
     name: Build and verify Automotive AAB (no publishing)

@@ -168,6 +168,12 @@ availability. Use the stores above or the [published releases page](https://gith
 for downloads that actually exist. Official Android ABI splits from base `6041`
 have installed codes `60411`/`60412`/`60413`, above test candidate `60407`.
 Do not use an unsplit installed code `6041` to update a parity test build.
+The default full-native GitHub ARM64 artifact reserves **60414**, with the
+standard `app-arm64-v8a-release.apk` name; remote-only ARM64 **60412** is
+separately named `app-arm64-v8a-remote-release.apk`. Tag CI creates a draft,
+not a public remote-only release. [Full-artifact publication gates](docs/releases/5.3-full-github-publication.md)
+require exact-source, signer, runtime and checksum verification before explicit
+manual finalisation; this is not a claim that an artifact has been published.
 Windows package identity is `5.3.0.0`; Linux remains a later distribution target.
 
 The Android package `com.hermesagent.hermes_android` and its signing key are unchanged since Hermes Android, so every update installs over the existing app. Do not uninstall or clear app data first.
