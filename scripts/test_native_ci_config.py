@@ -154,6 +154,8 @@ class NativeCiConfigurationTest(unittest.TestCase):
                 self.assertEqual(len(installs), expected)
                 for index, (setup, install) in enumerate(zip(setups, installs)):
                     self.assertLess(setup, install)
+                    self.assertIn("packages: platform-tools", workflow[setup:install],
+                                  "The obsolete SDK 'tools' package is no longer published")
                     if index:
                         self.assertGreater(setup, installs[index - 1])
                     self.assertIn("sdkmanager 'ndk;28.2.13676358'", workflow[install:install + 150])
