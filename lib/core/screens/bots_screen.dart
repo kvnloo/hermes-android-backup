@@ -4450,6 +4450,11 @@ class _BotRoomScreenState extends State<BotRoomScreen>
   String? _error;
 
   final _messageInput = TextEditingController();
+  String? _sendEventId;
+  String? _sendPayloadKey;
+  String? _sendError;
+  bool _sendUnknown = false;
+  bool _sendNeedsRecheck = false;
   bool _sending = false;
   bool _acting = false;
   bool _uploading = false;
@@ -4959,6 +4964,15 @@ class _BotRoomScreenState extends State<BotRoomScreen>
       _target = null;
       _account = ConnectionMutationBarrier.capture(widget.route.connectionId);
       _room = widget.room;
+      _caps = null;
+      _sending = false;
+      _sendEventId = null;
+      _sendPayloadKey = null;
+      _sendError = null;
+      _sendUnknown = false;
+      _sendNeedsRecheck = false;
+      _messageInput.clear();
+      _stagedAttachments = const [];
       _loading = true;
       _error = null;
       _actionError = null;
@@ -5329,7 +5343,13 @@ class _BotRoomScreenState extends State<BotRoomScreen>
   }
 
   Future<void> _attachFile() async {
-    if (_uploading || _sending || _acting || !_canUploadAttachment) return;
+    if (_uploading ||
+        _sending ||
+        _sendUnknown ||
+        _acting ||
+        !_canUploadAttachment) {
+      return;
+    }
     final target = _target;
     if (target == null || !_owns(target)) return;
     final l = context.sharedL10n;
@@ -5534,40 +5554,93 @@ class _BotRoomScreenState extends State<BotRoomScreen>
         target.roomContinue(_room.roomId, discussionEventId: discussionEventId),
   );
 
+  bool get _sendCapabilityBlocked =>
+      _caps != null && (!_caps!.driver || !_caps!.supports('groups.send'));
+
+  Future<void> _recheckSend() async {
+    final target = _target;
+    if (target == null || !_owns(target) || _sending) return;
+    await _load(); // Read only. Absence from a log page never proves non-admission.
+    if (!_owns(target)) return;
+    setState(() => _sendNeedsRecheck = false);
+  }
+
   Future<void> _send() async {
     if (_sending ||
         _acting ||
         _uploading ||
         _room.disbanded ||
-        _hasPendingApproval) {
+        _hasPendingApproval ||
+        _sendCapabilityBlocked ||
+        _sendNeedsRecheck) {
       return;
     }
     final text = _messageInput.text.trim();
     if (text.isEmpty && _stagedAttachments.isEmpty) return;
     final target = _target;
     if (target == null || !_owns(target)) return;
+    final roomId = widget.room.roomId;
+    final payload = <String, dynamic>{
+      'text': text,
+      if (_stagedAttachments.isNotEmpty)
+        'attachments': [for (final a in _stagedAttachments) a.toSendManifest()],
+    };
+    final payloadKey = jsonEncode(payload);
+    if (_sendPayloadKey != payloadKey) {
+      // An unknown intent is locked in the UI until its exact receipt is recovered.
+      if (_sendUnknown) return;
+      _sendEventId = const Uuid().v4();
+      _sendPayloadKey = payloadKey;
+    }
+    final eventId = _sendEventId!;
+    bool current() =>
+        _owns(target) &&
+        widget.room.roomId == roomId &&
+        _sendEventId == eventId;
     setState(() {
       _sending = true;
-      _actionError = null;
+      _sendError = null;
     });
     try {
-      await target.roomSend(widget.room.roomId, {
-        'text': text,
-        if (_stagedAttachments.isNotEmpty)
-          'attachments': [
-            for (final a in _stagedAttachments) a.toSendManifest(),
-          ],
-      }, eventId: const Uuid().v4());
-      if (!mounted) return;
-      _messageInput.clear();
-      setState(() => _stagedAttachments = const []);
+      await target.roomSend(roomId, payload, eventId: eventId);
+      if (!current()) return;
+      // Also compare content, protecting programmatic edits while a reply is held.
+      if (_messageInput.text.trim() == text &&
+          jsonEncode(<String, dynamic>{
+                'text': text,
+                if (_stagedAttachments.isNotEmpty)
+                  'attachments': [
+                    for (final a in _stagedAttachments) a.toSendManifest(),
+                  ],
+              }) ==
+              payloadKey) {
+        _messageInput.clear();
+        _stagedAttachments = const [];
+      }
+      setState(() {
+        _sendUnknown = false;
+        _sendEventId = null;
+        _sendPayloadKey = null;
+        _sending = false;
+      });
       await _load();
     } catch (e) {
-      if (mounted) {
-        _showSnack(context.sharedL10n.ng_bots_send_failed('$e'));
-      }
+      if (!current()) return;
+      final refusal = e is RoomRefusal ? e : null;
+      final knownNotAdmitted = refusal?.admitted == false;
+      setState(() {
+        _sendUnknown = !knownNotAdmitted;
+        _sendNeedsRecheck = refusal != null;
+        _sendError = [
+          if (refusal != null) '${refusal.message} (RPC ${refusal.code})',
+          if (knownNotAdmitted)
+            'This attempt was not admitted. Your draft and files are kept.'
+          else
+            'Delivery is unconfirmed. Your draft and files are kept. Retry uses the same message ID, not a new message.',
+        ].join(' ');
+      });
     } finally {
-      if (mounted) setState(() => _sending = false);
+      if (current()) setState(() => _sending = false);
     }
   }
 
@@ -5608,7 +5681,9 @@ class _BotRoomScreenState extends State<BotRoomScreen>
         _acting ||
         _uploading ||
         room.disbanded ||
-        _hasPendingApproval;
+        _hasPendingApproval ||
+        _sendCapabilityBlocked ||
+        _sendNeedsRecheck;
     return Scaffold(
       appBar: AppBar(
         title: Text(room.name.isNotEmpty ? room.name : room.roomId),
@@ -5796,10 +5871,30 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                   ),
                 ],
                 const SizedBox(height: 8),
+                if (_sendError != null || _sendCapabilityBlocked) ...[
+                  Text(
+                    _sendError ??
+                        RoomRefusal.sendExplanation(
+                          _caps!.supports('groups.send') ? 4123 : -32601,
+                          null,
+                        ),
+                    key: const Key('room-send-error'),
+                    style: NgType.bodySmall.copyWith(color: c.danger),
+                  ),
+                  TextButton(
+                    key: const Key('room-send-recheck'),
+                    onPressed: _sending ? null : _recheckSend,
+                    child: Text(l.refresh),
+                  ),
+                ],
                 TextField(
                   key: const Key('room-message-input'),
                   controller: _messageInput,
-                  enabled: !room.disbanded && !_hasPendingApproval,
+                  enabled:
+                      !room.disbanded &&
+                      !_hasPendingApproval &&
+                      !_sending &&
+                      !_sendUnknown,
                   maxLines: 4,
                   maxLength: 65536,
                   decoration: InputDecoration(
@@ -5820,7 +5915,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                   const SizedBox(height: 8),
                   RoomAttachmentStrip(
                     attachments: _stagedAttachments,
-                    busy: _sending || _uploading,
+                    busy: _sending || _uploading || _sendUnknown,
                     onRemove: (item) => setState(() {
                       _stagedAttachments = [
                         for (final a in _stagedAttachments)
@@ -5838,7 +5933,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                     if (_canUploadAttachment)
                       OutlinedButton.icon(
                         key: const Key('room-attach-button'),
-                        onPressed: sendBlocked
+                        onPressed: sendBlocked || _sendUnknown
                             ? null
                             : () => unawaited(_attachFile()),
                         icon: const Icon(Icons.attach_file, size: 18),
@@ -5848,7 +5943,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                       key: const Key('room-send-button'),
                       onPressed: sendBlocked ? null : _send,
                       icon: const Icon(Icons.send),
-                      label: Text(l.send),
+                      label: Text(_sendEventId == null ? l.send : l.retry),
                     ),
                   ],
                 ),
@@ -5964,7 +6059,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
                   .map((e) => '${e.key}: ${e.value}')
                   .join(', '),
             if (driver?.lastError != null)
-              context.sharedL10n.ng_bots_last_error(driver!.lastError!),
+              'Room execution reported a problem. Recheck the room status.',
             if (room.disbanded) context.sharedL10n.ng_bots_room_disbanded,
           ].join(' · '),
         ),

@@ -425,12 +425,41 @@ final class RoomRefusal extends WorkspaceException {
     this.message, {
     this.reasonCode,
     this.detail,
+    this.admitted,
   }) : super(WorkspaceFailure.unavailable);
 
   final int code;
   final String message;
   final String? reasonCode;
   final String? detail;
+
+  /// Only an explicit false is proof that no user event was committed.
+  final bool? admitted;
+
+  /// Allowlisted, bounded plain text: gateway strings may contain credentials,
+  /// URLs, terminal controls or tracebacks. Never interpolate them in Send UI.
+  static String sendExplanation(int code, String? reason) => switch (code) {
+    -32601 =>
+      'This gateway does not support room messages. Update the gateway, then recheck.',
+    401 || 403 =>
+      'The gateway denied this room message. Check your connection permissions, then recheck.',
+    5124 =>
+      'The gateway that owns this room did not answer. Check its availability, then recheck.',
+    4123 =>
+      'The room worker is unavailable. Ask the gateway operator to check the worker, then recheck. The room control status is not worker readiness.',
+    _ => switch (reason) {
+      'runtime_coordination_required' =>
+        'The room worker is unavailable. Ask the gateway operator to check the worker, then recheck.',
+      'permission_denied' || 'profile_mismatch' =>
+        'The gateway denied this room message. Check your connection permissions and selected account, then recheck.',
+      'pending_approval' || 'room_approval_pending' =>
+        'The room is waiting for approval. Review its pending actions, then recheck.',
+      'room_not_found' =>
+        'This room is no longer available. Recheck the room before sending.',
+      _ =>
+        'The gateway could not confirm this room message. Recheck the room before retrying.',
+    },
+  };
 
   /// True when the gateway refused because the room's revision changed behind
   /// our back (`RoomMembershipConflictError`).
@@ -1386,7 +1415,7 @@ final class RoomSendResult {
 
   factory RoomSendResult.fromJson(Map raw) => RoomSendResult(
     clientEventId: raw['client_event_id'] as String?,
-    accepted: raw['accepted'] != false,
+    accepted: raw['accepted'] == true,
     driverStarted: raw['driver_started'] is bool
         ? raw['driver_started'] as bool
         : null,
@@ -2434,21 +2463,49 @@ extension WorkspaceBots on WorkspaceTarget {
   /// refusal text and optional `data.reason` in [RoomRefusal].
   Future<Map<String, dynamic>> _rpcRoom(
     String method,
-    Map<String, dynamic> params,
-  ) => _guard(checkCurrent, () async {
+    Map<String, dynamic> params, {
+    bool safeSend = false,
+  }) => _guard(checkCurrent, () async {
     checkCurrent();
     final response = await _socket.send(method, params, includeProfile: false);
     checkCurrent();
     final error = response['error'];
     if (error != null) {
       final code = error is Map ? error['code'] : null;
-      if (code == -32601) _fail(WorkspaceFailure.unsupported);
-      if (const {401, 403}.contains(code)) _fail(WorkspaceFailure.denied);
+      if (!safeSend && code == -32601) _fail(WorkspaceFailure.unsupported);
+      if (!safeSend && const {401, 403}.contains(code)) {
+        _fail(WorkspaceFailure.denied);
+      }
       final message = error is Map ? error['message'] : null;
       final data = error is Map ? error['data'] : null;
       final reasonCode = data is Map && data['reason'] is String
           ? data['reason'] as String
           : null;
+      if (safeSend) {
+        final safeCode = code is int ? code : 0;
+        const safeReasons = {
+          'runtime_coordination_required',
+          'permission_denied',
+          'profile_mismatch',
+          'pending_approval',
+          'room_approval_pending',
+          'room_not_found',
+          'invalid_params',
+          'room_disbanded',
+          'room_membership_conflict',
+        };
+        final safeReason = safeReasons.contains(reasonCode)
+            ? reasonCode
+            : (safeReasons.contains(message) ? message as String : null);
+        throw RoomRefusal(
+          safeCode,
+          RoomRefusal.sendExplanation(safeCode, safeReason),
+          reasonCode: safeReason,
+          admitted: data is Map && data['admitted'] is bool
+              ? data['admitted'] as bool
+              : null,
+        );
+      }
       final detail = data is Map && data['detail'] is String
           ? data['detail'] as String
           : null;
@@ -2513,7 +2570,7 @@ extension WorkspaceBots on WorkspaceTarget {
   ];
 
   Future<RoomCapabilities> roomCapabilities({String? profile}) async {
-    final raw = await _rpcLaunch('groups.capabilities', {
+    final raw = await _rpcRoom('groups.capabilities', {
       if (profile != null && profile.isNotEmpty) 'profile': profile,
     });
     return RoomCapabilities.fromJson(raw);
@@ -2524,7 +2581,7 @@ extension WorkspaceBots on WorkspaceTarget {
     int limit = 50,
     int offset = 0,
   }) async {
-    final raw = await _rpcLaunch('groups.list', {
+    final raw = await _rpcRoom('groups.list', {
       'include_disbanded': includeDisbanded,
       'limit': limit,
       'offset': offset,
@@ -2538,7 +2595,7 @@ extension WorkspaceBots on WorkspaceTarget {
     String roomId, {
     bool includeDisbanded = false,
   }) async {
-    final raw = await _rpcLaunch('groups.state', {
+    final raw = await _rpcRoom('groups.state', {
       'room_id': roomId,
       if (includeDisbanded) 'include_disbanded': true,
     });
@@ -2597,12 +2654,17 @@ extension WorkspaceBots on WorkspaceTarget {
     Map<String, dynamic> payload, {
     String? eventId,
   }) async {
-    final raw = await _rpcLaunch('groups.send', {
+    final raw = await _rpcRoom('groups.send', {
       'room_id': roomId,
       'event_id': ?eventId,
       'payload': payload,
-    });
-    return RoomSendResult.fromJson(raw);
+    }, safeSend: true);
+    final result = RoomSendResult.fromJson(raw);
+    if (!result.accepted ||
+        (eventId != null && result.clientEventId != eventId)) {
+      _fail(WorkspaceFailure.invalid);
+    }
+    return result;
   }
 
   Future<RoomContext> roomContext(
@@ -2631,7 +2693,7 @@ extension WorkspaceBots on WorkspaceTarget {
     int? sinceSeq,
     int limit = 100,
   }) async {
-    final raw = await _rpcLaunch('groups.log', {
+    final raw = await _rpcRoom('groups.log', {
       'room_id': roomId,
       'since_seq': ?sinceSeq,
       'limit': limit,
