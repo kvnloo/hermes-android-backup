@@ -546,24 +546,14 @@ String? parseSkillInstallBlockedLines(List<String> lines) {
     caseSensitive: false,
   ).firstMatch(text);
   if (current != null) {
-    return lines.reversed
-        .take(3)
-        .toList()
-        .reversed
-        .join('\n')
-        .trim();
+    return lines.reversed.take(3).toList().reversed.join('\n').trim();
   }
   final legacy = RegExp(
     r'Installation blocked:.*?\(([a-z_-]+) source \+ ([a-z_]+) verdict, (\d+) findings?\)',
     caseSensitive: false,
   ).firstMatch(text);
   if (legacy != null) {
-    return lines.reversed
-        .take(3)
-        .toList()
-        .reversed
-        .join('\n')
-        .trim();
+    return lines.reversed.take(3).toList().reversed.join('\n').trim();
   }
   return null;
 }
@@ -2172,10 +2162,7 @@ class CapabilityAdmin {
     _requireOk(decoded, CapabilityFailure.theSkillWasNotSaved);
   }
 
-  Future<void> archiveSkill(
-    String name, {
-    CapabilityMaySend? maySend,
-  }) async {
+  Future<void> archiveSkill(String name, {CapabilityMaySend? maySend}) async {
     final decoded = await _send(
       'DELETE',
       'learning/node',
@@ -2448,7 +2435,9 @@ class CapabilityAdmin {
 
   /// Checks configured hub sources for available updates
   /// (`GET /api/skills/hub/updates`, `hermes_cli/web_routers/skills.py:141-144`).
-  Future<List<SkillHubUpdate>> skillHubUpdates({CapabilityMaySend? maySend}) async {
+  Future<List<SkillHubUpdate>> skillHubUpdates({
+    CapabilityMaySend? maySend,
+  }) async {
     final decoded = await _send(
       'GET',
       'skills/hub/updates',
@@ -2745,14 +2734,13 @@ class CapabilityAdmin {
     CapabilityMaySend? maySend,
   }) async {
     final trimmed = _name(name, CapabilityFailure.chooseAPlugin);
-    final decoded = await _call(
-      'plugins.catalog.lookup',
-      {'name': trimmed},
-      maySend: maySend,
-    );
+    final decoded = await _call('plugins.catalog.lookup', {
+      'name': trimmed,
+    }, maySend: maySend);
     final status = _clean(decoded['status']?.toString()) ?? 'unavailable';
     final rawEntry = decoded['entry'];
-    final entry = rawEntry is Map && _clean(rawEntry['name']?.toString()) != null
+    final entry =
+        rawEntry is Map && _clean(rawEntry['name']?.toString()) != null
         ? _pluginCatalogEntry(rawEntry, camelCase: false)
         : null;
     return PluginCatalogLookupResult(status: status, entry: entry);
@@ -2960,8 +2948,12 @@ class CapabilityAdmin {
 
   /// Read-only update check for installed plugins (`plugins.manage check`,
   /// `tui_gateway/methods_tools.py:1875-1880`).
-  Future<List<PluginUpdateCheckRow>> checkPluginUpdates({CapabilityMaySend? maySend}) async {
-    final decoded = await _call('plugins.manage', {'action': 'check'}, maySend: maySend);
+  Future<List<PluginUpdateCheckRow>> checkPluginUpdates({
+    CapabilityMaySend? maySend,
+  }) async {
+    final decoded = await _call('plugins.manage', {
+      'action': 'check',
+    }, maySend: maySend);
     // Desktop also accepts refreshed inventory from older check adapters.
     // Prefer explicit fresh check rows; absent availability stays unknown.
     final rows = _updateCheckRows(
@@ -3043,10 +3035,7 @@ class CapabilityAdmin {
     }, maySend: maySend);
   }
 
-  Future<void> removePlugin(
-    String name, {
-    CapabilityMaySend? maySend,
-  }) async {
+  Future<void> removePlugin(String name, {CapabilityMaySend? maySend}) async {
     final decoded = await _call('plugins.manage', {
       'action': 'remove',
       'name': _name(name, CapabilityFailure.chooseAPlugin),
@@ -3986,7 +3975,9 @@ List<Map> _updateCheckRows(Object? decoded, String key) {
   }
   final result = <Map>[];
   for (final row in rows) {
-    if (row is! Map || row['name'] is! String || (row['name'] as String).trim().isEmpty) {
+    if (row is! Map ||
+        row['name'] is! String ||
+        (row['name'] as String).trim().isEmpty) {
       throw const CapabilityException.reason(
         CapabilityFailure.theGatewayReturnedAResponseThatCouldNotBeRead,
       );
