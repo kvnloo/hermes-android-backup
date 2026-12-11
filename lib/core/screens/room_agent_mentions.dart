@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
+import '../widgets/slash_command_highlight.dart';
 import '../services/remote_workspace.dart';
 import 'room_conversation_widgets.dart';
 
@@ -127,6 +128,11 @@ class _RoomMentionInputState extends State<RoomMentionInput> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    if (controller is SlashCommandHighlightController) {
+      controller.mentionResolver = (handle) => widget.presentation.room.members
+          .any((member) => member.handle.toLowerCase() == handle.toLowerCase());
+    }
     final value = widget.controller.value;
     final token = activeRoomMention(value);
     final completed =

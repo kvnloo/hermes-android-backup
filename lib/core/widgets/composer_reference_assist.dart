@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../bots/agent_activity.dart';
+import 'slash_command_highlight.dart';
 import '../bots/mention_directory.dart';
 import '../bots/pantheon.dart';
 import '../l10n/l10n.dart';
@@ -20,7 +21,7 @@ import '../composer/composer_commands.dart';
 /// failed completer leaves the list empty rather than inventing entries.
 ///
 /// With [mentions], `@` lists the gateway's agents first, each with its
-/// avatar and live status, so tagging one (`@handle`) hands it the message;
+/// avatar and live status. Send identifies the tag for the message_agent tool;
 /// the gateway's own `@<profile>` rows are then not repeated below.
 ///
 /// Like Desktop's live completion adapter, a lookup waits [debounce] after
@@ -104,7 +105,12 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
   }
 
   void _onMentions() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final controller = widget.controller;
+    if (controller is SlashCommandHighlightController) {
+      controller.refreshMentionHighlights();
+    }
+    setState(() {});
   }
 
   @override
@@ -287,6 +293,11 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    if (controller is SlashCommandHighlightController) {
+      controller.mentionResolver = (handle) =>
+          widget.mentions?.isRosterMention('@$handle') == true;
+    }
     final l10n = context.sharedL10n;
     final allChips = referenceChips(widget.controller.text);
     final chips = widget.inlineChipsInEditor
@@ -316,7 +327,11 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
             excludeProfile: widget.activeSessionProfile,
           )
         : const <SessionMentionCandidate>[];
-    final bots = at == null || mentions == null || inSessionQuery
+    final bots =
+        at == null ||
+            mentions == null ||
+            inSessionQuery ||
+            !value.selection.isCollapsed
         ? const <MentionBot>[]
         : matchMentionBots(mentions.bots, at.query);
     // The gateway lists agents among its own `@` rows; they show above.
@@ -379,7 +394,17 @@ class _ComposerReferenceAssistState extends State<ComposerReferenceAssist> {
                 key: Key('composer-mention-${bot.name}'),
                 bot: bot,
                 board: mentions!.board,
-                onTap: () => _apply(at.start, at.end, '${bot.insert} '),
+                onTap: () {
+                  if (!mounted ||
+                      widget.controller.value != value ||
+                      !identical(widget.mentions, mentions) ||
+                      !mentions.bots.any(
+                        (b) => b.name == bot.name && b.handle == bot.handle,
+                      )) {
+                    return;
+                  }
+                  _apply(at.start, at.end, '${bot.insert} ');
+                },
               ),
           if (inSessionQuery) _sessionRows(context, l10n, at, sessionHits),
           if (references.isNotEmpty && at != null)
