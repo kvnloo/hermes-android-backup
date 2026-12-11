@@ -94,4 +94,8 @@ class FullCandidateContractTests(unittest.TestCase):
         self.assertIn('"arm64-v8a", "armeabi-v7a", "x86_64"',gradle)
         self.assertGreater((r/'third_party/tailscale-linked-notices.txt').stat().st_size,1000)
 
+# The existing release/PR quality entrypoint must exercise profile rejection
+# fixtures as well as full APK checks (unittest collects imported TestCases).
+from tools.test_tailscale_artifact_profiles import HostArtifactTests
+
 if __name__=='__main__': unittest.main()
