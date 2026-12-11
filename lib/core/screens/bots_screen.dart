@@ -44,6 +44,7 @@ import 'cross_machine_room_widgets.dart';
 import 'room_settings_screen.dart';
 import 'room_conversation_widgets.dart';
 import 'room_agent_mentions.dart';
+import '../widgets/slash_command_highlight.dart';
 import 'room_conversation_history.dart';
 
 /// Native Bot Mode workspace (`F11`): the bot roster, canonical bot chats,
@@ -4458,7 +4459,7 @@ class _BotRoomScreenState extends State<BotRoomScreen>
   bool _loading = true;
   String? _error;
 
-  final _messageInput = TextEditingController();
+  final _messageInput = SlashCommandHighlightController();
   final _conversationScroll = ScrollController();
   final _roomDetailsController = ExpansibleController();
   Timer? _conversationPoll;

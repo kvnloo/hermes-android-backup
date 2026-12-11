@@ -9,7 +9,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'package:uuid/uuid.dart';
+
+import '../../core/composer/agent_mentions.dart';
 
 import '../../core/agent_browser/agent_browser_controller.dart';
 import '../../core/agent_browser/agent_browser_platform.dart';
@@ -1890,6 +1893,7 @@ class NgChatController extends ChangeNotifier
   }
 
   static String _clean(Object e) => switch (e) {
+    AgentMentionResolutionException() => ngL.check_the_connection_and_try_again,
     // The transport's own refusals, in the user's language.
     JsonRpcError(reason: rewindTargetUnsavedReason) =>
       ngL.rewind_target_unsaved,
@@ -2295,7 +2299,8 @@ class NgChatController extends ChangeNotifier
         if (text.startsWith('[System:')) continue;
         reply?.open = false;
         reply = null;
-        final (body, files) = splitFileRefs(text);
+        final publicText = publicAgentMentionText(text);
+        final (body, files) = splitFileRefs(publicText);
         final rawId = m['id'] ?? m['row_id'];
         final rowId = rawId is int && rawId > 0 ? rawId : null;
         final isTruncated =
@@ -2313,7 +2318,7 @@ class NgChatController extends ChangeNotifier
             time: _time(m['timestamp']),
             steered: displayKind == 'steer',
             files: files,
-            fileReferenceText: text,
+            fileReferenceText: publicText,
             truncated: isTruncated,
             contentBytes: rawBytes is num ? rawBytes.toInt() : null,
             contentChars: rawChars is num ? rawChars.toInt() : null,
@@ -3969,6 +3974,9 @@ class NgChatController extends ChangeNotifier
     }
   }
 
+  // Freeze identification with logical intent, including an uncertain retry.
+  final _mentionPrompts = <String, (String, String)>{};
+
   /// Sends [text] (and any [attachments]) as a new prompt. Returns whether
   /// the gateway accepted it; on failure the attachments stay with the
   /// message so Retry can send them again. A command's send/skill directive
@@ -4092,12 +4100,42 @@ class NgChatController extends ChangeNotifier
             await _upload(draft, queued, wireImages, checkOwner);
         if (ref != null) refs.add(ref);
       }
+      // Desktop's ordinary-chat middleware identifies agents for message_agent.
+      // Resolve only this gateway's fresh roster; never fan out the user's draft.
+      final retainedMention = _mentionPrompts[effectiveSubmissionId];
+      if (retainedMention != null && retainedMention.$1 != trimmed) {
+        throw const AgentMentionResolutionException();
+      }
+      var identified = retainedMention?.$2 ?? trimmed;
+      if (adopted == null &&
+          retainedMention == null &&
+          !hidden &&
+          fleetTarget == null &&
+          agentMentionTokens(
+            trimmed,
+          ).any((token) => !token.handle.contains(':')) &&
+          !trimmed.startsWith('/')) {
+        try {
+          final roster = await gateway.call('profiles.list', const {
+            'include_sessions': false,
+          });
+          identified = identifyAgentMentions(
+            trimmed,
+            roster,
+            activeProfile: gateway.profile,
+          );
+        } catch (_) {
+          throw const AgentMentionResolutionException();
+        }
+        checkOwner();
+        _mentionPrompts[effectiveSubmissionId] = (trimmed, identified);
+      }
       // Like Desktop and Kyllene: the file references first, then the text.
       final prompt =
           adopted?.entry.prompt ??
           [
             refs.join('\n'),
-            trimmed,
+            identified,
           ].where((part) => part.trim().isNotEmpty).join('\n\n');
       checkOwner();
       final attempt =

@@ -142,10 +142,10 @@ class NgComposerController extends SlashCommandHighlightController {
         ? value.composing
         : null;
     final slashMatch = highlight;
-    final accent = slashMatch == null
-        ? null
-        : (highlightStyleOf?.call(context) ??
-              SlashCommandHighlightController.defaultHighlightStyle(context));
+    final mentionHighlights = mentionRanges;
+    final accent =
+        highlightStyleOf?.call(context) ??
+        SlashCommandHighlightController.defaultHighlightStyle(context);
     final c = NgColors.of(context);
     final hiddenPadStyle = TextStyle(
       fontSize: 0.01,
@@ -162,6 +162,10 @@ class NgComposerController extends SlashCommandHighlightController {
       final cuts = <int>{
         from,
         to,
+        for (final range in mentionHighlights) ...[
+          if (range.start > from && range.start < to) range.start,
+          if (range.end > from && range.end < to) range.end,
+        ],
         if (token != null && token.start > from && token.start < to)
           token.start,
         if (token != null && token.end > from && token.end < to) token.end,
@@ -175,7 +179,10 @@ class NgComposerController extends SlashCommandHighlightController {
         final segTo = cuts[i + 1];
         if (segFrom >= segTo) continue;
         TextStyle? segStyle;
-        if (token != null && segFrom >= token.start && segTo <= token.end) {
+        if ((token != null && segFrom >= token.start && segTo <= token.end) ||
+            mentionHighlights.any(
+              (r) => segFrom >= r.start && segTo <= r.end,
+            )) {
           segStyle = accent;
         }
         if (composing != null &&
