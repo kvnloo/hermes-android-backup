@@ -17650,6 +17650,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get ng_host_browser_zoom_in => 'Ampliar';
+
+  @override
+  String get ng_host_browser_zoom_out => 'Reduzir';
+
+  @override
+  String get ng_host_browser_zoom_reset => 'Repor a imagem completa';
+
+  @override
   String get ng_host_browser_title => 'Browser do anfitrião';
 
   @override
@@ -38845,6 +38854,16 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     );
     return '$_temp0 quando a versão mais recente do Hermes e seu mecanismo de modelos estiverem instalados.';
   }
+
+  @override
+  String get ng_host_browser_zoom_in => 'Aumentar zoom';
+
+  @override
+  String get ng_host_browser_zoom_out => 'Diminuir zoom';
+
+  @override
+  String get ng_host_browser_zoom_reset =>
+      'Redefinir para ver a imagem inteira';
 
   @override
   String get ng_host_browser_title => 'Navegador do host';

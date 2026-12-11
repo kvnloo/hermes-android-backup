@@ -16908,6 +16908,15 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get ng_host_browser_zoom_in => '확대';
+
+  @override
+  String get ng_host_browser_zoom_out => '축소';
+
+  @override
+  String get ng_host_browser_zoom_reset => '화면에 맞게 초기화';
+
+  @override
   String get ng_host_browser_title => '호스트 브라우저';
 
   @override

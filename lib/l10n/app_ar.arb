@@ -1,6 +1,9 @@
 {
   "attachment_audio_failed": "تعذر تشغيل هذا الصوت. قد يكون التنسيق أو الترميز غير مدعوم، أو تم تجاوز حد حجم المعاينة. أعد المحاولة أو احفظ الملف الأصلي أو شاركه.",
   "attachment_audio_seek": "موضع الصوت",
+  "ng_host_browser_zoom_in": "تكبير العرض",
+  "ng_host_browser_zoom_out": "تصغير العرض",
+  "ng_host_browser_zoom_reset": "إعادة الضبط لملاءمة الصورة",
   "@@locale": "ar",
   "workspace_workers": "العمّال النشطون",
   "workers_unattached": "أعداد فقط. لتوجيه عامل، اختر «العمّال النشطون» في المحادثة الأم المرتبط بها.",

@@ -17399,6 +17399,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get ng_host_browser_zoom_in => 'Zoom in';
+
+  @override
+  String get ng_host_browser_zoom_out => 'Zoom out';
+
+  @override
+  String get ng_host_browser_zoom_reset => 'Reset to fit';
+
+  @override
   String get ng_host_browser_title => 'Host browser';
 
   @override

@@ -16904,6 +16904,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get ng_host_browser_zoom_in => '拡大';
+
+  @override
+  String get ng_host_browser_zoom_out => '縮小';
+
+  @override
+  String get ng_host_browser_zoom_reset => '全体表示に戻す';
+
+  @override
   String get ng_host_browser_title => 'ホストのブラウザー';
 
   @override

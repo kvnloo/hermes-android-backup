@@ -17616,6 +17616,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get ng_host_browser_zoom_in => 'Увеличить';
+
+  @override
+  String get ng_host_browser_zoom_out => 'Уменьшить';
+
+  @override
+  String get ng_host_browser_zoom_reset => 'Показать изображение целиком';
+
+  @override
   String get ng_host_browser_title => 'Браузер хоста';
 
   @override

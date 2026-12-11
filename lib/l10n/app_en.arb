@@ -13946,6 +13946,9 @@
       }
     }
   },
+  "ng_host_browser_zoom_in": "Zoom in",
+  "ng_host_browser_zoom_out": "Zoom out",
+  "ng_host_browser_zoom_reset": "Reset to fit",
   "ng_host_browser_title": "Host browser",
   "ng_host_browser_more_subtitle": "Watch the browser Hermes uses on its own computer",
   "ng_host_browser_not_installed_title": "Not set up on this Hermes",

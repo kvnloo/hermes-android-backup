@@ -28432,6 +28432,24 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 more model appears} other{{count} more models appear}} once the latest Hermes and its model engine are installed.'**
   String ng_desktop_local_catalog_engine_hint(int count);
 
+  /// No description provided for @ng_host_browser_zoom_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get ng_host_browser_zoom_in;
+
+  /// No description provided for @ng_host_browser_zoom_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get ng_host_browser_zoom_out;
+
+  /// No description provided for @ng_host_browser_zoom_reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to fit'**
+  String get ng_host_browser_zoom_reset;
+
   /// No description provided for @ng_host_browser_title.
   ///
   /// In en, this message translates to:

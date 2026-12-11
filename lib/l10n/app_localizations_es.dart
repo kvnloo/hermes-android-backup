@@ -17652,6 +17652,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get ng_host_browser_zoom_in => 'Acercar';
+
+  @override
+  String get ng_host_browser_zoom_out => 'Alejar';
+
+  @override
+  String get ng_host_browser_zoom_reset =>
+      'Restablecer para ver la imagen completa';
+
+  @override
   String get ng_host_browser_title => 'Navegador del host';
 
   @override

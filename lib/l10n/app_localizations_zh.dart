@@ -16561,6 +16561,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get ng_host_browser_zoom_in => '放大';
+
+  @override
+  String get ng_host_browser_zoom_out => '缩小';
+
+  @override
+  String get ng_host_browser_zoom_reset => '重置为完整显示';
+
+  @override
   String get ng_host_browser_title => '主机浏览器';
 
   @override
@@ -36463,6 +36472,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get ng_host_browser_zoom_in => '放大';
+
+  @override
+  String get ng_host_browser_zoom_out => '缩小';
+
+  @override
+  String get ng_host_browser_zoom_reset => '重置为完整显示';
 
   @override
   String get ng_host_browser_title => '主机浏览器';
@@ -56376,6 +56394,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get ng_host_browser_zoom_in => '放大';
+
+  @override
+  String get ng_host_browser_zoom_out => '縮小';
+
+  @override
+  String get ng_host_browser_zoom_reset => '重設為完整顯示';
 
   @override
   String get ng_host_browser_title => '主機瀏覽器';
