@@ -1,44 +1,54 @@
-# Tailscale first-setup intake — scope extension required
+# Functional Tailscale first setup — handoff
 
-Root: `/Volumes/Storage/Hermes/workspace/ares-h1-parity/lanes/tailscale-initial-setup`
-Branch: `feat/tailscale-initial-setup`
-Examined production source: `16844f28cb0157f769a375586d90d6e37fdbdc20`
+- Root: `/Volumes/Storage/Hermes/workspace/ares-h1-parity/lanes/tailscale-initial-setup`
+- Branch: `feat/tailscale-initial-setup`
+- Production/test/capture source commit: `b3eec71f2f9bd0fd841eac4fa031ed33bc98d31d`
+- RED baseline commit: `62347a268c3e884539c6e374c929b3013011a033`, production base `16844f28cb0157f769a375586d90d6e37fdbdc20`
 
-## Outcome
+## Delivered
 
-**Not implemented. Do not ship this as functional onboarding.** No production files were changed, no real registration attempted, no account or device touched. Existing ownership constraints block the actual bootstrap boundary; adding only the choice would be a nonfunctional switch.
+Fresh ConnectScreen now presents Embedded Tailscale immediately beside Cloudflare at the same pill hierarchy. Selecting it performs no enrollment or credential work. Actual native availability controls whether it shows the real registration fields or the existing translated unavailable explanation. Fields include obscured auth key, optional Headscale URL, hostname, ephemeral setting, and ACL guidance. Explicit Connect registers the native node **before** the existing gateway status probe; password, deployment-token, and no-auth gateway completion use the existing sign-in implementation through the same scoped authenticated SOCKS transport. No global proxy, production HttpOverrides, duplicate auth backend, or direct fallback was added.
 
-## Verified RED acceptance
+`TailnetOnboarding` owns one unsaved random `tailnet-<uuid>` identity and its HTTP clients. `ConnectionManager` stages settings/key in its existing credential store, not connection metadata, and only commits the reserved ID after gateway authentication. URL collision, live-owner, transport, key-cleared and callback fences are checked through secure writes and verified metadata acknowledgement. Atomic handoff is published at the verified commit point before best-effort certificate cleanup, so disposal cannot delete an already committed node while that cleanup awaits I/O. Subsequent profile saves preserve the marker, ID, native identity, and proxy allowlist.
 
-`flutter pub get --offline` succeeded (initial worktree had no `.dart_tool/package_config.json`). Tracked lockfile and generated localization files remain unchanged.
+New reserved IDs use `<existing-noBackup-root>/owners/<reserved-id>`. Legacy IDs keep the exact common legacy directory; no migration, logout, deletion or restart of another configured node was introduced. A different active/suspended owner or pending lifecycle transition yields a recoverable translated busy error instead of being stopped. Cancellation invalidates immediately, closes request clients, revokes staged commitment and drains the old native start/close before deleting **only** its unsaved isolated directory. Native start cannot resume after a cancelled held key read. Suspended and suspending owners are fenced to prevent background/resume resurrection.
 
-`flutter test --no-pub artifacts/tailscale-onboarding/initial_setup_red_test.dart --reporter expanded`
+Back, Cancel, Cloudflare/direct/discovery/local-device switching, gateway edits and disposal revoke the provisional operation. The key controller is cleared on submission; secure key staging is cleared after registration or discarded on failure. Native registration remains on the existing FFI helper isolate. Probe failure/timeout cleans the provisional transport and never reports completion. Browser/WebView sign-in is honestly excluded from embedded setup; a browser-only gateway shows existing ACL/browser-routing guidance and the deployment-token alternative. Ordinary direct/Cloudflare/browser flows retain their default direct factory and caller-owned injected-client behavior.
 
-Result: **0 passed, 1 failed**, specifically the expected missing `Embedded Tailscale` option. The preceding empty-saved-connections and existing Cloudflare-label assertions passed. This probe deliberately lives outside `test/` so default suites are not broken by an unimplemented acceptance criterion. It is an actual ConnectScreen widget, not a model-only assertion.
+All user-facing copy reuses existing translated keys; **no ARBs, generated localization files, Settings/More/preferences/history code, native packaging/Gradle/CI files, versions, signing or publishing changed**. The protected model-management test was untouched.
 
-## Required ownership extension (please assign before resuming implementation)
+## Verification
 
-1. `lib/core/services/connection_manager.dart`:
-   - `saveSingleLoginConnection` currently generates the first connection ID inside its transaction (lines 705–732), with no provisional owner ID or `isCurrent` guard. A bootstrap node cannot retain its owner through this save.
-   - Add a narrow transactional bootstrap commit API with reserved random owner ID, canonical URL collision rejection, tailnet-enabled metadata + existing secure settings atomically persisted, and caller ownership checks before side effects and commit. Do not overwrite an existing canonical URL owner. Roll back only staged owner state on failure/cancellation.
-   - Preserve tailnet marker when saving another profile; current constructor path does not copy it.
-2. `lib/core/services/tailnet_node.dart` (actual file; there is no `tailnet_node_service.dart`):
-   - Add a provisional-owner lease/handoff boundary and scoped cancellation. `start` already has held-start invalidation and rejects another running owner; use it rather than `TailnetRuntime.start`, which can close a different active owner.
-   - Derive private per-connection state directory. Current line 86 passes the common `_stateDirectory` unchanged to the backend; Go tsnet uses it directly as `Server.Dir`. A new enrollment must not reuse another configured node identity.
-   - Clear staged auth key after successful native enrollment; keep detailed settings in the existing `TailnetSettingsStore`, never another credential namespace. Preserve the same node, owner ID, and authenticated proxy at handoff.
-   - Cancellation while native start is held must invalidate synchronously; do not permit replacement lease until its late close drains. Never logout/delete a previously configured node as provisional cleanup.
-3. `lib/core/services/hermes_sign_in.dart` **also needed, not in the original optional extension list**:
-   - `GatewayProbe({this._client, ...})` and `HermesSignIn({this._client})` expose only private named client injection (lines 724 and 919), inaccessible from connect/new onboarding library. Production `signInHttpClient` uses the direct factory (line 704).
-   - Add a public optional connection-scoped client factory parameter, defaulting to the unchanged direct behavior, with explicit client close ownership. Probe and password/token auth must use the lease's allowlisted `TlsClientFactory`; otherwise first registration still probes or sends gateway credentials over direct networking.
-   - Do not use global `HttpOverrides`, a proxy server, request rewriting, duplicate sign-in implementations, or direct fallback to avoid this API change.
-4. `lib/core/services/tailnet_runtime.dart` only if needed to expose availability/lease acquisition through the established runtime. Existing `service` and `nativeSupportPresent` getters may suffice. Do not change native packaging/build flags here; native writer owns those.
+- `flutter analyze --no-pub --fatal-infos`: **No issues found**, final source; `artifacts/tailscale-onboarding/analyze.log`.
+- Focused suite: **356 passed, 0 failed**, final source; `artifacts/tailscale-onboarding/focused-tests.log`. No skips reported. Command below includes all tailnet tests, storage/transaction/manager fences, real setup routes, direct/browser sign-in, local-runtime UI, mTLS/deployment-token/integrated transport regressions.
+- Actual ConnectScreen onboarding suite alone: **18 passed**. Contract service suite also runs in the focused batch, covering real loopback SOCKS HTTP, held native activation, held key/credential writes, namespace collision, legacy-owner isolation, host/port/scheme rejection, timeout/client close ownership and lifecycle cancellation.
+- Screenshot generation test: **1 passed** with `--dart-define=TAILNET_SETUP_CAPTURES=true`; `artifacts/tailscale-onboarding/captures.log`.
+- `git diff --check`: clean.
+- Exact initial-setup acceptance bytes moved unchanged into `test/tailnet_initial_setup_visibility_test.dart`: RED on baseline (missing Tailscale option), GREEN in final suite. Both original and moved SHA-256: `84c61a9689d878bc03d2f0d2e50f8c7db63a955f45fc43ec9f4aa1f20e870a7b`.
 
-## Once granted
+```sh
+flutter test --no-pub test/*tailnet*test.dart \
+  test/connection_manager_test.dart test/secure_connection_storage_test.dart \
+  test/connection_mutation_observer_transaction_test.dart test/connection_reset_storage_test.dart \
+  test/saved_connection_transaction_order_test.dart test/connection_mutation_barrier_test.dart \
+  test/connection_list_transactions_test.dart test/connection_prerequisite_read_failure_test.dart \
+  test/hermes_sign_in_test.dart test/in_app_browser_sign_in_test.dart \
+  test/connect_screen_sign_in_again_test.dart test/nextgen_profile_step_back_test.dart \
+  test/desktop_os_network_settings_test.dart test/local_runtime_integration_test.dart \
+  test/local_full_runtime_ui_test.dart test/desktop_local_runtime_ui_test.dart \
+  test/setup_onboarding_screenshots_test.dart test/deployment_token_transport_test.dart \
+  test/rc_integrated_transports_test.dart test/mtls_independent_transports_test.dart \
+  --reporter expanded
+```
 
-Implement new onboarding lease/service + widget and wire ConnectScreen choice next to Cloudflare in the same Wrap. Use existing translated `tailnet_*`, connect, and Cloudflare strings; no new localization keys appear necessary. Option opens truthful unavailable explanation when native probe failed or support absent. On supported builds show key (obscured, suggestions/autocorrect disabled), optional Headscale URL/hostname, ephemeral setting, and ACL guidance. Only explicit Connect starts native enrollment. Register before status probe, use same lease for password/token sign-in, and commit only after gateway auth succeeds. Browser sign-in remains unavailable for the embedded path under current runtime contract; existing normal/direct/browser flow must remain unchanged.
+## Captures and evidence boundaries
 
-Add operation/route epochs around probe/auth/save and cancellation on back, mode switch, dispose, URL change, and connection-manager owner change. Tests need held enrollment/probe/auth/credential writes; stale callbacks must neither save nor hand off, and cleanup must never affect an unrelated running owner. Injected fake backends are contract evidence, not live registration.
+Six actual ConnectScreen PNG viewports are in `artifacts/tailscale-onboarding/`: light fresh choices, light form, light recoverable error, dark held-native pending, and Arabic RTL narrow 2x form top/actions. Metadata and hashes are in `capture-metadata.json`. Real application fonts and a test-only Arabic fallback replace Flutter's Ahem glyph blocks for readable captures. Long 2x content intentionally scrolls vertically; top and action viewports document both portions, with the Cancel control exercised at 320px. URL/auth-key hints are ordinary horizontally scrollable single-line inputs, not missing controls. Visual inspection confirmed readable choices, obscured/cleared key, recoverable error and Connecting/Cancel, plus no Arabic horizontal overflow.
 
-## Limits
+All gateway responses and enrollment backends are explicitly synthetic **test fixtures**. HTTP/SOCKS tests exercise production dialer/client/auth code against an authenticated loopback fixture and an unresolvable `.invalid` gateway name; they are not live Tailscale registration evidence. New tests use a scoped test-only HttpOverrides zone to bypass Flutter's fake-400 HTTP client, never a global override or production bypass.
 
-No GREEN implementation, analyze result, cancellation/security suite, or requested PNG captures exists yet. No claims of native support or real Tailnet enrollment. No production source, ARB, build, signing, version, preferences, or settings-lane changes. Existing localization generation emitted pre-existing Russian/Ukrainian ICU and Swift Package Manager warnings during pub get; no tracked outputs changed.
+No authorized real tailnet key was available or requested; no account was enrolled and no physical device changed. Native availability/default packaging on actual APKs remains the native writer's separate gate. This lane does not claim a signed build, full project-suite run, real remote gateway login, or live control-plane enrollment. Parent must merge the native/default-capability lane and run final integrated suite/build/signing gates.
+
+## Correction to the superseded intake
+
+The intake's claim that `this._client` could not be injected publicly was wrong for this Dart SDK: callers already use the public `client:` name, proven by existing tests. That compatibility is preserved. The actual added API is an optional owned per-operation `clientFactory` plus a cancellation callback, avoiding leaked temporary clients while retaining unchanged default/direct behavior. The original RED commit remains historical evidence; this handoff supersedes its blocker-only report.
