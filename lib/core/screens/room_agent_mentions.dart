@@ -19,10 +19,11 @@ RoomMentionToken? activeRoomMention(TextEditingValue value) {
   final selection = value.selection;
   if (!selection.isValid ||
       !selection.isCollapsed ||
-      selection.extentOffset > value.text.length ||
-      !value.composing.isCollapsed) {
+      selection.extentOffset > value.text.length) {
     return null;
   }
+  // IMEs also compose ordinary Latin handles. Reading/filtering must not hide
+  // suggestions or mutate that region; only an explicit selection commits it.
   final text = value.text;
   final caret = selection.extentOffset;
   var start = caret;

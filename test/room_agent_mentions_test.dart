@@ -47,7 +47,7 @@ void main() {
       activeRoomMention(
         draft('@ops').copyWith(composing: const TextRange(start: 1, end: 4)),
       ),
-      isNull,
+      isNotNull,
     );
     final value = draft('before @opZZ after @other', 10);
     final token = activeRoomMention(value)!;
@@ -199,13 +199,23 @@ void main() {
       final picker = find.byKey(const Key('room-mention-picker'));
       expect(tester.getSize(picker).height, lessThanOrEqualTo(180));
       await tester.enterText(input, '@aRt');
+      final composingController = tester.widget<TextField>(input).controller!;
+      composingController.value = composingController.value.copyWith(
+        composing: const TextRange(start: 1, end: 4),
+      );
       await tester.pump();
+      expect(find.byKey(const Key('room-mention-local')), findsOneWidget);
+      expect(
+        composingController.value.composing,
+        const TextRange(start: 1, end: 4),
+      );
       expect(find.byKey(const Key('room-mention-peer')), findsNothing);
       await tester.ensureVisible(find.byKey(const Key('room-mention-local')));
       await tester.tap(find.byKey(const Key('room-mention-local')));
       await tester.pump();
       final field = tester.widget<TextField>(input);
       expect(field.controller!.text, '@canonical ');
+      expect(field.controller!.value.composing.isCollapsed, isTrue);
       expect(field.focusNode!.hasFocus, isTrue);
       expect(picker, findsNothing);
       field.controller!.selection = const TextSelection.collapsed(offset: 4);
