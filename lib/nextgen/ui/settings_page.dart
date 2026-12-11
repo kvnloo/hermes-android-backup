@@ -28,7 +28,6 @@ import '../../core/services/server_profile_switcher.dart';
 import '../../core/widgets/server_profile_sheet.dart';
 import '../data/connection_check.dart';
 import '../../core/widgets/gateway_wake_controls.dart';
-import '../../core/services/tailnet_native.dart' show tailnetNativeBuildEnabled;
 import '../../core/services/tailnet_runtime.dart';
 import '../../core/widgets/tailnet_connection_card.dart';
 import '../../core/widgets/voice_live_controls.dart';
@@ -160,9 +159,9 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
       builder: (context, _) {
         final c = NgColors.of(context);
         final look = NextGenLook.instance;
-        final tailnetAvailable =
-            tailnetNativeBuildEnabled ||
-            TailnetRuntime.instance.nativeSupportPresent;
+        // A compiled flag is not a native capability probe (e.g. on desktop).
+        // Do not mount credential-reading controls until the bridge is ready.
+        final tailnetAvailable = TailnetRuntime.instance.nativeSupportPresent;
         final canManageTailnet = tailnetAvailable || conn.tailnetEnabled;
         final brightness = Theme.of(context).brightness;
         return SettingsScreen(
