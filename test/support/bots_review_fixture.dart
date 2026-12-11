@@ -908,7 +908,21 @@ class BotsReviewGateway {
           'has_more': false,
         });
       case 'groups.send':
-        return _ok({'client_event_id': 'evt-1', 'accepted': true});
+        final payload = p['payload'];
+        if (p['event_id'] is! String ||
+            payload is! Map ||
+            payload['text'] is! String ||
+            payload['thread_id'] is! String ||
+            (payload['thread_id'] as String).trim().isEmpty) {
+          return {
+            'error': {
+              'code': 4001,
+              'message': 'invalid_params',
+              'data': {'admitted': false},
+            },
+          };
+        }
+        return _ok({'client_event_id': p['event_id'], 'accepted': true});
       case 'groups.stop':
         return _ok({'cancelled': 0});
       case 'cron.manage':

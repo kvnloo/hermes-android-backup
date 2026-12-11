@@ -2654,14 +2654,21 @@ extension WorkspaceBots on WorkspaceTarget {
     Map<String, dynamic> payload, {
     String? eventId,
   }) async {
+    // The gateway validates the Discussion payload before admitting an event.
+    // Match Desktop's freshEntry: new threads use the stable retry/event ID;
+    // an explicit reply keeps its existing thread. Never mutate the draft map.
+    final clientEventId = eventId ?? const Uuid().v4();
+    final wirePayload = <String, dynamic>{
+      ...payload,
+      'thread_id': payload['thread_id'] ?? clientEventId,
+    };
     final raw = await _rpcRoom('groups.send', {
       'room_id': roomId,
-      'event_id': ?eventId,
-      'payload': payload,
+      'event_id': clientEventId,
+      'payload': wirePayload,
     }, safeSend: true);
     final result = RoomSendResult.fromJson(raw);
-    if (!result.accepted ||
-        (eventId != null && result.clientEventId != eventId)) {
+    if (!result.accepted || result.clientEventId != clientEventId) {
       _fail(WorkspaceFailure.invalid);
     }
     return result;
@@ -2892,8 +2899,7 @@ extension WorkspaceBots on WorkspaceTarget {
         ttlSeconds < 60 ||
         ttlSeconds > 86400 ||
         (statusTtlSeconds != null &&
-            (statusTtlSeconds < ttlSeconds ||
-                statusTtlSeconds > 30 * 86400))) {
+            (statusTtlSeconds < ttlSeconds || statusTtlSeconds > 30 * 86400))) {
       _fail(WorkspaceFailure.invalid);
     }
     final raw = await _rpcRoom('groups.peer.invite', {

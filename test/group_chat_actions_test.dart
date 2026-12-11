@@ -757,6 +757,7 @@ void main() {
         final sendCall = api.named('groups.send').single;
         expect(sendCall.params['payload'], {
           'text': '',
+          'thread_id': sendCall.params['event_id'],
           'attachments': [
             {
               'attachment_id': 'att_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
