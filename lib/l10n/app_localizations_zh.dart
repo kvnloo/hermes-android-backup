@@ -19656,6 +19656,38 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get ng_discover_setting_subtitle =>
       '允许“发现”连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒体主机。关闭后将立即停止外部目录请求。';
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return '输入 $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return '输出 $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported => '附加图片需要活动的网关会话。';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed => '无法上传图片。请移除它或重试。';
+
+  @override
+  String get ng_gap_clarify_request_expired => '此问题已失效。';
+
+  @override
+  String get ng_gap_clarify_picker_busy => '请先完成当前图片选择，再打开另一个。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -39310,6 +39342,38 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get ng_discover_setting_subtitle =>
       '允许“发现”连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒体主机。关闭后将立即停止外部目录请求。';
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return '输入 $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return '输出 $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported => '附加图片需要活动的网关会话。';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed => '无法上传图片。请移除它或重试。';
+
+  @override
+  String get ng_gap_clarify_request_expired => '此问题已失效。';
+
+  @override
+  String get ng_gap_clarify_picker_busy => '请先完成当前图片选择，再打开另一个。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -58977,4 +59041,36 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get ng_discover_setting_subtitle =>
       '允許「探索」連線至 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒體主機。關閉後將立即停止外部目錄請求。';
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return '輸入 $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return '輸出 $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported => '附加圖片需要作用中的閘道工作階段。';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed => '無法上傳圖片。請移除或重試。';
+
+  @override
+  String get ng_gap_clarify_request_expired => '此問題已不再有效。';
+
+  @override
+  String get ng_gap_clarify_picker_busy => '請先完成目前的圖片選取，再開啟另一個。';
 }

@@ -10646,5 +10646,33 @@
   "ng_discover_consent_accept": "接受並安裝",
   "ng_discover_close": "關閉",
   "ng_discover_setting_title": "探索公開目錄",
-  "ng_discover_setting_subtitle": "允許「探索」連線至 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒體主機。關閉後將立即停止外部目錄請求。"
+  "ng_discover_setting_subtitle": "允許「探索」連線至 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒體主機。關閉後將立即停止外部目錄請求。",
+  "ng_gap_verbose_in_tokens": "輸入 {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "輸出 {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, other{{count} 個工具}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "附加圖片需要作用中的閘道工作階段。",
+  "ng_gap_clarify_image_upload_failed": "無法上傳圖片。請移除或重試。",
+  "ng_gap_clarify_request_expired": "此問題已不再有效。",
+  "ng_gap_clarify_picker_busy": "請先完成目前的圖片選取，再開啟另一個。"
 }

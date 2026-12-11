@@ -16260,5 +16260,33 @@
   "ng_discover_consent_accept": "Accept and install",
   "ng_discover_close": "Close",
   "ng_discover_setting_title": "Discover public directories",
-  "ng_discover_setting_subtitle": "Allow Discover to contact hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, and GitHub/media hosts. Turning this off immediately halts external directory requests."
+  "ng_discover_setting_subtitle": "Allow Discover to contact hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, and GitHub/media hosts. Turning this off immediately halts external directory requests.",
+  "ng_gap_verbose_in_tokens": "in {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "out {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, =1{1 tool} other{{count} tools}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "Image attachments require an active gateway session.",
+  "ng_gap_clarify_image_upload_failed": "Could not upload image. Remove it or try again.",
+  "ng_gap_clarify_request_expired": "This question is no longer active.",
+  "ng_gap_clarify_picker_busy": "Finish the active image selection before opening another."
 }

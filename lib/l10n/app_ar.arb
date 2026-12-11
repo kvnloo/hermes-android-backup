@@ -10634,5 +10634,33 @@
   "ng_discover_consent_accept": "قبول وتثبيت",
   "ng_discover_close": "إغلاق",
   "ng_discover_setting_title": "أدلة الاستكشاف العامة",
-  "ng_discover_setting_subtitle": "السماح لقسم الاستكشاف بالاتصال بـ hermes-agent.nousresearch.com وnousresearch.github.io وclawhub.ai وbrowse.sh وGitHub ومضيفي الوسائط. يؤدي إيقاف هذا الخيار إلى إيقاف الطلبات الخارجية فورًا."
+  "ng_discover_setting_subtitle": "السماح لقسم الاستكشاف بالاتصال بـ hermes-agent.nousresearch.com وnousresearch.github.io وclawhub.ai وbrowse.sh وGitHub ومضيفي الوسائط. يؤدي إيقاف هذا الخيار إلى إيقاف الطلبات الخارجية فورًا.",
+  "ng_gap_verbose_in_tokens": "إدخال {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "إخراج {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, zero{0 أداة} one{أداة واحدة} two{أداتان} few{{count} أدوات} many{{count} أداة} other{{count} أداة}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "تتطلب مرفقات الصور جلسة بوابة نشطة.",
+  "ng_gap_clarify_image_upload_failed": "تعذر رفع الصورة. أزلها أو حاول مجددًا.",
+  "ng_gap_clarify_request_expired": "لم يعد هذا السؤال نشطًا.",
+  "ng_gap_clarify_picker_busy": "أكمل اختيار الصورة النشط قبل فتح اختيار آخر."
 }

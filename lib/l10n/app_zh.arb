@@ -9688,5 +9688,33 @@
   "ng_discover_consent_accept": "接受并安装",
   "ng_discover_close": "关闭",
   "ng_discover_setting_title": "发现公开目录",
-  "ng_discover_setting_subtitle": "允许“发现”连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒体主机。关闭后将立即停止外部目录请求。"
+  "ng_discover_setting_subtitle": "允许“发现”连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒体主机。关闭后将立即停止外部目录请求。",
+  "ng_gap_verbose_in_tokens": "输入 {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "输出 {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, other{{count} 个工具}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "附加图片需要活动的网关会话。",
+  "ng_gap_clarify_image_upload_failed": "无法上传图片。请移除它或重试。",
+  "ng_gap_clarify_request_expired": "此问题已失效。",
+  "ng_gap_clarify_picker_busy": "请先完成当前图片选择，再打开另一个。"
 }

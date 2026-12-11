@@ -9688,5 +9688,33 @@
   "ng_discover_consent_accept": "承認してインストール",
   "ng_discover_close": "閉じる",
   "ng_discover_setting_title": "Discover 公開ディレクトリ",
-  "ng_discover_setting_subtitle": "Discover が hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh、GitHub/メディアホストへ接続することを許可します。オフにすると外部ディレクトリへの通信を直ちに停止します。"
+  "ng_discover_setting_subtitle": "Discover が hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh、GitHub/メディアホストへ接続することを許可します。オフにすると外部ディレクトリへの通信を直ちに停止します。",
+  "ng_gap_verbose_in_tokens": "入力 {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "出力 {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, other{{count}個のツール}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "画像の添付にはアクティブなゲートウェイセッションが必要です。",
+  "ng_gap_clarify_image_upload_failed": "画像をアップロードできませんでした。削除するかやり直してください。",
+  "ng_gap_clarify_request_expired": "この質問はすでに終了しています。",
+  "ng_gap_clarify_picker_busy": "別の画像選択を開く前に現在の選択を完了してください。"
 }

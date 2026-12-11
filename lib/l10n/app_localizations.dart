@@ -33735,6 +33735,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow Discover to contact hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, and GitHub/media hosts. Turning this off immediately halts external directory requests.'**
   String get ng_discover_setting_subtitle;
+
+  /// No description provided for @ng_gap_verbose_in_tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count}'**
+  String ng_gap_verbose_in_tokens(String count);
+
+  /// No description provided for @ng_gap_verbose_out_tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'out {count}'**
+  String ng_gap_verbose_out_tokens(String count);
+
+  /// No description provided for @ng_gap_verbose_tools_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tool} other{{count} tools}}'**
+  String ng_gap_verbose_tools_count(int count);
+
+  /// No description provided for @ng_gap_clarify_images_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Image attachments require an active gateway session.'**
+  String get ng_gap_clarify_images_unsupported;
+
+  /// No description provided for @ng_gap_clarify_image_upload_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload image. Remove it or try again.'**
+  String get ng_gap_clarify_image_upload_failed;
+
+  /// No description provided for @ng_gap_clarify_request_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'This question is no longer active.'**
+  String get ng_gap_clarify_request_expired;
+
+  /// No description provided for @ng_gap_clarify_picker_busy.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the active image selection before opening another.'**
+  String get ng_gap_clarify_picker_busy;
 }
 
 class _AppLocalizationsDelegate

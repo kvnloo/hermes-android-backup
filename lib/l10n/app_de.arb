@@ -9688,5 +9688,33 @@
   "ng_discover_consent_accept": "Akzeptieren und installieren",
   "ng_discover_close": "Schließen",
   "ng_discover_setting_title": "Öffentliche Entdecken-Verzeichnisse",
-  "ng_discover_setting_subtitle": "Erlaubt Entdecken Verbindungen zu hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh sowie GitHub/Medien-Hosts. Das Deaktivieren stoppt externe Verzeichnisanfragen sofort."
+  "ng_discover_setting_subtitle": "Erlaubt Entdecken Verbindungen zu hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh sowie GitHub/Medien-Hosts. Das Deaktivieren stoppt externe Verzeichnisanfragen sofort.",
+  "ng_gap_verbose_in_tokens": "Eingabe {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "Ausgabe {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, =1{1 Tool} other{{count} Tools}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "Bildanhänge erfordern eine aktive Gateway-Sitzung.",
+  "ng_gap_clarify_image_upload_failed": "Bild konnte nicht hochgeladen werden. Entfernen Sie es oder versuchen Sie es erneut.",
+  "ng_gap_clarify_request_expired": "Diese Frage ist nicht mehr aktiv.",
+  "ng_gap_clarify_picker_busy": "Schließen Sie die aktuelle Bildauswahl ab, bevor Sie eine weitere öffnen."
 }

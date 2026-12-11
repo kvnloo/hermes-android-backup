@@ -9688,5 +9688,33 @@
   "ng_discover_consent_accept": "Aceptar e instalar",
   "ng_discover_close": "Cerrar",
   "ng_discover_setting_title": "Directorios públicos de Descubrir",
-  "ng_discover_setting_subtitle": "Permitir que Descubrir contacte con hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh y GitHub/hosts multimedia. Desactivarlo detiene de inmediato las solicitudes externas."
+  "ng_discover_setting_subtitle": "Permitir que Descubrir contacte con hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh y GitHub/hosts multimedia. Desactivarlo detiene de inmediato las solicitudes externas.",
+  "ng_gap_verbose_in_tokens": "entrada {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "salida {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, =1{1 herramienta} other{{count} herramientas}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "Los adjuntos de imagen requieren una sesión de gateway activa.",
+  "ng_gap_clarify_image_upload_failed": "No se pudo subir la imagen. Quítala o inténtalo de nuevo.",
+  "ng_gap_clarify_request_expired": "Esta pregunta ya no está activa.",
+  "ng_gap_clarify_picker_busy": "Termina la selección de imagen actual antes de abrir otra."
 }

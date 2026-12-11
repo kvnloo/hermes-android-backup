@@ -20635,4 +20635,44 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_discover_setting_subtitle =>
       'السماح لقسم الاستكشاف بالاتصال بـ hermes-agent.nousresearch.com وnousresearch.github.io وclawhub.ai وbrowse.sh وGitHub ومضيفي الوسائط. يؤدي إيقاف هذا الخيار إلى إيقاف الطلبات الخارجية فورًا.';
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return 'إدخال $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return 'إخراج $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أداة',
+      many: '$count أداة',
+      few: '$count أدوات',
+      two: 'أداتان',
+      one: 'أداة واحدة',
+      zero: '0 أداة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      'تتطلب مرفقات الصور جلسة بوابة نشطة.';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      'تعذر رفع الصورة. أزلها أو حاول مجددًا.';
+
+  @override
+  String get ng_gap_clarify_request_expired => 'لم يعد هذا السؤال نشطًا.';
+
+  @override
+  String get ng_gap_clarify_picker_busy =>
+      'أكمل اختيار الصورة النشط قبل فتح اختيار آخر.';
 }

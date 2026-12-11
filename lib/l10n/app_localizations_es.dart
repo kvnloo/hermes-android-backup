@@ -20956,4 +20956,41 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ng_discover_setting_subtitle =>
       'Permitir que Descubrir contacte con hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh y GitHub/hosts multimedia. Desactivarlo detiene de inmediato las solicitudes externas.';
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return 'entrada $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return 'salida $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count herramientas',
+      one: '1 herramienta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      'Los adjuntos de imagen requieren una sesión de gateway activa.';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      'No se pudo subir la imagen. Quítala o inténtalo de nuevo.';
+
+  @override
+  String get ng_gap_clarify_request_expired =>
+      'Esta pregunta ya no está activa.';
+
+  @override
+  String get ng_gap_clarify_picker_busy =>
+      'Termina la selección de imagen actual antes de abrir otra.';
 }

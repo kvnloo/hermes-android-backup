@@ -257,6 +257,7 @@ class NextGenGateway extends ChangeNotifier {
       _ws?.isApprovalReceivedUnsupported ?? false;
   bool get isRequestAnswerUnsupported =>
       _ws?.isRequestAnswerUnsupported ?? false;
+  bool get canAttachFileNow => !_disposed && (_ws?.isConnected == true);
 
   @visibleForTesting
   Duration helloTimeout = WsClient.defaultHelloTimeout;

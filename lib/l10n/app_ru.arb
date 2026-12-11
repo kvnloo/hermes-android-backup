@@ -9688,5 +9688,33 @@
   "ng_discover_consent_accept": "Принять и установить",
   "ng_discover_close": "Закрыть",
   "ng_discover_setting_title": "Публичные каталоги «Обзора»",
-  "ng_discover_setting_subtitle": "Разрешить «Обзору» обращаться к hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh и GitHub/медиахостингам. Выключение немедленно прекращает внешние запросы."
+  "ng_discover_setting_subtitle": "Разрешить «Обзору» обращаться к hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh и GitHub/медиахостингам. Выключение немедленно прекращает внешние запросы.",
+  "ng_gap_verbose_in_tokens": "вход {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "выход {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, one{{count} инструмент} few{{count} инструмента} many{{count} инструментов} other{{count} инструмента}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "Для вложения изображений требуется активная сессия шлюза.",
+  "ng_gap_clarify_image_upload_failed": "Не удалось загрузить изображение. Удалите его или повторите попытку.",
+  "ng_gap_clarify_request_expired": "Этот вопрос больше не активен.",
+  "ng_gap_clarify_picker_busy": "Завершите текущий выбор изображения перед открытием нового."
 }

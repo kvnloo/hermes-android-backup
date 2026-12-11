@@ -90,6 +90,8 @@ import '../../core/services/streaming_tts_speaker.dart';
 import '../../core/services/connection_mutation_barrier.dart';
 import '../../core/services/gateway_wake_word.dart';
 import '../../core/services/gpt_live_conversation.dart';
+import '../../core/services/image_picker_recovery_guard.dart';
+import '../../core/services/verbose_mode_preference.dart';
 import '../../core/services/voice_live_engine.dart';
 import '../../core/services/voice_live_mode.dart';
 import '../../core/services/wake_voice_request.dart';
@@ -187,11 +189,17 @@ class NgChatView extends StatefulWidget {
     this.pcmMicSource,
     this.streamingAudioSink,
     this.screenCapture,
+    this.clarifyImagePicker,
     this.initialSharedPayload,
   });
 
   /// One-shot share intake, owned by this freshly opened draft.
   final AndroidSharePayload? initialSharedPayload;
+
+  /// Test hook: overrides the image picker inside the clarify panel.
+  @visibleForTesting
+  final Future<List<XFile>> Function({required bool camera})?
+  clarifyImagePicker;
 
   final NgChatController chat;
 
@@ -670,6 +678,18 @@ class _NgChatViewState extends State<NgChatView>
       : null;
   bool _preparing = false;
   final _imagePicker = ImagePicker();
+  bool _chatPrefsLoaded = false;
+  final Map<String, bool> _reasoningExpansions = {};
+  final Map<String, bool> _toolsGroupExpansions = {};
+  final Map<String, bool> _toolRowExpansions = {};
+
+  void _onChatDisplayPrefChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _pinExpansion(Map<String, bool> map, String key, bool value) {
+    setState(() => map[key] = value);
+  }
 
   late final VoiceComposerController _voiceComposer;
   bool _voiceComposerBound = false;
@@ -881,6 +901,7 @@ class _NgChatViewState extends State<NgChatView>
         : _itemTailSize(chat.items.lastOrNull!);
     _input.sessionLabelResolver = _resolveSessionLabel;
     WidgetsBinding.instance.addObserver(this);
+    verboseModeEnabled.addListener(_onChatDisplayPrefChanged);
     CompanionDraft.pending.addListener(_applyCompanionDraft);
     _openDraft();
     _voiceComposer = VoiceComposerController(
@@ -1034,6 +1055,14 @@ class _NgChatViewState extends State<NgChatView>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (!_chatPrefsLoaded) {
+      _chatPrefsLoaded = true;
+      final scope = context.getInheritedWidgetOfExactType<NgScope>();
+      if (scope != null &&
+          scope.prefs.containsKey(VerboseModePreferenceStore.storageKey)) {
+        VerboseModePreferenceStore.read(scope.prefs);
+      }
+    }
     final isCurrent = ModalRoute.isCurrentOf(context) != false;
     chat.agentBrowser.setViewMounted(isCurrent);
     // ModalRoute makes this depend on visibility. As Classic's _revokeVoice:
@@ -1058,6 +1087,9 @@ class _NgChatViewState extends State<NgChatView>
           ? 0
           : _itemTailSize(chat.items.lastOrNull!);
       _transcriptSelection.clear();
+      _reasoningExpansions.clear();
+      _toolsGroupExpansions.clear();
+      _toolRowExpansions.clear();
       _showSessionFiles = false;
       _preview.close();
       _imageDraftRevision++;
@@ -1793,6 +1825,7 @@ class _NgChatViewState extends State<NgChatView>
     }
     _wake.setPausedForVoice(false);
     WidgetsBinding.instance.removeObserver(this);
+    verboseModeEnabled.removeListener(_onChatDisplayPrefChanged);
     CompanionDraft.pending.removeListener(_applyCompanionDraft);
     chat.removeListener(_onChat);
     chat.agentBrowser.removeListener(_onAgentBrowserChanged);
@@ -3769,7 +3802,12 @@ class _NgChatViewState extends State<NgChatView>
           ),
         if (chat.request != null &&
             chat.request!.kind != NgRequestKind.setupBeat)
-          _InputPanel(chat: chat, request: chat.request!, available: available)
+          _InputPanel(
+            chat: chat,
+            request: chat.request!,
+            available: available,
+            clarifyImagePicker: widget.clarifyImagePicker,
+          )
         else if (bounded)
           Flexible(child: composer)
         else
@@ -4470,6 +4508,7 @@ class _NgChatViewState extends State<NgChatView>
     final items = chat.items;
     final itemKeys = items.map((i) => i.key).toSet();
     _transcriptRows.removeWhere((key, _) => !itemKeys.contains(key));
+    final verbose = verboseModeEnabled.value;
     return switch (item) {
       NgUserItem() => _UserBubble(
         item: item,
@@ -4495,6 +4534,17 @@ class _NgChatViewState extends State<NgChatView>
           _AssistantBlock(
             item: item,
             onOpenSessionId: widget.onOpenSessionId,
+            verbose: verbose,
+            showThinking: _reasoningExpansions[item.key] ?? verbose,
+            onToggleThinking: (next) =>
+                _pinExpansion(_reasoningExpansions, item.key, next),
+            showTools: _toolsGroupExpansions[item.key] ?? verbose,
+            onToggleTools: (next) =>
+                _pinExpansion(_toolsGroupExpansions, item.key, next),
+            isToolOpen: (toolId) =>
+                _toolRowExpansions['${item.key}:$toolId'] ?? verbose,
+            onToggleTool: (toolId, next) =>
+                _pinExpansion(_toolRowExpansions, '${item.key}:$toolId', next),
             files: _filesClient,
             filesIdentity: (NgScope.of(context).gateway, chat.storedId),
             last: i == items.length - 1,
@@ -4539,7 +4589,7 @@ class _NgChatViewState extends State<NgChatView>
             ),
         ],
       ),
-      NgSystemItem() => _SystemCard(item: item),
+      NgSystemItem() => _SystemCard(item: item, verbose: verbose),
       NgCommandItem() => _CommandCard(item: item),
       NgNoticeItem() => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -5106,19 +5156,31 @@ class _NgChatViewState extends State<NgChatView>
 /// A background result or runtime notice, collapsed to one line. Tap to
 /// read the whole message; long-press copies it.
 class _SystemCard extends StatefulWidget {
-  const _SystemCard({required this.item});
+  const _SystemCard({required this.item, this.verbose = false});
 
   final NgSystemItem item;
+  final bool verbose;
 
   @override
   State<_SystemCard> createState() => _SystemCardState();
 }
 
 class _SystemCardState extends State<_SystemCard> {
+  bool? _expandedOverride;
+
+  @override
+  void didUpdateWidget(covariant _SystemCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.key != widget.item.key) {
+      _expandedOverride = null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = NgColors.of(context);
     final item = widget.item;
+    final expanded = _expandedOverride ?? (item.expanded || widget.verbose);
     final (icon, title) = switch (item.kind) {
       NgSystemKind.task => (Icons.task_alt, ngL.ng_background_task_finished),
       NgSystemKind.process => (
@@ -5137,7 +5199,11 @@ class _SystemCardState extends State<_SystemCard> {
         borderRadius: BorderRadius.circular(NgRadii.md),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => setState(() => item.expanded = !item.expanded),
+          onTap: () => setState(() {
+            final next = !expanded;
+            item.expanded = next;
+            _expandedOverride = next;
+          }),
           onLongPress: () {
             Clipboard.setData(ClipboardData(text: item.body));
             ngToast(context, ngL.ng_copied);
@@ -5168,13 +5234,13 @@ class _SystemCardState extends State<_SystemCard> {
                         ),
                       ),
                     Icon(
-                      item.expanded ? Icons.expand_less : Icons.expand_more,
+                      expanded ? Icons.expand_less : Icons.expand_more,
                       size: 18,
                       color: c.text3,
                     ),
                   ],
                 ),
-                if (!item.expanded && preview.isNotEmpty) ...[
+                if (!expanded && preview.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Padding(
                     padding: const EdgeInsets.only(left: 24, right: 8),
@@ -5186,7 +5252,7 @@ class _SystemCardState extends State<_SystemCard> {
                     ),
                   ),
                 ],
-                if (item.expanded) ...[
+                if (expanded) ...[
                   const SizedBox(height: 8),
                   TranscriptSelectableText(
                     ngCapShown(item.body),
@@ -5709,6 +5775,13 @@ class _AssistantBlock extends StatefulWidget {
     required this.files,
     required this.filesIdentity,
     required this.readAloud,
+    this.verbose = false,
+    required this.showThinking,
+    required this.onToggleThinking,
+    required this.showTools,
+    required this.onToggleTools,
+    required this.isToolOpen,
+    required this.onToggleTool,
     this.readHtml,
     this.readBoard,
     this.readBoardMarkdown,
@@ -5717,6 +5790,13 @@ class _AssistantBlock extends StatefulWidget {
     this.onShowAllAssistant,
     this.onShowAllTool,
   });
+  final bool verbose;
+  final bool showThinking;
+  final ValueChanged<bool> onToggleThinking;
+  final bool showTools;
+  final ValueChanged<bool> onToggleTools;
+  final bool Function(String toolId) isToolOpen;
+  final void Function(String toolId, bool open) onToggleTool;
   final WidgetHtmlReader? readHtml;
   final GenuiBoardReader? readBoard;
   final GenuiMarkdownReader? readBoardMarkdown;
@@ -5741,8 +5821,6 @@ class _AssistantBlock extends StatefulWidget {
 
 class _AssistantBlockState extends State<_AssistantBlock> {
   final _previewOwner = GlobalKey<InlineMediaPreviewOwner>();
-  bool _showThinking = false;
-  bool _showTools = false;
 
   /// Rendered content by source text. Returning the same widget lets Flutter
   /// skip it, so typing, the turn timer and streamed tokens re-parse only
@@ -6029,8 +6107,8 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                 label: item.open && item.text.isEmpty
                     ? ngL.ng_thinking
                     : ngL.ng_thought,
-                open: _showThinking,
-                onTap: () => setState(() => _showThinking = !_showThinking),
+                open: widget.showThinking,
+                onTap: () => widget.onToggleThinking(!widget.showThinking),
                 child: Text(
                   item.reasoning.trim(),
                   style: NgType.bodySmall.copyWith(color: c.text3),
@@ -6050,13 +6128,15 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                     ? ngL.ng_used(tools.first.name)
                     : ngL.ng_used_tools(tools.length),
                 busy: runningTool != null,
-                open: _showTools,
-                onTap: () => setState(() => _showTools = !_showTools),
+                open: widget.showTools,
+                onTap: () => widget.onToggleTools(!widget.showTools),
                 child: Column(
                   children: [
                     for (final t in tools)
                       _ToolRow(
                         tool: t,
+                        open: widget.isToolOpen(t.id),
+                        onToggle: (next) => widget.onToggleTool(t.id, next),
                         onShowAll:
                             t.truncated &&
                                 t.rowId != null &&
@@ -6157,6 +6237,32 @@ class _AssistantBlockState extends State<_AssistantBlock> {
                             ngCompactNumber(item.outputTokens!),
                           ),
                           style: NgType.caption.copyWith(color: c.textMuted),
+                        ),
+                      ),
+                    if (widget.verbose &&
+                        ((item.inputTokens != null && item.inputTokens! > 0) ||
+                            (item.outputTokens != null &&
+                                item.outputTokens! > 0) ||
+                            item.tools.isNotEmpty))
+                      Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: Text(
+                          [
+                            if (item.inputTokens != null &&
+                                item.inputTokens! > 0)
+                              ngL.ng_gap_verbose_in_tokens(
+                                ngCompactNumber(item.inputTokens!),
+                              ),
+                            if (item.outputTokens != null &&
+                                item.outputTokens! > 0)
+                              ngL.ng_gap_verbose_out_tokens(
+                                ngCompactNumber(item.outputTokens!),
+                              ),
+                            if (item.tools.isNotEmpty)
+                              ngL.ng_gap_verbose_tools_count(item.tools.length),
+                          ].join(' · '),
+                          key: ValueKey('ng-verbose-meta-${item.key}'),
+                          style: NgType.caption.copyWith(color: c.text3),
                         ),
                       ),
                     if (item.time != null)
@@ -6284,30 +6390,33 @@ class _Disclosure extends StatelessWidget {
   }
 }
 
-class _ToolRow extends StatefulWidget {
-  const _ToolRow({required this.tool, this.onShowAll});
+class _ToolRow extends StatelessWidget {
+  const _ToolRow({
+    required this.tool,
+    required this.open,
+    required this.onToggle,
+    this.onShowAll,
+  });
   final NgTool tool;
+  final bool open;
+  final ValueChanged<bool> onToggle;
   final VoidCallback? onShowAll;
-
-  @override
-  State<_ToolRow> createState() => _ToolRowState();
-}
-
-class _ToolRowState extends State<_ToolRow> {
-  bool _open = false;
 
   @override
   Widget build(BuildContext context) {
     final c = NgColors.of(context);
-    final t = widget.tool;
-    final detail = t.summary ?? t.detail;
+    final t = tool;
+    final detail = t.summary ?? (t.running || open ? t.detail : null);
     final hasBody =
         (t.input?.isNotEmpty ?? false) || (t.output?.isNotEmpty ?? false);
+    final canToggle =
+        hasBody ||
+        (!t.running && t.summary == null && (t.detail?.isNotEmpty ?? false));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-          onTap: hasBody ? () => setState(() => _open = !_open) : null,
+          onTap: canToggle ? () => onToggle(!open) : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
@@ -6381,13 +6490,13 @@ class _ToolRowState extends State<_ToolRow> {
             ),
           ),
         ),
-        if (_open) ...[
+        if (open) ...[
           if (t.input?.isNotEmpty ?? false) _codeBlock(c, t.input!),
           if (t.output?.isNotEmpty ?? false)
             _codeBlock(c, t.output!, full: t.fullLoaded),
-          if (widget.onShowAll != null)
+          if (onShowAll != null)
             NgShowAllButton(
-              onShowAll: widget.onShowAll!,
+              onShowAll: onShowAll!,
               contentBytes: t.contentBytes,
               loading: t.loadingFull,
               error: t.fullLoadError,
@@ -6420,12 +6529,16 @@ class _InputPanel extends StatefulWidget {
     required this.chat,
     required this.request,
     this.available = double.infinity,
+    this.clarifyImagePicker,
   });
   final NgChatController chat;
   final NgInputRequest request;
 
   /// The chat body's height (keyboard already removed).
   final double available;
+
+  final Future<List<XFile>> Function({required bool camera})?
+  clarifyImagePicker;
 
   @override
   State<_InputPanel> createState() => _InputPanelState();
@@ -6434,10 +6547,29 @@ class _InputPanel extends StatefulWidget {
 class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
   final _text = TextEditingController();
   final _user = TextEditingController();
+  final _imagePicker = ImagePicker();
   late List<Set<String>> _picked;
   late List<TextEditingController> _answers;
+  late List<List<AttachmentDraft>> _clarifyImages;
+  Future<void> _pendingClarifyWork = Future.value();
+  bool _clarifyPreparing = false;
+  bool _clarifySubmitting = false;
+  String? _clarifyError;
   bool _appActive = true;
   bool _appBackgrounded = false;
+
+  bool get _clarifyBusy => _clarifyPreparing || _clarifySubmitting;
+
+  bool _stillOwnsClarify(NgInputRequest target) =>
+      mounted &&
+      !widget.chat.isDisposed &&
+      identical(widget.request, target) &&
+      identical(widget.chat.request, target) &&
+      widget.chat.draftOwnerCurrent &&
+      identical(
+        widget.chat.gateway.openRequests[target.request.id]?.raw,
+        target.request.raw,
+      );
 
   @override
   void initState() {
@@ -6450,7 +6582,23 @@ class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(covariant _InputPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.request != widget.request) {
+    final ownerOrRequestChanged =
+        oldWidget.request != widget.request ||
+        oldWidget.request.request.id != widget.request.request.id ||
+        !identical(oldWidget.request.request.raw, widget.request.request.raw) ||
+        !identical(oldWidget.chat, widget.chat) ||
+        !identical(oldWidget.chat.gateway, widget.chat.gateway);
+    if (ownerOrRequestChanged) {
+      final stale = [for (final list in _clarifyImages) ...list];
+      if (stale.isNotEmpty) {
+        unawaited(
+          _cleanupClarifyImages(
+            oldWidget.chat.attachmentService,
+            stale,
+            _pendingClarifyWork,
+          ),
+        );
+      }
       for (final a in _answers) {
         a.dispose();
       }
@@ -6505,17 +6653,244 @@ class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
     _answers = [
       for (final _ in widget.request.questions) TextEditingController(),
     ];
+    _clarifyImages = [
+      for (final _ in widget.request.questions) <AttachmentDraft>[],
+    ];
+    _clarifyPreparing = false;
+    _clarifySubmitting = false;
+    _clarifyError = null;
+  }
+
+  Future<void> _cleanupClarifyImages(
+    AttachmentDraftService service,
+    List<AttachmentDraft> drafts,
+    Future<void> pending,
+  ) async {
+    try {
+      await pending;
+    } catch (_) {
+      // Ignore failures from superseded work.
+    } finally {
+      await service.removeAll(drafts);
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    final stale = [for (final list in _clarifyImages) ...list];
+    if (stale.isNotEmpty) {
+      unawaited(
+        _cleanupClarifyImages(
+          widget.chat.attachmentService,
+          stale,
+          _pendingClarifyWork,
+        ),
+      );
+    }
     _text.dispose();
     _user.dispose();
     for (final a in _answers) {
       a.dispose();
     }
     super.dispose();
+  }
+
+  void _pickClarifyImages(int questionIndex, {bool camera = false}) {
+    final target = widget.request;
+    if (_clarifyBusy || !_stillOwnsClarify(target)) return;
+    if (!widget.chat.canAttachToClarify(target)) {
+      setState(() {
+        _clarifyError = ngL.ng_gap_clarify_images_unsupported;
+      });
+      return;
+    }
+    setState(() {
+      _clarifyPreparing = true;
+      _clarifyError = null;
+    });
+    _pendingClarifyWork = _prepareClarifyImages(
+      questionIndex: questionIndex,
+      target: target,
+      camera: camera,
+    );
+  }
+
+  Future<void> _prepareClarifyImages({
+    required int questionIndex,
+    required NgInputRequest target,
+    required bool camera,
+  }) async {
+    final ownerChat = widget.chat;
+    final service = ownerChat.attachmentService;
+    final bucket = _clarifyImages[questionIndex];
+    try {
+      final ownerKey =
+          '${ownerChat.gateway.connection.id}:'
+          '${ownerChat.gateway.profile ?? ''}:'
+          '${target.request.id}:$questionIndex';
+      final images = await ImagePickerRecoveryGuard.pickForClarification(
+        owner: ownerKey,
+        pick: () async {
+          if (!_stillOwnsClarify(target)) return <XFile>[];
+          final custom = widget.clarifyImagePicker;
+          if (custom != null) {
+            return custom(camera: camera);
+          }
+          if (camera) {
+            final image = await _imagePicker.pickImage(
+              source: ImageSource.camera,
+              imageQuality: 75,
+              maxWidth: 1600,
+              maxHeight: 1600,
+            );
+            return image == null ? <XFile>[] : [image];
+          }
+          return _imagePicker.pickMultiImage(
+            imageQuality: 75,
+            maxWidth: 1600,
+            maxHeight: 1600,
+          );
+        },
+      );
+      for (final image in images) {
+        if (!_stillOwnsClarify(target)) return;
+        final draft = await service.prepareImage(
+          sourcePath: image.path,
+          displayName: image.name,
+          existingDrafts: bucket,
+          mode: AttachmentDraftMode.remoteGateway,
+        );
+        if (!_stillOwnsClarify(target)) {
+          await service.removeCachedFile(draft);
+          return;
+        }
+        setState(() => bucket.add(draft));
+      }
+    } on AttachmentDraftException catch (error) {
+      if (_stillOwnsClarify(target)) {
+        setState(() => _clarifyError = error.message);
+      }
+    } on StateError {
+      if (_stillOwnsClarify(target)) {
+        setState(() => _clarifyError = ngL.ng_gap_clarify_picker_busy);
+      }
+    } catch (_) {
+      if (_stillOwnsClarify(target)) {
+        setState(() {
+          _clarifyError =
+              context.l10n.unable_to_prepare_this_image_try_another_one;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _clarifyPreparing = false);
+    }
+  }
+
+  void _removeClarifyImage(int questionIndex, AttachmentDraft draft) {
+    if (_clarifyBusy) return;
+    final bucket = _clarifyImages[questionIndex];
+    setState(() {
+      bucket.remove(draft);
+      _clarifyError = null;
+    });
+    unawaited(widget.chat.attachmentService.removeCachedFile(draft));
+  }
+
+  void _submitClarify(NgInputRequest r) {
+    if (_clarifyBusy || !_stillOwnsClarify(r)) return;
+    final hasImages = _clarifyImages.any((list) => list.isNotEmpty);
+    if (!hasImages) {
+      _done(
+        widget.chat.answerClarify([
+          for (var i = 0; i < r.questions.length; i++)
+            _answers[i].text.trim().isNotEmpty
+                ? [_answers[i].text.trim()]
+                : _picked[i].toList(),
+        ]),
+      );
+      return;
+    }
+    if (!widget.chat.canAttachToClarify(r)) {
+      setState(() {
+        _clarifyError = ngL.ng_gap_clarify_images_unsupported;
+      });
+      return;
+    }
+    setState(() {
+      _clarifySubmitting = true;
+      _clarifyError = null;
+    });
+    _pendingClarifyWork = _uploadAndAnswerClarify(r);
+  }
+
+  Future<void> _uploadAndAnswerClarify(NgInputRequest target) async {
+    final ownerChat = widget.chat;
+    final service = ownerChat.attachmentService;
+    try {
+      final finalAnswers = <List<String>>[];
+      for (var i = 0; i < target.questions.length; i++) {
+        final typed = _answers[i].text.trim();
+        final picked = _picked[i].toList();
+        final images = _clarifyImages[i];
+        if (images.isEmpty) {
+          finalAnswers.add(typed.isNotEmpty ? [typed] : picked);
+          continue;
+        }
+        late List<String> uploadedRefs;
+        await AttachmentDraftSendCoordinator(service).uploadThenSubmit(
+          drafts: images,
+          upload: ({required draft, required dataUrl}) {
+            if (!_stillOwnsClarify(target) ||
+                !ownerChat.canAttachToClarify(target)) {
+              throw StateError(ngL.ng_gap_clarify_request_expired);
+            }
+            return ownerChat.attachToClarify(
+              target: target,
+              draft: draft,
+              dataUrl: dataUrl,
+            );
+          },
+          onChanged: (_) {
+            if (_stillOwnsClarify(target)) setState(() {});
+          },
+          submitPrompt: (refs) async {
+            uploadedRefs = refs;
+          },
+        );
+        final textAnswer = typed.isNotEmpty ? typed : picked.join(', ');
+        finalAnswers.add([
+          [if (textAnswer.isNotEmpty) textAnswer, ...uploadedRefs].join('\n\n'),
+        ]);
+      }
+      if (!_stillOwnsClarify(target)) {
+        if (mounted) {
+          setState(() {
+            _clarifySubmitting = false;
+            _clarifyError = ngL.ng_gap_clarify_request_expired;
+          });
+        }
+        return;
+      }
+      final ok = ownerChat.answerClarify(finalAnswers);
+      if (!ok && mounted) {
+        setState(() {
+          _clarifySubmitting = false;
+          _clarifyError = ngL.ng_the_gateway_connection_dropped_try_again;
+        });
+      }
+    } catch (_) {
+      if (_stillOwnsClarify(target)) {
+        setState(() {
+          _clarifySubmitting = false;
+          _clarifyError = ngL.ng_gap_clarify_image_upload_failed;
+        });
+      } else if (mounted) {
+        setState(() {
+          _clarifySubmitting = false;
+        });
+      }
+    }
   }
 
   void _done(bool ok) {
@@ -6643,7 +7018,9 @@ class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
           children: [
             TextButton(
               key: const ValueKey('clarify-skip'),
-              onPressed: () => _done(widget.chat.cancelClarify()),
+              onPressed: _clarifyBusy
+                  ? null
+                  : () => _done(widget.chat.cancelClarify()),
               child: Text(ngL.ng_skip),
             ),
             const Spacer(),
@@ -6654,15 +7031,13 @@ class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
                 foregroundColor: c.onAccent,
                 shape: const StadiumBorder(),
               ),
-              onPressed: () => _done(
-                widget.chat.answerClarify([
-                  for (var i = 0; i < r.questions.length; i++)
-                    _answers[i].text.trim().isNotEmpty
-                        ? [_answers[i].text.trim()]
-                        : _picked[i].toList(),
-                ]),
-              ),
-              child: Text(ngL.ng_answer),
+              onPressed: _clarifyBusy ? null : () => _submitClarify(r),
+              child: _clarifySubmitting
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(ngL.ng_answer),
             ),
           ],
         ),
@@ -6710,6 +7085,7 @@ class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
           ),
         ];
       case NgRequestKind.clarify:
+        final canAttach = widget.chat.canAttachToClarify(r);
         return [
           for (var i = 0; i < r.questions.length; i++) ...[
             if (r.questions.length > 1 || r.questions[i].question.isNotEmpty)
@@ -6730,11 +7106,14 @@ class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
                   label: choice,
                   selected: _picked[i].contains(choice),
                   multiSelect: r.questions[i].multiSelect,
-                  onTap: () => setState(() {
-                    final on = !_picked[i].contains(choice);
-                    if (!r.questions[i].multiSelect) _picked[i].clear();
-                    on ? _picked[i].add(choice) : _picked[i].remove(choice);
-                  }),
+                  onTap: _clarifyBusy
+                      ? null
+                      : () => setState(() {
+                          _clarifyError = null;
+                          final on = !_picked[i].contains(choice);
+                          if (!r.questions[i].multiSelect) _picked[i].clear();
+                          on ? _picked[i].add(choice) : _picked[i].remove(choice);
+                        }),
                 ),
               ),
             const SizedBox(height: 8),
@@ -6744,7 +7123,95 @@ class _InputPanelState extends State<_InputPanel> with WidgetsBindingObserver {
                   ? ngL.ng_your_answer
                   : ngL.ng_or_type_an_answer,
             ),
+            if (canAttach || _clarifyImages[i].isNotEmpty) ...[
+              const SizedBox(height: 6),
+              if (canAttach)
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton.icon(
+                      key: ValueKey('ng-clarify-choose-images-$i'),
+                      onPressed:
+                          _clarifyBusy ||
+                              _clarifyImages[i].length >=
+                                  maxRemoteAttachmentDrafts
+                          ? null
+                          : () => _pickClarifyImages(i),
+                      icon: const Icon(Icons.photo_library_outlined, size: 18),
+                      label: Text(context.l10n.choose_images),
+                    ),
+                    TextButton.icon(
+                      key: ValueKey('ng-clarify-take-photo-$i'),
+                      onPressed:
+                          _clarifyBusy ||
+                              _clarifyImages[i].length >=
+                                  maxRemoteAttachmentDrafts
+                          ? null
+                          : () => _pickClarifyImages(i, camera: true),
+                      icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                      label: Text(context.l10n.take_photo),
+                    ),
+                  ],
+                ),
+              for (final image in _clarifyImages[i])
+                Padding(
+                  key: ValueKey('ng-clarify-image-$i-${image.id}'),
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    children: [
+                      if (image.status == AttachmentDraftStatus.ready ||
+                          image.status == AttachmentDraftStatus.failed)
+                        Image.file(
+                          File(image.cachedPath),
+                          width: 36,
+                          height: 36,
+                          cacheWidth: 96,
+                          cacheHeight: 96,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) =>
+                              const Icon(Icons.image_outlined),
+                        )
+                      else if (image.status == AttachmentDraftStatus.uploading)
+                        const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      else
+                        const Icon(Icons.check_circle_outline, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          image.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: NgType.caption.copyWith(color: c.text2),
+                        ),
+                      ),
+                      IconButton(
+                        key: ValueKey('ng-clarify-remove-$i-${image.id}'),
+                        tooltip: context.l10n.remove_attachment,
+                        onPressed: _clarifyBusy
+                            ? null
+                            : () => _removeClarifyImage(i, image),
+                        icon: const Icon(Icons.close, size: 18),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
             const SizedBox(height: 12),
+          ],
+          if (_clarifyPreparing) ...[
+            const LinearProgressIndicator(),
+            const SizedBox(height: 8),
+          ],
+          if (_clarifyError != null) ...[
+            Text(
+              _clarifyError!,
+              key: const ValueKey('ng-clarify-error'),
+              style: NgType.caption.copyWith(color: c.danger),
+            ),
+            const SizedBox(height: 8),
           ],
         ];
       case NgRequestKind.secret:
@@ -6815,7 +7282,7 @@ class _ClarifyChoice extends StatelessWidget {
   final String label;
   final bool selected;
   final bool multiSelect;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

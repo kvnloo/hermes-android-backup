@@ -20955,6 +20955,43 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ng_discover_setting_subtitle =>
       'Permitir que o Descobrir contacte hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh e GitHub/multimédia. Desativar interrompe imediatamente os pedidos externos.';
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return 'entrada $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return 'saída $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ferramentas',
+      one: '1 ferramenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      'Os anexos de imagem requerem uma sessão de gateway ativa.';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      'Não foi possível carregar a imagem. Remova-a ou tente novamente.';
+
+  @override
+  String get ng_gap_clarify_request_expired =>
+      'Esta pergunta já não está ativa.';
+
+  @override
+  String get ng_gap_clarify_picker_busy =>
+      'Conclua a seleção de imagem atual antes de abrir outra.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -41880,4 +41917,41 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ng_discover_setting_subtitle =>
       'Permitir que o Descobrir contate hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh e GitHub/mídia. Desativar interrompe imediatamente as solicitações externas.';
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return 'entrada $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return 'saída $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ferramentas',
+      one: '1 ferramenta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      'Anexos de imagem exigem uma sessão de gateway ativa.';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      'Não foi possível enviar a imagem. Remova-a ou tente novamente.';
+
+  @override
+  String get ng_gap_clarify_request_expired =>
+      'Esta pergunta não está mais ativa.';
+
+  @override
+  String get ng_gap_clarify_picker_busy =>
+      'Conclua a seleção de imagem atual antes de abrir outra.';
 }

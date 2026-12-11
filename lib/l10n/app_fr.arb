@@ -9688,5 +9688,33 @@
   "ng_discover_consent_accept": "Accepter et installer",
   "ng_discover_close": "Fermer",
   "ng_discover_setting_title": "Annuaires publics Découvrir",
-  "ng_discover_setting_subtitle": "Autoriser Découvrir à contacter hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh et GitHub/hôtes multimédias. La désactivation arrête immédiatement les requêtes externes."
+  "ng_discover_setting_subtitle": "Autoriser Découvrir à contacter hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh et GitHub/hôtes multimédias. La désactivation arrête immédiatement les requêtes externes.",
+  "ng_gap_verbose_in_tokens": "entrée {count}",
+  "@ng_gap_verbose_in_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_out_tokens": "sortie {count}",
+  "@ng_gap_verbose_out_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_gap_verbose_tools_count": "{count, plural, =1{1 outil} other{{count} outils}}",
+  "@ng_gap_verbose_tools_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ng_gap_clarify_images_unsupported": "Les pièces jointes d’image nécessitent une session de passerelle active.",
+  "ng_gap_clarify_image_upload_failed": "Impossible d’envoyer l’image. Supprimez-la ou réessayez.",
+  "ng_gap_clarify_request_expired": "Cette question n’est plus active.",
+  "ng_gap_clarify_picker_busy": "Terminez la sélection d’image en cours avant d’en ouvrir une autre."
 }

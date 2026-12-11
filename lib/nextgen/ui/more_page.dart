@@ -20,9 +20,11 @@ import '../../core/screens/fleet_screen.dart';
 import '../../core/screens/memory_screen.dart';
 import '../../core/screens/model_admin_screen.dart';
 import '../../core/screens/nous_portal_screen.dart';
+import '../../core/screens/open_router_screen.dart';
 import '../../core/screens/parallel_workspace_entry.dart';
 import '../../core/screens/projects_root_screen.dart';
 import '../../core/screens/provider_oauth_screen.dart';
+import '../../core/screens/provider_screen.dart';
 import '../../core/screens/skills_screen.dart';
 import '../../core/services/provider_oauth_flow_store.dart';
 import '../../core/capabilities/capability_admin.dart';
@@ -57,6 +59,12 @@ import '../nextgen_l10n.dart';
 
 CapabilityAdmin _capabilityAdmin(BuildContext context) =>
     NgScope.of(context).gateway.capabilityAdmin();
+
+const _providerUsageEntries = <(String, String)>[
+  ('openai', 'OpenAI'),
+  ('anthropic', 'Claude (Anthropic)'),
+  ('deepseek', 'DeepSeek'),
+];
 
 class NgMorePage extends StatelessWidget {
   const NgMorePage({
@@ -486,6 +494,33 @@ class NgMorePage extends StatelessWidget {
                     );
                   },
                 ),
+                NgRow(
+                  key: const ValueKey('ng-more-provider-openrouter'),
+                  icon: Icons.public,
+                  title: 'OpenRouter',
+                  subtitle: context.l10n.provider_usage,
+                  onTap: () => push(
+                    OpenRouterScreen(
+                      connection: conn,
+                      dashboardClient: scope.gateway.dashboard,
+                    ),
+                  ),
+                ),
+                for (final (providerId, title) in _providerUsageEntries)
+                  NgRow(
+                    key: ValueKey('ng-more-provider-$providerId'),
+                    icon: Icons.public,
+                    title: title,
+                    subtitle: context.l10n.provider_usage,
+                    onTap: () => push(
+                      ProviderScreen(
+                        connection: conn,
+                        providerId: providerId,
+                        title: title,
+                        dashboardClient: scope.gateway.dashboard,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

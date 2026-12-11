@@ -8,13 +8,17 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/parked_automotive.dart';
 import '../../core/models/connection.dart';
 import '../../core/screens/model_picker_settings_screen.dart';
 import '../../core/screens/settings_screen.dart';
 import '../../core/settings/settings_browser.dart';
 import '../../core/services/notification_prefs.dart';
+import '../../core/services/session_source_filter_preference.dart';
+import '../../core/services/verbose_mode_preference.dart';
 import '../../core/widgets/completion_sound_settings.dart';
 import '../../core/utils/platform_capabilities.dart';
 import '../../core/services/turn_notification_service.dart';
@@ -440,6 +444,35 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
                     'bubble bubbles floating chat head minimised overlay',
                 builder: (_) => const AgentBubblesSettingsCard(),
               ),
+            SettingsItem(
+              id: 'ng.chat.verbose',
+              category: SettingsCategory.chat,
+              title: (l) => l.verbose_mode,
+              summary: (l) => l.show_tool_calls_thinking_and_message_metadata,
+              terms: (l) =>
+                  '${l.verbose_mode} ${l.show_tool_calls_thinking_and_message_metadata}',
+              builder: (_) => _VerboseModeSettingsCard(preferences: scope.prefs),
+            ),
+            SettingsItem(
+              id: 'ng.chat.sessionSources',
+              category: SettingsCategory.chat,
+              title: (l) => l.session_sources,
+              terms: (l) =>
+                  '${l.session_sources} ${l.telegram_messages} ${l.whatsapp_messages} ${l.discord_chats} ${l.slack_chats} ${l.signal_messages} ${l.command_line_chats} ${l.scheduled_tasks}',
+              builder: (_) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NgSectionLabel(context.l10n.session_sources),
+                  _SessionSourcesFilter(
+                    preferences: scope.prefs,
+                    connectionId: connectionProfileScopeKey(
+                      conn.id,
+                      conn.gatewayProfile,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             SettingsItem(
               id: 'ng.notifications',
               category: SettingsCategory.notifications,
@@ -1024,6 +1057,158 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VerboseModeSettingsCard extends StatefulWidget {
+  const _VerboseModeSettingsCard({required this.preferences});
+
+  final SharedPreferences preferences;
+
+  @override
+  State<_VerboseModeSettingsCard> createState() =>
+      _VerboseModeSettingsCardState();
+}
+
+class _VerboseModeSettingsCardState extends State<_VerboseModeSettingsCard> {
+  @override
+  void initState() {
+    super.initState();
+    VerboseModePreferenceStore.read(widget.preferences);
+  }
+
+  @override
+  void didUpdateWidget(covariant _VerboseModeSettingsCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.preferences, widget.preferences)) {
+      VerboseModePreferenceStore.read(widget.preferences);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: verboseModeEnabled,
+      builder: (context, verbose, _) => Card(
+        child: SwitchListTile(
+          key: const ValueKey('ng-settings-verbose-mode'),
+          title: Text(context.l10n.verbose_mode),
+          subtitle: Text(
+            context.l10n.show_tool_calls_thinking_and_message_metadata,
+          ),
+          secondary: const Icon(Icons.terminal),
+          value: verbose,
+          onChanged: (value) => VerboseModePreferenceStore.setEnabled(
+            value,
+            prefs: widget.preferences,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SessionSourcesFilter extends StatefulWidget {
+  const _SessionSourcesFilter({
+    required this.preferences,
+    required this.connectionId,
+  });
+
+  final SharedPreferences preferences;
+  final String connectionId;
+
+  @override
+  State<_SessionSourcesFilter> createState() => _SessionSourcesFilterState();
+}
+
+class _SessionSourcesFilterState extends State<_SessionSourcesFilter> {
+  Map<String, String> get _knownSources => {
+    'acp': context.l10n.autonomous_agents,
+    'api_server': context.l10n.external_api_clients,
+    'cli': context.l10n.command_line_chats,
+    'cron': context.l10n.scheduled_tasks,
+    'desktop': context.l10n.desktop_app,
+    'discord': context.l10n.discord_chats,
+    'gateway': context.l10n.gateway_api_access,
+    'mobile': context.l10n.phone_or_tablet,
+    'signal': context.l10n.signal_messages,
+    'slack': context.l10n.slack_chats,
+    'telegram': context.l10n.telegram_messages,
+    'tool': context.l10n.developer_tool_calls,
+    'tui': context.l10n.terminal_sessions,
+    'whatsapp': context.l10n.whatsapp_messages,
+  };
+
+  late Set<String> _excluded;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    sessionSourceFilterChanges.addListener(_sync);
+  }
+
+  @override
+  void didUpdateWidget(covariant _SessionSourcesFilter oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.connectionId != widget.connectionId ||
+        !identical(oldWidget.preferences, widget.preferences)) {
+      _load();
+    }
+  }
+
+  @override
+  void dispose() {
+    sessionSourceFilterChanges.removeListener(_sync);
+    super.dispose();
+  }
+
+  void _load() {
+    _excluded = readExcludedSessionSources(
+      widget.preferences,
+      widget.connectionId,
+    ).toSet();
+  }
+
+  void _sync() {
+    if (!mounted) return;
+    setState(_load);
+  }
+
+  Future<void> _toggle(String source, bool enabled) async {
+    setState(() {
+      if (enabled) {
+        _excluded.remove(source);
+      } else {
+        _excluded.add(source);
+      }
+    });
+    await saveExcludedSessionSources(
+      widget.preferences,
+      widget.connectionId,
+      _excluded,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = _knownSources.entries.toList()
+      ..sort((a, b) => a.value.compareTo(b.value));
+    return Card(
+      key: const ValueKey('ng-settings-session-sources'),
+      child: Column(
+        children: [
+          for (final entry in entries)
+            CheckboxListTile(
+              key: ValueKey('ng-session-source-${entry.key}'),
+              dense: true,
+              title: Text(entry.value),
+              value: !_excluded.contains(entry.key),
+              onChanged: (checked) => _toggle(entry.key, checked ?? true),
+            ),
         ],
       ),
     );

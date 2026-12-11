@@ -20904,4 +20904,42 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_discover_setting_subtitle =>
       'Разрешить «Обзору» обращаться к hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh и GitHub/медиахостингам. Выключение немедленно прекращает внешние запросы.';
+
+  @override
+  String ng_gap_verbose_in_tokens(String count) {
+    return 'вход $count';
+  }
+
+  @override
+  String ng_gap_verbose_out_tokens(String count) {
+    return 'выход $count';
+  }
+
+  @override
+  String ng_gap_verbose_tools_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count инструмента',
+      many: '$count инструментов',
+      few: '$count инструмента',
+      one: '$count инструмент',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ng_gap_clarify_images_unsupported =>
+      'Для вложения изображений требуется активная сессия шлюза.';
+
+  @override
+  String get ng_gap_clarify_image_upload_failed =>
+      'Не удалось загрузить изображение. Удалите его или повторите попытку.';
+
+  @override
+  String get ng_gap_clarify_request_expired => 'Этот вопрос больше не активен.';
+
+  @override
+  String get ng_gap_clarify_picker_busy =>
+      'Завершите текущий выбор изображения перед открытием нового.';
 }
