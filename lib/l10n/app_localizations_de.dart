@@ -20422,6 +20422,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get ng_discover_update_check_unavailable =>
+      'Die Prüfung konnte nicht abgeschlossen werden. Prüfe die Verbindung und versuche es erneut.';
+
+  @override
+  String get ng_discover_update_check_partial =>
+      'Einige installierte Plugins konnten nicht geprüft werden. Versuche es später erneut.';
+
+  @override
   String get ng_discover_empty_title => 'Hier ist noch nichts';
 
   @override

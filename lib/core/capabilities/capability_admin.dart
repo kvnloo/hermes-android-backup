@@ -2448,13 +2448,21 @@ class CapabilityAdmin {
 
   /// Checks configured hub sources for available updates
   /// (`GET /api/skills/hub/updates`, `hermes_cli/web_routers/skills.py:141-144`).
-  Future<List<SkillHubUpdate>> skillHubUpdates() async {
+  Future<List<SkillHubUpdate>> skillHubUpdates({CapabilityMaySend? maySend}) async {
     final decoded = await _send(
       'GET',
       'skills/hub/updates',
       timeout: const Duration(seconds: 120),
+      maySend: maySend,
     );
-    return _rows(decoded, const ['updates']).map((row) {
+    return _updateCheckRows(decoded, 'updates').map((row) {
+      for (final key in ['identifier', 'source']) {
+        if (row[key] != null && row[key] is! String) {
+          throw const CapabilityException.reason(
+            CapabilityFailure.theGatewayReturnedAResponseThatCouldNotBeRead,
+          );
+        }
+      }
       return SkillHubUpdate(
         name: '${row['name'] ?? ''}',
         identifier: '${row['identifier'] ?? ''}',
@@ -2952,10 +2960,23 @@ class CapabilityAdmin {
 
   /// Read-only update check for installed plugins (`plugins.manage check`,
   /// `tui_gateway/methods_tools.py:1875-1880`).
-  Future<List<PluginUpdateCheckRow>> checkPluginUpdates() async {
-    final decoded = await _call('plugins.manage', {'action': 'check'});
+  Future<List<PluginUpdateCheckRow>> checkPluginUpdates({CapabilityMaySend? maySend}) async {
+    final decoded = await _call('plugins.manage', {'action': 'check'}, maySend: maySend);
+    // Desktop also accepts refreshed inventory from older check adapters.
+    // Prefer explicit fresh check rows; absent availability stays unknown.
+    final rows = _updateCheckRows(
+      decoded,
+      decoded.containsKey('check_results') ? 'check_results' : 'plugins',
+    );
+    for (final row in rows) {
+      if (row['update_available'] != null && row['update_available'] is! bool) {
+        throw const CapabilityException.reason(
+          CapabilityFailure.theGatewayReturnedAResponseThatCouldNotBeRead,
+        );
+      }
+    }
     return [
-      for (final row in _rows(decoded, const ['check_results']))
+      for (final row in rows)
         PluginUpdateCheckRow(
           name: '${row['name'] ?? ''}',
           klass: '${row['class'] ?? ''}',
@@ -3947,6 +3968,32 @@ class CapabilityAdmin {
         decided: decoded['decided'] == true,
         reask: decoded['reask'] == true,
       );
+}
+
+/// A check must actually return check rows. Generic catalogue extraction is
+/// intentionally permissive, but treating an error/unknown check envelope as
+/// [] would falsely claim that all installed items are up to date.
+List<Map> _updateCheckRows(Object? decoded, String key) {
+  final Object? rows = decoded is List
+      ? decoded
+      : decoded is Map
+      ? decoded[key]
+      : null;
+  if (rows is! List) {
+    throw const CapabilityException.reason(
+      CapabilityFailure.theGatewayReturnedAResponseThatCouldNotBeRead,
+    );
+  }
+  final result = <Map>[];
+  for (final row in rows) {
+    if (row is! Map || row['name'] is! String || (row['name'] as String).trim().isEmpty) {
+      throw const CapabilityException.reason(
+        CapabilityFailure.theGatewayReturnedAResponseThatCouldNotBeRead,
+      );
+    }
+    result.add(row);
+  }
+  return result;
 }
 
 List<Map> _rows(Object? decoded, List<String> keys) {

@@ -19570,6 +19570,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get ng_discover_update_check_unavailable =>
+      '確認を完了できませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
+  String get ng_discover_update_check_partial =>
+      '一部のインストール済みプラグインを確認できませんでした。しばらくしてから再試行してください。';
+
+  @override
   String get ng_discover_empty_title => 'まだ項目がありません';
 
   @override

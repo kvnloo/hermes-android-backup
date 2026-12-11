@@ -20150,6 +20150,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get ng_discover_update_check_unavailable =>
+      'The check could not finish. Check the connection and try again.';
+
+  @override
+  String get ng_discover_update_check_partial =>
+      'Some installed plugins could not be checked. Try again later.';
+
+  @override
   String get ng_discover_empty_title => 'Nothing here yet';
 
   @override

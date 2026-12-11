@@ -15891,6 +15891,8 @@
     }
   },
   "ng_discover_update_check_failed": "Update check failed: {error}",
+  "ng_discover_update_check_unavailable": "The check could not finish. Check the connection and try again.",
+  "ng_discover_update_check_partial": "Some installed plugins could not be checked. Try again later.",
   "@ng_discover_update_check_failed": {
     "placeholders": {
       "error": {

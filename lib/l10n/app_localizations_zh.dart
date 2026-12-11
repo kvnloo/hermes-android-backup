@@ -19170,6 +19170,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get ng_discover_update_check_unavailable => '无法完成检查。请检查连接后重试。';
+
+  @override
+  String get ng_discover_update_check_partial => '部分已安装插件无法检查。请稍后重试。';
+
+  @override
   String get ng_discover_empty_title => '暂无内容';
 
   @override
@@ -39072,6 +39078,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String ng_discover_update_check_failed(String error) {
     return '检查更新失败：$error';
   }
+
+  @override
+  String get ng_discover_update_check_unavailable => '无法完成检查。请检查连接后重试。';
+
+  @override
+  String get ng_discover_update_check_partial => '部分已安装插件无法检查。请稍后重试。';
 
   @override
   String get ng_discover_empty_title => '暂无内容';
@@ -58986,6 +58998,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String ng_discover_update_check_failed(String error) {
     return '檢查更新失敗：$error';
   }
+
+  @override
+  String get ng_discover_update_check_unavailable => '無法完成檢查。請檢查連線後重試。';
+
+  @override
+  String get ng_discover_update_check_partial => '部分已安裝外掛程式無法檢查。請稍後重試。';
 
   @override
   String get ng_discover_empty_title => '尚無內容';

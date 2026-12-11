@@ -20509,6 +20509,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get ng_discover_update_check_unavailable =>
+      'La vérification n’a pas pu aboutir. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get ng_discover_update_check_partial =>
+      'Certains plugins installés n’ont pas pu être vérifiés. Réessayez plus tard.';
+
+  @override
   String get ng_discover_empty_title => 'Rien ici pour le moment';
 
   @override

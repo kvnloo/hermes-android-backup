@@ -20130,6 +20130,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get ng_discover_update_check_unavailable =>
+      'تعذر إكمال التحقق. تحقق من الاتصال وحاول مجددًا.';
+
+  @override
+  String get ng_discover_update_check_partial =>
+      'تعذر التحقق من بعض الإضافات المثبتة. حاول مجددًا لاحقًا.';
+
+  @override
   String get ng_discover_empty_title => 'لا يوجد شيء هنا بعد';
 
   @override

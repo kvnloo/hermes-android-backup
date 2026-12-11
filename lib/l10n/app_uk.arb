@@ -9665,6 +9665,8 @@
   "ng_discover_no_updates": "Усе актуально.",
   "ng_discover_updates_found": "{count, plural, one{{count} оновлення доступне} few{{count} оновлення доступні} many{{count} оновлень доступно} other{{count} оновлень доступно}}",
   "ng_discover_update_check_failed": "Не вдалося перевірити оновлення: {error}",
+  "ng_discover_update_check_unavailable": "Не вдалося завершити перевірку. Перевірте з’єднання та спробуйте ще раз.",
+  "ng_discover_update_check_partial": "Не вдалося перевірити деякі встановлені плагіни. Спробуйте пізніше.",
   "ng_discover_empty_title": "Поки що порожньо",
   "ng_discover_empty_filtered": "Жоден елемент не відповідає поточному пошуку чи фільтрам.",
   "ng_discover_clear_filters": "Очистити фільтри",

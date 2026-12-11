@@ -9549,6 +9549,8 @@
   "ng_discover_no_updates": "Alles ist auf dem neuesten Stand.",
   "ng_discover_updates_found": "{count, plural, =1{1 Update verfügbar} other{{count} Updates verfügbar}}",
   "ng_discover_update_check_failed": "Update-Prüfung fehlgeschlagen: {error}",
+  "ng_discover_update_check_unavailable": "Die Prüfung konnte nicht abgeschlossen werden. Prüfe die Verbindung und versuche es erneut.",
+  "ng_discover_update_check_partial": "Einige installierte Plugins konnten nicht geprüft werden. Versuche es später erneut.",
   "ng_discover_empty_title": "Hier ist noch nichts",
   "ng_discover_empty_filtered": "Keine Einträge entsprechen der aktuellen Suche oder den Filtern.",
   "ng_discover_clear_filters": "Filter zurücksetzen",
