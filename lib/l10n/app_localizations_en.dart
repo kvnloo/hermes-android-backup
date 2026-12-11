@@ -5612,6 +5612,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ng_more => 'More';
 
   @override
+  String get ng_more_search => 'Search More';
+
+  @override
+  String get ng_more_search_empty => 'No matching items';
+
+  @override
+  String get ng_history_line => 'History line';
+
+  @override
+  String get ng_history_line_right => 'Right';
+
+  @override
+  String get ng_history_line_left => 'Left';
+
+  @override
   String get ng_archived_chats => 'Archived chats';
 
   @override

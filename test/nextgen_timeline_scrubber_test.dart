@@ -17,6 +17,8 @@ import 'package:hermes_android/nextgen/ui/timeline_scrubber.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/more_search_capture.dart';
+
 SavedConnection _conn() => SavedConnection(
   id: 'c1',
   label: 'Home',
@@ -60,6 +62,128 @@ List<NgTimelinePrompt> _prompts(int count) => [
 ];
 
 void main() {
+  setUpAll(loadMoreCaptureFonts);
+  setUp(() => nextGenHistoryLinePosition.value = NgHistoryLinePosition.right);
+  tearDown(
+    () => nextGenHistoryLinePosition.value = NgHistoryLinePosition.right,
+  );
+
+  test(
+    'history preference has safe migration and restores all choices',
+    () async {
+      for (final raw in [null, false, 42, 'future-value']) {
+        SharedPreferences.setMockInitialValues({
+          NextGenPreferences.historyLinePositionKey: ?raw,
+        });
+        final prefs = await SharedPreferences.getInstance();
+        NextGenPreferences.load(prefs);
+        expect(nextGenHistoryLinePosition.value, NgHistoryLinePosition.right);
+      }
+      final prefs = await SharedPreferences.getInstance();
+      for (final position in NgHistoryLinePosition.values) {
+        await NextGenPreferences.setHistoryLinePosition(prefs, position);
+        expect(
+          prefs.getString(NextGenPreferences.historyLinePositionKey),
+          position.name,
+        );
+        nextGenHistoryLinePosition.value = NgHistoryLinePosition.right;
+        NextGenPreferences.load(prefs);
+        expect(nextGenHistoryLinePosition.value, position);
+      }
+    },
+  );
+
+  testWidgets(
+    'physical sides move hit targets and preview in RTL with safe gesture clearance',
+    (t) async {
+      final viewport = ValueNotifier(
+        const NgTranscriptViewportState(activePromptKey: 'u1'),
+      );
+      addTearDown(viewport.dispose);
+      final jumps = <NgTimelinePrompt>[];
+      for (final platform in [
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      ]) {
+        debugDefaultTargetPlatformOverride = platform;
+        try {
+          for (final rtl in [false, true]) {
+            for (final left in [false, true]) {
+              await t.pumpWidget(
+                MaterialApp(
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  theme: nextGenTheme(Brightness.light, NextGenLook.instance),
+                  home: MediaQuery(
+                    data: const MediaQueryData(
+                      size: Size(320, 640),
+                      padding: EdgeInsets.only(left: 24),
+                      systemGestureInsets: EdgeInsets.only(left: 32, right: 22),
+                      textScaler: TextScaler.linear(2),
+                    ),
+                    child: Directionality(
+                      textDirection: rtl
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                      child: Scaffold(
+                        body: SizedBox(
+                          width: 320,
+                          height: 640,
+                          child: NgTimelineScrubber(
+                            entries: _prompts(4),
+                            viewportState: viewport,
+                            onJump: jumps.add,
+                            onLeft: left,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+              await t.pumpAndSettle();
+              final rail = t.getRect(
+                find.byKey(const ValueKey('ng-timeline-scrubber')),
+              );
+              if (left) {
+                expect(rail.left, greaterThanOrEqualTo(40));
+                expect(rail.right, lessThan(160));
+              } else {
+                expect(rail.right, lessThanOrEqualTo(290));
+                expect(rail.left, greaterThan(160));
+              }
+              final count = jumps.length;
+              await t.tapAt(Offset(rail.center.dx, rail.top + 12));
+              await t.pump();
+              expect(jumps.length, count + 1);
+              final drag = await t.startGesture(
+                Offset(rail.center.dx, rail.top + 12),
+              );
+              await drag.moveTo(Offset(rail.center.dx, rail.bottom - 12));
+              await t.pump();
+              final preview = t.getRect(
+                find.byKey(const ValueKey('ng-timeline-scrubber-preview')),
+              );
+              expect(preview.left, greaterThanOrEqualTo(0));
+              expect(preview.right, lessThanOrEqualTo(320));
+              if (left) {
+                expect(preview.left, greaterThan(rail.right));
+              } else {
+                expect(preview.right, lessThan(rail.left));
+              }
+              await drag.up();
+              await t.pump();
+              expect(t.takeException(), isNull);
+            }
+          }
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      }
+    },
+  );
   group('Pure timeline scrubber helpers', () {
     test('ngTimelineBarWidth peaks at active and focused markers', () {
       final atActive = ngTimelineBarWidth(3, 3, null);
@@ -332,6 +456,7 @@ void main() {
           );
         });
 
+        final capture = GlobalKey();
         final gateway = NextGenGateway(_conn(), dashboard: dash);
         final chat = NgChatController(gateway, sessionId: 's1', title: 'Rail');
         addTearDown(gateway.dispose);
@@ -357,10 +482,13 @@ void main() {
               signOut: (_) async {},
               reload: () async {},
               signInAgain: () async {},
-              child: NgChatView(
-                chat: chat,
-                onOpenSidebar: () {},
-                onNewChat: () {},
+              child: RepaintBoundary(
+                key: capture,
+                child: NgChatView(
+                  chat: chat,
+                  onOpenSidebar: () {},
+                  onNewChat: () {},
+                ),
               ),
             ),
           ),
@@ -377,6 +505,59 @@ void main() {
 
         final rail = find.byKey(const ValueKey('ng-timeline-scrubber'));
         expect(rail, findsOneWidget);
+        final viewElement = find.byType(NgChatView).evaluate().single;
+        EdgeInsets transcriptPadding() =>
+            t
+                    .widget<ListView>(
+                      find.byKey(const ValueKey('ng-transcript')),
+                    )
+                    .padding!
+                as EdgeInsets;
+        expect(transcriptPadding().right, greaterThan(14));
+        expect(transcriptPadding().left, 14);
+        await captureMoreWidget(t, capture, 'history-right');
+        await NextGenPreferences.setHistoryLinePosition(
+          prefs,
+          NgHistoryLinePosition.left,
+        );
+        await t.pumpAndSettle();
+        expect(t.getRect(rail).center.dx, lessThan(400));
+        expect(transcriptPadding().left, greaterThan(14));
+        expect(transcriptPadding().right, 14);
+        await captureMoreWidget(t, capture, 'history-left');
+        final leftRail = t.getRect(rail);
+        final activeDrag = await t.startGesture(
+          Offset(leftRail.center.dx, leftRail.top + 12),
+        );
+        await activeDrag.moveTo(
+          Offset(leftRail.center.dx, leftRail.bottom - 12),
+        );
+        await t.pump();
+        expect(
+          find.byKey(const ValueKey('ng-timeline-scrubber-preview')),
+          findsOneWidget,
+        );
+        await NextGenPreferences.setHistoryLinePosition(
+          prefs,
+          NgHistoryLinePosition.off,
+        );
+        await t.pumpAndSettle();
+        expect(find.byType(NgTimelineScrubber), findsNothing);
+        await activeDrag.up();
+        await t.pump();
+        expect(transcriptPadding(), const EdgeInsets.fromLTRB(14, 12, 14, 12));
+        expect(find.bySemanticsLabel('Conversation timeline'), findsNothing);
+        expect(find.byType(NgChatView).evaluate().single, same(viewElement));
+        expect(chat.viewingHistoryWindow, isFalse);
+        await captureMoreWidget(t, capture, 'history-off');
+        await NextGenPreferences.setHistoryLinePosition(
+          prefs,
+          NgHistoryLinePosition.right,
+        );
+        await t.pumpAndSettle();
+        expect(rail, findsOneWidget);
+        expect(transcriptPadding().right, greaterThan(14));
+        expect(find.byType(NgChatView).evaluate().single, same(viewElement));
         final rect = t.getRect(rail);
 
         // Tap top of rail -> loads /messages/around for row_id 1.

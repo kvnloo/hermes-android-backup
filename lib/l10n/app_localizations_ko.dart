@@ -5481,6 +5481,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ng_more => '더 보기';
 
   @override
+  String get ng_more_search => '더보기 검색';
+
+  @override
+  String get ng_more_search_empty => '일치하는 항목이 없습니다';
+
+  @override
+  String get ng_history_line => '기록 표시줄';
+
+  @override
+  String get ng_history_line_right => '오른쪽';
+
+  @override
+  String get ng_history_line_left => '왼쪽';
+
+  @override
   String get ng_archived_chats => '보관된 채팅';
 
   @override

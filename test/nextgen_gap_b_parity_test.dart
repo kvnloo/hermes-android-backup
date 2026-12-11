@@ -441,7 +441,12 @@ void main() {
       // Opening NgMorePage makes zero analytics/model network calls.
       expect(requestedPaths, isEmpty);
 
-      final list = find.byType(Scrollable).first;
+      final list = find
+          .descendant(
+            of: find.byKey(const ValueKey('ng-more-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
       final openRouterFinder = find.byKey(
         const ValueKey('ng-more-provider-openrouter'),
       );

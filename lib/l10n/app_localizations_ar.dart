@@ -5609,6 +5609,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ng_more => 'المزيد';
 
   @override
+  String get ng_more_search => 'البحث في المزيد';
+
+  @override
+  String get ng_more_search_empty => 'لا توجد عناصر مطابقة';
+
+  @override
+  String get ng_history_line => 'خط السجل';
+
+  @override
+  String get ng_history_line_right => 'اليمين';
+
+  @override
+  String get ng_history_line_left => 'اليسار';
+
+  @override
   String get ng_archived_chats => 'المحادثات المؤرشفة';
 
   @override

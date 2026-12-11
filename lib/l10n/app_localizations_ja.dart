@@ -5478,6 +5478,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ng_more => 'もっと見る';
 
   @override
+  String get ng_more_search => 'その他の項目を検索';
+
+  @override
+  String get ng_more_search_empty => '一致する項目がありません';
+
+  @override
+  String get ng_history_line => '履歴ライン';
+
+  @override
+  String get ng_history_line_right => '右';
+
+  @override
+  String get ng_history_line_left => '左';
+
+  @override
   String get ng_archived_chats => 'アーカイブ済みのチャット';
 
   @override

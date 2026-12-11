@@ -130,6 +130,7 @@ import 'brand.dart';
 import 'slash_suggestions.dart';
 import 'agent_browser_pane.dart';
 import 'sticky_prompt_header.dart';
+import '../nextgen_preferences.dart';
 import 'timeline_scrubber.dart';
 import 'transcript_history_banner.dart';
 import 'transcript_selection_to_composer.dart';
@@ -902,6 +903,7 @@ class _NgChatViewState extends State<NgChatView>
     _input.sessionLabelResolver = _resolveSessionLabel;
     WidgetsBinding.instance.addObserver(this);
     verboseModeEnabled.addListener(_onChatDisplayPrefChanged);
+    nextGenHistoryLinePosition.addListener(_onChatDisplayPrefChanged);
     CompanionDraft.pending.addListener(_applyCompanionDraft);
     _openDraft();
     _voiceComposer = VoiceComposerController(
@@ -1826,6 +1828,7 @@ class _NgChatViewState extends State<NgChatView>
     _wake.setPausedForVoice(false);
     WidgetsBinding.instance.removeObserver(this);
     verboseModeEnabled.removeListener(_onChatDisplayPrefChanged);
+    nextGenHistoryLinePosition.removeListener(_onChatDisplayPrefChanged);
     CompanionDraft.pending.removeListener(_applyCompanionDraft);
     chat.removeListener(_onChat);
     chat.agentBrowser.removeListener(_onAgentBrowserChanged);
@@ -4345,6 +4348,16 @@ class _NgChatViewState extends State<NgChatView>
       });
     }
     final scope = NgScope.of(context);
+    final historyPosition = nextGenHistoryLinePosition.value;
+    final historyOnLeft = historyPosition == NgHistoryLinePosition.left;
+    final showHistoryLine =
+        historyPosition != NgHistoryLinePosition.off &&
+        chat.timelinePrompts.length >= ngTimelineScrubberMinPrompts;
+    final historySpace = showHistoryLine
+        ? ngTimelineScrubberInset(context, onLeft: historyOnLeft) +
+              ngTimelineScrubberHitWidth +
+              8
+        : 14.0;
     return TranscriptReader(
       key: _reader,
       owner: chat,
@@ -4419,12 +4432,16 @@ class _NgChatViewState extends State<NgChatView>
               items: items,
               running: chat.running,
               onJumpToPrompt: (key) => _reader.currentState?.jumpToEntry(key),
-              trailingOverlay: (context, viewportState) => NgTimelineScrubber(
-                entries: chat.timelinePrompts,
-                viewportState: viewportState,
-                loadingRowId: chat.jumpingToRowId,
-                onJump: (entry) => unawaited(_jumpToTimelinePrompt(entry)),
-              ),
+              trailingOverlay: showHistoryLine
+                  ? (context, viewportState) => NgTimelineScrubber(
+                      entries: chat.timelinePrompts,
+                      viewportState: viewportState,
+                      loadingRowId: chat.jumpingToRowId,
+                      onLeft: historyOnLeft,
+                      onJump: (entry) =>
+                          unawaited(_jumpToTimelinePrompt(entry)),
+                    )
+                  : null,
               child: NotificationListener<ScrollNotification>(
                 onNotification: (notification) {
                   if (notification.depth != 0) return false;
@@ -4444,7 +4461,12 @@ class _NgChatViewState extends State<NgChatView>
                     key: const ValueKey('ng-transcript'),
                     controller: _scroll,
                     reverse: true,
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                    padding: EdgeInsets.fromLTRB(
+                      showHistoryLine && historyOnLeft ? historySpace : 14,
+                      12,
+                      showHistoryLine && !historyOnLeft ? historySpace : 14,
+                      12,
+                    ),
                     itemCount: items.length + lead + older,
                     findChildIndexCallback: (key) => indexOf[key],
                     itemBuilder: (context, index) {

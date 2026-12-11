@@ -5648,6 +5648,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ng_more => 'Ещё';
 
   @override
+  String get ng_more_search => 'Поиск в разделе «Ещё»';
+
+  @override
+  String get ng_more_search_empty => 'Нет подходящих элементов';
+
+  @override
+  String get ng_history_line => 'Линия истории';
+
+  @override
+  String get ng_history_line_right => 'Справа';
+
+  @override
+  String get ng_history_line_left => 'Слева';
+
+  @override
   String get ng_archived_chats => 'Архивные чаты';
 
   @override

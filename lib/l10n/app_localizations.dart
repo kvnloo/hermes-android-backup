@@ -9433,6 +9433,36 @@ abstract class AppLocalizations {
   /// **'More'**
   String get ng_more;
 
+  /// No description provided for @ng_more_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search More'**
+  String get ng_more_search;
+
+  /// No description provided for @ng_more_search_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching items'**
+  String get ng_more_search_empty;
+
+  /// No description provided for @ng_history_line.
+  ///
+  /// In en, this message translates to:
+  /// **'History line'**
+  String get ng_history_line;
+
+  /// No description provided for @ng_history_line_right.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get ng_history_line_right;
+
+  /// No description provided for @ng_history_line_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get ng_history_line_left;
+
   /// No description provided for @ng_archived_chats.
   ///
   /// In en, this message translates to:

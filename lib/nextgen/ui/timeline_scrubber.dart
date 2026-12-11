@@ -36,6 +36,20 @@ const ngTimelineScrubberTouchTrailingInset = 18.0;
 /// Trailing inset on desktop platforms to stay clear of the scrollbar.
 const ngTimelineScrubberDesktopTrailingInset = 14.0;
 
+/// Shared physical-edge clearance for both the rail and transcript padding.
+/// Include actual system gesture insets, not just a guessed touch-edge width.
+double ngTimelineScrubberInset(BuildContext context, {required bool onLeft}) {
+  final padding = MediaQuery.paddingOf(context);
+  final gestures = MediaQuery.systemGestureInsetsOf(context);
+  final safe = onLeft
+      ? math.max(padding.left, gestures.left)
+      : math.max(padding.right, gestures.right);
+  final base = _isDesktopPlatform(defaultTargetPlatform)
+      ? ngTimelineScrubberDesktopTrailingInset
+      : ngTimelineScrubberTouchTrailingInset;
+  return math.max(base, safe + 8);
+}
+
 /// Localised bar-width focus curve matching Desktop's `timelineBarWidth`
 /// (`apps/desktop/src/components/assistant-ui/thread/timeline-data.ts`).
 /// Returns logical pixels between `8.0` (resting) and `18.0` (active/focused).
@@ -138,12 +152,16 @@ class NgTimelineScrubber extends StatefulWidget {
     required this.viewportState,
     required this.onJump,
     this.loadingRowId,
+    this.onLeft,
   });
 
   final List<NgTimelinePrompt> entries;
   final ValueListenable<NgTranscriptViewportState> viewportState;
   final void Function(NgTimelinePrompt entry) onJump;
   final int? loadingRowId;
+
+  /// Explicit physical edge. Null preserves the existing directional default.
+  final bool? onLeft;
 
   @override
   State<NgTimelineScrubber> createState() => _NgTimelineScrubberState();
@@ -231,13 +249,9 @@ class _NgTimelineScrubberState extends State<NgTimelineScrubber> {
     }
     final c = NgColors.of(context);
     final l10n = context.sharedL10n;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final mediaPadding = MediaQuery.paddingOf(context);
-    final safeTrailing = rtl ? mediaPadding.left : mediaPadding.right;
-    final baseInset = _isDesktop
-        ? ngTimelineScrubberDesktopTrailingInset
-        : ngTimelineScrubberTouchTrailingInset;
-    final trailingInset = math.max(baseInset, safeTrailing + 8.0);
+    final onLeft =
+        widget.onLeft ?? Directionality.of(context) == TextDirection.rtl;
+    final edgeInset = ngTimelineScrubberInset(context, onLeft: onLeft);
 
     return ValueListenableBuilder<NgTranscriptViewportState>(
       valueListenable: widget.viewportState,
@@ -248,13 +262,13 @@ class _NgTimelineScrubberState extends State<NgTimelineScrubber> {
 
         return Stack(
           children: [
-            PositionedDirectional(
+            Positioned(
               // Leave room at the top for the sticky prompt header and at the
               // bottom for padding / any bottom affordance.
               top: 44,
               bottom: 12,
-              start: 12,
-              end: trailingInset,
+              left: onLeft ? edgeInset : 12,
+              right: onLeft ? 12 : edgeInset,
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final railHeight = constraints.maxHeight;
@@ -276,11 +290,12 @@ class _NgTimelineScrubberState extends State<NgTimelineScrubber> {
                   return Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      PositionedDirectional(
+                      Positioned(
                         key: const ValueKey('ng-timeline-scrubber-slot'),
                         top: 0,
                         bottom: 0,
-                        end: 0,
+                        left: onLeft ? 0 : null,
+                        right: onLeft ? null : 0,
                         width: ngTimelineScrubberHitWidth,
                         child: Semantics(
                           container: true,
@@ -346,7 +361,7 @@ class _NgTimelineScrubberState extends State<NgTimelineScrubber> {
                                   focusFloat: focusFloat,
                                   loadingRowId: widget.loadingRowId,
                                   geometry: geom,
-                                  rtl: rtl,
+                                  rtl: onLeft,
                                   restingColor: c.text3.withValues(alpha: 0.5),
                                   activeColor: c.accent,
                                   focusColor: c.text,
@@ -366,9 +381,10 @@ class _NgTimelineScrubberState extends State<NgTimelineScrubber> {
                       if (previewIndex != null &&
                           previewIndex >= 0 &&
                           previewIndex < entries.length)
-                        PositionedDirectional(
+                        Positioned(
                           key: const ValueKey('ng-timeline-preview-slot'),
-                          end: ngTimelineScrubberHitWidth + 6,
+                          left: onLeft ? ngTimelineScrubberHitWidth + 6 : null,
+                          right: onLeft ? null : ngTimelineScrubberHitWidth + 6,
                           top: (geom.centerYForEntry(previewIndex) - 20).clamp(
                             0.0,
                             math.max(0.0, railHeight - 48),

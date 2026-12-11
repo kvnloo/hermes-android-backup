@@ -279,8 +279,15 @@ void main() {
       await tester.scrollUntilVisible(
         entry,
         400,
-        scrollable: find.byType(Scrollable).first,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const ValueKey('ng-more-list')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
       await tester.tap(entry);
       await tester.pumpAndSettle();
       expect(find.byType(FreeModelsPage), findsOneWidget);

@@ -5382,6 +5382,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ng_more => '更多';
 
   @override
+  String get ng_more_search => '搜索更多功能';
+
+  @override
+  String get ng_more_search_empty => '没有匹配的项目';
+
+  @override
+  String get ng_history_line => '历史记录线';
+
+  @override
+  String get ng_history_line_right => '右侧';
+
+  @override
+  String get ng_history_line_left => '左侧';
+
+  @override
   String get ng_archived_chats => '已归档聊天';
 
   @override
@@ -25271,6 +25286,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ng_more => '更多';
 
   @override
+  String get ng_more_search => '搜索更多功能';
+
+  @override
+  String get ng_more_search_empty => '没有匹配的项目';
+
+  @override
+  String get ng_history_line => '历史记录线';
+
+  @override
+  String get ng_history_line_right => '右侧';
+
+  @override
+  String get ng_history_line_left => '左侧';
+
+  @override
   String get ng_archived_chats => '已归档聊天';
 
   @override
@@ -45158,6 +45188,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_more => '更多';
+
+  @override
+  String get ng_more_search => '搜尋更多功能';
+
+  @override
+  String get ng_more_search_empty => '沒有符合的項目';
+
+  @override
+  String get ng_history_line => '歷史記錄線';
+
+  @override
+  String get ng_history_line_right => '右側';
+
+  @override
+  String get ng_history_line_left => '左側';
 
   @override
   String get ng_archived_chats => '已封存聊天';

@@ -5661,6 +5661,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ng_more => 'Mais';
 
   @override
+  String get ng_more_search => 'Pesquisar em Mais';
+
+  @override
+  String get ng_more_search_empty => 'Nenhum item correspondente';
+
+  @override
+  String get ng_history_line => 'Linha do histórico';
+
+  @override
+  String get ng_history_line_right => 'Direita';
+
+  @override
+  String get ng_history_line_left => 'Esquerda';
+
+  @override
   String get ng_archived_chats => 'Conversas arquivadas';
 
   @override
@@ -26863,6 +26878,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_more => 'Mais';
+
+  @override
+  String get ng_more_search => 'Pesquisar em Mais';
+
+  @override
+  String get ng_more_search_empty => 'Nenhum item correspondente';
+
+  @override
+  String get ng_history_line => 'Linha do histórico';
+
+  @override
+  String get ng_history_line_right => 'Direita';
+
+  @override
+  String get ng_history_line_left => 'Esquerda';
 
   @override
   String get ng_archived_chats => 'Conversas arquivadas';

@@ -153,10 +153,17 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
     final scope = NgScope.of(context);
     final conn = scope.connection;
     return ListenableBuilder(
-      listenable: NextGenLook.instance,
+      listenable: Listenable.merge([
+        NextGenLook.instance,
+        TailnetRuntime.instance,
+      ]),
       builder: (context, _) {
         final c = NgColors.of(context);
         final look = NextGenLook.instance;
+        final tailnetAvailable =
+            tailnetNativeBuildEnabled ||
+            TailnetRuntime.instance.nativeSupportPresent;
+        final canManageTailnet = tailnetAvailable || conn.tailnetEnabled;
         final brightness = Theme.of(context).brightness;
         return SettingsScreen(
           connection: conn,
@@ -700,26 +707,6 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
                       ],
                     ),
                   ),
-                  // Embedded Tailscale node controls for this gateway: only in
-                  // builds that embed Tailscale, or when this connection already
-                  // has it on (e.g. a restored backup) so it can be switched off.
-                  // Play/standard/desktop builds would otherwise show a card that
-                  // can only report missing native support.
-                  if (!conn.isLocalDevice &&
-                      (tailnetNativeBuildEnabled ||
-                          TailnetRuntime.instance.nativeSupportPresent ||
-                          conn.tailnetEnabled)) ...[
-                    const SizedBox(height: 12),
-                    NgCard(
-                      key: const ValueKey('ng-settings-tailnet-card'),
-                      child: TailnetConnectionCard(
-                        key: ValueKey('ng-settings-tailnet-${conn.id}'),
-                        connection: conn,
-                        connectionManager: scope.connManager,
-                        onConnectionChanged: (_) => unawaited(scope.reload()),
-                      ),
-                    ),
-                  ],
                   ...[
                     NgSectionLabel(ngL.ng_saved_gateways),
                     NgCard(
@@ -766,6 +753,88 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
                 ],
               ),
             ),
+            SettingsItem(
+              id: 'ng.chat.historyLine',
+              category: SettingsCategory.chat,
+              title: (l) => l.ng_history_line,
+              terms: (l) =>
+                  'history timeline rail ${l.ng_h1tt_timeline_rail_label}',
+              builder: (_) => ValueListenableBuilder<NgHistoryLinePosition>(
+                valueListenable: nextGenHistoryLinePosition,
+                builder: (context, position, _) {
+                  String label(NgHistoryLinePosition value) => switch (value) {
+                    NgHistoryLinePosition.right => ngL.ng_history_line_right,
+                    NgHistoryLinePosition.left => ngL.ng_history_line_left,
+                    NgHistoryLinePosition.off => ngL.ng_off,
+                  };
+                  return Card(
+                    child: ListTile(
+                      key: const ValueKey('ng-history-line-setting'),
+                      title: Text(ngL.ng_history_line),
+                      subtitle: Text(label(position)),
+                      trailing: PopupMenuButton<NgHistoryLinePosition>(
+                        key: const ValueKey('ng-history-line-menu'),
+                        tooltip: ngL.ng_history_line,
+                        initialValue: position,
+                        icon: const Icon(Icons.swap_horiz),
+                        onSelected: (value) =>
+                            NextGenPreferences.setHistoryLinePosition(
+                              scope.prefs,
+                              value,
+                            ),
+                        itemBuilder: (_) => [
+                          for (final value in NgHistoryLinePosition.values)
+                            CheckedPopupMenuItem(
+                              value: value,
+                              checked: value == position,
+                              child: Text(label(value)),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            if (!conn.isLocalDevice)
+              SettingsItem(
+                id: 'ng.tailscale',
+                category: SettingsCategory.connections,
+                title: (l) => l.tailnet_title,
+                summary: (l) => tailnetAvailable
+                    ? l.tailnet_subtitle
+                    : l.tailnet_unavailable,
+                showSummaryInSearch: true,
+                terms: (l) =>
+                    'Tailscale tailnet VPN ${l.tailnet_title} ${l.tailnet_subtitle}',
+                builder: (_) => canManageTailnet
+                    ? NgCard(
+                        key: const ValueKey('ng-settings-tailnet-card'),
+                        child: TailnetConnectionCard(
+                          key: ValueKey('ng-settings-tailnet-${conn.id}'),
+                          connection: conn,
+                          connectionManager: scope.connManager,
+                          onConnectionChanged: (_) => unawaited(scope.reload()),
+                        ),
+                      )
+                    : NgCard(
+                        key: const ValueKey('ng-settings-tailnet-unavailable'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              ngL.tailnet_title,
+                              style: NgType.heading.copyWith(color: c.text),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              ngL.tailnet_unavailable,
+                              style: NgType.body.copyWith(color: c.text2),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
             // The device account is a normal Hermes dashboard on loopback:
             // model and provider management apply to it as well.
             SettingsItem(

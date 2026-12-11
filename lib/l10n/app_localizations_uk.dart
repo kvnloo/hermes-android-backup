@@ -5644,6 +5644,21 @@ class AppLocalizationsUk extends AppLocalizations {
   String get ng_more => 'Ще';
 
   @override
+  String get ng_more_search => 'Пошук у розділі «Ще»';
+
+  @override
+  String get ng_more_search_empty => 'Немає відповідних елементів';
+
+  @override
+  String get ng_history_line => 'Лінія історії';
+
+  @override
+  String get ng_history_line_right => 'Праворуч';
+
+  @override
+  String get ng_history_line_left => 'Ліворуч';
+
+  @override
   String get ng_archived_chats => 'Архівовані чати';
 
   @override

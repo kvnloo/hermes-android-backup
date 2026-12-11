@@ -5673,6 +5673,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ng_more => 'Plus';
 
   @override
+  String get ng_more_search => 'Rechercher dans Plus';
+
+  @override
+  String get ng_more_search_empty => 'Aucun élément correspondant';
+
+  @override
+  String get ng_history_line => 'Barre d’historique';
+
+  @override
+  String get ng_history_line_right => 'Droite';
+
+  @override
+  String get ng_history_line_left => 'Gauche';
+
+  @override
   String get ng_archived_chats => 'Conversations archivées';
 
   @override

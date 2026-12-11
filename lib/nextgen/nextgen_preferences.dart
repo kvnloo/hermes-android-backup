@@ -163,6 +163,12 @@ final ValueNotifier<bool> nextGenSidebarAgentsEnabled = ValueNotifier(true);
 /// Device-local presentation order; does not change group membership.
 final ValueNotifier<bool> nextGenSidebarGroupsFirst = ValueNotifier(true);
 
+enum NgHistoryLinePosition { right, left, off }
+
+/// Physical side of the conversation history rail; presentation only.
+final ValueNotifier<NgHistoryLinePosition> nextGenHistoryLinePosition =
+    ValueNotifier(NgHistoryLinePosition.right);
+
 /// Whether a chat shows the Host browser bar above the composer while Hermes
 /// uses the browser on its own computer. Default ON.
 final ValueNotifier<bool> nextGenHostBrowserInChat = ValueNotifier(true);
@@ -295,6 +301,7 @@ abstract final class NextGenPreferences {
     look.glow = prefs.getBool(glowKey) ?? true;
     nextGenSidebarAgentsEnabled.value = showSidebarAgents(prefs);
     nextGenSidebarGroupsFirst.value = sidebarGroupsFirst(prefs);
+    nextGenHistoryLinePosition.value = historyLinePosition(prefs);
     nextGenHostBrowserInChat.value = hostBrowserInChat(prefs);
     nextGenDiscoverNoticeAccepted.value = discoverNoticeAccepted(prefs);
     AgentBrowserPlatform.enabledNotifier.value = agentBrowserEnabled(prefs);
@@ -341,6 +348,24 @@ abstract final class NextGenPreferences {
     SharedPreferences prefs,
     bool value,
   ) => prefs.setBool(wheelModelPickerKey, value);
+
+  static const historyLinePositionKey = 'nextgen_history_line_position';
+
+  static NgHistoryLinePosition historyLinePosition(SharedPreferences prefs) {
+    final raw = prefs.get(historyLinePositionKey);
+    return NgHistoryLinePosition.values
+            .where((position) => position.name == raw)
+            .firstOrNull ??
+        NgHistoryLinePosition.right;
+  }
+
+  static Future<void> setHistoryLinePosition(
+    SharedPreferences prefs,
+    NgHistoryLinePosition position,
+  ) async {
+    nextGenHistoryLinePosition.value = position;
+    await prefs.setString(historyLinePositionKey, position.name);
+  }
 
   static const sidebarGroupsFirstKey = 'nextgen_sidebar_groups_first';
 
