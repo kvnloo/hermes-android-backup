@@ -250,6 +250,9 @@ class LatexMathView extends StatelessWidget {
     final baseStyle = (style ?? DefaultTextStyle.of(context).style);
     final effectiveStyle = baseStyle.copyWith(
       fontSize: baseStyle.fontSize ?? 15,
+      color: baseStyle.color ??
+          DefaultTextStyle.of(context).style.color ??
+          Theme.of(context).colorScheme.onSurface,
     );
     final parsed = _parseLatex(source);
     if (parsed == null) {
@@ -869,7 +872,8 @@ class _MathRenderer {
   final bool display;
 
   double get _fontSize => style.fontSize ?? 15;
-  Color get _color => style.color ?? Colors.black;
+  // LatexMathView resolves a themed foreground before constructing this.
+  Color get _color => style.color!;
 
   Widget render(_MathNode node, {double scale = 1.0}) {
     final size = math.max(9.0, _fontSize * scale);
