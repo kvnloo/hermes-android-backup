@@ -350,10 +350,19 @@ class _ZoomSceneState extends State<_ZoomScene> {
         key: ValueKey(key),
         tooltip: tooltip,
         isSelected: selected,
+        style: selected == true
+            ? IconButton.styleFrom(
+                backgroundColor: colors.accent.withValues(alpha: 0.16),
+              )
+            : null,
         onPressed: action,
         icon: Icon(
           icon,
-          color: action == null ? colors.textMuted : colors.text2,
+          color: action == null
+              ? colors.textMuted
+              : selected == true
+              ? colors.accent
+              : colors.text2,
         ),
         constraints: const BoxConstraints.tightFor(width: 48, height: 48),
       );
@@ -378,6 +387,7 @@ class _ZoomSceneState extends State<_ZoomScene> {
           ),
           Semantics(
             value: label,
+            excludeSemantics: true,
             child: Text(
               label,
               key: const ValueKey('host-browser-zoom-percent'),
