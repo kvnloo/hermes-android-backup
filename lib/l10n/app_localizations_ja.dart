@@ -16904,6 +16904,68 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get ng_room_send_unsupported =>
+      'このゲートウェイはルームメッセージに対応していません。ゲートウェイを更新してから、もう一度確認してください。';
+
+  @override
+  String get ng_room_send_denied =>
+      'ゲートウェイがこのルームメッセージを拒否しました。接続の権限を確認してから、もう一度確認してください。';
+
+  @override
+  String get ng_room_send_owner_unreachable =>
+      'このルームを管理するゲートウェイから応答がありませんでした。稼働状況を確認してから、もう一度確認してください。';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      'ルームの実行ワーカーを利用できません。ゲートウェイの管理者にワーカーの確認を依頼してから、もう一度確認してください。ルームの制御状態は、ワーカーの準備完了を示すものではありません。';
+
+  @override
+  String get ng_room_send_runtime_required =>
+      'ルームの実行ワーカーを利用できません。ゲートウェイの管理者にワーカーの確認を依頼してから、もう一度確認してください。';
+
+  @override
+  String get ng_room_send_account_denied =>
+      'ゲートウェイがこのルームメッセージを拒否しました。接続の権限と選択中のアカウントを確認してから、もう一度確認してください。';
+
+  @override
+  String get ng_room_send_approval_pending =>
+      'ルームは承認を待っています。保留中の操作を確認してから、もう一度確認してください。';
+
+  @override
+  String get ng_room_send_room_missing =>
+      'このルームは利用できなくなりました。送信する前にルームを再確認してください。';
+
+  @override
+  String get ng_room_send_unconfirmed =>
+      'ゲートウェイはこのルームメッセージを確認できませんでした。再試行する前にルームを再確認してください。';
+
+  @override
+  String get ng_room_send_not_admitted =>
+      'この試行は処理に受け付けられませんでした。下書きとファイルは保持されています。';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      '配信は未確認です。下書きとファイルは保持されています。再試行では同じメッセージIDを使用し、新しいメッセージは作成しません。';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation（RPC $code）';
+  }
+
+  @override
+  String get ng_room_execution_problem =>
+      'ルームの実行中に問題が報告されました。ルームの状態を再確認してください。';
+
+  @override
+  String get ng_host_browser_zoom_in => '拡大';
+
+  @override
+  String get ng_host_browser_zoom_out => '縮小';
+
+  @override
+  String get ng_host_browser_zoom_reset => '全体表示に戻す';
+
+  @override
   String get ng_host_browser_title => 'ホストのブラウザー';
 
   @override

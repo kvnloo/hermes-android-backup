@@ -17701,6 +17701,68 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get ng_room_send_unsupported =>
+      'Cette passerelle ne prend pas en charge les messages de salon. Mettez-la à jour, puis vérifiez à nouveau.';
+
+  @override
+  String get ng_room_send_denied =>
+      'La passerelle a refusé ce message de salon. Vérifiez les autorisations de connexion, puis vérifiez à nouveau.';
+
+  @override
+  String get ng_room_send_owner_unreachable =>
+      'La passerelle responsable de ce salon n’a pas répondu. Vérifiez sa disponibilité, puis vérifiez à nouveau.';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      'Le processus d’exécution du salon est indisponible. Demandez à l’opérateur de la passerelle de le vérifier, puis vérifiez à nouveau. L’état de contrôle du salon ne garantit pas que le processus est prêt.';
+
+  @override
+  String get ng_room_send_runtime_required =>
+      'Le processus d’exécution du salon est indisponible. Demandez à l’opérateur de la passerelle de le vérifier, puis vérifiez à nouveau.';
+
+  @override
+  String get ng_room_send_account_denied =>
+      'La passerelle a refusé ce message de salon. Vérifiez les autorisations de connexion et le compte sélectionné, puis vérifiez à nouveau.';
+
+  @override
+  String get ng_room_send_approval_pending =>
+      'Le salon attend une approbation. Examinez ses actions en attente, puis vérifiez à nouveau.';
+
+  @override
+  String get ng_room_send_room_missing =>
+      'Ce salon n’est plus disponible. Vérifiez à nouveau le salon avant d’envoyer.';
+
+  @override
+  String get ng_room_send_unconfirmed =>
+      'La passerelle n’a pas pu confirmer ce message de salon. Vérifiez à nouveau le salon avant de réessayer.';
+
+  @override
+  String get ng_room_send_not_admitted =>
+      'Cette tentative n’a pas été admise au traitement. Votre brouillon et vos fichiers sont conservés.';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      'La remise n’est pas confirmée. Votre brouillon et vos fichiers sont conservés. Réessayer utilise le même identifiant de message, sans créer de nouveau message.';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation (RPC $code)';
+  }
+
+  @override
+  String get ng_room_execution_problem =>
+      'L’exécution du salon a signalé un problème. Vérifiez à nouveau l’état du salon.';
+
+  @override
+  String get ng_host_browser_zoom_in => 'Agrandir';
+
+  @override
+  String get ng_host_browser_zoom_out => 'Réduire';
+
+  @override
+  String get ng_host_browser_zoom_reset => 'Rétablir l’image entière';
+
+  @override
   String get ng_host_browser_title => 'Navigateur de l\'hôte';
 
   @override

@@ -16561,6 +16561,58 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get ng_room_send_unsupported => '此网关不支持房间消息。请更新网关，然后重新检查。';
+
+  @override
+  String get ng_room_send_denied => '网关拒绝了这条房间消息。请检查连接权限，然后重新检查。';
+
+  @override
+  String get ng_room_send_owner_unreachable => '管理此房间的网关没有响应。请检查其可用状态，然后重新检查。';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      '房间执行进程不可用。请让网关管理员检查该进程，然后重新检查。房间的控制状态并不代表执行进程已就绪。';
+
+  @override
+  String get ng_room_send_runtime_required => '房间执行进程不可用。请让网关管理员检查该进程，然后重新检查。';
+
+  @override
+  String get ng_room_send_account_denied => '网关拒绝了这条房间消息。请检查连接权限和所选账号，然后重新检查。';
+
+  @override
+  String get ng_room_send_approval_pending => '房间正在等待批准。请查看待处理操作，然后重新检查。';
+
+  @override
+  String get ng_room_send_room_missing => '此房间已不可用。请在发送前重新检查房间。';
+
+  @override
+  String get ng_room_send_unconfirmed => '网关无法确认这条房间消息。请在重试前重新检查房间。';
+
+  @override
+  String get ng_room_send_not_admitted => '此次尝试未被接收处理。草稿和文件均已保留。';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      '尚未确认送达。草稿和文件均已保留。重试会使用相同的消息 ID，而不会新建消息。';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation（RPC $code）';
+  }
+
+  @override
+  String get ng_room_execution_problem => '房间执行时报告了问题。请重新检查房间状态。';
+
+  @override
+  String get ng_host_browser_zoom_in => '放大';
+
+  @override
+  String get ng_host_browser_zoom_out => '缩小';
+
+  @override
+  String get ng_host_browser_zoom_reset => '重置为完整显示';
+
+  @override
   String get ng_host_browser_title => '主机浏览器';
 
   @override
@@ -36469,6 +36521,58 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get ng_room_send_unsupported => '此网关不支持房间消息。请更新网关，然后重新检查。';
+
+  @override
+  String get ng_room_send_denied => '网关拒绝了这条房间消息。请检查连接权限，然后重新检查。';
+
+  @override
+  String get ng_room_send_owner_unreachable => '管理此房间的网关没有响应。请检查其可用状态，然后重新检查。';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      '房间执行进程不可用。请让网关管理员检查该进程，然后重新检查。房间的控制状态并不代表执行进程已就绪。';
+
+  @override
+  String get ng_room_send_runtime_required => '房间执行进程不可用。请让网关管理员检查该进程，然后重新检查。';
+
+  @override
+  String get ng_room_send_account_denied => '网关拒绝了这条房间消息。请检查连接权限和所选账号，然后重新检查。';
+
+  @override
+  String get ng_room_send_approval_pending => '房间正在等待批准。请查看待处理操作，然后重新检查。';
+
+  @override
+  String get ng_room_send_room_missing => '此房间已不可用。请在发送前重新检查房间。';
+
+  @override
+  String get ng_room_send_unconfirmed => '网关无法确认这条房间消息。请在重试前重新检查房间。';
+
+  @override
+  String get ng_room_send_not_admitted => '此次尝试未被接收处理。草稿和文件均已保留。';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      '尚未确认送达。草稿和文件均已保留。重试会使用相同的消息 ID，而不会新建消息。';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation（RPC $code）';
+  }
+
+  @override
+  String get ng_room_execution_problem => '房间执行时报告了问题。请重新检查房间状态。';
+
+  @override
+  String get ng_host_browser_zoom_in => '放大';
+
+  @override
+  String get ng_host_browser_zoom_out => '缩小';
+
+  @override
+  String get ng_host_browser_zoom_reset => '重置为完整显示';
 
   @override
   String get ng_host_browser_title => '主机浏览器';
@@ -56388,6 +56492,59 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get ng_room_send_unsupported => '此閘道不支援聊天室訊息。請更新閘道，然後重新檢查。';
+
+  @override
+  String get ng_room_send_denied => '閘道拒絕了這則聊天室訊息。請檢查連線權限，然後重新檢查。';
+
+  @override
+  String get ng_room_send_owner_unreachable => '管理此聊天室的閘道沒有回應。請檢查其可用狀態，然後重新檢查。';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      '聊天室執行程序無法使用。請讓閘道管理員檢查該程序，然後重新檢查。聊天室的控制狀態並不代表執行程序已就緒。';
+
+  @override
+  String get ng_room_send_runtime_required =>
+      '聊天室執行程序無法使用。請讓閘道管理員檢查該程序，然後重新檢查。';
+
+  @override
+  String get ng_room_send_account_denied => '閘道拒絕了這則聊天室訊息。請檢查連線權限和所選帳號，然後重新檢查。';
+
+  @override
+  String get ng_room_send_approval_pending => '聊天室正在等待核准。請查看待處理操作，然後重新檢查。';
+
+  @override
+  String get ng_room_send_room_missing => '此聊天室已無法使用。請在傳送前重新檢查聊天室。';
+
+  @override
+  String get ng_room_send_unconfirmed => '閘道無法確認這則聊天室訊息。請在重試前重新檢查聊天室。';
+
+  @override
+  String get ng_room_send_not_admitted => '此次嘗試未被接收處理。草稿和檔案均已保留。';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      '尚未確認送達。草稿和檔案均已保留。重試會使用相同的訊息 ID，而不會建立新訊息。';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation（RPC $code）';
+  }
+
+  @override
+  String get ng_room_execution_problem => '聊天室執行時回報了問題。請重新檢查聊天室狀態。';
+
+  @override
+  String get ng_host_browser_zoom_in => '放大';
+
+  @override
+  String get ng_host_browser_zoom_out => '縮小';
+
+  @override
+  String get ng_host_browser_zoom_reset => '重設為完整顯示';
 
   @override
   String get ng_host_browser_title => '主機瀏覽器';

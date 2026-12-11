@@ -17399,6 +17399,68 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get ng_room_send_unsupported =>
+      'This gateway does not support room messages. Update the gateway, then recheck.';
+
+  @override
+  String get ng_room_send_denied =>
+      'The gateway denied this room message. Check your connection permissions, then recheck.';
+
+  @override
+  String get ng_room_send_owner_unreachable =>
+      'The gateway that owns this room did not answer. Check its availability, then recheck.';
+
+  @override
+  String get ng_room_send_worker_unavailable =>
+      'The room worker is unavailable. Ask the gateway operator to check the worker, then recheck. The room control status is not worker readiness.';
+
+  @override
+  String get ng_room_send_runtime_required =>
+      'The room worker is unavailable. Ask the gateway operator to check the worker, then recheck.';
+
+  @override
+  String get ng_room_send_account_denied =>
+      'The gateway denied this room message. Check your connection permissions and selected account, then recheck.';
+
+  @override
+  String get ng_room_send_approval_pending =>
+      'The room is waiting for approval. Review its pending actions, then recheck.';
+
+  @override
+  String get ng_room_send_room_missing =>
+      'This room is no longer available. Recheck the room before sending.';
+
+  @override
+  String get ng_room_send_unconfirmed =>
+      'The gateway could not confirm this room message. Recheck the room before retrying.';
+
+  @override
+  String get ng_room_send_not_admitted =>
+      'This attempt was not admitted. Your draft and files are kept.';
+
+  @override
+  String get ng_room_send_unknown_kept =>
+      'Delivery is unconfirmed. Your draft and files are kept. Retry uses the same message ID, not a new message.';
+
+  @override
+  String ng_room_send_rpc_code(String explanation, int code) {
+    return '$explanation (RPC $code)';
+  }
+
+  @override
+  String get ng_room_execution_problem =>
+      'Room execution reported a problem. Recheck the room status.';
+
+  @override
+  String get ng_host_browser_zoom_in => 'Zoom in';
+
+  @override
+  String get ng_host_browser_zoom_out => 'Zoom out';
+
+  @override
+  String get ng_host_browser_zoom_reset => 'Reset to fit';
+
+  @override
   String get ng_host_browser_title => 'Host browser';
 
   @override
