@@ -9,6 +9,34 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get whats_new_530_rooms =>
+      'Räume öffnen sich als Live-Agentenchats mit öffentlicher Aktivität, festem Eingabefeld, älterem Verlauf und @-Auswahl der Raumagenten.';
+
+  @override
+  String get whats_new_530_browser =>
+      'Nutze den Agentenbrowser, füge Seitenmarkierungen zum Chat hinzu und zoome die Host-Browseransicht lokal.';
+
+  @override
+  String get whats_new_530_discover =>
+      'Entdecke Skills und Plugins, verwalte MCP-Server und prüfe Updates mit klareren Wiederholungshinweisen.';
+
+  @override
+  String get whats_new_530_workspace =>
+      'Finde Mehr-Einträge und Einstellungen, ordne Agentenchats und navigiere mit Referenzen und Zeitleiste durch lange Verläufe.';
+
+  @override
+  String get whats_new_530_voice =>
+      'Nutze Streaming-Diktat und gesprochene Antworten, sofern dein Gateway dies unterstützt, mit einer Alternative zur Sprachausgabe.';
+
+  @override
+  String get whats_new_530_models =>
+      'Durchsuche kostenlose Modelle und überwache ihre Verfügbarkeit; lokale Modelle hängen weiterhin von Gerät und Build ab.';
+
+  @override
+  String get whats_new_530_tailnet =>
+      'Richte eine eingebettete Tailscale-Verbindung ein, wenn die native Komponente verfügbar ist.';
+
+  @override
   String get attachment_audio_failed =>
       'Dieses Audio konnte nicht abgespielt werden. Format oder Codec werden möglicherweise nicht unterstützt oder die Vorschau ist zu groß. Erneut versuchen oder die Originaldatei speichern oder teilen.';
 

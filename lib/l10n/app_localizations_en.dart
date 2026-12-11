@@ -9,6 +9,34 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get whats_new_530_rooms =>
+      'Rooms open as live agent conversations, with public activity, a pinned composer, older history and a room-agent @ picker.';
+
+  @override
+  String get whats_new_530_browser =>
+      'Browse with the agent browser, pin page annotations to chat and zoom the host browser view locally.';
+
+  @override
+  String get whats_new_530_discover =>
+      'Discover skills and plugins, manage MCP servers and check updates with clearer retry feedback.';
+
+  @override
+  String get whats_new_530_workspace =>
+      'Find More items and settings, organise agent chats and jump through long transcripts with references and a timeline.';
+
+  @override
+  String get whats_new_530_voice =>
+      'Use streaming dictation and spoken replies when supported by your gateway, with a fallback for speech playback.';
+
+  @override
+  String get whats_new_530_models =>
+      'Browse free models and monitor availability; on-device models still depend on your device and build.';
+
+  @override
+  String get whats_new_530_tailnet =>
+      'Set up an embedded Tailscale connection where the native component is available.';
+
+  @override
   String get attachment_audio_failed =>
       'This audio could not be played. Its format or codec may not be supported, or the preview size limit was exceeded. Retry, or save or share the original file.';
 

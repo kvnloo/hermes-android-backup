@@ -9,6 +9,34 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get whats_new_530_rooms =>
+      'Las salas se abren como conversaciones en directo con agentes, actividad pública, editor fijo, historial anterior y selector @ de agentes de la sala.';
+
+  @override
+  String get whats_new_530_browser =>
+      'Usa el navegador del agente, añade anotaciones de páginas al chat y amplía localmente la vista del navegador del servidor.';
+
+  @override
+  String get whats_new_530_discover =>
+      'Descubre habilidades y plugins, gestiona servidores MCP y busca actualizaciones con avisos de reintento más claros.';
+
+  @override
+  String get whats_new_530_workspace =>
+      'Busca opciones de Más y ajustes, organiza chats de agentes y recorre conversaciones largas con referencias y una línea de tiempo.';
+
+  @override
+  String get whats_new_530_voice =>
+      'Usa dictado y respuestas habladas en streaming si tu pasarela lo admite, con una alternativa para reproducir voz.';
+
+  @override
+  String get whats_new_530_models =>
+      'Explora modelos gratuitos y supervisa su disponibilidad; los modelos locales siguen dependiendo del dispositivo y la compilación.';
+
+  @override
+  String get whats_new_530_tailnet =>
+      'Configura una conexión Tailscale integrada cuando el componente nativo esté disponible.';
+
+  @override
   String get attachment_audio_failed =>
       'No se pudo reproducir este audio. Puede que el formato o códec no sea compatible o que se haya superado el límite de tamaño de la vista previa. Reintenta, guarda o comparte el archivo original.';
 

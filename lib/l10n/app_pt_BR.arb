@@ -1,4 +1,11 @@
 {
+  "whats_new_530_rooms": "As salas abrem como conversas ao vivo com agentes, com atividade pública, editor fixo, histórico anterior e seletor @ de agentes da sala.",
+  "whats_new_530_browser": "Use o navegador do agente, adicione anotações de páginas ao chat e amplie localmente a visualização do navegador do servidor.",
+  "whats_new_530_discover": "Descubra habilidades e plugins, gerencie servidores MCP e busque atualizações com orientações de nova tentativa mais claras.",
+  "whats_new_530_workspace": "Pesquise opções de Mais e configurações, organize chats de agentes e percorra históricos longos com referências e uma linha do tempo.",
+  "whats_new_530_voice": "Use ditado e respostas faladas em streaming se o gateway permitir, com uma alternativa para reprodução de voz.",
+  "whats_new_530_models": "Explore modelos gratuitos e monitore a disponibilidade; modelos locais ainda dependem do dispositivo e da compilação.",
+  "whats_new_530_tailnet": "Configure uma conexão Tailscale integrada quando o componente nativo estiver disponível.",
   "attachment_audio_failed": "Não foi possível reproduzir este áudio. O formato ou codec pode não ser compatível, ou o limite de tamanho da prévia foi excedido. Tente novamente, salve ou compartilhe o arquivo original.",
   "attachment_audio_seek": "Posição do áudio",
   "@@locale": "pt_BR",

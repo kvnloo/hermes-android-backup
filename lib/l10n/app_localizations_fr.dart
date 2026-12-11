@@ -9,6 +9,34 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get whats_new_530_rooms =>
+      'Les salons deviennent des conversations en direct avec les agents, avec activité publique, zone de saisie fixe, ancien historique et sélection @ des agents du salon.';
+
+  @override
+  String get whats_new_530_browser =>
+      'Utilisez le navigateur de l’agent, ajoutez des annotations de pages au chat et zoomez localement dans la vue du navigateur hôte.';
+
+  @override
+  String get whats_new_530_discover =>
+      'Découvrez des compétences et plugins, gérez les serveurs MCP et recherchez les mises à jour avec des indications de nouvel essai plus claires.';
+
+  @override
+  String get whats_new_530_workspace =>
+      'Recherchez dans Plus et les réglages, organisez les chats des agents et parcourez les longs échanges avec des références et une chronologie.';
+
+  @override
+  String get whats_new_530_voice =>
+      'Utilisez la dictée et les réponses vocales en streaming si votre passerelle le permet, avec une solution de repli pour la lecture vocale.';
+
+  @override
+  String get whats_new_530_models =>
+      'Explorez les modèles gratuits et surveillez leur disponibilité ; les modèles locaux dépendent toujours de l’appareil et de la version.';
+
+  @override
+  String get whats_new_530_tailnet =>
+      'Configurez une connexion Tailscale intégrée lorsque le composant natif est disponible.';
+
+  @override
   String get attachment_audio_failed =>
       'Impossible de lire cet audio. Le format ou le codec peut être incompatible, ou la taille limite de l’aperçu a été dépassée. Réessayez, enregistrez ou partagez le fichier original.';
 

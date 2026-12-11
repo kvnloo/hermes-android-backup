@@ -9,6 +9,34 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get whats_new_530_rooms =>
+      'As salas abrem como conversas em direto com agentes, com atividade pública, editor fixo, histórico anterior e seletor @ dos agentes da sala.';
+
+  @override
+  String get whats_new_530_browser =>
+      'Use o navegador do agente, adicione anotações de páginas à conversa e amplie localmente a vista do navegador do servidor.';
+
+  @override
+  String get whats_new_530_discover =>
+      'Descubra competências e plugins, gira servidores MCP e procure atualizações com indicações de nova tentativa mais claras.';
+
+  @override
+  String get whats_new_530_workspace =>
+      'Pesquise opções de Mais e definições, organize conversas de agentes e percorra históricos longos com referências e uma linha temporal.';
+
+  @override
+  String get whats_new_530_voice =>
+      'Use ditado e respostas faladas em streaming se o gateway permitir, com uma alternativa para reprodução de voz.';
+
+  @override
+  String get whats_new_530_models =>
+      'Explore modelos gratuitos e monitorize a disponibilidade; os modelos locais continuam a depender do dispositivo e da compilação.';
+
+  @override
+  String get whats_new_530_tailnet =>
+      'Configure uma ligação Tailscale integrada quando o componente nativo estiver disponível.';
+
+  @override
   String get attachment_audio_failed =>
       'Não foi possível reproduzir este áudio. O formato ou codec pode não ser compatível, ou o limite de tamanho da pré-visualização foi excedido. Tente novamente, guarde ou partilhe o ficheiro original.';
 
@@ -21302,6 +21330,34 @@ class AppLocalizationsPt extends AppLocalizations {
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
 class AppLocalizationsPtBr extends AppLocalizationsPt {
   AppLocalizationsPtBr() : super('pt_BR');
+
+  @override
+  String get whats_new_530_rooms =>
+      'As salas abrem como conversas ao vivo com agentes, com atividade pública, editor fixo, histórico anterior e seletor @ de agentes da sala.';
+
+  @override
+  String get whats_new_530_browser =>
+      'Use o navegador do agente, adicione anotações de páginas ao chat e amplie localmente a visualização do navegador do servidor.';
+
+  @override
+  String get whats_new_530_discover =>
+      'Descubra habilidades e plugins, gerencie servidores MCP e busque atualizações com orientações de nova tentativa mais claras.';
+
+  @override
+  String get whats_new_530_workspace =>
+      'Pesquise opções de Mais e configurações, organize chats de agentes e percorra históricos longos com referências e uma linha do tempo.';
+
+  @override
+  String get whats_new_530_voice =>
+      'Use ditado e respostas faladas em streaming se o gateway permitir, com uma alternativa para reprodução de voz.';
+
+  @override
+  String get whats_new_530_models =>
+      'Explore modelos gratuitos e monitore a disponibilidade; modelos locais ainda dependem do dispositivo e da compilação.';
+
+  @override
+  String get whats_new_530_tailnet =>
+      'Configure uma conexão Tailscale integrada quando o componente nativo estiver disponível.';
 
   @override
   String get attachment_audio_failed =>

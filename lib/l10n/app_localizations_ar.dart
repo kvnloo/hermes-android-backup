@@ -9,6 +9,34 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get whats_new_530_rooms =>
+      'تفتح الغرف كمحادثات مباشرة مع الوكلاء، مع نشاط عام ومحرر ثابت وسجل أقدم وقائمة @ لوكلاء الغرفة.';
+
+  @override
+  String get whats_new_530_browser =>
+      'تصفح باستخدام متصفح الوكيل وأضف تعليقات الصفحات إلى المحادثة وكبّر عرض متصفح المضيف محليًا.';
+
+  @override
+  String get whats_new_530_discover =>
+      'اكتشف المهارات والإضافات وأدر خوادم MCP وتحقق من التحديثات مع إرشادات أوضح لإعادة المحاولة.';
+
+  @override
+  String get whats_new_530_workspace =>
+      'ابحث في المزيد والإعدادات ونظّم محادثات الوكلاء وتنقل في المحادثات الطويلة بالمراجع والخط الزمني.';
+
+  @override
+  String get whats_new_530_voice =>
+      'استخدم الإملاء والردود الصوتية المتدفقة إذا كانت بوابتك تدعمها، مع بديل لتشغيل الصوت.';
+
+  @override
+  String get whats_new_530_models =>
+      'تصفح النماذج المجانية وراقب توفرها؛ تظل النماذج على الجهاز مرتبطة بالجهاز وإصدار التطبيق.';
+
+  @override
+  String get whats_new_530_tailnet =>
+      'أعد اتصال Tailscale المدمج عندما يكون المكوّن الأصلي متاحًا.';
+
+  @override
   String get attachment_audio_failed =>
       'تعذر تشغيل هذا الصوت. قد يكون التنسيق أو الترميز غير مدعوم، أو تم تجاوز حد حجم المعاينة. أعد المحاولة أو احفظ الملف الأصلي أو شاركه.';
 

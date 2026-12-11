@@ -9,6 +9,28 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get whats_new_530_rooms =>
+      '房间以实时智能体对话打开，提供公开活动、固定输入框、更早的历史记录和房间智能体 @ 选择器。';
+
+  @override
+  String get whats_new_530_browser => '使用智能体浏览器浏览，将页面标注加入聊天，并在本地缩放主机浏览器视图。';
+
+  @override
+  String get whats_new_530_discover => '发现技能和插件，管理 MCP 服务器，并通过更清晰的重试提示检查更新。';
+
+  @override
+  String get whats_new_530_workspace => '搜索“更多”和设置，整理智能体聊天，通过引用和时间线浏览长对话。';
+
+  @override
+  String get whats_new_530_voice => '网关支持时可使用流式听写和语音回复，并提供语音播放备用方式。';
+
+  @override
+  String get whats_new_530_models => '浏览免费模型并监测可用性；设备端模型仍取决于设备和构建版本。';
+
+  @override
+  String get whats_new_530_tailnet => '原生组件可用时，可设置内嵌 Tailscale 连接。';
+
+  @override
   String get attachment_audio_failed =>
       '无法播放此音频。格式或编解码器可能不受支持，或超出了预览大小限制。请重试，或保存、分享原始文件。';
 
@@ -19971,6 +19993,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   AppLocalizationsZhHans() : super('zh_Hans');
 
   @override
+  String get whats_new_530_rooms =>
+      '房间以实时智能体对话打开，提供公开活动、固定输入框、更早的历史记录和房间智能体 @ 选择器。';
+
+  @override
+  String get whats_new_530_browser => '使用智能体浏览器浏览，将页面标注加入聊天，并在本地缩放主机浏览器视图。';
+
+  @override
+  String get whats_new_530_discover => '发现技能和插件，管理 MCP 服务器，并通过更清晰的重试提示检查更新。';
+
+  @override
+  String get whats_new_530_workspace => '搜索“更多”和设置，整理智能体聊天，通过引用和时间线浏览长对话。';
+
+  @override
+  String get whats_new_530_voice => '网关支持时可使用流式听写和语音回复，并提供语音播放备用方式。';
+
+  @override
+  String get whats_new_530_models => '浏览免费模型并监测可用性；设备端模型仍取决于设备和构建版本。';
+
+  @override
+  String get whats_new_530_tailnet => '原生组件可用时，可设置内嵌 Tailscale 连接。';
+
+  @override
   String get attachment_audio_failed =>
       '无法播放此音频。格式或编解码器可能不受支持，或超出了预览大小限制。请重试，或保存、分享原始文件。';
 
@@ -39931,6 +39975,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 /// The translations for Chinese, using the Han script (`zh_Hant`).
 class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get whats_new_530_rooms =>
+      '房間以即時代理對話開啟，提供公開活動、固定輸入框、更早的歷史記錄和房間代理 @ 選擇器。';
+
+  @override
+  String get whats_new_530_browser => '使用代理瀏覽器瀏覽，將頁面標註加入聊天，並在本機縮放主機瀏覽器檢視。';
+
+  @override
+  String get whats_new_530_discover => '探索技能和外掛程式，管理 MCP 伺服器，並透過更清楚的重試提示檢查更新。';
+
+  @override
+  String get whats_new_530_workspace => '搜尋「更多」和設定，整理代理聊天，透過參照和時間軸瀏覽長對話。';
+
+  @override
+  String get whats_new_530_voice => '閘道支援時可使用串流聽寫和語音回覆，並提供語音播放備用方式。';
+
+  @override
+  String get whats_new_530_models => '瀏覽免費模型並監測可用性；裝置端模型仍取決於裝置和組建版本。';
+
+  @override
+  String get whats_new_530_tailnet => '原生元件可用時，可設定內嵌 Tailscale 連線。';
 
   @override
   String get attachment_audio_failed =>

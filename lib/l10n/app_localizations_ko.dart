@@ -9,6 +9,34 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get whats_new_530_rooms =>
+      '대화방이 실시간 에이전트 대화로 열리며 공개 활동, 고정 입력창, 이전 기록, 대화방 에이전트 @ 선택기를 제공합니다.';
+
+  @override
+  String get whats_new_530_browser =>
+      '에이전트 브라우저로 탐색하고 페이지 주석을 채팅에 추가하며 호스트 브라우저 화면을 로컬에서 확대하세요.';
+
+  @override
+  String get whats_new_530_discover =>
+      '스킬과 플러그인을 찾고 MCP 서버를 관리하며 더 명확한 재시도 안내로 업데이트를 확인하세요.';
+
+  @override
+  String get whats_new_530_workspace =>
+      '더 보기와 설정을 검색하고 에이전트 채팅을 정리하며 참조와 타임라인으로 긴 대화를 탐색하세요.';
+
+  @override
+  String get whats_new_530_voice =>
+      '게이트웨이가 지원하면 스트리밍 받아쓰기와 음성 답변을 사용하고 음성 재생 대체 방식도 이용하세요.';
+
+  @override
+  String get whats_new_530_models =>
+      '무료 모델을 살펴보고 가용성을 확인하세요. 기기 내 모델은 여전히 기기와 빌드에 따라 달라집니다.';
+
+  @override
+  String get whats_new_530_tailnet =>
+      '네이티브 구성 요소를 사용할 수 있으면 내장 Tailscale 연결을 설정하세요.';
+
+  @override
   String get attachment_audio_failed =>
       '이 오디오를 재생할 수 없습니다. 형식 또는 코덱이 지원되지 않거나 미리 보기 크기 제한을 초과했을 수 있습니다. 다시 시도하거나 원본 파일을 저장 또는 공유하세요.';
 

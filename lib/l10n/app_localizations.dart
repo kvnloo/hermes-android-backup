@@ -119,6 +119,48 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
+  /// No description provided for @whats_new_530_rooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms open as live agent conversations, with public activity, a pinned composer, older history and a room-agent @ picker.'**
+  String get whats_new_530_rooms;
+
+  /// No description provided for @whats_new_530_browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse with the agent browser, pin page annotations to chat and zoom the host browser view locally.'**
+  String get whats_new_530_browser;
+
+  /// No description provided for @whats_new_530_discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover skills and plugins, manage MCP servers and check updates with clearer retry feedback.'**
+  String get whats_new_530_discover;
+
+  /// No description provided for @whats_new_530_workspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Find More items and settings, organise agent chats and jump through long transcripts with references and a timeline.'**
+  String get whats_new_530_workspace;
+
+  /// No description provided for @whats_new_530_voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Use streaming dictation and spoken replies when supported by your gateway, with a fallback for speech playback.'**
+  String get whats_new_530_voice;
+
+  /// No description provided for @whats_new_530_models.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse free models and monitor availability; on-device models still depend on your device and build.'**
+  String get whats_new_530_models;
+
+  /// No description provided for @whats_new_530_tailnet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up an embedded Tailscale connection where the native component is available.'**
+  String get whats_new_530_tailnet;
+
   /// No description provided for @attachment_audio_failed.
   ///
   /// In en, this message translates to:
