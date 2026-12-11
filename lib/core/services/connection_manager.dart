@@ -421,6 +421,85 @@ class ConnectionManager {
     );
   }
 
+  // Only this manager can commit/discard IDs it staged. No SavedConnection
+  // metadata is published before native enrollment and gateway authentication.
+  final Map<String, GatewayUrl> _tailnetBootstraps = {};
+
+  Future<SavedConnection> stageTailnetBootstrap(
+    GatewayUrl url,
+    TailnetConnectionSettings settings, {
+    required String authKey,
+    required bool Function() isCurrent,
+  }) async {
+    if (!settings.enabled || !isCurrent()) {
+      throw StateError('Bootstrap expired');
+    }
+    final id = 'tailnet-${_uuid.v4()}';
+    final connection = SavedConnection(
+      id: id,
+      label: url.host,
+      host: url.host,
+      port: url.port,
+      apiKey: '',
+      useHttps: url.isHttps,
+      singleLogin: true,
+      signInMethod: 'none',
+      desktopGatewayUrl: url.value,
+      dashboardPortOverride: url.port,
+      dashboardPrefix: url.pathPrefix.isEmpty ? null : url.pathPrefix,
+      tailnetEnabled: true,
+    );
+    await _withSavedListTransaction([], () async {
+      if (!isCurrent() ||
+          getConnections().any(
+            (c) =>
+                GatewayUrl.tryParse(
+                  c.desktopGatewayUrl ?? c.baseUrl,
+                )?.canonical ==
+                url.canonical,
+          )) {
+        throw StateError('Gateway already exists or bootstrap expired');
+      }
+      _tailnetBootstraps[id] = url;
+      try {
+        await _tailnetSettings.write(id, settings, authKey: authKey);
+        if (!isCurrent()) throw StateError('Bootstrap expired');
+      } catch (_) {
+        _tailnetBootstraps.remove(id);
+        await _tailnetSettings.clear(id);
+        rethrow;
+      }
+    });
+    return connection;
+  }
+
+  bool tailnetBootstrapCommitted(String id) =>
+      !_tailnetBootstraps.containsKey(id) &&
+      getConnections().any((c) => c.id == id);
+
+  Future<void> clearTailnetBootstrapKey(String id) =>
+      _withSavedListTransaction([], () async {
+        if (!_tailnetBootstraps.containsKey(id)) {
+          throw StateError('Bootstrap expired');
+        }
+        final stored = await _tailnetSettings.read(id);
+        await _tailnetSettings.write(id, stored.settings, clearAuthKey: true);
+        if (!_tailnetBootstraps.containsKey(id)) {
+          await _tailnetSettings.clear(id);
+          throw StateError('Bootstrap expired');
+        }
+      });
+
+  Future<void> discardTailnetBootstrap(String id) async {
+    // Revoke before waiting behind a held commit/secure write.
+    if (_tailnetBootstraps.remove(id) == null) return;
+    await _withSavedListTransaction([], () async {
+      if (!getConnections().any((c) => c.id == id)) {
+        await _tailnetSettings.clear(id);
+      }
+    });
+  }
+
   Future<TailnetStoredSettings> readTailnetSettings(String connectionId) =>
       _tailnetSettings.read(connectionId);
 
@@ -692,6 +771,8 @@ class ConnectionManager {
     Map<String, String> customHeaders = const <String, String>{},
     bool clearDeploymentToken = false,
     bool clearCustomHeaders = false,
+    String? tailnetBootstrapId,
+    bool Function()? isCurrent,
   }) async {
     if (signInMethod == SavedConnection.localDeviceSignInMethod) {
       throw ArgumentError(
@@ -709,6 +790,35 @@ class ConnectionManager {
             GatewayUrl.tryParse(c.desktopGatewayUrl ?? '')?.canonical ==
                 url.canonical,
       );
+      bool currentOwner() =>
+          (isCurrent?.call() ?? true) &&
+          (tailnetBootstrapId == null ||
+              (_tailnetBootstraps[tailnetBootstrapId]?.canonical ==
+                      url.canonical &&
+                  !getConnections().any(
+                    (c) =>
+                        c.id != tailnetBootstrapId &&
+                        GatewayUrl.tryParse(
+                              c.desktopGatewayUrl ?? c.baseUrl,
+                            )?.canonical ==
+                            url.canonical,
+                  ) &&
+                  TailnetRuntime.instance.service?.activeConnectionId ==
+                      tailnetBootstrapId));
+      if (!currentOwner() ||
+          (tailnetBootstrapId != null && existingIndex >= 0)) {
+        throw StateError('Bootstrap expired or gateway already exists');
+      }
+      if (tailnetBootstrapId != null) {
+        final settings = await _tailnetSettings.read(tailnetBootstrapId);
+        final service = TailnetRuntime.instance.service;
+        if (!settings.settings.enabled ||
+            settings.hasAuthKey ||
+            service?.activeConnectionId != tailnetBootstrapId ||
+            !currentOwner()) {
+          throw StateError('Bootstrap transport is not ready');
+        }
+      }
       final cleanProfile = profile?.trim();
       final user = username?.trim();
       final pass = password?.trim();
@@ -729,7 +839,12 @@ class ConnectionManager {
                       ? current[existingIndex].deploymentToken
                       : null));
       final base = SavedConnection(
-        id: existingIndex >= 0 ? current[existingIndex].id : _uuid.v4(),
+        id: existingIndex >= 0
+            ? current[existingIndex].id
+            : tailnetBootstrapId ?? _uuid.v4(),
+        tailnetEnabled:
+            tailnetBootstrapId != null ||
+            (existingIndex >= 0 && current[existingIndex].tailnetEnabled),
         label: (label?.trim().isNotEmpty ?? false)
             ? label!.trim()
             : existingIndex >= 0
@@ -772,6 +887,12 @@ class ConnectionManager {
                       ? current[existingIndex].fleetKind
                       : null),
       );
+      if (base.tailnetEnabled &&
+          TailnetRuntime.unsupportedReason(base) != null) {
+        throw StateError(
+          'Sign-in is incompatible with the Tailscale transport',
+        );
+      }
       final previousCredentials = existingIndex >= 0
           ? _ConnectionCredentials.fromConnection(current[existingIndex])
           : const _ConnectionCredentials(apiKey: '', dashboardPassword: null);
@@ -786,6 +907,14 @@ class ConnectionManager {
         nextCredentials: _ConnectionCredentials.fromConnection(base),
         connections: current,
         previousConnections: previousConnections,
+        isCurrent: isCurrent == null && tailnetBootstrapId == null
+            ? null
+            : currentOwner,
+        onCommitted: tailnetBootstrapId == null
+            ? null
+            : () {
+                _tailnetBootstraps.remove(tailnetBootstrapId);
+              },
       );
       saved = _rebindSavedSnapshot(base);
     });
@@ -1414,6 +1543,7 @@ class ConnectionManager {
     bool Function()? isCurrent,
     Future<void> Function()? clearExtra,
     Future<void> Function()? restoreExtra,
+    void Function()? onCommitted,
   }) async {
     await _withConnectionMutation([connectionId], () async {
       var metadataAttempted = false;
@@ -1436,6 +1566,9 @@ class ConnectionManager {
         metadataAttempted = true;
         await _saveAll(connections);
         requireCurrent();
+        // Publish lease handoff at the verified commit point, not after the
+        // best-effort certificate sweep (which may await unrelated file I/O).
+        onCommitted?.call();
       } catch (_) {
         try {
           await _writeAndVerifyCredentials(connectionId, previousCredentials);

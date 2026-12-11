@@ -721,9 +721,17 @@ final class NoGatewayRedirects extends http.BaseClient {
 
 /// Public liveness probe used by "Test connection" before any sign-in.
 class GatewayProbe {
-  GatewayProbe({this._client, this.timeout = const Duration(seconds: 15)});
+  GatewayProbe({
+    this._client,
+    this.clientFactory,
+    this.timeout = const Duration(seconds: 15),
+  });
 
+  /// Factory-created clients are owned and closed; legacy injected clients
+  /// remain caller-owned. With neither, use the unchanged direct factory.
+  final http.Client Function(ClientCertificateConfig?)? clientFactory;
   final http.Client? _client;
+
   final Duration timeout;
 
   Future<ProbeResult> probe(
@@ -731,7 +739,7 @@ class GatewayProbe {
     ClientCertificateConfig? certificate,
     Map<String, String> customHeaders = const <String, String>{},
   }) async {
-    final client = _client ?? signInHttpClient(certificate);
+    final client = _client ?? (clientFactory ?? signInHttpClient)(certificate);
     try {
       final uri = Uri.parse(url.resolve('api/status'));
       final accessHeaders = HermesSignInVault.instance.accessHeadersFor(uri);
@@ -916,15 +924,23 @@ class AuthUser {
 
 /// Sign-in calls against a dashboard (hermes_cli/dashboard_auth/routes.py).
 class HermesSignIn {
-  HermesSignIn({this._client});
+  /// The factory creates a fresh, owned client per operation. Each client is
+  /// closed even on timeout/error; the default preserves direct networking.
+  HermesSignIn({this._client, this.clientFactory, this.isCurrent});
+
+  final bool Function()? isCurrent;
+  bool get _current => isCurrent?.call() ?? true;
 
   final http.Client? _client;
+  final http.Client Function(ClientCertificateConfig?)? clientFactory;
 
   Future<T> _with<T>(
     ClientCertificateConfig? certificate,
     Future<T> Function(http.Client) body,
   ) async {
-    final client = NoGatewayRedirects(_client ?? signInHttpClient(certificate));
+    final client = NoGatewayRedirects(
+      _client ?? (clientFactory ?? signInHttpClient)(certificate),
+    );
     try {
       return await body(client);
     } finally {
@@ -976,6 +992,7 @@ class HermesSignIn {
       }
       if (meRes.statusCode == 429) return const SignInRateLimited();
       if (meRes.statusCode == 200) {
+        if (!_current) return const SignInCancelled();
         await HermesSignInVault.instance.setSession(url.canonical, null);
         final decoded = jsonDecode(meRes.body);
         final user = decoded is Map<String, dynamic>
@@ -1023,6 +1040,7 @@ class HermesSignIn {
             ),
           );
         }
+        if (!_current) return const SignInCancelled();
         await HermesSignInVault.instance.setSession(url.canonical, null);
         return const SignInOk('deployment-token');
       }
@@ -1076,6 +1094,7 @@ class HermesSignIn {
         );
       }
       // Any previous browser sign-in would win over the cookie; forget it.
+      if (!_current) return const SignInCancelled();
       await HermesSignInVault.instance.setSession(url.canonical, null);
       return SignInOk(username);
     } on TimeoutException {
@@ -1227,6 +1246,7 @@ class HermesSignIn {
               serviceStrings.rel_svc_backup_sign_in_no_tokens,
             );
           }
+          if (!_current) return const SignInCancelled();
           await HermesSignInVault.instance.setSession(url.canonical, session);
           return SignInOk(session.userId);
         });
