@@ -473,14 +473,15 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
                 ],
               ),
             ),
-            SettingsItem(
-              id: 'ng.notifications',
-              category: SettingsCategory.notifications,
-              title: (l) => l.ng_notifications,
-              // The NextGen notification panel lost its mount when settings
-              // moved into scoped categories (only Classic registered one).
-              builder: (_) => const NgNotificationSettings(),
-            ),
+            if (!isParkedAutomotive)
+              SettingsItem(
+                id: 'ng.notifications',
+                category: SettingsCategory.notifications,
+                title: (l) => l.ng_notifications,
+                // The NextGen notification panel lost its mount when settings
+                // moved into scoped categories (only Classic registered one).
+                builder: (_) => const NgNotificationSettings(),
+              ),
             if (!isParkedAutomotive)
               SettingsItem(
                 id: 'voice.gateway',
