@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../nextgen/data/discover/discover_models.dart' as ng_discover;
+import '../../nextgen/nextgen_preferences.dart';
 import '../../nextgen/theme/nextgen_theme.dart';
 import '../../nextgen/ui/discover_video_player.dart';
 import '../../nextgen/ui/widgets.dart';
@@ -27,10 +28,7 @@ String discoverDirectoryLabel(
 }
 
 /// Localised tier badge label.
-String discoverTierLabel(
-  BuildContext context,
-  ng_discover.DiscoverTier tier,
-) {
+String discoverTierLabel(BuildContext context, ng_discover.DiscoverTier tier) {
   final l = context.sharedL10n;
   return switch (tier) {
     ng_discover.DiscoverTier.official => l.ng_discover_tier_official,
@@ -166,7 +164,10 @@ class DiscoverMonogram extends StatelessWidget {
       (c.warningSoft, c.warning),
       (c.surface2, c.text),
     ];
-    final hash = name.codeUnits.fold<int>(0, (acc, u) => (acc * 31 + u) & 0x7fffffff);
+    final hash = name.codeUnits.fold<int>(
+      0,
+      (acc, u) => (acc * 31 + u) & 0x7fffffff,
+    );
     final swatch = swatches[hash % swatches.length];
     return Container(
       width: size,
@@ -252,7 +253,11 @@ class DiscoverScreenshotsStrip extends StatelessWidget {
   final bool allowNetworkImages;
 
   void _openLightbox(BuildContext context, String url) {
-    if (!allowNetworkImages || !ng_discover.isSafeRasterImageUrl(url)) return;
+    if (!allowNetworkImages ||
+        !nextGenDiscoverNoticeAccepted.value ||
+        !ng_discover.isSafeRasterImageUrl(url)) {
+      return;
+    }
     final c = NgColors.of(context);
     final l = context.sharedL10n;
     unawaited(
@@ -274,20 +279,25 @@ class DiscoverScreenshotsStrip extends StatelessWidget {
                 ),
               ),
               Flexible(
-                child: InteractiveViewer(
-                  child: Image.network(
-                    url,
-                    cacheWidth: 1400,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Icon(
-                        Icons.broken_image_outlined,
-                        color: c.text3,
-                        size: 40,
-                      ),
-                    ),
-                  ),
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: nextGenDiscoverNoticeAccepted,
+                  builder: (context, consent, _) => consent
+                      ? InteractiveViewer(
+                          child: Image.network(
+                            url,
+                            cacheWidth: 1400,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Icon(
+                                Icons.broken_image_outlined,
+                                color: c.text3,
+                                size: 40,
+                              ),
+                            ),
+                          ),
+                        )
+                      : DiscoverMonogram(name: title, size: 160),
                 ),
               ),
               const SizedBox(height: 12),
@@ -374,6 +384,11 @@ class _DiscoverDemoVideoSectionState extends State<DiscoverDemoVideoSection> {
   }
 
   Future<void> _openExternal(String rawUrl) async {
+    if (!mounted ||
+        !widget.allowNetworkMedia ||
+        !nextGenDiscoverNoticeAccepted.value) {
+      return;
+    }
     final uri = Uri.tryParse(rawUrl.trim());
     if (uri == null || uri.scheme.toLowerCase() != 'https') return;
     if (widget.onLaunchUrl != null) {
