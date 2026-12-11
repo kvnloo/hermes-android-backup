@@ -17754,6 +17754,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ng_sidebar_agents_open_menu => 'Abrir Agentes';
 
   @override
+  String get ng_sidebar_order => 'Ordem da barra lateral';
+
+  @override
+  String get ng_sidebar_groups_first => 'Grupos primeiro';
+
+  @override
+  String get ng_sidebar_agents_first => 'Agentes primeiro';
+
+  @override
   String get ng_sidebar_agents_group_chats => 'Conversas de grupo';
 
   @override
@@ -38927,6 +38936,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ng_sidebar_agents_open_menu => 'Abrir Agentes';
+
+  @override
+  String get ng_sidebar_order => 'Ordem da barra lateral';
+
+  @override
+  String get ng_sidebar_groups_first => 'Grupos primeiro';
+
+  @override
+  String get ng_sidebar_agents_first => 'Agentes primeiro';
 
   @override
   String get ng_sidebar_agents_group_chats => 'Chats em grupo';

@@ -17496,6 +17496,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ng_sidebar_agents_open_menu => 'فتح الوكلاء';
 
   @override
+  String get ng_sidebar_order => 'ترتيب الشريط الجانبي';
+
+  @override
+  String get ng_sidebar_groups_first => 'المجموعات أولاً';
+
+  @override
+  String get ng_sidebar_agents_first => 'الوكلاء أولاً';
+
+  @override
   String get ng_sidebar_agents_group_chats => 'المحادثات الجماعية';
 
   @override

@@ -17708,6 +17708,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get ng_sidebar_agents_open_menu => 'Відкрити «Агенти»';
 
   @override
+  String get ng_sidebar_order => 'Порядок бічної панелі';
+
+  @override
+  String get ng_sidebar_groups_first => 'Спочатку групи';
+
+  @override
+  String get ng_sidebar_agents_first => 'Спочатку агенти';
+
+  @override
   String get ng_sidebar_agents_group_chats => 'Групові чати';
 
   @override

@@ -70,10 +70,8 @@ class NgSessionsModel extends ChangeNotifier {
   Set<String> _excludedSources = const <String>{};
   String _loadedSourceScopeKey = '';
 
-  String get _sourceScopeKey => connectionProfileScopeKey(
-    _scope.connection.id,
-    _scope.gateway.profile,
-  );
+  String get _sourceScopeKey =>
+      connectionProfileScopeKey(_scope.connection.id, _scope.gateway.profile);
 
   void _loadExcludedSources() {
     final key = _sourceScopeKey;
@@ -1056,6 +1054,7 @@ class NgSessionsSidebarState extends State<NgSessionsSidebar> {
           widget.model,
           scope.gateway,
           nextGenSidebarAgentsEnabled,
+          nextGenSidebarGroupsFirst,
           if (widget.agentsModel != null) widget.agentsModel!,
         ]),
         builder: (context, _) {
@@ -1071,13 +1070,14 @@ class NgSessionsSidebarState extends State<NgSessionsSidebar> {
                     (s) => needsYou.contains(s.id) || widget.model.isUnread(s),
                   )
                   .toList(),
-            NgSidebarFilter.crons => all
-                .where(
-                  (s) =>
-                      isCronSession(s) &&
-                      !widget.model.isSourceExcluded(s.source),
-                )
-                .toList(),
+            NgSidebarFilter.crons =>
+              all
+                  .where(
+                    (s) =>
+                        isCronSession(s) &&
+                        !widget.model.isSourceExcluded(s.source),
+                  )
+                  .toList(),
           });
           final pinned = _filter == NgSidebarFilter.all
               ? filtered.where((s) => s.pinned).toList()
@@ -1461,7 +1461,13 @@ class NgSessionsSidebarState extends State<NgSessionsSidebar> {
     }
     final hasAnyRows = roster.isNotEmpty || rooms.isNotEmpty;
 
-    return [
+    final groupRows = <Widget>[
+      if (!_agentsCollapsed && rooms.isNotEmpty) ...[
+        _agentsSubLabel(c, ngL.ng_sidebar_agents_group_chats),
+        for (final room in rooms) _roomRow(c, agents, room),
+      ],
+    ];
+    final agentRows = <Widget>[
       Padding(
         padding: const EdgeInsets.only(top: 6),
         child: Row(
@@ -1607,11 +1613,27 @@ class NgSessionsSidebarState extends State<NgSessionsSidebar> {
               _agentsShowAllRow(c, bot.name, own.length),
           ],
         ],
-        if (rooms.isNotEmpty) ...[
-          _agentsSubLabel(c, ngL.ng_sidebar_agents_group_chats),
-          for (final room in rooms) _roomRow(c, agents, room),
-        ],
       ],
+    ];
+    final groups = Column(
+      key: const ValueKey('ng-sidebar-groups-section'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: groupRows,
+    );
+    final agentSection = Column(
+      key: const ValueKey('ng-sidebar-agent-section'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: agentRows,
+    );
+    return [
+      if (nextGenSidebarGroupsFirst.value && groupRows.isNotEmpty) groups,
+      if (roster.isNotEmpty ||
+          rooms.isEmpty ||
+          _agentsCollapsed ||
+          agents.loading ||
+          agents.error != null)
+        agentSection,
+      if (!nextGenSidebarGroupsFirst.value && groupRows.isNotEmpty) groups,
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Divider(height: 1, thickness: 1, color: c.stroke),

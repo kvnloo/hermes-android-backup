@@ -17004,6 +17004,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ng_sidebar_agents_open_menu => 'エージェントを開く';
 
   @override
+  String get ng_sidebar_order => 'サイドバーの順序';
+
+  @override
+  String get ng_sidebar_groups_first => 'グループを先に表示';
+
+  @override
+  String get ng_sidebar_agents_first => 'エージェントを先に表示';
+
+  @override
   String get ng_sidebar_agents_group_chats => 'グループチャット';
 
   @override

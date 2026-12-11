@@ -17756,6 +17756,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ng_sidebar_agents_open_menu => 'Abrir Agentes';
 
   @override
+  String get ng_sidebar_order => 'Orden de la barra lateral';
+
+  @override
+  String get ng_sidebar_groups_first => 'Grupos primero';
+
+  @override
+  String get ng_sidebar_agents_first => 'Agentes primero';
+
+  @override
   String get ng_sidebar_agents_group_chats => 'Chats grupales';
 
   @override

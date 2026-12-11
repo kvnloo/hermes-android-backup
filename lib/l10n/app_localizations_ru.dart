@@ -17720,6 +17720,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ng_sidebar_agents_open_menu => 'Открыть «Агенты»';
 
   @override
+  String get ng_sidebar_order => 'Порядок боковой панели';
+
+  @override
+  String get ng_sidebar_groups_first => 'Сначала группы';
+
+  @override
+  String get ng_sidebar_agents_first => 'Сначала агенты';
+
+  @override
   String get ng_sidebar_agents_group_chats => 'Групповые чаты';
 
   @override

@@ -16656,6 +16656,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ng_sidebar_agents_open_menu => '打开智能体';
 
   @override
+  String get ng_sidebar_order => '侧边栏顺序';
+
+  @override
+  String get ng_sidebar_groups_first => '群组优先';
+
+  @override
+  String get ng_sidebar_agents_first => '智能体优先';
+
+  @override
   String get ng_sidebar_agents_group_chats => '群聊';
 
   @override
@@ -36534,6 +36543,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ng_sidebar_agents_open_menu => '打开智能体';
+
+  @override
+  String get ng_sidebar_order => '侧边栏顺序';
+
+  @override
+  String get ng_sidebar_groups_first => '群组优先';
+
+  @override
+  String get ng_sidebar_agents_first => '智能体优先';
 
   @override
   String get ng_sidebar_agents_group_chats => '群聊';
@@ -56423,6 +56441,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ng_sidebar_agents_open_menu => '開啟智慧代理';
+
+  @override
+  String get ng_sidebar_order => '側邊欄順序';
+
+  @override
+  String get ng_sidebar_groups_first => '群組優先';
+
+  @override
+  String get ng_sidebar_agents_first => '智慧體優先';
 
   @override
   String get ng_sidebar_agents_group_chats => '群組聊天';

@@ -394,6 +394,51 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
               ),
             ),
             SettingsItem(
+              id: 'ng.chat.sidebarOrder',
+              category: SettingsCategory.chat,
+              title: (l) => l.ng_sidebar_order,
+              summary: (l) => l.ng_sidebar_groups_first,
+              terms: (l) =>
+                  '${l.ng_sidebar_agents_first} ${l.ng_sidebar_agents_group_chats}',
+              builder: (_) => ValueListenableBuilder<bool>(
+                valueListenable: nextGenSidebarGroupsFirst,
+                builder: (context, groupsFirst, _) => Card(
+                  child: ListTile(
+                    key: const ValueKey('ng-sidebar-order-setting'),
+                    title: Text(ngL.ng_sidebar_order),
+                    subtitle: Text(
+                      groupsFirst
+                          ? ngL.ng_sidebar_groups_first
+                          : ngL.ng_sidebar_agents_first,
+                    ),
+                    trailing: PopupMenuButton<bool>(
+                      key: const ValueKey('ng-sidebar-order-menu'),
+                      tooltip: ngL.ng_sidebar_order,
+                      initialValue: groupsFirst,
+                      onSelected: (value) =>
+                          NextGenPreferences.setSidebarGroupsFirst(
+                            scope.prefs,
+                            value,
+                          ),
+                      itemBuilder: (_) => [
+                        CheckedPopupMenuItem(
+                          value: true,
+                          checked: groupsFirst,
+                          child: Text(ngL.ng_sidebar_groups_first),
+                        ),
+                        CheckedPopupMenuItem(
+                          value: false,
+                          checked: !groupsFirst,
+                          child: Text(ngL.ng_sidebar_agents_first),
+                        ),
+                      ],
+                      icon: const Icon(Icons.swap_vert),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SettingsItem(
               id: 'ng.chat.highlightReplies',
               category: SettingsCategory.chat,
               title: (l) => l.ng_highlight_replies,
@@ -452,7 +497,8 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
               summary: (l) => l.show_tool_calls_thinking_and_message_metadata,
               terms: (l) =>
                   '${l.verbose_mode} ${l.show_tool_calls_thinking_and_message_metadata}',
-              builder: (_) => _VerboseModeSettingsCard(preferences: scope.prefs),
+              builder: (_) =>
+                  _VerboseModeSettingsCard(preferences: scope.prefs),
             ),
             SettingsItem(
               id: 'ng.chat.sessionSources',

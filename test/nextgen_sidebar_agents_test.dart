@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +23,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/bots_review_fixture.dart';
+import 'support/discover_responsive_capture.dart';
 import 'support/settings_fixture.dart';
 
 SavedConnection _connection({
@@ -211,15 +213,183 @@ Future<void> _settle(WidgetTester tester, [int steps = 6]) async {
 }
 
 void main() {
+  setUpAll(loadResponsiveCaptureFonts);
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     nextGenSidebarAgentsEnabled.value = true;
+    nextGenSidebarGroupsFirst.value = true;
     AgentActivityBoard.instance.reset();
   });
 
   tearDown(() {
     nextGenSidebarAgentsEnabled.value = true;
+    nextGenSidebarGroupsFirst.value = true;
     AgentActivityBoard.instance.reset();
+  });
+
+  test(
+    'sidebar order defaults safely and persists both choices at startup',
+    () async {
+      for (final value in [null, 'broken', 42]) {
+        SharedPreferences.setMockInitialValues({
+          NextGenPreferences.sidebarGroupsFirstKey: ?value,
+        });
+        final prefs = await SharedPreferences.getInstance();
+        NextGenPreferences.load(prefs);
+        expect(nextGenSidebarGroupsFirst.value, isTrue);
+      }
+      final prefs = await SharedPreferences.getInstance();
+      await NextGenPreferences.setSidebarGroupsFirst(prefs, false);
+      expect(prefs.getBool(NextGenPreferences.sidebarGroupsFirstKey), isFalse);
+      nextGenSidebarGroupsFirst.value = true;
+      NextGenPreferences.load(prefs);
+      expect(nextGenSidebarGroupsFirst.value, isFalse);
+      await NextGenPreferences.setSidebarGroupsFirst(prefs, true);
+      nextGenSidebarGroupsFirst.value = false;
+      NextGenPreferences.load(prefs);
+      expect(nextGenSidebarGroupsFirst.value, isTrue);
+    },
+  );
+
+  for (final docked in [false, true]) {
+    testWidgets(
+      'sidebar order swaps live without resetting rows docked=$docked',
+      (tester) async {
+        tester.view.physicalSize = const Size(900, 1400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final prefs = await SharedPreferences.getInstance();
+        final gateway = _SidebarTestGateway(_connection());
+        addTearDown(gateway.dispose);
+        final scope = _makeScope(
+          prefs: prefs,
+          gateway: gateway,
+          child: const SizedBox(),
+        );
+        final bots = _ConfigurableBotsGateway();
+        final owner = _ownerFor(bots);
+        addTearDown(owner.close);
+        final sessions = NgSessionsModel(scope);
+        addTearDown(sessions.dispose);
+        final agents = NgSidebarAgentsModel(scope, owner: owner);
+        addTearDown(agents.dispose);
+        final capture = GlobalKey();
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: capture,
+            child: _sidebarHarness(
+              prefs: prefs,
+              gateway: gateway,
+              sessionsModel: sessions,
+              agentsModel: agents,
+              docked: docked,
+            ),
+          ),
+        );
+        await _settle(tester);
+        final group = find.text('Group chats');
+        final header = find.byKey(const ValueKey('ng-sidebar-agents-header'));
+        await captureResponsiveWidget(
+          tester,
+          capture,
+          '${Platform.environment['DISCOVER_CAPTURE_STAGE'] ?? 'after'}-sidebar-default-docked-$docked',
+        );
+        expect(
+          tester.getTopLeft(group).dy,
+          lessThan(tester.getTopLeft(header).dy),
+        );
+        final roomElement = find.text('Ops Room').evaluate().single;
+        final agentElement = find.text('WorkBot').evaluate().single;
+        final calls = bots.calls.length;
+        await NextGenPreferences.setSidebarGroupsFirst(prefs, false);
+        await tester.pump();
+        expect(
+          tester.getTopLeft(group).dy,
+          greaterThan(tester.getTopLeft(header).dy),
+        );
+        expect(find.text('Ops Room').evaluate().single, same(roomElement));
+        expect(find.text('WorkBot').evaluate().single, same(agentElement));
+        expect(
+          bots.calls.length,
+          calls,
+          reason: 'Order is presentation-only, no gateway work',
+        );
+        await captureResponsiveWidget(
+          tester,
+          capture,
+          'sidebar-agents-first-docked-$docked',
+        );
+        await NextGenPreferences.setSidebarGroupsFirst(prefs, true);
+        await tester.pump();
+        expect(
+          tester.getTopLeft(group).dy,
+          lessThan(tester.getTopLeft(header).dy),
+        );
+        expect(find.text('Ops Room').evaluate().single, same(roomElement));
+        await tester.pumpWidget(const SizedBox());
+        nextGenSidebarGroupsFirst.value = false;
+        NextGenPreferences.load(prefs);
+        expect(nextGenSidebarGroupsFirst.value, isTrue);
+        await tester.pumpWidget(
+          _sidebarHarness(
+            prefs: prefs,
+            gateway: gateway,
+            sessionsModel: sessions,
+            agentsModel: agents,
+            docked: docked,
+          ),
+        );
+        await _settle(tester);
+        expect(
+          tester.getTopLeft(group).dy,
+          lessThan(tester.getTopLeft(header).dy),
+        );
+      },
+    );
+  }
+
+  testWidgets('groups-only sidebar has no orphan Agents heading', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final prefs = await SharedPreferences.getInstance();
+    final gateway = _SidebarTestGateway(_connection());
+    addTearDown(gateway.dispose);
+    final scope = _makeScope(
+      prefs: prefs,
+      gateway: gateway,
+      child: const SizedBox(),
+    );
+    final bots = _ConfigurableBotsGateway()..profiles.clear();
+    final owner = _ownerFor(bots);
+    addTearDown(owner.close);
+    final sessions = NgSessionsModel(scope);
+    addTearDown(sessions.dispose);
+    final agents = NgSidebarAgentsModel(scope, owner: owner);
+    addTearDown(agents.dispose);
+    await tester.pumpWidget(
+      _sidebarHarness(
+        prefs: prefs,
+        gateway: gateway,
+        sessionsModel: sessions,
+        agentsModel: agents,
+      ),
+    );
+    await _settle(tester);
+    expect(find.text('Ops Room'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('ng-sidebar-agents-header')),
+      findsNothing,
+    );
+    await NextGenPreferences.setSidebarGroupsFirst(prefs, false);
+    await tester.pump();
+    expect(find.text('Ops Room'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('ng-sidebar-agents-header')),
+      findsNothing,
+    );
   });
 
   group('NgSessionsSidebar Agents section', () {
@@ -277,6 +447,16 @@ void main() {
         expect(find.text('Group chats'), findsOneWidget);
         expect(find.text('Ops Room'), findsOneWidget);
         expect(find.text('Agent sessions'), findsNothing);
+        expect(
+          tester.getTopLeft(find.text('Group chats')).dy,
+          lessThan(
+            tester
+                .getTopLeft(
+                  find.byKey(const ValueKey('ng-sidebar-agents-header')),
+                )
+                .dy,
+          ),
+        );
         final workBotY = tester.getTopLeft(find.text('WorkBot')).dy;
         final researchBotY = tester.getTopLeft(find.text('ResearchBot')).dy;
         final sessionY = tester.getTopLeft(find.text('Agent Session 6')).dy;
@@ -1055,6 +1235,33 @@ void main() {
           );
           await _settle(tester);
 
+          await NextGenPreferences.setSidebarGroupsFirst(prefs, false);
+          await tester.pump();
+          await tester.scrollUntilVisible(
+            find.byKey(const ValueKey('ng-sidebar-groups-section')),
+            200,
+            scrollable: find
+                .byWidgetPredicate(
+                  (widget) =>
+                      widget is Scrollable &&
+                      widget.axisDirection == AxisDirection.down,
+                )
+                .first,
+          );
+          expect(
+            tester
+                .getTopLeft(
+                  find.byKey(const ValueKey('ng-sidebar-groups-section')),
+                )
+                .dy,
+            greaterThan(
+              tester
+                  .getTopLeft(
+                    find.byKey(const ValueKey('ng-sidebar-agent-section')),
+                  )
+                  .dy,
+            ),
+          );
           headerDirection = Directionality.of(
             tester.element(
               find.byKey(const ValueKey('ng-sidebar-agents-header')),
@@ -1102,6 +1309,31 @@ void main() {
 
       expect(nextGenSidebarAgentsEnabled.value, isFalse);
       expect(prefs.getBool(NextGenPreferences.sidebarAgentsKey), isFalse);
+      expect(gatewayRequests, beforeToggleRequests);
+      final orderMenu = find.byKey(const ValueKey('ng-sidebar-order-menu'));
+      await tester.ensureVisible(orderMenu);
+      await tester.tap(orderMenu);
+      await _settle(tester);
+      await tester.tap(
+        find.ancestor(
+          of: find.text('Agents first').last,
+          matching: find.byType(CheckedPopupMenuItem<bool>),
+        ),
+      );
+      await _settle(tester);
+      expect(nextGenSidebarGroupsFirst.value, isFalse);
+      expect(prefs.getBool(NextGenPreferences.sidebarGroupsFirstKey), isFalse);
+      await tester.tap(orderMenu);
+      await _settle(tester);
+      await tester.tap(
+        find.ancestor(
+          of: find.text('Groups first').last,
+          matching: find.byType(CheckedPopupMenuItem<bool>),
+        ),
+      );
+      await _settle(tester);
+      expect(nextGenSidebarGroupsFirst.value, isTrue);
+      expect(prefs.getBool(NextGenPreferences.sidebarGroupsFirstKey), isTrue);
       expect(gatewayRequests, beforeToggleRequests);
     });
   });

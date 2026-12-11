@@ -17007,6 +17007,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ng_sidebar_agents_open_menu => '에이전트 열기';
 
   @override
+  String get ng_sidebar_order => '사이드바 순서';
+
+  @override
+  String get ng_sidebar_groups_first => '그룹 먼저';
+
+  @override
+  String get ng_sidebar_agents_first => '에이전트 먼저';
+
+  @override
   String get ng_sidebar_agents_group_chats => '그룹 채팅';
 
   @override

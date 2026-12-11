@@ -5,9 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../nextgen/data/discover/directory_clients.dart' as ng_dir;
 import '../../nextgen/data/discover/discover_models.dart' as ng_discover;
-import '../../nextgen/data/discover/plugin_catalog_client.dart' as ng_cat_client;
+import '../../nextgen/data/discover/plugin_catalog_client.dart'
+    as ng_cat_client;
 import '../../nextgen/data/nextgen_gateway.dart' show NgConnectionPhase;
 import '../../nextgen/nextgen_l10n.dart';
+import '../../nextgen/ui/space_loading_bar.dart';
 import '../../nextgen/theme/nextgen_theme.dart';
 import '../../nextgen/ui/nextgen_scope.dart';
 import '../../nextgen/ui/widgets.dart';
@@ -83,6 +85,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
   bool _actionBannerIsError = false;
   bool _ownerChangedNotice = false;
   bool _noticeDismissed = false;
+  bool _opening = true;
 
   bool get _isParked => widget.automotiveOverride ?? isParkedAutomotive;
 
@@ -124,7 +127,18 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       }
     }
     if (!_isParked) {
-      unawaited(_controller.loadInitial());
+      // Paint navigation and honest loading feedback before cache hydration.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_loadOpening());
+      });
+    }
+  }
+
+  Future<void> _loadOpening() async {
+    try {
+      await _controller.loadInitial();
+    } finally {
+      if (mounted) setState(() => _opening = false);
     }
   }
 
@@ -163,14 +177,11 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
         gatewayIdentity: gw,
         profileOverride: gw.profile,
       );
-      final nextAdmin = forceAdmin
-          ? widget.admin
-          : gw.capabilityAdmin();
-      final gwConnected =
-          !widget.isGatewayConnected
-              ? false
-              : (gw.state.phase != NgConnectionPhase.failed &&
-                    gw.state.phase != NgConnectionPhase.sessionExpired);
+      final nextAdmin = forceAdmin ? widget.admin : gw.capabilityAdmin();
+      final gwConnected = !widget.isGatewayConnected
+          ? false
+          : (gw.state.phase != NgConnectionPhase.failed &&
+                gw.state.phase != NgConnectionPhase.sessionExpired);
       _controller.updateBinding(
         admin: nextAdmin,
         nextOwner: nextOwner,
@@ -200,6 +211,9 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     if (!mounted) return;
     _searchController.clear();
     setState(() {
+      // The new owner's own load statuses now drive progress. An outstanding
+      // opening request for the previous owner must not hold this UI loading.
+      _opening = false;
       _ownerChangedNotice = true;
       _actionBanner = null;
       _actionBannerIsError = false;
@@ -766,7 +780,8 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       );
       return;
     }
-    if (result.restartRequired || (!result.unchanged && !result.gatewayReloaded)) {
+    if (result.restartRequired ||
+        (!result.unchanged && !result.gatewayReloaded)) {
       _setBanner(l10n.ng_discover_update_restart_banner(displayName));
     }
   }
@@ -1122,7 +1137,8 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             label: Text(l10n.ng_discover_kind_all),
             selected: kind == DiscoverKindFilter.all,
-            onSelected: (_) => _controller.setKindFilter(DiscoverKindFilter.all),
+            onSelected: (_) =>
+                _controller.setKindFilter(DiscoverKindFilter.all),
           ),
           const SizedBox(width: 8),
           KeyedSubtree(
@@ -1272,8 +1288,10 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
               icon: const Icon(Icons.refresh, size: 16),
               label: Text(l10n.ng_discover_refresh),
             ),
-            if ((_controller.showsSkills && _controller.skillUpdatesSupported) ||
-                (!_controller.showsSkills && _controller.pluginUpdatesSupported))
+            if ((_controller.showsSkills &&
+                    _controller.skillUpdatesSupported) ||
+                (!_controller.showsSkills &&
+                    _controller.pluginUpdatesSupported))
               OutlinedButton.icon(
                 key: const Key('discover-check-updates'),
                 style: OutlinedButton.styleFrom(
@@ -1481,6 +1499,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
   ) {
     final widgets = <Widget>[];
     final loading =
+        _opening ||
         _controller.skillsInstalledStatus == DiscoverLoadStatus.loading ||
         _controller.skillsCatalogueStatus == DiscoverLoadStatus.loading ||
         _controller.pluginsCatalogueStatus == DiscoverLoadStatus.loading ||
@@ -1490,12 +1509,13 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       widgets.add(
         const Padding(
           padding: EdgeInsets.only(bottom: 10),
-          child: LinearProgressIndicator(key: Key('discover-loading')),
+          child: SpaceLoadingBar(key: Key('discover-loading')),
         ),
       );
     }
 
-    if (_controller.pluginsCatalogueStatus == DiscoverLoadStatus.permissionDenied) {
+    if (_controller.pluginsCatalogueStatus ==
+        DiscoverLoadStatus.permissionDenied) {
       widgets.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
@@ -1693,7 +1713,8 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       error: _controller.pluginsCatalogueStatus == DiscoverLoadStatus.error
           ? _controller.pluginsCatalogueError
           : null,
-      onRetry: () => unawaited(_controller.loadPluginsCatalogue(forceRefresh: true)),
+      onRetry: () =>
+          unawaited(_controller.loadPluginsCatalogue(forceRefresh: true)),
     );
 
     // 4. New (ClawHub sort=newest)
@@ -1735,7 +1756,8 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       key: const ValueKey('discover-section-hub'),
       title: l10n.ng_discover_section_hub,
       items: hubSkills,
-      isLoading: _controller.skillsCatalogueStatus == DiscoverLoadStatus.loading,
+      isLoading:
+          _controller.skillsCatalogueStatus == DiscoverLoadStatus.loading,
       error: _controller.skillsCatalogueStatus == DiscoverLoadStatus.error
           ? _controller.skillsCatalogueError
           : null,
@@ -1812,7 +1834,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       if (_controller.checkingSkillUpdates) {
         return const [
           SizedBox(height: 8),
-          LinearProgressIndicator(key: Key('discover-updates-loading')),
+          SpaceLoadingBar(key: Key('discover-updates-loading')),
         ];
       }
       if (_controller.skillUpdatesError != null) {
@@ -1859,7 +1881,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     if (_controller.checkingPluginUpdates) {
       return const [
         SizedBox(height: 8),
-        LinearProgressIndicator(key: Key('discover-updates-loading')),
+        SpaceLoadingBar(key: Key('discover-updates-loading')),
       ];
     }
     if (_controller.pluginUpdatesError != null) {
@@ -1904,6 +1926,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     List<DiscoverSkillItem> items,
   ) {
     final loading =
+        _opening ||
         _controller.skillsInstalledStatus == DiscoverLoadStatus.loading ||
         _controller.skillsCatalogueStatus == DiscoverLoadStatus.loading ||
         _controller.searchingSkills;
@@ -1913,7 +1936,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       widgets.add(
         const Padding(
           padding: EdgeInsets.only(bottom: 10),
-          child: LinearProgressIndicator(key: Key('discover-loading')),
+          child: SpaceLoadingBar(key: Key('discover-loading')),
         ),
       );
     }
@@ -2069,7 +2092,15 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     return widgets;
   }
 
+  // Keep only lightweight row descriptors in the catalogue. Sliver layout
+  // invokes the expensive card composition for visible/cache-extent rows only.
   Widget _buildSkillCard(
+    NgColors c,
+    AppLocalizations l10n,
+    DiscoverSkillItem item,
+  ) => Builder(builder: (_) => _composeSkillCard(c, l10n, item));
+
+  Widget _composeSkillCard(
     NgColors c,
     AppLocalizations l10n,
     DiscoverSkillItem item,
@@ -2262,6 +2293,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     List<DiscoverPluginItem> items,
   ) {
     final loading =
+        _opening ||
         _controller.pluginsInstalledStatus == DiscoverLoadStatus.loading ||
         _controller.pluginsCatalogueStatus == DiscoverLoadStatus.loading;
     final widgets = <Widget>[];
@@ -2270,7 +2302,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
       widgets.add(
         const Padding(
           padding: EdgeInsets.only(bottom: 10),
-          child: LinearProgressIndicator(key: Key('discover-loading')),
+          child: SpaceLoadingBar(key: Key('discover-loading')),
         ),
       );
     }
@@ -2395,6 +2427,12 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
     NgColors c,
     AppLocalizations l10n,
     DiscoverPluginItem item,
+  ) => Builder(builder: (_) => _composePluginCard(c, l10n, item));
+
+  Widget _composePluginCard(
+    NgColors c,
+    AppLocalizations l10n,
+    DiscoverPluginItem item,
   ) {
     final busy = _controller.isItemBusy(item.keyId);
     final installState =
@@ -2484,10 +2522,7 @@ class _DiscoverCatalogueViewState extends State<DiscoverCatalogueView> {
                   tone: NgTone.accent,
                 ),
               if (item.isNewSinceLastVisit)
-                NgPill(
-                  l10n.ng_discover_section_new,
-                  tone: NgTone.success,
-                ),
+                NgPill(l10n.ng_discover_section_new, tone: NgTone.success),
               if (item.category.isNotEmpty) NgPill(item.category),
               if (item.version.isNotEmpty) NgPill('v${item.version}'),
               if (item.sha.length >= 8) NgPill(item.sha.substring(0, 8)),

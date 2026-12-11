@@ -17733,6 +17733,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ng_sidebar_agents_open_menu => 'Agenten öffnen';
 
   @override
+  String get ng_sidebar_order => 'Reihenfolge der Seitenleiste';
+
+  @override
+  String get ng_sidebar_groups_first => 'Gruppen zuerst';
+
+  @override
+  String get ng_sidebar_agents_first => 'Agenten zuerst';
+
+  @override
   String get ng_sidebar_agents_group_chats => 'Gruppenchats';
 
   @override

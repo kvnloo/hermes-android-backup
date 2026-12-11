@@ -160,6 +160,9 @@ final ValueNotifier<bool> nextGenTurnActive = ValueNotifier(false);
 /// sidebar. Default ON; loaded at startup by [NextGenPreferences.load].
 final ValueNotifier<bool> nextGenSidebarAgentsEnabled = ValueNotifier(true);
 
+/// Device-local presentation order; does not change group membership.
+final ValueNotifier<bool> nextGenSidebarGroupsFirst = ValueNotifier(true);
+
 /// Whether a chat shows the Host browser bar above the composer while Hermes
 /// uses the browser on its own computer. Default ON.
 final ValueNotifier<bool> nextGenHostBrowserInChat = ValueNotifier(true);
@@ -291,6 +294,7 @@ abstract final class NextGenPreferences {
     look.pureBlack = prefs.getBool(pureBlackKey) ?? false;
     look.glow = prefs.getBool(glowKey) ?? true;
     nextGenSidebarAgentsEnabled.value = showSidebarAgents(prefs);
+    nextGenSidebarGroupsFirst.value = sidebarGroupsFirst(prefs);
     nextGenHostBrowserInChat.value = hostBrowserInChat(prefs);
     nextGenDiscoverNoticeAccepted.value = discoverNoticeAccepted(prefs);
     AgentBrowserPlatform.enabledNotifier.value = agentBrowserEnabled(prefs);
@@ -337,6 +341,21 @@ abstract final class NextGenPreferences {
     SharedPreferences prefs,
     bool value,
   ) => prefs.setBool(wheelModelPickerKey, value);
+
+  static const sidebarGroupsFirstKey = 'nextgen_sidebar_groups_first';
+
+  static bool sidebarGroupsFirst(SharedPreferences prefs) =>
+      prefs.get(sidebarGroupsFirstKey) is bool
+      ? prefs.get(sidebarGroupsFirstKey) as bool
+      : true;
+
+  static Future<void> setSidebarGroupsFirst(
+    SharedPreferences prefs,
+    bool value,
+  ) async {
+    nextGenSidebarGroupsFirst.value = value;
+    await prefs.setBool(sidebarGroupsFirstKey, value);
+  }
 
   static bool showSidebarAgents(SharedPreferences prefs) {
     try {

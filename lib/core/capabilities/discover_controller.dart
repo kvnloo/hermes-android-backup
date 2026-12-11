@@ -13,7 +13,8 @@ import '../../nextgen/data/discover/discover_models.dart'
     as ng_sec
     show DiscoverSectionState;
 import '../../nextgen/data/discover/discover_ranking.dart' as ng_rank;
-import '../../nextgen/data/discover/plugin_catalog_client.dart' as ng_cat_client;
+import '../../nextgen/data/discover/plugin_catalog_client.dart'
+    as ng_cat_client;
 import '../../nextgen/nextgen_preferences.dart';
 import '../services/connection_mutation_barrier.dart';
 import 'capability_admin.dart';
@@ -300,7 +301,8 @@ class DiscoverController extends ChangeNotifier {
   Set<String> get disabledPendingRestartKeys =>
       Set<String>.unmodifiable(_disabledPendingRestartKeys);
 
-  DiscoverInstallRecord? installRecordFor(String keyId) => _installRecords[keyId];
+  DiscoverInstallRecord? installRecordFor(String keyId) =>
+      _installRecords[keyId];
 
   bool isItemBusy(String keyId) =>
       _inFlightKeys.contains(keyId) ||
@@ -350,17 +352,23 @@ class DiscoverController extends ChangeNotifier {
 
   ng_dir.ClawHubClient _ensureClawHubClient() =>
       _injectedClawHubClient ??
-      (_ownedClawHubClient ??= ng_dir.ClawHubClient(client: _ensureHttpClient()));
+      (_ownedClawHubClient ??= ng_dir.ClawHubClient(
+        client: _ensureHttpClient(),
+      ));
 
   ng_dir.BrowseShClient _ensureBrowseShClient() =>
       _injectedBrowseShClient ??
-      (_ownedBrowseShClient ??= ng_dir.BrowseShClient(client: _ensureHttpClient()));
+      (_ownedBrowseShClient ??= ng_dir.BrowseShClient(
+        client: _ensureHttpClient(),
+      ));
 
   ng_cat_client.PluginCatalogClient _ensureGatewayCatalogCache(
     DiscoverOwnerSnapshot ownerSnapshot,
   ) {
     final ownerKey = ownerSnapshot.durableOwnerKey;
-    final shortKey = ownerKey.length > 24 ? ownerKey.substring(0, 24) : ownerKey;
+    final shortKey = ownerKey.length > 24
+        ? ownerKey.substring(0, 24)
+        : ownerKey;
     if (_gatewayCatalogCache != null &&
         _gatewayCatalogCacheOwnerKey == ownerKey) {
       return _gatewayCatalogCache!;
@@ -507,6 +515,7 @@ class DiscoverController extends ChangeNotifier {
   }
 
   void _invalidateOwnerState() {
+    _mergedPluginItems = null;
     _epoch++;
     _externalConsentEpoch++;
     _searchTimer?.cancel();
@@ -573,7 +582,13 @@ class DiscoverController extends ChangeNotifier {
     _safeNotify();
   }
 
+  // Merging/classifying a catalogue is O(entries). Reuse it across the
+  // several home-section/filter getters and view-only rebuilds. Every state
+  // publication (including consent/owner invalidation) discards the snapshot.
+  List<DiscoverPluginItem>? _mergedPluginItems;
+
   void _safeNotify() {
+    _mergedPluginItems = null;
     if (!_disposed) notifyListeners();
   }
 
@@ -875,7 +890,8 @@ class DiscoverController extends ChangeNotifier {
     await Future.wait([
       loadSkills(),
       loadPlugins(forceRefresh: forceRefresh),
-      if (_noticeAccepted) loadExternalSkillsDirectories(forceRefresh: forceRefresh),
+      if (_noticeAccepted)
+        loadExternalSkillsDirectories(forceRefresh: forceRefresh),
     ]);
     if (_noticeAccepted && hasKnownInstalls) {
       await loadForYouSkills();
@@ -898,7 +914,9 @@ class DiscoverController extends ChangeNotifier {
     }
   }
 
-  Future<void> loadExternalSkillsDirectories({bool forceRefresh = false}) async {
+  Future<void> loadExternalSkillsDirectories({
+    bool forceRefresh = false,
+  }) async {
     await _ensureConsentLoaded();
     if (!_noticeAccepted) return;
     await Future.wait([
@@ -1561,7 +1579,8 @@ class DiscoverController extends ChangeNotifier {
             .reversed
             .join('\n')
             .trim();
-        final message = blocked ??
+        final message =
+            blocked ??
             (tail.isNotEmpty
                 ? tail
                 : 'Skill install failed (exit code ${status.exitCode}).');
@@ -1976,13 +1995,12 @@ class DiscoverController extends ChangeNotifier {
             },
         ],
       });
-      final snap = await _ensureGatewayCatalogCache(
-        ownerSnapshot,
-      ).recordSanitizedCatalog(
-        sanitized,
-        knownNames: {for (final e in feed.entries) e.name},
-        generatedAt: feed.generatedAt,
-      );
+      final snap = await _ensureGatewayCatalogCache(ownerSnapshot)
+          .recordSanitizedCatalog(
+            sanitized,
+            knownNames: {for (final e in feed.entries) e.name},
+            generatedAt: feed.generatedAt,
+          );
       if (isEpochCurrent(capturedEpoch, ownerSnapshot)) {
         _newSinceLastVisitNames = snap.newSinceLastVisitNames;
       }
@@ -2038,7 +2056,9 @@ class DiscoverController extends ChangeNotifier {
     sha: item.sha,
     subdir: item.subdir,
     tier: item.tier.name,
-    category: item.rawCategories.isNotEmpty ? item.rawCategories.first : 'general',
+    category: item.rawCategories.isNotEmpty
+        ? item.rawCategories.first
+        : 'general',
     maintainer: item.maintainer ?? '',
     version: item.version ?? '',
     requiresHermes: item.requiresHermes,
@@ -2510,7 +2530,8 @@ class DiscoverController extends ChangeNotifier {
           enabled: item.enabled,
           restartRequired: needsRestart,
           gatewayReloaded: result.gatewayReloaded,
-          missingEnv: item.installedRecord?.missingRequiredSettings ??
+          missingEnv:
+              item.installedRecord?.missingRequiredSettings ??
               priorNote?.missingEnv ??
               const [],
           knownIssues: priorNote?.knownIssues ?? const [],
@@ -2662,7 +2683,8 @@ class DiscoverController extends ChangeNotifier {
   }
 
   DiscoverSkillItem _skillFromDiscoverItem(ng_discover.DiscoverItem item) {
-    final identifier = item.installRequest is ng_discover.DiscoverSkillInstallRequest
+    final identifier =
+        item.installRequest is ng_discover.DiscoverSkillInstallRequest
         ? (item.installRequest as ng_discover.DiscoverSkillInstallRequest)
               .identifier
         : item.name;
@@ -2700,7 +2722,11 @@ class DiscoverController extends ChangeNotifier {
       tags: item.tags,
       installedRecord: rec,
       installedByHubId: byId,
-      installState: _matchingSkillRecord('skill:$identifier', item.name, identifier),
+      installState: _matchingSkillRecord(
+        'skill:$identifier',
+        item.name,
+        identifier,
+      ),
       docsUrl: item.docsUrl,
       maintainer: item.maintainer,
       version: item.version,
@@ -2784,10 +2810,10 @@ class DiscoverController extends ChangeNotifier {
 
   List<DiscoverPluginItem> get newCataloguePluginItems =>
       _newSinceLastVisitNames.isEmpty
-          ? const []
-          : buildPluginItems()
-                .where((i) => _newSinceLastVisitNames.contains(i.name))
-                .toList(growable: false);
+      ? const []
+      : buildPluginItems()
+            .where((i) => _newSinceLastVisitNames.contains(i.name))
+            .toList(growable: false);
 
   List<DiscoverSkillItem> get popularSkillsItems {
     if (!_noticeAccepted) return const [];
@@ -2870,7 +2896,9 @@ class DiscoverController extends ChangeNotifier {
       browseShState.items,
       trimmed,
     );
-    final clawHits = [for (final s in _remoteExternalSkillResults) s.toDiscoverItem()];
+    final clawHits = [
+      for (final s in _remoteExternalSkillResults) s.toDiscoverItem(),
+    ];
     final merged = ng_rank.mergeSkillSearchResults(
       clawhubResults: clawHits,
       browseShResults: browseHits,
@@ -2881,6 +2909,15 @@ class DiscoverController extends ChangeNotifier {
   }
 
   List<DiscoverPluginItem> buildPluginItems({bool applyFilters = true}) {
+    final merged = _mergedPluginItems ??= _mergePluginItems();
+    if (!applyFilters) return merged;
+    final toolsOnly = _kindFilter == DiscoverKindFilter.tools;
+    return merged
+        .where((item) => _matchesPluginViewFilters(item, toolsOnly: toolsOnly))
+        .toList();
+  }
+
+  List<DiscoverPluginItem> _mergePluginItems() {
     final byCatalogName = <String, PluginRecord>{};
     final byName = <String, PluginRecord>{};
     for (final rec in _installedPlugins) {
@@ -3009,11 +3046,7 @@ class DiscoverController extends ChangeNotifier {
       );
     }
 
-    if (!applyFilters) return merged;
-    final toolsOnly = _kindFilter == DiscoverKindFilter.tools;
-    return merged
-        .where((item) => _matchesPluginViewFilters(item, toolsOnly: toolsOnly))
-        .toList();
+    return List.unmodifiable(merged);
   }
 
   void _reconcileSkillUncertainStates() {

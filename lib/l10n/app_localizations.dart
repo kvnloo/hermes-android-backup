@@ -28606,6 +28606,24 @@ abstract class AppLocalizations {
   /// **'Open Agents'**
   String get ng_sidebar_agents_open_menu;
 
+  /// No description provided for @ng_sidebar_order.
+  ///
+  /// In en, this message translates to:
+  /// **'Sidebar order'**
+  String get ng_sidebar_order;
+
+  /// No description provided for @ng_sidebar_groups_first.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups first'**
+  String get ng_sidebar_groups_first;
+
+  /// No description provided for @ng_sidebar_agents_first.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents first'**
+  String get ng_sidebar_agents_first;
+
   /// No description provided for @ng_sidebar_agents_group_chats.
   ///
   /// In en, this message translates to:
