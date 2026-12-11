@@ -71,7 +71,12 @@ TextEditingValue replaceRoomMention(
   final insert = '@$handle$separator';
   return TextEditingValue(
     text: value.text.replaceRange(token.start, token.end, insert),
-    selection: TextSelection.collapsed(offset: token.start + insert.length),
+    selection: TextSelection.collapsed(
+      offset:
+          token.start +
+          insert.length +
+          (separator.isEmpty && suffix.startsWith(' ') ? 1 : 0),
+    ),
   );
 }
 

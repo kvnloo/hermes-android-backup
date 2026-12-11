@@ -54,7 +54,13 @@ void main() {
     expect(token.query, 'op');
     final next = replaceRoomMention(value, token, 'peer:canonical');
     expect(next.text, 'before @peer:canonical after @other');
-    expect(next.selection.extentOffset, 'before @peer:canonical'.length);
+    expect(next.selection.extentOffset, 'before @peer:canonical '.length);
+    final typedAfterSelection = next.text.replaceRange(
+      next.selection.extentOffset,
+      next.selection.extentOffset,
+      'please ',
+    );
+    expect(typedAfterSelection, 'before @peer:canonical please after @other');
     expect(
       replaceRoomMention(
         draft('@'),
