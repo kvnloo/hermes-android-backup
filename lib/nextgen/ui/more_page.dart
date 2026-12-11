@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/parked_automotive.dart';
 import '../../core/models/hermes_project.dart';
 import '../../core/models/session.dart';
 import '../../core/render/contributions_page.dart';
@@ -316,13 +317,14 @@ class NgMorePage extends StatelessWidget {
                   subtitle: ngL.ng_host_browser_more_subtitle,
                   onTap: () => push(const NgHostBrowserPage()),
                 ),
-                NgRow(
-                  key: const ValueKey('ng-more-discover'),
-                  icon: Icons.explore_outlined,
-                  title: ngL.ng_discover_title,
-                  subtitle: ngL.ng_discover_more_subtitle,
-                  onTap: () => push(const NgDiscoverPage()),
-                ),
+                if (!isParkedAutomotive)
+                  NgRow(
+                    key: const ValueKey('ng-more-discover'),
+                    icon: Icons.explore_outlined,
+                    title: ngL.ng_discover_title,
+                    subtitle: ngL.ng_discover_more_subtitle,
+                    onTap: () => push(const NgDiscoverPage()),
+                  ),
                 NgRow(
                   key: const ValueKey('ng-more-server-plugins'),
                   icon: Icons.extension_outlined,

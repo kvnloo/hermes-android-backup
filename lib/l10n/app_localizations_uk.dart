@@ -20264,7 +20264,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get ng_discover_more_subtitle =>
-      'Перегляд і встановлення навичок і плагінів';
+      'Перегляд і встановлення плагінів, інструментів і навичок';
 
   @override
   String get ng_discover_skills_tab => 'Навички';
@@ -20617,4 +20617,279 @@ class AppLocalizationsUk extends AppLocalizations {
   String ng_discover_source_drifted(String name) {
     return 'Джерело каталогу для $name змінилося перед надсиланням. Оновіть і підтвердьте знову.';
   }
+
+  @override
+  String get ng_discover_notice_title => 'Переглянути публічні каталоги?';
+
+  @override
+  String get ng_discover_notice_body =>
+      'Розділ «Огляд» звертається до hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, а також GitHub і медіахостингів для показу зображень та демо-відео. Надсилається лише пошуковий запит — облікові дані, cookie, чати чи ID пристрою не передаються.';
+
+  @override
+  String get ng_discover_notice_continue => 'Продовжити';
+
+  @override
+  String get ng_discover_notice_not_now => 'Не зараз';
+
+  @override
+  String ng_discover_installs_go_to(String target) {
+    return 'Встановлення виконується на $target';
+  }
+
+  @override
+  String get ng_discover_switch_target => 'Змінити';
+
+  @override
+  String get ng_discover_disconnected_banner =>
+      'Немає з’єднання з Hermes. Ви можете переглядати каталоги, але встановлення недоступне.';
+
+  @override
+  String get ng_discover_disconnected_reason =>
+      'Підключіться до Hermes для встановлення';
+
+  @override
+  String get ng_discover_search_hint =>
+      'Пошук плагінів, інструментів і навичок';
+
+  @override
+  String get ng_discover_kind_all => 'Усе';
+
+  @override
+  String get ng_discover_kind_plugins => 'Плагіни';
+
+  @override
+  String get ng_discover_kind_tools => 'Інструменти';
+
+  @override
+  String get ng_discover_kind_skills => 'Навички';
+
+  @override
+  String get ng_discover_kind_plugin_singular => 'Плагін';
+
+  @override
+  String get ng_discover_kind_tool_singular => 'Інструмент';
+
+  @override
+  String get ng_discover_kind_skill_singular => 'Навичка';
+
+  @override
+  String get ng_discover_cat_browser => 'Браузер';
+
+  @override
+  String get ng_discover_cat_writing => 'Тексти';
+
+  @override
+  String get ng_discover_cat_design => 'Дизайн';
+
+  @override
+  String get ng_discover_cat_coding => 'Код';
+
+  @override
+  String get ng_discover_cat_research => 'Дослідження';
+
+  @override
+  String get ng_discover_cat_data => 'Дані';
+
+  @override
+  String get ng_discover_cat_productivity => 'Продуктивність';
+
+  @override
+  String get ng_discover_cat_media => 'Медіа';
+
+  @override
+  String get ng_discover_cat_voice => 'Голос';
+
+  @override
+  String get ng_discover_cat_memory => 'Пам’ять';
+
+  @override
+  String get ng_discover_cat_automation => 'Автоматизація';
+
+  @override
+  String get ng_discover_cat_models => 'Моделі';
+
+  @override
+  String get ng_discover_cat_messaging => 'Месенджери';
+
+  @override
+  String get ng_discover_cat_desktop => 'Робочий стіл';
+
+  @override
+  String get ng_discover_section_for_you => 'Для вас';
+
+  @override
+  String get ng_discover_section_popular => 'Популярне';
+
+  @override
+  String get ng_discover_section_official_verified => 'Офіційні та перевірені';
+
+  @override
+  String get ng_discover_section_new => 'Нове';
+
+  @override
+  String get ng_discover_section_new_catalogue => 'Нове з останнього візиту';
+
+  @override
+  String get ng_discover_section_browse_sh => 'Навички для сайтів (browse.sh)';
+
+  @override
+  String get ng_discover_section_hub => 'Центр навичок Hermes';
+
+  @override
+  String get ng_discover_section_search_results => 'Результати пошуку';
+
+  @override
+  String get ng_discover_tier_official => 'Офіційний';
+
+  @override
+  String get ng_discover_tier_verified => 'Перевірений';
+
+  @override
+  String get ng_discover_tier_community => 'Спільнота';
+
+  @override
+  String get ng_discover_tier_unknown => 'Не перевірено';
+
+  @override
+  String get ng_discover_tier_official_desc =>
+      'Підтримується Nous Research і закріплений за перевіреним комітом.';
+
+  @override
+  String get ng_discover_tier_verified_desc =>
+      'Перевірено Nous Research або підтверджено каталогом.';
+
+  @override
+  String get ng_discover_tier_community_desc =>
+      'Опубліковано спільнотою. Hermes сканує його перед встановленням.';
+
+  @override
+  String get ng_discover_tier_unknown_desc =>
+      'Каталог не надав рівень довіри. Hermes сканує його перед встановленням.';
+
+  @override
+  String get ng_discover_dir_hermes_catalogue => 'Каталог Hermes';
+
+  @override
+  String get ng_discover_dir_clawhub => 'ClawHub';
+
+  @override
+  String get ng_discover_dir_browse_sh => 'browse.sh';
+
+  @override
+  String get ng_discover_dir_hermes_hub => 'Центр Hermes';
+
+  @override
+  String ng_discover_stat_downloads(String count) {
+    return '$count завантажень';
+  }
+
+  @override
+  String ng_discover_stat_installs(String count) {
+    return '$count встановлень';
+  }
+
+  @override
+  String ng_discover_stat_stars(String count) {
+    return '$count зірок';
+  }
+
+  @override
+  String get ng_discover_stale_cache => 'Офлайн-копія';
+
+  @override
+  String get ng_discover_section_error => 'Не вдалося завантажити цей каталог.';
+
+  @override
+  String get ng_discover_no_results =>
+      'Відповідних плагінів, інструментів або навичок не знайдено.';
+
+  @override
+  String ng_discover_by_maintainer(String maintainer) {
+    return 'Автор: $maintainer';
+  }
+
+  @override
+  String ng_discover_version(String version) {
+    return 'Версія $version';
+  }
+
+  @override
+  String get ng_discover_what_it_adds => 'Що додається';
+
+  @override
+  String get ng_discover_adds_tools => 'Інструменти';
+
+  @override
+  String get ng_discover_adds_hooks => 'Хуки';
+
+  @override
+  String get ng_discover_adds_middleware => 'Проміжне ПЗ';
+
+  @override
+  String get ng_discover_requires_env => 'Потрібні змінні середовища';
+
+  @override
+  String get ng_discover_known_issues => 'Відомі проблеми';
+
+  @override
+  String get ng_discover_screenshots => 'Знімки екрана';
+
+  @override
+  String get ng_discover_demo => 'Демо';
+
+  @override
+  String get ng_discover_play_demo => 'Відтворити демо';
+
+  @override
+  String get ng_discover_open_external_video => 'Відкрити відео зовні';
+
+  @override
+  String get ng_discover_open_docs => 'Відкрити документацію';
+
+  @override
+  String get ng_discover_skill_preview => 'Попередній перегляд SKILL.md';
+
+  @override
+  String get ng_discover_installed => 'Встановлено';
+
+  @override
+  String ng_discover_confirm_title(String name) {
+    return 'Встановити $name?';
+  }
+
+  @override
+  String ng_discover_confirm_body(
+    String name,
+    String directory,
+    String tier,
+    String target,
+  ) {
+    return 'Встановити $name з $directory ($tier) на $target.';
+  }
+
+  @override
+  String get ng_discover_community_warning =>
+      'Не перевірено Nous; Hermes просканує перед встановленням.';
+
+  @override
+  String get ng_discover_install_refused => 'Встановлення відхилено';
+
+  @override
+  String get ng_discover_scan_blocked => 'Заблоковано перевіркою безпеки';
+
+  @override
+  String get ng_discover_consent_title => 'Потрібні додаткові можливості';
+
+  @override
+  String get ng_discover_consent_accept => 'Прийняти й встановити';
+
+  @override
+  String get ng_discover_close => 'Закрити';
+
+  @override
+  String get ng_discover_setting_title => 'Публічні каталоги «Огляду»';
+
+  @override
+  String get ng_discover_setting_subtitle =>
+      'Дозволити «Огляду» звертатися до hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh та GitHub/медіахостингів. Вимкнення негайно припиняє зовнішні запити.';
 }

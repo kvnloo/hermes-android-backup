@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -6,12 +8,17 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes_android/core/capabilities/capability_admin.dart';
+import 'package:hermes_android/core/capabilities/discover_controller.dart';
+import 'package:hermes_android/core/capabilities/discover_install_registry.dart';
 import 'package:hermes_android/core/capabilities/discover_models.dart';
 import 'package:hermes_android/core/capabilities/discover_view.dart';
 import 'package:hermes_android/core/models/connection.dart';
 import 'package:hermes_android/l10n/app_localizations.dart';
+import 'package:hermes_android/nextgen/data/discover/directory_clients.dart';
+import 'package:hermes_android/nextgen/data/discover/plugin_catalog_client.dart';
 import 'package:hermes_android/nextgen/nextgen_preferences.dart';
 import 'package:hermes_android/nextgen/theme/nextgen_theme.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _shaAlpha = '1111111111111111111111111111111111111111';
@@ -46,11 +53,11 @@ Future<void> _loadFonts() async {
 }
 
 String _artifactsDir() {
-  final sibling = Directory('../../artifacts/discover-fixed');
+  final sibling = Directory('../../artifacts/discover-reconciled');
   if (Directory('../..').existsSync()) {
     return sibling.path;
   }
-  return '/Volumes/Storage/Hermes/workspace/ares-h1-parity/artifacts/discover-fixed';
+  return '/Volumes/Storage/Hermes/workspace/ares-h1-parity/artifacts/discover-reconciled';
 }
 
 Future<void> _captureBoundary(
@@ -71,6 +78,213 @@ Future<void> _captureBoundary(
     final file = File('${dir.path}/$filename');
     await file.writeAsBytes(byteData!.buffer.asUint8List(), flush: true);
   });
+}
+
+class _FakeRasterHttpClient implements HttpClient {
+  _FakeRasterHttpClient(this.pngBytes);
+  final Uint8List pngBytes;
+
+  @override
+  bool autoUncompress = true;
+
+  @override
+  Duration? connectionTimeout;
+
+  @override
+  Duration idleTimeout = const Duration(seconds: 15);
+
+  @override
+  int? maxConnectionsPerHost;
+
+  @override
+  String? userAgent;
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async =>
+      _FakeRasterRequest(url, pngBytes);
+
+  @override
+  Future<HttpClientRequest> openUrl(String method, Uri url) async =>
+      _FakeRasterRequest(url, pngBytes);
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeRasterRequest implements HttpClientRequest {
+  _FakeRasterRequest(this.uri, this.pngBytes);
+
+  @override
+  final Uri uri;
+  final Uint8List pngBytes;
+  final _FakeHeaders _headers = _FakeHeaders();
+
+  @override
+  HttpHeaders get headers => _headers;
+
+  @override
+  bool followRedirects = true;
+
+  @override
+  int maxRedirects = 5;
+
+  @override
+  int contentLength = -1;
+
+  @override
+  bool persistentConnection = true;
+
+  @override
+  bool bufferOutput = true;
+
+  @override
+  Future<HttpClientResponse> close() async =>
+      _FakeRasterResponse(uri.host == 'assets.example' ? pngBytes : null);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeRasterResponse extends Stream<List<int>>
+    implements HttpClientResponse {
+  _FakeRasterResponse(this.bytes);
+
+  final Uint8List? bytes;
+
+  @override
+  int get statusCode => bytes == null ? 404 : 200;
+
+  @override
+  String get reasonPhrase => bytes == null ? 'Not Found' : 'OK';
+
+  @override
+  int get contentLength => bytes?.length ?? 0;
+
+  @override
+  bool get isRedirect => false;
+
+  @override
+  List<RedirectInfo> get redirects => const [];
+
+  @override
+  bool get persistentConnection => false;
+
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+
+  @override
+  HttpHeaders get headers => _FakeHeaders();
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int> event)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => Stream<List<int>>.fromIterable([?bytes]).listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeHeaders implements HttpHeaders {
+  @override
+  void forEach(void Function(String name, List<String> values) action) {}
+
+  @override
+  List<String>? operator [](String name) => null;
+
+  @override
+  String? value(String name) => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _SyntheticDirectoryHttpClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    late final String body;
+    if (request.url.host == 'clawhub.ai') {
+      final sort = request.url.queryParameters['sort'] ?? '';
+      body = jsonEncode({
+        'items': sort == 'newest'
+            ? [
+                {
+                  'ownerHandle': 'nous',
+                  'slug': 'prompt-lint',
+                  'displayName': 'Prompt Lint',
+                  'summary': 'Static checks for prompt safety and clarity.',
+                  'categories': ['coding'],
+                  'stats': {'downloads': 1420},
+                  'createdAt': 1762000000000,
+                },
+              ]
+            : [
+                {
+                  'ownerHandle': 'alice',
+                  'slug': 'blog-writer',
+                  'displayName': 'Blog Writer',
+                  'summary': 'Write structured engineering notes & posts.',
+                  'categories': ['writing'],
+                  'stats': {'downloads': 18400, 'stars': 320},
+                  'imageUrl': 'https://assets.example/icon.png',
+                },
+              ],
+      });
+    } else if (request.url.host == 'browse.sh') {
+      body = jsonEncode({
+        'skills': [
+          {
+            'slug': 'github.com/triage',
+            'name': 'github-triage',
+            'title': 'GitHub Triage',
+            'description': 'Prioritize issues and pull requests cleanly.',
+            'hostname': 'github.com',
+            'verified': true,
+            'installCount': 940,
+          },
+        ],
+      });
+    } else {
+      return http.StreamedResponse(const Stream.empty(), 404);
+    }
+    final bytes = utf8.encode(body);
+    return http.StreamedResponse(
+      Stream<List<int>>.fromIterable([bytes]),
+      200,
+      contentLength: bytes.length,
+      headers: const {'content-type': 'application/json'},
+    );
+  }
+}
+
+class _MemoryInstallStore implements DiscoverInstallRegistryStore {
+  final Map<String, Map<String, DiscoverInstallRecord>> _data = {};
+
+  @override
+  Future<Map<String, DiscoverInstallRecord>> loadForOwner(
+    String ownerKey,
+  ) async => Map<String, DiscoverInstallRecord>.from(_data[ownerKey] ?? {});
+
+  @override
+  Future<void> put(String ownerKey, DiscoverInstallRecord record) async {
+    (_data[ownerKey] ??= {})[record.keyId] = record;
+  }
+
+  @override
+  Future<void> remove(String ownerKey, String keyId) async {
+    _data[ownerKey]?.remove(keyId);
+  }
 }
 
 SavedConnection _fixtureConn() => SavedConnection(
@@ -113,8 +327,8 @@ CapabilityAdmin _fixtureAdmin({
         return const CapabilityResponse(
           200,
           '{"skills":['
-          '{"name":"git-review","description":"Structured local diff & patch review.","source":"official","identifier":"official/dev/git-review","trust_level":"builtin","category":"dev","installed":false},'
-          '{"name":"repo-triage","description":"Summarize PRs and diffs safely.","source":"official","identifier":"official/dev/repo-triage","trust_level":"builtin","category":"dev","installed":true}'
+          '{"name":"git-review","description":"Structured local diff & patch review.","source":"official","identifier":"official/dev/git-review","trust_level":"builtin","category":"coding","installed":false},'
+          '{"name":"repo-triage","description":"Summarize PRs and diffs safely.","source":"official","identifier":"official/dev/repo-triage","trust_level":"builtin","category":"coding","installed":true}'
           ']}',
         );
       }
@@ -125,7 +339,7 @@ CapabilityAdmin _fixtureAdmin({
           '{"id":"official","label":"Official catalog","searchable":true},'
           '{"id":"hermes-index","label":"Hermes Index","available":true,"searchable":true}'
           '],"index_available":true,"featured":['
-          '{"name":"web-research","description":"Multi-source read-only research skill.","source":"hermes-index","identifier":"nous/skills/web-research","trust_level":"trusted","repo":"nous/skills"}'
+          '{"name":"web-research","description":"Multi-source read-only research skill.","source":"hermes-index","identifier":"nous/skills/web-research","trust_level":"trusted","repo":"nous/skills","category":"research"}'
           '],"installed":{"official/dev/repo-triage":{}}}',
         );
       }
@@ -138,10 +352,60 @@ CapabilityAdmin _fixtureAdmin({
       if (path == 'dashboard/plugins/catalog') {
         return CapabilityResponse(
           200,
-          '{"entries":['
-          '{"name":"kanban","title":"Kanban Board","description":"Visual kanban boards and task handoff inside Hermes.","repo":"https://github.com/NousResearch/hermes-plugin-kanban","sha":"$_shaAlpha","tier":"official","category":"tools","maintainer":"Nous Research","version":"1.2.0","requires_hermes":">=0.20.0","platforms":["linux","darwin"],"capabilities":{"provides_tools":["kanban_board"],"provides_hooks":["on_turn"],"provides_middleware":[],"requires_env":["KANBAN_TOKEN"]},"known_issues":["Configure KANBAN_TOKEN before enabling board sync."],"docs_url":"https://hermes-agent.nousresearch.com/docs/plugins/kanban"},'
-          '{"name":"memory-palace","title":"Memory Palace","description":"Structured long-horizon recall indexes.","repo":"https://github.com/example/memory-palace","sha":"$_shaBeta","subdir":"plugin","tier":"community","category":"memory","maintainer":"Community Author","version":"0.9.1","platforms":["linux"],"capabilities":{"provides_tools":["palace_recall"],"provides_hooks":[],"provides_middleware":[],"requires_env":[]},"known_issues":[]}'
-          '],"removed":[]}',
+          jsonEncode({
+            'entries': [
+              {
+                'name': 'kanban',
+                'title': 'Kanban Board',
+                'description':
+                    'Visual kanban boards and task handoff inside Hermes.',
+                'repo': 'https://github.com/NousResearch/hermes-plugin-kanban',
+                'sha': _shaAlpha,
+                'tier': 'official',
+                'category': 'tools',
+                'maintainer': 'Nous Research',
+                'version': '1.2.0',
+                'requires_hermes': '>=0.20.0',
+                'platforms': ['linux', 'darwin'],
+                'image': 'https://assets.example/icon.png',
+                'screenshots': ['https://assets.example/shot1.png'],
+                'videos': ['https://assets.example/kanban-demo.mp4'],
+                'capabilities': {
+                  'provides_tools': ['kanban_board'],
+                  'provides_hooks': ['on_turn'],
+                  'provides_middleware': [],
+                  'requires_env': ['KANBAN_TOKEN'],
+                },
+                'known_issues': [
+                  'Configure KANBAN_TOKEN before enabling board sync.',
+                ],
+                'docs_url':
+                    'https://hermes-agent.nousresearch.com/docs/plugins/kanban',
+              },
+              {
+                'name': 'memory-palace',
+                'title': 'Memory Palace',
+                'description': 'Structured long-horizon recall indexes.',
+                'repo': 'https://github.com/example/memory-palace',
+                'sha': _shaBeta,
+                'subdir': 'plugin',
+                'tier': 'community',
+                'category': 'memory',
+                'maintainer': 'Community Author',
+                'version': '0.9.1',
+                'platforms': ['linux'],
+                'image': 'https://assets.example/icon.png',
+                'capabilities': {
+                  'provides_tools': ['palace_recall'],
+                  'provides_hooks': [],
+                  'provides_middleware': [],
+                  'requires_env': [],
+                },
+                'known_issues': [],
+              },
+            ],
+            'removed': [],
+          }),
         );
       }
       return const CapabilityResponse(200, '{"ok":true}');
@@ -245,213 +509,270 @@ CapabilityAdmin _fixtureAdmin({
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late Uint8List bundledRasterBytes;
+
   setUpAll(() async {
     await _loadFonts();
+    bundledRasterBytes = await File('assets/icon/icon.png').readAsBytes();
   });
 
-  testWidgets('Render Discover catalogue PNG screenshots', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final captureKey = GlobalKey();
-    final owner = DiscoverOwnerSnapshot.fromConnection(_fixtureConn());
+  testWidgets('Render Discover reconciled PNG screenshots', (tester) async {
+    await HttpOverrides.runZoned(() async {
+      final captureKey = GlobalKey();
+      final owner = DiscoverOwnerSnapshot.fromConnection(_fixtureConn());
+      final dirHttp = _SyntheticDirectoryHttpClient();
 
-    // 1. Mobile Dark — Skills catalogue browse
-    tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(390, 844);
-    addTearDown(tester.view.reset);
+      // 1. Mobile Dark — Privacy Consent Gate (0 external calls, monogram artwork)
+      SharedPreferences.setMockInitialValues({});
+      nextGenDiscoverNoticeAccepted.value = false;
+      final prefsConsent = await SharedPreferences.getInstance();
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      RepaintBoundary(
-        key: captureKey,
-        child: MaterialApp(
-          key: const ValueKey('app-1'),
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
-          home: DiscoverCatalogueScreen(admin: _fixtureAdmin(), owner: owner),
+      final consentController = DiscoverController(
+        admin: _fixtureAdmin(),
+        owner: owner,
+        initialKindFilter: DiscoverKindFilter.all,
+        installRegistry: _MemoryInstallStore(),
+        prefs: prefsConsent,
+        catalogClient: PluginCatalogClient(
+          client: dirHttp,
+          cacheDirectoryProvider: () async => null,
+          useCompute: false,
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await _captureBoundary(
-      tester,
-      captureKey,
-      '01_mobile_dark_discover_skills.png',
-    );
+        clawHubClient: ClawHubClient(client: dirHttp),
+        browseShClient: BrowseShClient(client: dirHttp),
+      );
+      addTearDown(consentController.dispose);
 
-    // 2. Mobile Light — Skill detail / markdown preview sheet
-    await tester.pumpWidget(
-      RepaintBoundary(
-        key: captureKey,
-        child: MaterialApp(
-          key: const ValueKey('app-2'),
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: nextGenTheme(Brightness.light, NextGenLook.instance),
-          home: DiscoverCatalogueScreen(
-            key: const ValueKey('light-skills'),
-            admin: _fixtureAdmin(),
-            owner: owner,
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: captureKey,
+          child: MaterialApp(
+            key: const ValueKey('app-consent'),
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+            home: DiscoverCatalogueScreen(
+              admin: _fixtureAdmin(),
+              owner: owner,
+              initialKindFilter: DiscoverKindFilter.all,
+              controllerForTesting: consentController,
+              prefs: prefsConsent,
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('discover-skill-details-git-review')),
-    );
-    await tester.pumpAndSettle();
-    await _captureBoundary(
-      tester,
-      captureKey,
-      '02_mobile_light_skill_detail_markdown.png',
-    );
-    await tester.ensureVisible(find.byKey(const Key('discover-detail-close')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('discover-detail-close')));
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
+      await _captureBoundary(
+        tester,
+        captureKey,
+        '01_mobile_dark_consent_gate.png',
+      );
 
-    // 3. Mobile Dark — Plugin confirm dialog with 40-char SHA + code-execution warning
-    await tester.pumpWidget(
-      RepaintBoundary(
-        key: captureKey,
-        child: MaterialApp(
-          key: const ValueKey('app-3'),
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
-          home: DiscoverCatalogueScreen(
-            key: const ValueKey('dark-plugin-confirm'),
-            admin: _fixtureAdmin(),
-            owner: owner,
-            initialCategory: DiscoverCategory.plugins,
+      // 2. Mobile Dark — Rich Discover Home (For you, Popular, Official & Verified, 14 category chips, raster artwork)
+      SharedPreferences.setMockInitialValues({
+        NextGenPreferences.discoverNoticeAcceptedKey: true,
+      });
+      nextGenDiscoverNoticeAccepted.value = true;
+      final prefsRich = await SharedPreferences.getInstance();
+      final homeController = DiscoverController(
+        admin: _fixtureAdmin(kanbanInstalled: true),
+        owner: owner,
+        initialKindFilter: DiscoverKindFilter.all,
+        installRegistry: _MemoryInstallStore(),
+        prefs: prefsRich,
+        catalogClient: PluginCatalogClient(
+          client: dirHttp,
+          cacheDirectoryProvider: () async => null,
+          useCompute: false,
+        ),
+        clawHubClient: ClawHubClient(client: dirHttp),
+        browseShClient: BrowseShClient(client: dirHttp),
+      );
+      addTearDown(homeController.dispose);
+
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: captureKey,
+          child: MaterialApp(
+            key: const ValueKey('app-rich-home'),
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+            home: DiscoverCatalogueScreen(
+              key: const ValueKey('rich-home'),
+              admin: _fixtureAdmin(kanbanInstalled: true),
+              owner: owner,
+              initialKindFilter: DiscoverKindFilter.all,
+              controllerForTesting: homeController,
+              prefs: prefsRich,
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('discover-plugin-install-kanban')));
-    await tester.pumpAndSettle();
-    await _captureBoundary(
-      tester,
-      captureKey,
-      '03_mobile_dark_plugin_confirm.png',
-    );
-    await tester.tap(find.byKey(const Key('discover-confirm-cancel')));
-    await tester.pumpAndSettle();
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      await tester.pumpAndSettle();
+      await _captureBoundary(
+        tester,
+        captureKey,
+        '02_mobile_dark_home_rich.png',
+      );
 
-    // 4. Desktop 1280x800 Dark — Installed / setup-needed / restart-required states
-    tester.view.physicalSize = const Size(1280, 800);
-    await tester.pumpWidget(
-      RepaintBoundary(
-        key: captureKey,
-        child: MaterialApp(
-          key: const ValueKey('app-4'),
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
-          home: DiscoverCatalogueScreen(
-            key: const ValueKey('desktop-installed-restart'),
-            admin: _fixtureAdmin(kanbanInstalled: true),
-            owner: owner,
-            initialCategory: DiscoverCategory.plugins,
-            onOpenHost: () {},
+      // 3. Mobile Light — Tools Kind Filter + raster artwork
+      final toolsController = DiscoverController(
+        admin: _fixtureAdmin(),
+        owner: owner,
+        initialKindFilter: DiscoverKindFilter.tools,
+        installRegistry: _MemoryInstallStore(),
+        prefs: prefsRich,
+        catalogClient: PluginCatalogClient(
+          client: dirHttp,
+          cacheDirectoryProvider: () async => null,
+          useCompute: false,
+        ),
+        clawHubClient: ClawHubClient(client: dirHttp),
+        browseShClient: BrowseShClient(client: dirHttp),
+      );
+      addTearDown(toolsController.dispose);
+
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: captureKey,
+          child: MaterialApp(
+            key: const ValueKey('app-tools'),
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: nextGenTheme(Brightness.light, NextGenLook.instance),
+            home: DiscoverCatalogueScreen(
+              key: const ValueKey('tools-filter'),
+              admin: _fixtureAdmin(),
+              owner: owner,
+              initialKindFilter: DiscoverKindFilter.tools,
+              controllerForTesting: toolsController,
+              prefs: prefsRich,
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    // Toggle paused-helper to trigger Restart required banner honestly
-    await tester.ensureVisible(
-      find.byKey(const Key('discover-plugin-toggle-paused-helper')),
-    );
-    await tester.pump();
-    await tester.tap(
-      find.byKey(const Key('discover-plugin-toggle-paused-helper')),
-    );
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('discover-target-pill')),
-      -200,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const Key('discover-list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
-    await _captureBoundary(
-      tester,
-      captureKey,
-      '04_desktop_dark_plugins_installed_restart.png',
-    );
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      await tester.pumpAndSettle();
+      await _captureBoundary(
+        tester,
+        captureKey,
+        '03_mobile_light_tools_filter.png',
+      );
 
-    // 5. Mobile Dark — Caution skill install shows CLI guidance (no unsupported force)
-    tester.view.physicalSize = const Size(390, 844);
-    await tester.pumpWidget(
-      RepaintBoundary(
-        key: captureKey,
-        child: MaterialApp(
-          key: const ValueKey('app-5'),
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
-          home: DiscoverCatalogueScreen(
-            key: const ValueKey('mobile-caution'),
-            admin: _fixtureAdmin(cautionScan: true),
-            owner: owner,
+      // 4. Mobile Light — Plugin details + bundled raster screenshot fixture + video Play control
+      await tester.tap(find.byKey(const Key('discover-plugin-details-kanban')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('discover-play-demo')));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      await tester.pumpAndSettle();
+      await _captureBoundary(
+        tester,
+        captureKey,
+        '04_mobile_light_details_media_fixture.png',
+      );
+      await tester.ensureVisible(find.byKey(const Key('discover-detail-close')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('discover-detail-close')));
+      await tester.pumpAndSettle();
+
+      // 5. Mobile Dark — Community plugin confirm dialog with 40-char SHA + community/code warnings
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: captureKey,
+          child: MaterialApp(
+            key: const ValueKey('app-confirm'),
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+            home: DiscoverCatalogueScreen(
+              key: const ValueKey('dark-plugin-confirm'),
+              admin: _fixtureAdmin(),
+              owner: owner,
+              initialCategory: DiscoverCategory.plugins,
+              prefs: prefsRich,
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('discover-skill-install-git-review')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('discover-confirm-install')));
-    await tester.pumpAndSettle();
-    await _captureBoundary(
-      tester,
-      captureKey,
-      '05_mobile_dark_caution_unavailable_cli.png',
-    );
-    await tester.tap(find.byKey(const Key('discover-skill-caution-close')));
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('discover-plugin-install-memory-palace')),
+        120,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('discover-list')),
+              matching: find.byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              ),
+            ),
+      );
+      await tester.tap(
+        find.byKey(const Key('discover-plugin-install-memory-palace')),
+      );
+      await tester.pumpAndSettle();
+      await _captureBoundary(
+        tester,
+        captureKey,
+        '05_mobile_dark_install_confirmation.png',
+      );
+      await tester.tap(find.byKey(const Key('discover-confirm-cancel')));
+      await tester.pumpAndSettle();
 
-    // 6. Desktop 1280x800 Dark — Disabled still-running + update missing_dependencies
-    tester.view.physicalSize = const Size(1280, 800);
-    await tester.pumpWidget(
-      RepaintBoundary(
-        key: captureKey,
-        child: MaterialApp(
-          key: const ValueKey('app-6'),
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
-          home: DiscoverCatalogueScreen(
-            key: const ValueKey('desktop-disable-missing-deps'),
-            admin: _fixtureAdmin(kanbanInstalled: true),
-            owner: owner,
-            initialCategory: DiscoverCategory.plugins,
-            onOpenHost: () {},
+      // 6. Desktop 1280x800 Dark — Disabled still-running + update missing_dependencies
+      tester.view.physicalSize = const Size(1280, 800);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: captureKey,
+          child: MaterialApp(
+            key: const ValueKey('app-desktop'),
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+            home: DiscoverCatalogueScreen(
+              key: const ValueKey('desktop-disable-missing-deps'),
+              admin: _fixtureAdmin(kanbanInstalled: true),
+              owner: owner,
+              initialCategory: DiscoverCategory.plugins,
+              onOpenHost: () {},
+              prefs: prefsRich,
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('discover-plugin-toggle-kanban')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('discover-plugin-update-kanban')));
-    await tester.pumpAndSettle();
-    await _captureBoundary(
-      tester,
-      captureKey,
-      '06_desktop_dark_disable_still_running_missing_deps.png',
-    );
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('discover-plugin-toggle-kanban')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('discover-plugin-update-kanban')));
+      await tester.pumpAndSettle();
+      await _captureBoundary(
+        tester,
+        captureKey,
+        '06_desktop_dark_disable_still_running_missing_deps.png',
+      );
+    }, createHttpClient: (_) => _FakeRasterHttpClient(bundledRasterBytes));
   });
 }

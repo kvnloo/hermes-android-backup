@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/foundation.dart';
 
+import '../../nextgen/data/discover/discover_categories.dart' as ng_cat;
+import '../../nextgen/data/discover/discover_models.dart' as ng_discover;
 import '../services/connection_manager.dart';
 import '../services/connection_mutation_barrier.dart';
 import '../services/desktop_gateway_client.dart';
@@ -11,7 +13,29 @@ import '../services/gateway_headers.dart';
 import '../services/hermes_sign_in.dart';
 import 'capability_admin.dart';
 
-/// Top-level catalogue category shown in Discover.
+export '../../nextgen/data/discover/discover_models.dart'
+    show
+        DiscoverCapabilities,
+        DiscoverDirectory,
+        DiscoverItem,
+        DiscoverKind,
+        DiscoverStats,
+        DiscoverTier,
+        humaniseDiscoverName,
+        isSafeRasterImageUrl,
+        isStreamableVideoUrl,
+        isSvgUrl,
+        isValidHttpsUrl,
+        isYouTubeUrl,
+        partitionMediaUrls;
+
+/// The 14 deterministic topic category chips from Discover.
+typedef DiscoverTopicCategory = ng_discover.DiscoverCategory;
+
+/// Top-level kind selector shown in Discover (`All`, `Plugins`, `Tools`, `Skills`).
+enum DiscoverKindFilter { all, plugins, tools, skills }
+
+/// Top-level catalogue category shown in Discover (retained for tab callers).
 enum DiscoverCategory { skills, plugins }
 
 /// Filter for narrowing Discover entries by server installation state.
@@ -367,7 +391,8 @@ class DiscoverPostInstallNote {
       (loadError?.isNotEmpty ?? false);
 }
 
-/// Unified view item for a Discover skill row (hub entry and/or installed skill).
+/// Unified view item for a Discover skill row (hub entry, ClawHub, browse.sh,
+/// and/or installed skill).
 class DiscoverSkillItem {
   const DiscoverSkillItem({
     required this.name,
@@ -383,6 +408,19 @@ class DiscoverSkillItem {
     this.updateAvailable = false,
     this.isFeatured = false,
     this.installState,
+    this.title = '',
+    this.summary = '',
+    this.docsUrl,
+    this.maintainer,
+    this.version,
+    this.stats,
+    this.createdAt,
+    this.imageUrl,
+    this.screenshots = const [],
+    this.videoUrls = const [],
+    this.topicCategories = const {},
+    this.directory = ng_discover.DiscoverDirectory.hermesHub,
+    this.tier,
   });
 
   final String name;
@@ -398,7 +436,24 @@ class DiscoverSkillItem {
   final bool updateAvailable;
   final bool isFeatured;
   final DiscoverInstallRecord? installState;
+  final String title;
+  final String summary;
+  final String? docsUrl;
+  final String? maintainer;
+  final String? version;
+  final ng_discover.DiscoverStats? stats;
+  final DateTime? createdAt;
+  final String? imageUrl;
+  final List<String> screenshots;
+  final List<String> videoUrls;
+  final Set<DiscoverTopicCategory> topicCategories;
+  final ng_discover.DiscoverDirectory directory;
+  final ng_discover.DiscoverTier? tier;
 
+  String get displayName => title.trim().isNotEmpty ? title.trim() : name;
+  String? get heroImageUrl =>
+      imageUrl ?? (screenshots.isNotEmpty ? screenshots.first : null);
+  bool get hasDemoVideo => videoUrls.isNotEmpty;
   bool get installed => installedRecord != null || installedByHubId;
   bool get enabled => installedRecord?.enabled ?? false;
   bool get locked => installedRecord?.locked ?? false;
@@ -406,9 +461,67 @@ class DiscoverSkillItem {
   bool get hubUninstallable => installedRecord?.provenance == 'hub';
   String get keyId =>
       identifier.isNotEmpty ? 'skill:$identifier' : 'skill:$name';
+
+  ng_discover.DiscoverTier get discoverTier {
+    if (tier != null) return tier!;
+    final t = trustLevel.toLowerCase();
+    final s = source.toLowerCase();
+    if (s == 'official' || t == 'builtin' || t == 'official') {
+      return ng_discover.DiscoverTier.official;
+    }
+    if (t == 'trusted' || t == 'verified') {
+      return ng_discover.DiscoverTier.verified;
+    }
+    if (t == 'community' || s == 'clawhub' || s == 'browse-sh') {
+      return ng_discover.DiscoverTier.community;
+    }
+    return ng_discover.DiscoverTier.unknown;
+  }
+
+  Set<DiscoverTopicCategory> get effectiveTopicCategories =>
+      topicCategories.isNotEmpty
+          ? topicCategories
+          : ng_cat.classifyDiscoverCategories(
+              rawCategories: [
+                if (category != null && category!.isNotEmpty) category!,
+                if (source.isNotEmpty) source,
+              ],
+              tags: tags,
+              title: displayName,
+              summary: summary,
+              description: description,
+              directory: directory,
+            );
+
+  ng_discover.DiscoverItem toDiscoverItem() => ng_discover.DiscoverItem(
+    id: keyId,
+    name: name,
+    title: displayName,
+    summary: summary.isNotEmpty ? summary : description,
+    description: description,
+    kind: ng_discover.DiscoverKind.skill,
+    directory: directory,
+    tier: discoverTier,
+    installRequest: ng_discover.DiscoverSkillInstallRequest(
+      identifier.isNotEmpty ? identifier : name,
+    ),
+    categories: effectiveTopicCategories,
+    rawCategories: [if (category != null && category!.isNotEmpty) category!],
+    tags: tags,
+    imageUrl: imageUrl,
+    screenshots: screenshots,
+    videoUrls: videoUrls,
+    docsUrl: docsUrl,
+    maintainer: maintainer ?? (source.isNotEmpty ? source : null),
+    version: version,
+    stats: stats,
+    createdAt: createdAt,
+    repo: repo ?? '',
+    isFeatured: isFeatured,
+  );
 }
 
-/// Unified view item for a Discover plugin row (catalogue entry and/or
+/// Unified view item for a Discover plugin or tool row (catalogue entry and/or
 /// installed plugin).
 class DiscoverPluginItem {
   const DiscoverPluginItem({
@@ -438,6 +551,12 @@ class DiscoverPluginItem {
     this.disabledStillRunning = false,
     this.postInstallNote,
     this.installState,
+    this.imageUrl,
+    this.screenshots = const [],
+    this.videoUrls = const [],
+    this.tags = const [],
+    this.topicCategories = const {},
+    this.isNewSinceLastVisit = false,
   });
 
   final String name;
@@ -466,8 +585,40 @@ class DiscoverPluginItem {
   final bool disabledStillRunning;
   final DiscoverPostInstallNote? postInstallNote;
   final DiscoverInstallRecord? installState;
+  final String? imageUrl;
+  final List<String> screenshots;
+  final List<String> videoUrls;
+  final List<String> tags;
+  final Set<DiscoverTopicCategory> topicCategories;
+  final bool isNewSinceLastVisit;
 
   String get displayName => title.trim().isNotEmpty ? title.trim() : name;
+  ng_discover.DiscoverKind get kind =>
+      (category.trim().toLowerCase() == 'tools' || providesTools.isNotEmpty)
+      ? ng_discover.DiscoverKind.tool
+      : ng_discover.DiscoverKind.plugin;
+  bool get isTool => kind == ng_discover.DiscoverKind.tool;
+  ng_discover.DiscoverTier get discoverTier => switch (tier.toLowerCase()) {
+    'official' => ng_discover.DiscoverTier.official,
+    'verified' => ng_discover.DiscoverTier.verified,
+    'community' => ng_discover.DiscoverTier.community,
+    _ => ng_discover.DiscoverTier.unknown,
+  };
+  String? get heroImageUrl =>
+      imageUrl ?? (screenshots.isNotEmpty ? screenshots.first : null);
+  bool get hasDemoVideo => videoUrls.isNotEmpty;
+  Set<DiscoverTopicCategory> get effectiveTopicCategories =>
+      topicCategories.isNotEmpty
+          ? topicCategories
+          : ng_cat.classifyDiscoverCategories(
+              rawCategories: [if (category.isNotEmpty) category],
+              tags: tags,
+              title: displayName,
+              description: description,
+              tools: providesTools,
+              directory: ng_discover.DiscoverDirectory.hermesCatalogue,
+            );
+
   bool get installed => installedRecord != null || catalogReportedInstalled;
   bool get enabled => installedRecord?.enabled ?? false;
   bool get updateAvailable =>
@@ -481,6 +632,41 @@ class DiscoverPluginItem {
       (postInstallNote?.loadError?.isNotEmpty ?? false);
   String get installIdentifier => subdir.isNotEmpty ? '$repo#$subdir' : repo;
   String get keyId => 'plugin:$name';
+
+  ng_discover.DiscoverItem toDiscoverItem() => ng_discover.DiscoverItem(
+    id: 'catalog:$name',
+    name: name,
+    title: displayName,
+    summary: description,
+    description: description,
+    kind: kind,
+    directory: ng_discover.DiscoverDirectory.hermesCatalogue,
+    tier: discoverTier,
+    installRequest: ng_discover.DiscoverPluginInstallRequest(name),
+    categories: effectiveTopicCategories,
+    rawCategories: [if (category.isNotEmpty) category],
+    tags: tags,
+    imageUrl: imageUrl,
+    screenshots: screenshots,
+    videoUrls: videoUrls,
+    docsUrl: ng_discover.isValidHttpsUrl(docsUrl) ? docsUrl : null,
+    maintainer: maintainer.trim().isEmpty ? null : maintainer.trim(),
+    version: version.trim().isEmpty ? null : version.trim(),
+    capabilities: ng_discover.DiscoverCapabilities(
+      providesTools: providesTools,
+      providesHooks: providesHooks,
+      providesMiddleware: providesMiddleware,
+      requiresEnv: requiresEnv,
+      knownIssues: knownIssues,
+    ),
+    repo: repo,
+    subdir: subdir,
+    sha: sha,
+    platforms: platforms,
+    requiresHermes: requiresHermes,
+    installedSha: installedSha,
+    updateAvailable: updateAvailable,
+  );
 }
 
 /// Result of fetching Desktop's canonical static plugin feed.

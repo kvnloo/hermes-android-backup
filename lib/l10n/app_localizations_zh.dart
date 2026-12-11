@@ -19053,7 +19053,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ng_discover_title => '发现';
 
   @override
-  String get ng_discover_more_subtitle => '浏览并安装技能与插件';
+  String get ng_discover_more_subtitle => '浏览并安装插件、工具与技能';
 
   @override
   String get ng_discover_skills_tab => '技能';
@@ -19389,6 +19389,273 @@ class AppLocalizationsZh extends AppLocalizations {
   String ng_discover_source_drifted(String name) {
     return '$name 的目录源在发送前已变更。请刷新并重新确认。';
   }
+
+  @override
+  String get ng_discover_notice_title => '浏览公共目录？';
+
+  @override
+  String get ng_discover_notice_body =>
+      '“发现”会连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 以及 GitHub 和媒体主机以加载图片和演示视频。仅发送您的搜索查询——绝不发送凭据、Cookie、聊天内容或设备 ID。';
+
+  @override
+  String get ng_discover_notice_continue => '继续';
+
+  @override
+  String get ng_discover_notice_not_now => '暂不';
+
+  @override
+  String ng_discover_installs_go_to(String target) {
+    return '将安装到 $target';
+  }
+
+  @override
+  String get ng_discover_switch_target => '切换';
+
+  @override
+  String get ng_discover_disconnected_banner => '未连接到 Hermes。你可以继续浏览，但暂时无法安装。';
+
+  @override
+  String get ng_discover_disconnected_reason => '连接 Hermes 后即可安装';
+
+  @override
+  String get ng_discover_search_hint => '搜索插件、工具和技能';
+
+  @override
+  String get ng_discover_kind_all => '全部';
+
+  @override
+  String get ng_discover_kind_plugins => '插件';
+
+  @override
+  String get ng_discover_kind_tools => '工具';
+
+  @override
+  String get ng_discover_kind_skills => '技能';
+
+  @override
+  String get ng_discover_kind_plugin_singular => '插件';
+
+  @override
+  String get ng_discover_kind_tool_singular => '工具';
+
+  @override
+  String get ng_discover_kind_skill_singular => '技能';
+
+  @override
+  String get ng_discover_cat_browser => '浏览器';
+
+  @override
+  String get ng_discover_cat_writing => '写作';
+
+  @override
+  String get ng_discover_cat_design => '设计';
+
+  @override
+  String get ng_discover_cat_coding => '编程';
+
+  @override
+  String get ng_discover_cat_research => '研究';
+
+  @override
+  String get ng_discover_cat_data => '数据';
+
+  @override
+  String get ng_discover_cat_productivity => '效率';
+
+  @override
+  String get ng_discover_cat_media => '媒体';
+
+  @override
+  String get ng_discover_cat_voice => '语音';
+
+  @override
+  String get ng_discover_cat_memory => '记忆';
+
+  @override
+  String get ng_discover_cat_automation => '自动化';
+
+  @override
+  String get ng_discover_cat_models => '模型';
+
+  @override
+  String get ng_discover_cat_messaging => '消息';
+
+  @override
+  String get ng_discover_cat_desktop => '桌面';
+
+  @override
+  String get ng_discover_section_for_you => '为你推荐';
+
+  @override
+  String get ng_discover_section_popular => '热门';
+
+  @override
+  String get ng_discover_section_official_verified => '官方与已验证';
+
+  @override
+  String get ng_discover_section_new => '最新';
+
+  @override
+  String get ng_discover_section_new_catalogue => '自上次访问以来新增';
+
+  @override
+  String get ng_discover_section_browse_sh => '网站技能 (browse.sh)';
+
+  @override
+  String get ng_discover_section_hub => 'Hermes 技能中心';
+
+  @override
+  String get ng_discover_section_search_results => '搜索结果';
+
+  @override
+  String get ng_discover_tier_official => '官方';
+
+  @override
+  String get ng_discover_tier_verified => '已验证';
+
+  @override
+  String get ng_discover_tier_community => '社区';
+
+  @override
+  String get ng_discover_tier_unknown => '未验证';
+
+  @override
+  String get ng_discover_tier_official_desc =>
+      '由 Nous Research 维护，并固定在已审核的提交版本。';
+
+  @override
+  String get ng_discover_tier_verified_desc => '已由 Nous Research 审核或由所属目录验证。';
+
+  @override
+  String get ng_discover_tier_community_desc => '由社区发布。Hermes 会在安装前进行扫描。';
+
+  @override
+  String get ng_discover_tier_unknown_desc => '目录未提供信任级别。Hermes 会在安装前进行扫描。';
+
+  @override
+  String get ng_discover_dir_hermes_catalogue => 'Hermes 目录';
+
+  @override
+  String get ng_discover_dir_clawhub => 'ClawHub';
+
+  @override
+  String get ng_discover_dir_browse_sh => 'browse.sh';
+
+  @override
+  String get ng_discover_dir_hermes_hub => 'Hermes 中心';
+
+  @override
+  String ng_discover_stat_downloads(String count) {
+    return '$count 次下载';
+  }
+
+  @override
+  String ng_discover_stat_installs(String count) {
+    return '$count 次安装';
+  }
+
+  @override
+  String ng_discover_stat_stars(String count) {
+    return '$count 颗星';
+  }
+
+  @override
+  String get ng_discover_stale_cache => '离线副本';
+
+  @override
+  String get ng_discover_section_error => '无法加载此目录。';
+
+  @override
+  String get ng_discover_no_results => '没有匹配的插件、工具或技能。';
+
+  @override
+  String ng_discover_by_maintainer(String maintainer) {
+    return '作者：$maintainer';
+  }
+
+  @override
+  String ng_discover_version(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get ng_discover_what_it_adds => '新增内容';
+
+  @override
+  String get ng_discover_adds_tools => '工具';
+
+  @override
+  String get ng_discover_adds_hooks => '钩子';
+
+  @override
+  String get ng_discover_adds_middleware => '中间件';
+
+  @override
+  String get ng_discover_requires_env => '所需环境变量';
+
+  @override
+  String get ng_discover_known_issues => '已知问题';
+
+  @override
+  String get ng_discover_screenshots => '截图';
+
+  @override
+  String get ng_discover_demo => '演示';
+
+  @override
+  String get ng_discover_play_demo => '播放演示';
+
+  @override
+  String get ng_discover_open_external_video => '在外部打开视频';
+
+  @override
+  String get ng_discover_open_docs => '打开文档';
+
+  @override
+  String get ng_discover_skill_preview => 'SKILL.md 预览';
+
+  @override
+  String get ng_discover_installed => '已安装';
+
+  @override
+  String ng_discover_confirm_title(String name) {
+    return '安装 $name？';
+  }
+
+  @override
+  String ng_discover_confirm_body(
+    String name,
+    String directory,
+    String tier,
+    String target,
+  ) {
+    return '将从 $directory（$tier）把 $name 安装到 $target。';
+  }
+
+  @override
+  String get ng_discover_community_warning => '未经 Nous 审核；Hermes 会在安装前进行扫描。';
+
+  @override
+  String get ng_discover_install_refused => '安装被拒绝';
+
+  @override
+  String get ng_discover_scan_blocked => '已被安全扫描拦截';
+
+  @override
+  String get ng_discover_consent_title => '需要额外功能权限';
+
+  @override
+  String get ng_discover_consent_accept => '接受并安装';
+
+  @override
+  String get ng_discover_close => '关闭';
+
+  @override
+  String get ng_discover_setting_title => '发现公开目录';
+
+  @override
+  String get ng_discover_setting_subtitle =>
+      '允许“发现”连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒体主机。关闭后将立即停止外部目录请求。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38440,7 +38707,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get ng_discover_title => '发现';
 
   @override
-  String get ng_discover_more_subtitle => '浏览并安装技能与插件';
+  String get ng_discover_more_subtitle => '浏览并安装插件、工具与技能';
 
   @override
   String get ng_discover_skills_tab => '技能';
@@ -38776,6 +39043,273 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String ng_discover_source_drifted(String name) {
     return '$name 的目录源在发送前已变更。请刷新并重新确认。';
   }
+
+  @override
+  String get ng_discover_notice_title => '浏览公共目录？';
+
+  @override
+  String get ng_discover_notice_body =>
+      '“发现”会连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 以及 GitHub 和媒体主机以加载图片和演示视频。仅发送您的搜索查询——绝不发送凭据、Cookie、聊天内容或设备 ID。';
+
+  @override
+  String get ng_discover_notice_continue => '继续';
+
+  @override
+  String get ng_discover_notice_not_now => '暂不';
+
+  @override
+  String ng_discover_installs_go_to(String target) {
+    return '将安装到 $target';
+  }
+
+  @override
+  String get ng_discover_switch_target => '切换';
+
+  @override
+  String get ng_discover_disconnected_banner => '未连接到 Hermes。你可以继续浏览，但暂时无法安装。';
+
+  @override
+  String get ng_discover_disconnected_reason => '连接 Hermes 后即可安装';
+
+  @override
+  String get ng_discover_search_hint => '搜索插件、工具和技能';
+
+  @override
+  String get ng_discover_kind_all => '全部';
+
+  @override
+  String get ng_discover_kind_plugins => '插件';
+
+  @override
+  String get ng_discover_kind_tools => '工具';
+
+  @override
+  String get ng_discover_kind_skills => '技能';
+
+  @override
+  String get ng_discover_kind_plugin_singular => '插件';
+
+  @override
+  String get ng_discover_kind_tool_singular => '工具';
+
+  @override
+  String get ng_discover_kind_skill_singular => '技能';
+
+  @override
+  String get ng_discover_cat_browser => '浏览器';
+
+  @override
+  String get ng_discover_cat_writing => '写作';
+
+  @override
+  String get ng_discover_cat_design => '设计';
+
+  @override
+  String get ng_discover_cat_coding => '编程';
+
+  @override
+  String get ng_discover_cat_research => '研究';
+
+  @override
+  String get ng_discover_cat_data => '数据';
+
+  @override
+  String get ng_discover_cat_productivity => '效率';
+
+  @override
+  String get ng_discover_cat_media => '媒体';
+
+  @override
+  String get ng_discover_cat_voice => '语音';
+
+  @override
+  String get ng_discover_cat_memory => '记忆';
+
+  @override
+  String get ng_discover_cat_automation => '自动化';
+
+  @override
+  String get ng_discover_cat_models => '模型';
+
+  @override
+  String get ng_discover_cat_messaging => '消息';
+
+  @override
+  String get ng_discover_cat_desktop => '桌面';
+
+  @override
+  String get ng_discover_section_for_you => '为你推荐';
+
+  @override
+  String get ng_discover_section_popular => '热门';
+
+  @override
+  String get ng_discover_section_official_verified => '官方与已验证';
+
+  @override
+  String get ng_discover_section_new => '最新';
+
+  @override
+  String get ng_discover_section_new_catalogue => '自上次访问以来新增';
+
+  @override
+  String get ng_discover_section_browse_sh => '网站技能 (browse.sh)';
+
+  @override
+  String get ng_discover_section_hub => 'Hermes 技能中心';
+
+  @override
+  String get ng_discover_section_search_results => '搜索结果';
+
+  @override
+  String get ng_discover_tier_official => '官方';
+
+  @override
+  String get ng_discover_tier_verified => '已验证';
+
+  @override
+  String get ng_discover_tier_community => '社区';
+
+  @override
+  String get ng_discover_tier_unknown => '未验证';
+
+  @override
+  String get ng_discover_tier_official_desc =>
+      '由 Nous Research 维护，并固定在已审核的提交版本。';
+
+  @override
+  String get ng_discover_tier_verified_desc => '已由 Nous Research 审核或由所属目录验证。';
+
+  @override
+  String get ng_discover_tier_community_desc => '由社区发布。Hermes 会在安装前进行扫描。';
+
+  @override
+  String get ng_discover_tier_unknown_desc => '目录未提供信任级别。Hermes 会在安装前进行扫描。';
+
+  @override
+  String get ng_discover_dir_hermes_catalogue => 'Hermes 目录';
+
+  @override
+  String get ng_discover_dir_clawhub => 'ClawHub';
+
+  @override
+  String get ng_discover_dir_browse_sh => 'browse.sh';
+
+  @override
+  String get ng_discover_dir_hermes_hub => 'Hermes 中心';
+
+  @override
+  String ng_discover_stat_downloads(String count) {
+    return '$count 次下载';
+  }
+
+  @override
+  String ng_discover_stat_installs(String count) {
+    return '$count 次安装';
+  }
+
+  @override
+  String ng_discover_stat_stars(String count) {
+    return '$count 颗星';
+  }
+
+  @override
+  String get ng_discover_stale_cache => '离线副本';
+
+  @override
+  String get ng_discover_section_error => '无法加载此目录。';
+
+  @override
+  String get ng_discover_no_results => '没有匹配的插件、工具或技能。';
+
+  @override
+  String ng_discover_by_maintainer(String maintainer) {
+    return '作者：$maintainer';
+  }
+
+  @override
+  String ng_discover_version(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get ng_discover_what_it_adds => '新增内容';
+
+  @override
+  String get ng_discover_adds_tools => '工具';
+
+  @override
+  String get ng_discover_adds_hooks => '钩子';
+
+  @override
+  String get ng_discover_adds_middleware => '中间件';
+
+  @override
+  String get ng_discover_requires_env => '所需环境变量';
+
+  @override
+  String get ng_discover_known_issues => '已知问题';
+
+  @override
+  String get ng_discover_screenshots => '截图';
+
+  @override
+  String get ng_discover_demo => '演示';
+
+  @override
+  String get ng_discover_play_demo => '播放演示';
+
+  @override
+  String get ng_discover_open_external_video => '在外部打开视频';
+
+  @override
+  String get ng_discover_open_docs => '打开文档';
+
+  @override
+  String get ng_discover_skill_preview => 'SKILL.md 预览';
+
+  @override
+  String get ng_discover_installed => '已安装';
+
+  @override
+  String ng_discover_confirm_title(String name) {
+    return '安装 $name？';
+  }
+
+  @override
+  String ng_discover_confirm_body(
+    String name,
+    String directory,
+    String tier,
+    String target,
+  ) {
+    return '将从 $directory（$tier）把 $name 安装到 $target。';
+  }
+
+  @override
+  String get ng_discover_community_warning => '未经 Nous 审核；Hermes 会在安装前进行扫描。';
+
+  @override
+  String get ng_discover_install_refused => '安装被拒绝';
+
+  @override
+  String get ng_discover_scan_blocked => '已被安全扫描拦截';
+
+  @override
+  String get ng_discover_consent_title => '需要额外功能权限';
+
+  @override
+  String get ng_discover_consent_accept => '接受并安装';
+
+  @override
+  String get ng_discover_close => '关闭';
+
+  @override
+  String get ng_discover_setting_title => '发现公开目录';
+
+  @override
+  String get ng_discover_setting_subtitle =>
+      '允许“发现”连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒体主机。关闭后将立即停止外部目录请求。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -57837,7 +58371,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ng_discover_title => '探索';
 
   @override
-  String get ng_discover_more_subtitle => '瀏覽並安裝技能與外掛';
+  String get ng_discover_more_subtitle => '瀏覽並安裝外掛、工具與技能';
 
   @override
   String get ng_discover_skills_tab => '技能';
@@ -58176,4 +58710,271 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String ng_discover_source_drifted(String name) {
     return '$name 的目錄來源在傳送前已變更。請重新整理並再次確認。';
   }
+
+  @override
+  String get ng_discover_notice_title => '瀏覽公開目錄？';
+
+  @override
+  String get ng_discover_notice_body =>
+      '「探索」會連線至 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 以及 GitHub 和媒體主機以載入圖片與示範影片。僅會傳送您的搜尋查詢，絕不傳送憑證、Cookie、對話內容或裝置 ID。';
+
+  @override
+  String get ng_discover_notice_continue => '繼續';
+
+  @override
+  String get ng_discover_notice_not_now => '暫時不要';
+
+  @override
+  String ng_discover_installs_go_to(String target) {
+    return '將安裝至 $target';
+  }
+
+  @override
+  String get ng_discover_switch_target => '切換';
+
+  @override
+  String get ng_discover_disconnected_banner => '未連線至 Hermes。你可以瀏覽目錄，但目前無法安裝。';
+
+  @override
+  String get ng_discover_disconnected_reason => '連線至 Hermes 後即可安裝';
+
+  @override
+  String get ng_discover_search_hint => '搜尋外掛、工具與技能';
+
+  @override
+  String get ng_discover_kind_all => '全部';
+
+  @override
+  String get ng_discover_kind_plugins => '外掛';
+
+  @override
+  String get ng_discover_kind_tools => '工具';
+
+  @override
+  String get ng_discover_kind_skills => '技能';
+
+  @override
+  String get ng_discover_kind_plugin_singular => '外掛';
+
+  @override
+  String get ng_discover_kind_tool_singular => '工具';
+
+  @override
+  String get ng_discover_kind_skill_singular => '技能';
+
+  @override
+  String get ng_discover_cat_browser => '瀏覽器';
+
+  @override
+  String get ng_discover_cat_writing => '寫作';
+
+  @override
+  String get ng_discover_cat_design => '設計';
+
+  @override
+  String get ng_discover_cat_coding => '程式開發';
+
+  @override
+  String get ng_discover_cat_research => '研究';
+
+  @override
+  String get ng_discover_cat_data => '資料';
+
+  @override
+  String get ng_discover_cat_productivity => '生產力';
+
+  @override
+  String get ng_discover_cat_media => '媒體';
+
+  @override
+  String get ng_discover_cat_voice => '語音';
+
+  @override
+  String get ng_discover_cat_memory => '記憶';
+
+  @override
+  String get ng_discover_cat_automation => '自動化';
+
+  @override
+  String get ng_discover_cat_models => '模型';
+
+  @override
+  String get ng_discover_cat_messaging => '訊息';
+
+  @override
+  String get ng_discover_cat_desktop => '桌面';
+
+  @override
+  String get ng_discover_section_for_you => '為你推薦';
+
+  @override
+  String get ng_discover_section_popular => '熱門';
+
+  @override
+  String get ng_discover_section_official_verified => '官方與已驗證';
+
+  @override
+  String get ng_discover_section_new => '最新';
+
+  @override
+  String get ng_discover_section_new_catalogue => '自上次造訪以來新增';
+
+  @override
+  String get ng_discover_section_browse_sh => '網站技能 (browse.sh)';
+
+  @override
+  String get ng_discover_section_hub => 'Hermes 技能中心';
+
+  @override
+  String get ng_discover_section_search_results => '搜尋結果';
+
+  @override
+  String get ng_discover_tier_official => '官方';
+
+  @override
+  String get ng_discover_tier_verified => '已驗證';
+
+  @override
+  String get ng_discover_tier_community => '社群';
+
+  @override
+  String get ng_discover_tier_unknown => '未驗證';
+
+  @override
+  String get ng_discover_tier_official_desc =>
+      '由 Nous Research 維護，並固定於已審核的提交版本。';
+
+  @override
+  String get ng_discover_tier_verified_desc => '已由 Nous Research 審核或由所屬目錄驗證。';
+
+  @override
+  String get ng_discover_tier_community_desc => '由社群發布。Hermes 會在安裝前進行掃描。';
+
+  @override
+  String get ng_discover_tier_unknown_desc => '目錄未提供信任層級。Hermes 會在安裝前進行掃描。';
+
+  @override
+  String get ng_discover_dir_hermes_catalogue => 'Hermes 目錄';
+
+  @override
+  String get ng_discover_dir_clawhub => 'ClawHub';
+
+  @override
+  String get ng_discover_dir_browse_sh => 'browse.sh';
+
+  @override
+  String get ng_discover_dir_hermes_hub => 'Hermes 中心';
+
+  @override
+  String ng_discover_stat_downloads(String count) {
+    return '$count 次下載';
+  }
+
+  @override
+  String ng_discover_stat_installs(String count) {
+    return '$count 次安裝';
+  }
+
+  @override
+  String ng_discover_stat_stars(String count) {
+    return '$count 顆星';
+  }
+
+  @override
+  String get ng_discover_stale_cache => '離線複本';
+
+  @override
+  String get ng_discover_section_error => '無法載入此目錄。';
+
+  @override
+  String get ng_discover_no_results => '沒有符合的外掛、工具或技能。';
+
+  @override
+  String ng_discover_by_maintainer(String maintainer) {
+    return '作者：$maintainer';
+  }
+
+  @override
+  String ng_discover_version(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get ng_discover_what_it_adds => '新增項目';
+
+  @override
+  String get ng_discover_adds_tools => '工具';
+
+  @override
+  String get ng_discover_adds_hooks => '掛鉤';
+
+  @override
+  String get ng_discover_adds_middleware => '中介軟體';
+
+  @override
+  String get ng_discover_requires_env => '所需環境變數';
+
+  @override
+  String get ng_discover_known_issues => '已知問題';
+
+  @override
+  String get ng_discover_screenshots => '螢幕截圖';
+
+  @override
+  String get ng_discover_demo => '示範';
+
+  @override
+  String get ng_discover_play_demo => '播放示範';
+
+  @override
+  String get ng_discover_open_external_video => '在外部開啟影片';
+
+  @override
+  String get ng_discover_open_docs => '開啟文件';
+
+  @override
+  String get ng_discover_skill_preview => 'SKILL.md 預覽';
+
+  @override
+  String get ng_discover_installed => '已安裝';
+
+  @override
+  String ng_discover_confirm_title(String name) {
+    return '安裝 $name？';
+  }
+
+  @override
+  String ng_discover_confirm_body(
+    String name,
+    String directory,
+    String tier,
+    String target,
+  ) {
+    return '將從 $directory（$tier）把 $name 安裝至 $target。';
+  }
+
+  @override
+  String get ng_discover_community_warning => '未經 Nous 審核；Hermes 會在安裝前進行掃描。';
+
+  @override
+  String get ng_discover_install_refused => '安裝遭拒';
+
+  @override
+  String get ng_discover_scan_blocked => '已被安全掃描封鎖';
+
+  @override
+  String get ng_discover_consent_title => '需要額外功能權限';
+
+  @override
+  String get ng_discover_consent_accept => '接受並安裝';
+
+  @override
+  String get ng_discover_close => '關閉';
+
+  @override
+  String get ng_discover_setting_title => '探索公開目錄';
+
+  @override
+  String get ng_discover_setting_subtitle =>
+      '允許「探索」連線至 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒體主機。關閉後將立即停止外部目錄請求。';
 }

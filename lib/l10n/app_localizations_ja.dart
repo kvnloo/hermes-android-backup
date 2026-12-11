@@ -19453,7 +19453,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ng_discover_title => '見つける';
 
   @override
-  String get ng_discover_more_subtitle => 'スキルとプラグインを閲覧してインストール';
+  String get ng_discover_more_subtitle => 'プラグイン、ツール、スキルを探してインストール';
 
   @override
   String get ng_discover_skills_tab => 'スキル';
@@ -19797,4 +19797,276 @@ class AppLocalizationsJa extends AppLocalizations {
   String ng_discover_source_drifted(String name) {
     return '送信前に $name のカタログソースが変更されました。更新して再確認してください。';
   }
+
+  @override
+  String get ng_discover_notice_title => '公開ディレクトリを閲覧しますか？';
+
+  @override
+  String get ng_discover_notice_body =>
+      'Discover は画像やデモ動画の取得のため、hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh、および GitHub やメディアホストに接続します。送信されるのは検索クエリのみであり、認証情報、Cookie、チャット、デバイス ID は送信されません。';
+
+  @override
+  String get ng_discover_notice_continue => '続ける';
+
+  @override
+  String get ng_discover_notice_not_now => '今はしない';
+
+  @override
+  String ng_discover_installs_go_to(String target) {
+    return 'インストール先: $target';
+  }
+
+  @override
+  String get ng_discover_switch_target => '切り替え';
+
+  @override
+  String get ng_discover_disconnected_banner =>
+      'Hermes に未接続です。閲覧はできますが、インストールは利用できません。';
+
+  @override
+  String get ng_discover_disconnected_reason => 'インストールするには Hermes に接続してください';
+
+  @override
+  String get ng_discover_search_hint => 'プラグイン、ツール、スキルを検索';
+
+  @override
+  String get ng_discover_kind_all => 'すべて';
+
+  @override
+  String get ng_discover_kind_plugins => 'プラグイン';
+
+  @override
+  String get ng_discover_kind_tools => 'ツール';
+
+  @override
+  String get ng_discover_kind_skills => 'スキル';
+
+  @override
+  String get ng_discover_kind_plugin_singular => 'プラグイン';
+
+  @override
+  String get ng_discover_kind_tool_singular => 'ツール';
+
+  @override
+  String get ng_discover_kind_skill_singular => 'スキル';
+
+  @override
+  String get ng_discover_cat_browser => 'ブラウザ';
+
+  @override
+  String get ng_discover_cat_writing => '執筆';
+
+  @override
+  String get ng_discover_cat_design => 'デザイン';
+
+  @override
+  String get ng_discover_cat_coding => 'コーディング';
+
+  @override
+  String get ng_discover_cat_research => 'リサーチ';
+
+  @override
+  String get ng_discover_cat_data => 'データ';
+
+  @override
+  String get ng_discover_cat_productivity => '生産性';
+
+  @override
+  String get ng_discover_cat_media => 'メディア';
+
+  @override
+  String get ng_discover_cat_voice => '音声';
+
+  @override
+  String get ng_discover_cat_memory => 'メモリ';
+
+  @override
+  String get ng_discover_cat_automation => '自動化';
+
+  @override
+  String get ng_discover_cat_models => 'モデル';
+
+  @override
+  String get ng_discover_cat_messaging => 'メッセージング';
+
+  @override
+  String get ng_discover_cat_desktop => 'デスクトップ';
+
+  @override
+  String get ng_discover_section_for_you => 'おすすめ';
+
+  @override
+  String get ng_discover_section_popular => '人気';
+
+  @override
+  String get ng_discover_section_official_verified => '公式・検証済み';
+
+  @override
+  String get ng_discover_section_new => '新着';
+
+  @override
+  String get ng_discover_section_new_catalogue => '前回の閲覧以降の新着';
+
+  @override
+  String get ng_discover_section_browse_sh => 'サイトスキル (browse.sh)';
+
+  @override
+  String get ng_discover_section_hub => 'Hermes スキルハブ';
+
+  @override
+  String get ng_discover_section_search_results => '検索結果';
+
+  @override
+  String get ng_discover_tier_official => '公式';
+
+  @override
+  String get ng_discover_tier_verified => '検証済み';
+
+  @override
+  String get ng_discover_tier_community => 'コミュニティ';
+
+  @override
+  String get ng_discover_tier_unknown => '未検証';
+
+  @override
+  String get ng_discover_tier_official_desc =>
+      'Nous Research が保守し、審査済みコミットに固定されています。';
+
+  @override
+  String get ng_discover_tier_verified_desc =>
+      'Nous Research が審査、またはディレクトリにより検証済みです。';
+
+  @override
+  String get ng_discover_tier_community_desc =>
+      'コミュニティにより公開されています。Hermes がインストール前にスキャンします。';
+
+  @override
+  String get ng_discover_tier_unknown_desc =>
+      'ディレクトリから信頼レベルが報告されていません。Hermes がインストール前にスキャンします。';
+
+  @override
+  String get ng_discover_dir_hermes_catalogue => 'Hermes カタログ';
+
+  @override
+  String get ng_discover_dir_clawhub => 'ClawHub';
+
+  @override
+  String get ng_discover_dir_browse_sh => 'browse.sh';
+
+  @override
+  String get ng_discover_dir_hermes_hub => 'Hermes ハブ';
+
+  @override
+  String ng_discover_stat_downloads(String count) {
+    return '$count 件のダウンロード';
+  }
+
+  @override
+  String ng_discover_stat_installs(String count) {
+    return '$count 件のインストール';
+  }
+
+  @override
+  String ng_discover_stat_stars(String count) {
+    return '$count スター';
+  }
+
+  @override
+  String get ng_discover_stale_cache => 'オフラインコピー';
+
+  @override
+  String get ng_discover_section_error => 'このディレクトリを読み込めませんでした。';
+
+  @override
+  String get ng_discover_no_results => '一致するプラグイン、ツール、スキルはありません。';
+
+  @override
+  String ng_discover_by_maintainer(String maintainer) {
+    return '作成: $maintainer';
+  }
+
+  @override
+  String ng_discover_version(String version) {
+    return 'バージョン $version';
+  }
+
+  @override
+  String get ng_discover_what_it_adds => '追加される機能';
+
+  @override
+  String get ng_discover_adds_tools => 'ツール';
+
+  @override
+  String get ng_discover_adds_hooks => 'フック';
+
+  @override
+  String get ng_discover_adds_middleware => 'ミドルウェア';
+
+  @override
+  String get ng_discover_requires_env => '必要な環境変数';
+
+  @override
+  String get ng_discover_known_issues => '既知の問題';
+
+  @override
+  String get ng_discover_screenshots => 'スクリーンショット';
+
+  @override
+  String get ng_discover_demo => 'デモ';
+
+  @override
+  String get ng_discover_play_demo => 'デモを再生';
+
+  @override
+  String get ng_discover_open_external_video => '外部で動画を開く';
+
+  @override
+  String get ng_discover_open_docs => 'ドキュメントを開く';
+
+  @override
+  String get ng_discover_skill_preview => 'SKILL.md プレビュー';
+
+  @override
+  String get ng_discover_installed => 'インストール済み';
+
+  @override
+  String ng_discover_confirm_title(String name) {
+    return '$name をインストールしますか？';
+  }
+
+  @override
+  String ng_discover_confirm_body(
+    String name,
+    String directory,
+    String tier,
+    String target,
+  ) {
+    return '$directory（$tier）から $name を $target にインストールします。';
+  }
+
+  @override
+  String get ng_discover_community_warning =>
+      'Nous による審査は行われていません。Hermes がインストール前にスキャンします。';
+
+  @override
+  String get ng_discover_install_refused => 'インストールが拒否されました';
+
+  @override
+  String get ng_discover_scan_blocked => 'セキュリティスキャンによりブロックされました';
+
+  @override
+  String get ng_discover_consent_title => '追加の機能権限が必要です';
+
+  @override
+  String get ng_discover_consent_accept => '承認してインストール';
+
+  @override
+  String get ng_discover_close => '閉じる';
+
+  @override
+  String get ng_discover_setting_title => 'Discover 公開ディレクトリ';
+
+  @override
+  String get ng_discover_setting_subtitle =>
+      'Discover が hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh、GitHub/メディアホストへ接続することを許可します。オフにすると外部ディレクトリへの通信を直ちに停止します。';
 }

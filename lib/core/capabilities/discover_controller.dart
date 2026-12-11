@@ -1,13 +1,27 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../nextgen/data/discover/directory_clients.dart' as ng_dir;
+import '../../nextgen/data/discover/discover_categories.dart' as ng_cat;
+import '../../nextgen/data/discover/discover_models.dart' as ng_discover;
+import '../../nextgen/data/discover/discover_models.dart'
+    as ng_sec
+    show DiscoverSectionState;
+import '../../nextgen/data/discover/discover_ranking.dart' as ng_rank;
+import '../../nextgen/data/discover/plugin_catalog_client.dart' as ng_cat_client;
+import '../../nextgen/nextgen_preferences.dart';
 import '../services/connection_mutation_barrier.dart';
 import 'capability_admin.dart';
 import 'discover_install_registry.dart';
 import 'discover_models.dart';
+
+export '../../nextgen/data/discover/discover_models.dart'
+    show DiscoverSectionState;
 
 /// Canonical Desktop public plugin catalogue URL
 /// (`apps/desktop/src/app/capabilities/catalog/catalog-data.ts:60`,
@@ -22,7 +36,9 @@ final Uri desktopPublicPluginsCatalogUri = Uri.parse(
 Future<PluginCatalogFeed> defaultDesktopPublicPluginFeedFetcher() async {
   final client = http.Client();
   try {
-    final request = http.Request('GET', desktopPublicPluginsCatalogUri);
+    final request = http.Request('GET', desktopPublicPluginsCatalogUri)
+      ..headers['User-Agent'] = ng_cat_client.discoverUserAgent
+      ..headers['Accept'] = 'application/json';
     final streamed = await client
         .send(request)
         .timeout(const Duration(seconds: 15));
@@ -49,23 +65,65 @@ class DiscoverController extends ChangeNotifier {
     required this._admin,
     required this._owner,
     DiscoverCategory initialCategory = DiscoverCategory.skills,
+    DiscoverKindFilter? initialKindFilter,
     DiscoverPublicPluginFeedFetcher? publicPluginFeedFetcher,
     DiscoverInstallRegistryStore? installRegistry,
     this._actionPollInterval = const Duration(milliseconds: 1200),
     this.onOwnerInvalidated,
-  }) : _category = initialCategory,
-       _publicPluginFeedFetcher =
-           publicPluginFeedFetcher ?? defaultDesktopPublicPluginFeedFetcher,
+    SharedPreferences? prefs,
+    ng_cat_client.PluginCatalogClient? catalogClient,
+    ng_dir.ClawHubClient? clawHubClient,
+    ng_dir.BrowseShClient? browseShClient,
+    this.cacheDirectoryProvider,
+    this.searchDebounce = const Duration(milliseconds: 250),
+    bool isGatewayConnected = true,
+  }) : _kindFilter =
+           initialKindFilter ??
+           (initialCategory == DiscoverCategory.plugins
+               ? DiscoverKindFilter.plugins
+               : DiscoverKindFilter.skills),
+       _category = initialKindFilter != null
+           ? (initialKindFilter == DiscoverKindFilter.plugins ||
+                     initialKindFilter == DiscoverKindFilter.tools
+                 ? DiscoverCategory.plugins
+                 : DiscoverCategory.skills)
+           : initialCategory,
+       _customPublicPluginFeedFetcher = publicPluginFeedFetcher,
        _installRegistry =
-           installRegistry ?? SharedPreferencesDiscoverInstallStore() {
+           installRegistry ?? SharedPreferencesDiscoverInstallStore(),
+       _prefs = prefs,
+       _injectedCatalogClient = catalogClient,
+       _injectedClawHubClient = clawHubClient,
+       _injectedBrowseShClient = browseShClient,
+       // Named parameter cannot be private; field stays mutable for updateBinding.
+       // ignore: prefer_initializing_formals
+       _isGatewayConnected = isGatewayConnected,
+       _noticeAccepted = prefs != null
+           ? NextGenPreferences.discoverNoticeAccepted(prefs)
+           : nextGenDiscoverNoticeAccepted.value {
     ConnectionMutationBarrier.addListener(_onBarrierChanged);
+    nextGenDiscoverNoticeAccepted.addListener(_onConsentNotifierChanged);
   }
 
   CapabilityAdmin _admin;
   DiscoverOwnerSnapshot _owner;
-  DiscoverPublicPluginFeedFetcher _publicPluginFeedFetcher;
+  DiscoverPublicPluginFeedFetcher? _customPublicPluginFeedFetcher;
   final DiscoverInstallRegistryStore _installRegistry;
   final Duration _actionPollInterval;
+  SharedPreferences? _prefs;
+  final ng_cat_client.PluginCatalogClient? _injectedCatalogClient;
+  final ng_dir.ClawHubClient? _injectedClawHubClient;
+  final ng_dir.BrowseShClient? _injectedBrowseShClient;
+  final Future<Directory?> Function()? cacheDirectoryProvider;
+  final Duration searchDebounce;
+  bool _isGatewayConnected;
+
+  http.Client? _ownedHttpClient;
+  ng_cat_client.PluginCatalogClient? _ownedPublicCatalogClient;
+  ng_dir.ClawHubClient? _ownedClawHubClient;
+  ng_dir.BrowseShClient? _ownedBrowseShClient;
+  ng_cat_client.PluginCatalogClient? _gatewayCatalogCache;
+  String? _gatewayCatalogCacheOwnerKey;
 
   /// Invoked when the bound gateway/account/profile/barrier epoch changes so
   /// any open detail sheet or confirmation dialog closes immediately.
@@ -73,13 +131,39 @@ class DiscoverController extends ChangeNotifier {
 
   bool _disposed = false;
   int _epoch = 0;
+  int _externalConsentEpoch = 0;
+  bool _noticeAccepted;
+  bool _consentLoaded = false;
+  bool _pluginCatalogNeedsConsent = false;
+  bool _pluginCatalogIsStale = false;
+  Set<String> _newSinceLastVisitNames = const <String>{};
+  String? _catalogGeneratedAt;
 
   DiscoverCategory _category;
+  DiscoverKindFilter _kindFilter;
   DiscoverFilterMode _filter = DiscoverFilterMode.all;
   String _query = '';
   String _selectedSkillSource = 'all';
   String _selectedPluginTier = 'all';
   String _selectedPluginCategory = 'all';
+  final Set<DiscoverTopicCategory> _selectedTopicCategories =
+      <DiscoverTopicCategory>{};
+
+  // Community / public directory section states (failure-isolated)
+  ng_sec.DiscoverSectionState clawHubPopularState =
+      const ng_sec.DiscoverSectionState();
+  ng_sec.DiscoverSectionState clawHubNewState =
+      const ng_sec.DiscoverSectionState();
+  ng_sec.DiscoverSectionState browseShState =
+      const ng_sec.DiscoverSectionState();
+  ng_sec.DiscoverSectionState forYouSkillsState =
+      const ng_sec.DiscoverSectionState();
+
+  Timer? _searchTimer;
+  int _remoteSearchGeneration = 0;
+  bool _remoteExternalSearchLoading = false;
+  String? _remoteExternalSearchError;
+  List<DiscoverSkillItem> _remoteExternalSkillResults = const [];
 
   // Skills state
   DiscoverLoadStatus _skillsInstalledStatus = DiscoverLoadStatus.loading;
@@ -144,11 +228,32 @@ class DiscoverController extends ChangeNotifier {
   int get epoch => _epoch;
 
   DiscoverCategory get category => _category;
+  DiscoverKindFilter get kindFilter => _kindFilter;
   DiscoverFilterMode get filter => _filter;
   String get query => _query;
   String get selectedSkillSource => _selectedSkillSource;
   String get selectedPluginTier => _selectedPluginTier;
   String get selectedPluginCategory => _selectedPluginCategory;
+  Set<DiscoverTopicCategory> get selectedTopicCategories =>
+      Set.unmodifiable(_selectedTopicCategories);
+  bool get noticeAccepted => _noticeAccepted;
+  bool get pluginCatalogNeedsConsent => _pluginCatalogNeedsConsent;
+  bool get pluginCatalogIsStale => _pluginCatalogIsStale;
+  Set<String> get newSinceLastVisitNames => _newSinceLastVisitNames;
+  String? get catalogGeneratedAt => _catalogGeneratedAt;
+  bool get isGatewayConnected => _isGatewayConnected;
+  bool get isSearching => _query.trim().isNotEmpty;
+  bool get remoteExternalSearchLoading => _remoteExternalSearchLoading;
+  String? get remoteExternalSearchError => _remoteExternalSearchError;
+  bool get hasKnownInstalls =>
+      _installedPlugins.isNotEmpty || _installedSkills.isNotEmpty;
+  bool get showsPluginsOrTools =>
+      _kindFilter == DiscoverKindFilter.all ||
+      _kindFilter == DiscoverKindFilter.plugins ||
+      _kindFilter == DiscoverKindFilter.tools;
+  bool get showsSkills =>
+      _kindFilter == DiscoverKindFilter.all ||
+      _kindFilter == DiscoverKindFilter.skills;
 
   DiscoverLoadStatus get skillsInstalledStatus => _skillsInstalledStatus;
   String? get skillsInstalledError => _skillsInstalledError;
@@ -223,6 +328,138 @@ class DiscoverController extends ChangeNotifier {
       _owner.sameTargetAs(capturedOwner) &&
       capturedOwner.isBarrierCurrent();
 
+  bool isExternalAllowed(
+    int capturedEpoch,
+    DiscoverOwnerSnapshot capturedOwner,
+    int capturedConsentEpoch,
+  ) =>
+      _noticeAccepted &&
+      capturedConsentEpoch == _externalConsentEpoch &&
+      isEpochCurrent(capturedEpoch, capturedOwner);
+
+  http.Client _ensureHttpClient() => _ownedHttpClient ??= http.Client();
+
+  ng_cat_client.PluginCatalogClient _ensurePublicCatalogClient() =>
+      _injectedCatalogClient ??
+      (_ownedPublicCatalogClient ??= ng_cat_client.PluginCatalogClient(
+        client: _ensureHttpClient(),
+        cacheDirectoryProvider: cacheDirectoryProvider,
+        useCompute: true,
+        cacheNamespace: 'public',
+      ));
+
+  ng_dir.ClawHubClient _ensureClawHubClient() =>
+      _injectedClawHubClient ??
+      (_ownedClawHubClient ??= ng_dir.ClawHubClient(client: _ensureHttpClient()));
+
+  ng_dir.BrowseShClient _ensureBrowseShClient() =>
+      _injectedBrowseShClient ??
+      (_ownedBrowseShClient ??= ng_dir.BrowseShClient(client: _ensureHttpClient()));
+
+  ng_cat_client.PluginCatalogClient _ensureGatewayCatalogCache(
+    DiscoverOwnerSnapshot ownerSnapshot,
+  ) {
+    final ownerKey = ownerSnapshot.durableOwnerKey;
+    final shortKey = ownerKey.length > 24 ? ownerKey.substring(0, 24) : ownerKey;
+    if (_gatewayCatalogCache != null &&
+        _gatewayCatalogCacheOwnerKey == ownerKey) {
+      return _gatewayCatalogCache!;
+    }
+    _gatewayCatalogCacheOwnerKey = ownerKey;
+    return _gatewayCatalogCache = ng_cat_client.PluginCatalogClient(
+      client: _ensureHttpClient(),
+      cacheDirectoryProvider: cacheDirectoryProvider,
+      useCompute: true,
+      cacheNamespace: 'gw_$shortKey',
+    );
+  }
+
+  Future<void> _ensureConsentLoaded() async {
+    if (_consentLoaded) return;
+    _consentLoaded = true;
+    if (_prefs == null) {
+      try {
+        _prefs = await SharedPreferences.getInstance();
+      } catch (_) {}
+    }
+    if (_prefs != null) {
+      final persisted = NextGenPreferences.discoverNoticeAccepted(_prefs!);
+      if (persisted != _noticeAccepted) {
+        _noticeAccepted = persisted;
+      }
+    }
+  }
+
+  void _onConsentNotifierChanged() {
+    if (_disposed) return;
+    final next = nextGenDiscoverNoticeAccepted.value;
+    if (next == _noticeAccepted) return;
+    if (!next) {
+      unawaited(revokeNotice(persist: false));
+    } else {
+      _noticeAccepted = true;
+      _pluginCatalogNeedsConsent = false;
+      _safeNotify();
+      unawaited(loadExternalDirectories());
+    }
+  }
+
+  Future<void> acceptNotice() async {
+    await _ensureConsentLoaded();
+    if (!_noticeAccepted) {
+      _noticeAccepted = true;
+      _pluginCatalogNeedsConsent = false;
+      if (_prefs != null) {
+        await NextGenPreferences.setDiscoverNoticeAccepted(_prefs!, true);
+      } else {
+        nextGenDiscoverNoticeAccepted.value = true;
+      }
+      _safeNotify();
+    }
+    await loadExternalDirectories(forceRefresh: true);
+  }
+
+  Future<void> revokeNotice({bool persist = true}) async {
+    _externalConsentEpoch++;
+    _searchTimer?.cancel();
+    _remoteSearchGeneration++;
+    _noticeAccepted = false;
+    _pluginCatalogNeedsConsent = false;
+    clawHubPopularState = const ng_sec.DiscoverSectionState();
+    clawHubNewState = const ng_sec.DiscoverSectionState();
+    browseShState = const ng_sec.DiscoverSectionState();
+    forYouSkillsState = const ng_sec.DiscoverSectionState();
+    _remoteExternalSkillResults = const [];
+    _remoteExternalSearchLoading = false;
+    _remoteExternalSearchError = null;
+    if (_pluginCatalogSource == DiscoverPluginCatalogSource.desktopPublicFeed) {
+      _pluginCatalogEntries = const [];
+      _removedPlugins = const [];
+      _newSinceLastVisitNames = const <String>{};
+      _catalogGeneratedAt = null;
+      _pluginCatalogIsStale = false;
+      _pluginCatalogSource = DiscoverPluginCatalogSource.none;
+      _pluginsCatalogueStatus = DiscoverLoadStatus.empty;
+      _pluginsCatalogueError = null;
+    }
+    (_injectedBrowseShClient ?? _ownedBrowseShClient)?.clearCache();
+    unawaited(
+      (_injectedCatalogClient ?? _ownedPublicCatalogClient)
+              ?.clearCache()
+              .catchError((_) {}) ??
+          Future<void>.value(),
+    );
+    if (persist) {
+      await _ensureConsentLoaded();
+      if (_prefs != null) {
+        await NextGenPreferences.setDiscoverNoticeAccepted(_prefs!, false);
+      } else {
+        nextGenDiscoverNoticeAccepted.value = false;
+      }
+    }
+    _safeNotify();
+  }
+
   void _onBarrierChanged() {
     if (_disposed) return;
     if (!_owner.isBarrierCurrent()) {
@@ -237,17 +474,23 @@ class DiscoverController extends ChangeNotifier {
     required CapabilityAdmin admin,
     required DiscoverOwnerSnapshot nextOwner,
     DiscoverPublicPluginFeedFetcher? publicPluginFeedFetcher,
+    bool? isGatewayConnected,
   }) {
     final fetcherChanged =
         publicPluginFeedFetcher != null &&
-        publicPluginFeedFetcher != _publicPluginFeedFetcher;
+        publicPluginFeedFetcher != _customPublicPluginFeedFetcher;
     if (publicPluginFeedFetcher != null) {
-      _publicPluginFeedFetcher = publicPluginFeedFetcher;
+      _customPublicPluginFeedFetcher = publicPluginFeedFetcher;
+    }
+    final connChanged =
+        isGatewayConnected != null && isGatewayConnected != _isGatewayConnected;
+    if (isGatewayConnected != null) {
+      _isGatewayConnected = isGatewayConnected;
     }
     final ownerChanged =
         !_owner.sameTargetAs(nextOwner) || !_owner.isBarrierCurrent();
     _admin = admin;
-    if (!ownerChanged && !fetcherChanged) {
+    if (!ownerChanged && !fetcherChanged && !connChanged) {
       _owner = nextOwner;
       return;
     }
@@ -265,11 +508,16 @@ class DiscoverController extends ChangeNotifier {
 
   void _invalidateOwnerState() {
     _epoch++;
+    _externalConsentEpoch++;
+    _searchTimer?.cancel();
+    _remoteSearchGeneration++;
     _cancelAllActionPolls();
     _inFlightKeys.clear();
     _installRecords.clear();
     _loadedRegistryOwnerKey = null;
     _registryLoadFuture = null;
+    _gatewayCatalogCache = null;
+    _gatewayCatalogCacheOwnerKey = null;
     _postInstallNotes.clear();
     _pendingRestartKeys.clear();
     _disabledPendingRestartKeys.clear();
@@ -306,11 +554,20 @@ class DiscoverController extends ChangeNotifier {
     _pluginCatalogEntries = const [];
     _removedPlugins = const [];
     _pluginsLoadedOnce = false;
+    _pluginCatalogNeedsConsent = false;
+    _pluginCatalogIsStale = false;
+    _newSinceLastVisitNames = const <String>{};
+    _catalogGeneratedAt = null;
     _checkingPluginUpdates = false;
     _pluginUpdatesChecked = false;
     _pluginUpdatesSupported = true;
     _pluginUpdatesError = null;
     _pluginCheckRows = const [];
+
+    _remoteExternalSearchLoading = false;
+    _remoteExternalSearchError = null;
+    _remoteExternalSkillResults = const [];
+    forYouSkillsState = const ng_sec.DiscoverSectionState();
 
     onOwnerInvalidated?.call();
     _safeNotify();
@@ -324,18 +581,58 @@ class DiscoverController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _epoch++;
+    _externalConsentEpoch++;
+    _searchTimer?.cancel();
     _cancelAllActionPolls();
+    _ownedHttpClient?.close();
     ConnectionMutationBarrier.removeListener(_onBarrierChanged);
+    nextGenDiscoverNoticeAccepted.removeListener(_onConsentNotifierChanged);
     super.dispose();
   }
 
   void setCategory(DiscoverCategory next) {
-    if (_category == next) return;
+    final nextKind = next == DiscoverCategory.plugins
+        ? DiscoverKindFilter.plugins
+        : DiscoverKindFilter.skills;
+    final changed = _category != next || _kindFilter != nextKind;
+    if (!changed) return;
     _category = next;
+    _kindFilter = nextKind;
     _safeNotify();
     if (next == DiscoverCategory.plugins && !_pluginsLoadedOnce) {
       unawaited(loadPlugins());
     }
+  }
+
+  void setKindFilter(DiscoverKindFilter next) {
+    if (_kindFilter == next) return;
+    _kindFilter = next;
+    _category = switch (next) {
+      DiscoverKindFilter.plugins ||
+      DiscoverKindFilter.tools => DiscoverCategory.plugins,
+      DiscoverKindFilter.skills ||
+      DiscoverKindFilter.all => DiscoverCategory.skills,
+    };
+    _safeNotify();
+    if ((next == DiscoverKindFilter.plugins ||
+            next == DiscoverKindFilter.tools ||
+            next == DiscoverKindFilter.all) &&
+        !_pluginsLoadedOnce) {
+      unawaited(loadPlugins());
+    }
+  }
+
+  void toggleTopicCategory(DiscoverTopicCategory category) {
+    if (!_selectedTopicCategories.add(category)) {
+      _selectedTopicCategories.remove(category);
+    }
+    _safeNotify();
+  }
+
+  void clearTopicCategories() {
+    if (_selectedTopicCategories.isEmpty) return;
+    _selectedTopicCategories.clear();
+    _safeNotify();
   }
 
   void setFilter(DiscoverFilterMode next) {
@@ -347,14 +644,68 @@ class DiscoverController extends ChangeNotifier {
   void setQuery(String value) {
     if (_query == value) return;
     _query = value;
-    if (value.trim().isEmpty && _hasSearchedSkills) {
+    _searchTimer?.cancel();
+    _remoteSearchGeneration++;
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) {
       _hasSearchedSkills = false;
       _skillSearchResults = const [];
       _skillSearchTimedOut = const [];
       _skillSearchError = null;
       _skillSearchStatus = DiscoverLoadStatus.ready;
+      _remoteExternalSearchLoading = false;
+      _remoteExternalSearchError = null;
+      _remoteExternalSkillResults = const [];
+      _safeNotify();
+      return;
+    }
+    if (_noticeAccepted && showsSkills) {
+      _remoteExternalSearchLoading = true;
+      _remoteExternalSearchError = null;
+      final gen = _remoteSearchGeneration;
+      _searchTimer = Timer(searchDebounce, () {
+        unawaited(_runExternalSkillSearch(trimmed, gen));
+      });
     }
     _safeNotify();
+  }
+
+  Future<void> _runExternalSkillSearch(String queryText, int generation) async {
+    final capturedEpoch = _epoch;
+    final capturedOwner = _owner;
+    final capturedConsent = _externalConsentEpoch;
+    if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent) ||
+        generation != _remoteSearchGeneration) {
+      return;
+    }
+    try {
+      final res = await _ensureClawHubClient().list(
+        sort: 'downloads',
+        search: queryText,
+        limit: 25,
+      );
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent) ||
+          generation != _remoteSearchGeneration) {
+        return;
+      }
+      _remoteExternalSkillResults = [
+        for (final item in res.items) _skillFromDiscoverItem(item),
+      ];
+      _remoteExternalSearchError = null;
+    } catch (error) {
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent) ||
+          generation != _remoteSearchGeneration) {
+        return;
+      }
+      _remoteExternalSkillResults = const [];
+      _remoteExternalSearchError = _errorText(error);
+    } finally {
+      if (isEpochCurrent(capturedEpoch, capturedOwner) &&
+          generation == _remoteSearchGeneration) {
+        _remoteExternalSearchLoading = false;
+        _safeNotify();
+      }
+    }
   }
 
   void setSelectedSkillSource(String sourceId) {
@@ -377,15 +728,21 @@ class DiscoverController extends ChangeNotifier {
 
   void clearFilters() {
     _query = '';
+    _searchTimer?.cancel();
+    _remoteSearchGeneration++;
     _filter = DiscoverFilterMode.all;
     _selectedSkillSource = 'all';
     _selectedPluginTier = 'all';
     _selectedPluginCategory = 'all';
+    _selectedTopicCategories.clear();
     _hasSearchedSkills = false;
     _skillSearchResults = const [];
     _skillSearchTimedOut = const [];
     _skillSearchError = null;
     _skillSearchStatus = DiscoverLoadStatus.ready;
+    _remoteExternalSkillResults = const [];
+    _remoteExternalSearchLoading = false;
+    _remoteExternalSearchError = null;
     _safeNotify();
   }
 
@@ -496,12 +853,212 @@ class DiscoverController extends ChangeNotifier {
   }
 
   Future<void> loadInitial() async {
+    await _ensureConsentLoaded();
     await _ensureRegistryLoaded();
-    if (_category == DiscoverCategory.skills) {
+    if (_kindFilter == DiscoverKindFilter.all) {
+      await loadAll();
+      return;
+    }
+    if (_kindFilter == DiscoverKindFilter.skills) {
       await loadSkills();
+      if (_noticeAccepted) {
+        await loadExternalSkillsDirectories();
+      }
     } else {
       await loadPlugins();
     }
+  }
+
+  Future<void> loadAll({bool forceRefresh = false}) async {
+    await _ensureConsentLoaded();
+    await _ensureRegistryLoaded();
+    await Future.wait([
+      loadSkills(),
+      loadPlugins(forceRefresh: forceRefresh),
+      if (_noticeAccepted) loadExternalSkillsDirectories(forceRefresh: forceRefresh),
+    ]);
+    if (_noticeAccepted && hasKnownInstalls) {
+      await loadForYouSkills();
+    }
+  }
+
+  Future<void> loadExternalDirectories({bool forceRefresh = false}) async {
+    await _ensureConsentLoaded();
+    if (!_noticeAccepted) return;
+    await Future.wait([
+      if (_pluginCatalogEntries.isEmpty ||
+          _pluginCatalogNeedsConsent ||
+          _pluginsCatalogueStatus != DiscoverLoadStatus.ready ||
+          forceRefresh)
+        loadPluginsCatalogue(forceRefresh: forceRefresh),
+      loadExternalSkillsDirectories(forceRefresh: forceRefresh),
+    ]);
+    if (_noticeAccepted && hasKnownInstalls) {
+      await loadForYouSkills();
+    }
+  }
+
+  Future<void> loadExternalSkillsDirectories({bool forceRefresh = false}) async {
+    await _ensureConsentLoaded();
+    if (!_noticeAccepted) return;
+    await Future.wait([
+      loadClawHubPopular(),
+      loadClawHubNew(),
+      loadBrowseSh(forceRefresh: forceRefresh),
+    ]);
+    if (_noticeAccepted && hasKnownInstalls) {
+      await loadForYouSkills();
+    }
+  }
+
+  Future<void> loadClawHubPopular() async {
+    final capturedEpoch = _epoch;
+    final capturedOwner = _owner;
+    final capturedConsent = _externalConsentEpoch;
+    if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+      return;
+    }
+    clawHubPopularState = clawHubPopularState.copyWith(
+      loading: true,
+      clearError: true,
+    );
+    _safeNotify();
+    try {
+      final res = await _ensureClawHubClient().list(
+        sort: 'downloads',
+        limit: 25,
+      );
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+        return;
+      }
+      clawHubPopularState = ng_sec.DiscoverSectionState(items: res.items);
+    } catch (error) {
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+        return;
+      }
+      clawHubPopularState = clawHubPopularState.copyWith(
+        loading: false,
+        error: _errorText(error),
+      );
+    }
+    _safeNotify();
+  }
+
+  Future<void> loadClawHubNew() async {
+    final capturedEpoch = _epoch;
+    final capturedOwner = _owner;
+    final capturedConsent = _externalConsentEpoch;
+    if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+      return;
+    }
+    clawHubNewState = clawHubNewState.copyWith(loading: true, clearError: true);
+    _safeNotify();
+    try {
+      final res = await _ensureClawHubClient().list(sort: 'newest', limit: 25);
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+        return;
+      }
+      clawHubNewState = ng_sec.DiscoverSectionState(items: res.items);
+    } catch (error) {
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+        return;
+      }
+      clawHubNewState = clawHubNewState.copyWith(
+        loading: false,
+        error: _errorText(error),
+      );
+    }
+    _safeNotify();
+  }
+
+  Future<void> loadBrowseSh({bool forceRefresh = false}) async {
+    final capturedEpoch = _epoch;
+    final capturedOwner = _owner;
+    final capturedConsent = _externalConsentEpoch;
+    if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+      return;
+    }
+    browseShState = browseShState.copyWith(loading: true, clearError: true);
+    _safeNotify();
+    try {
+      final items = await _ensureBrowseShClient().list(
+        forceRefresh: forceRefresh,
+      );
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+        return;
+      }
+      browseShState = ng_sec.DiscoverSectionState(items: items);
+    } catch (error) {
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+        return;
+      }
+      browseShState = browseShState.copyWith(
+        loading: false,
+        error: _errorText(error),
+      );
+    }
+    _safeNotify();
+  }
+
+  Future<void> loadForYouSkills() async {
+    final capturedEpoch = _epoch;
+    final capturedOwner = _owner;
+    final capturedConsent = _externalConsentEpoch;
+    if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent) ||
+        !hasKnownInstalls) {
+      return;
+    }
+    final keywords = ng_rank.topForYouKeywords(
+      catalogue: [for (final p in buildPluginItems()) p.toDiscoverItem()],
+      installedPlugins: [
+        for (final p in _installedPlugins)
+          ng_discover.InstalledPluginInfo(
+            name: p.name,
+            key: p.key,
+            status: p.status,
+            description: p.description,
+            source: p.source,
+            catalogName: p.catalogName,
+          ),
+      ],
+      installedSkills: [
+        for (final s in _installedSkills)
+          ng_discover.InstalledSkillInfo(name: s.name),
+      ],
+      maxKeywords: 2,
+    );
+    if (keywords.isEmpty) return;
+    forYouSkillsState = forYouSkillsState.copyWith(
+      loading: true,
+      clearError: true,
+    );
+    _safeNotify();
+    try {
+      final res = await _ensureClawHubClient().list(
+        sort: 'downloads',
+        search: keywords.first,
+        limit: 15,
+      );
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+        return;
+      }
+      final installedNames = {
+        for (final s in _installedSkills) s.name.toLowerCase(),
+      };
+      final filtered = res.items
+          .where((item) => !installedNames.contains(item.name.toLowerCase()))
+          .toList(growable: false);
+      forYouSkillsState = ng_sec.DiscoverSectionState(items: filtered);
+    } catch (error) {
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+        return;
+      }
+      forYouSkillsState = forYouSkillsState.copyWith(
+        loading: false,
+        error: _errorText(error),
+      );
+    }
+    _safeNotify();
   }
 
   Future<void> loadSkills() async {
@@ -534,6 +1091,13 @@ class DiscoverController extends ChangeNotifier {
   Future<void> loadSkillsInventory() async {
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    if (!_isGatewayConnected) {
+      _installedSkills = const [];
+      _skillsInstalledStatus = DiscoverLoadStatus.empty;
+      _skillsInstalledError = null;
+      _safeNotify();
+      return;
+    }
     _skillsInstalledStatus = DiscoverLoadStatus.loading;
     _skillsInstalledError = null;
     _safeNotify();
@@ -557,6 +1121,14 @@ class DiscoverController extends ChangeNotifier {
   Future<void> loadSkillsCatalogue() async {
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    if (!_isGatewayConnected) {
+      _officialSkills = const [];
+      _sourcesCatalog = null;
+      _skillsCatalogueStatus = DiscoverLoadStatus.empty;
+      _skillsCatalogueError = null;
+      _safeNotify();
+      return;
+    }
     _skillsCatalogueStatus = DiscoverLoadStatus.loading;
     _skillsCatalogueError = null;
     _safeNotify();
@@ -1081,7 +1653,16 @@ class DiscoverController extends ChangeNotifier {
   }
 
   bool _isSkillInstalledInInventory(String name, String identifier) {
-    if (_installedSkills.any((s) => s.name == name)) return true;
+    final lowerName = name.trim().toLowerCase();
+    final lowerId = identifier.trim().toLowerCase();
+    final leaf = lowerId.contains('/') ? lowerId.split('/').last : lowerId;
+    if (_installedSkills.any((s) {
+      final sn = s.name.trim().toLowerCase();
+      return sn == lowerName ||
+          (lowerId.isNotEmpty && (sn == lowerId || sn == leaf));
+    })) {
+      return true;
+    }
     if (identifier.isNotEmpty &&
         (_sourcesCatalog?.installedIdentifiers.contains(identifier) ?? false)) {
       return true;
@@ -1172,15 +1753,26 @@ class DiscoverController extends ChangeNotifier {
 
   // ── Plugins ───────────────────────────────────────────────────────────────
 
-  Future<void> loadPlugins() async {
+  Future<void> loadPlugins({bool forceRefresh = false}) async {
+    await _ensureConsentLoaded();
     await _ensureRegistryLoaded();
     _pluginsLoadedOnce = true;
-    await Future.wait([loadPluginsInventory(), loadPluginsCatalogue()]);
+    await Future.wait([
+      loadPluginsInventory(),
+      loadPluginsCatalogue(forceRefresh: forceRefresh),
+    ]);
   }
 
   Future<void> loadPluginsInventory() async {
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    if (!_isGatewayConnected) {
+      _installedPlugins = const [];
+      _pluginsInstalledStatus = DiscoverLoadStatus.empty;
+      _pluginsInstalledError = null;
+      _safeNotify();
+      return;
+    }
     _pluginsInstalledStatus = DiscoverLoadStatus.loading;
     _pluginsInstalledError = null;
     _safeNotify();
@@ -1201,66 +1793,270 @@ class DiscoverController extends ChangeNotifier {
     _safeNotify();
   }
 
-  Future<void> loadPluginsCatalogue() async {
+  Future<void> loadPluginsCatalogue({bool forceRefresh = false}) async {
+    await _ensureConsentLoaded();
     final capturedEpoch = _epoch;
     final capturedOwner = _owner;
+    final capturedConsent = _externalConsentEpoch;
     _pluginsCatalogueStatus = DiscoverLoadStatus.loading;
     _pluginsCatalogueError = null;
+    _pluginCatalogNeedsConsent = false;
+    _pluginCatalogIsStale = false;
     _safeNotify();
 
-    try {
-      final feed = await _admin.dashboardPluginCatalog();
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
-      _pluginCatalogEntries = feed.entries;
-      _removedPlugins = feed.removed;
-      _pluginCatalogSource = DiscoverPluginCatalogSource.gateway;
-      _pluginsCatalogueStatus = feed.entries.isEmpty
-          ? DiscoverLoadStatus.empty
-          : DiscoverLoadStatus.ready;
-      _reconcilePluginUncertainStates();
-      _safeNotify();
-      return;
-    } on CapabilityException catch (error) {
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
-      if (error.permissionDenied) {
-        _pluginsCatalogueStatus = DiscoverLoadStatus.permissionDenied;
-        _pluginsCatalogueError = error.message;
+    if (_isGatewayConnected) {
+      try {
+        final feed = await _admin.dashboardPluginCatalog();
+        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+        _pluginCatalogEntries = feed.entries;
+        _removedPlugins = feed.removed;
+        _catalogGeneratedAt = feed.generatedAt;
+        _pluginCatalogSource = DiscoverPluginCatalogSource.gateway;
+        _pluginCatalogIsStale = false;
+        _pluginsCatalogueStatus = feed.entries.isEmpty
+            ? DiscoverLoadStatus.empty
+            : DiscoverLoadStatus.ready;
+        await _recordGatewayCatalogCache(
+          capturedOwner,
+          feed,
+          capturedEpoch: capturedEpoch,
+        );
+        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+        _reconcilePluginUncertainStates();
+        _safeNotify();
+        return;
+      } on CapabilityException catch (error) {
+        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+        if (error.permissionDenied) {
+          _pluginsCatalogueStatus = DiscoverLoadStatus.permissionDenied;
+          _pluginsCatalogueError = error.message;
+          _safeNotify();
+          return;
+        }
+        if (!error.notSupported) {
+          final restored = await _tryRestoreGatewayCatalogCache(
+            capturedOwner,
+            capturedEpoch: capturedEpoch,
+          );
+          if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+          if (!restored) {
+            _pluginsCatalogueStatus = _classifyError(error);
+            _pluginsCatalogueError = error.message;
+          }
+          _safeNotify();
+          return;
+        }
+      } catch (error) {
+        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+        final restored = await _tryRestoreGatewayCatalogCache(
+          capturedOwner,
+          capturedEpoch: capturedEpoch,
+        );
+        if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+        if (!restored) {
+          _pluginsCatalogueStatus = _classifyError(error);
+          _pluginsCatalogueError = _errorText(error);
+        }
         _safeNotify();
         return;
       }
-      if (!error.notSupported) {
-        _pluginsCatalogueStatus = _classifyError(error);
-        _pluginsCatalogueError = error.message;
-        _safeNotify();
-        return;
-      }
-    } catch (error) {
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
-      _pluginsCatalogueStatus = _classifyError(error);
-      _pluginsCatalogueError = _errorText(error);
+    }
+
+    // Gateway route unsupported (404/405/501) or disconnected:
+    // CRITICAL privacy gate — NEVER contact external hosts without consent.
+    if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+      _pluginCatalogNeedsConsent = true;
+      _pluginCatalogSource = DiscoverPluginCatalogSource.none;
+      _pluginsCatalogueStatus = DiscoverLoadStatus.empty;
+      _pluginsCatalogueError = null;
       _safeNotify();
       return;
     }
 
-    // Gateway route unsupported (404/405/501): follow Desktop client-side
-    // canonical feed (`https://nousresearch.github.io/hermes-agent/docs/api/plugins.json`).
     try {
-      final publicFeed = await _publicPluginFeedFetcher();
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
-      _pluginCatalogEntries = publicFeed.entries;
-      _pluginCatalogSource = DiscoverPluginCatalogSource.desktopPublicFeed;
-      _pluginsCatalogueStatus = publicFeed.entries.isEmpty
-          ? DiscoverLoadStatus.empty
-          : DiscoverLoadStatus.ready;
+      if (_customPublicPluginFeedFetcher != null) {
+        final publicFeed = await _customPublicPluginFeedFetcher!();
+        if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+          return;
+        }
+        _pluginCatalogEntries = publicFeed.entries;
+        _removedPlugins = publicFeed.removed;
+        _catalogGeneratedAt = publicFeed.generatedAt;
+        _pluginCatalogSource = DiscoverPluginCatalogSource.desktopPublicFeed;
+        _pluginCatalogIsStale = false;
+        _pluginsCatalogueStatus = publicFeed.entries.isEmpty
+            ? DiscoverLoadStatus.empty
+            : DiscoverLoadStatus.ready;
+      } else {
+        final snapshot = await _ensurePublicCatalogClient().load(
+          forceRefresh: forceRefresh,
+          fallbackToPluginsJson: true,
+        );
+        if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+          return;
+        }
+        _pluginCatalogEntries = [
+          for (final item in snapshot.items) _pluginEntryFromDiscoverItem(item),
+        ];
+        _removedPlugins = [
+          for (final r in snapshot.removed)
+            RemovedPluginEntry(
+              name: r.name,
+              repo: r.repo,
+              reason: r.reason,
+              date: r.date,
+            ),
+        ];
+        _newSinceLastVisitNames = snapshot.newSinceLastVisitNames;
+        _catalogGeneratedAt = snapshot.generatedAt;
+        _pluginCatalogIsStale = snapshot.isStale;
+        _pluginCatalogSource = DiscoverPluginCatalogSource.desktopPublicFeed;
+        _pluginsCatalogueStatus = _pluginCatalogEntries.isEmpty
+            ? DiscoverLoadStatus.empty
+            : DiscoverLoadStatus.ready;
+      }
       _reconcilePluginUncertainStates();
     } catch (error) {
-      if (!isEpochCurrent(capturedEpoch, capturedOwner)) return;
+      if (!isExternalAllowed(capturedEpoch, capturedOwner, capturedConsent)) {
+        return;
+      }
       _pluginCatalogSource = DiscoverPluginCatalogSource.none;
       _pluginsCatalogueStatus = DiscoverLoadStatus.unsupported;
       _pluginsCatalogueError = _errorText(error);
     }
     _safeNotify();
   }
+
+  Future<void> _recordGatewayCatalogCache(
+    DiscoverOwnerSnapshot ownerSnapshot,
+    PluginCatalogFeed feed, {
+    required int capturedEpoch,
+  }) async {
+    try {
+      // Sanitize: persist ONLY public catalogue fields + kill-list, NEVER
+      // credentials, tokens, headers, or local secret config values.
+      final sanitized = jsonEncode({
+        if (feed.generatedAt != null) 'generated_at': feed.generatedAt,
+        'removed': [
+          for (final r in feed.removed)
+            {
+              'name': r.name,
+              'repo': r.repo,
+              'reason': r.reason,
+              'date': r.date,
+            },
+        ],
+        'entries': [
+          for (final e in feed.entries)
+            {
+              'name': e.name,
+              'title': e.title,
+              'description': e.description,
+              'repo': e.repo,
+              'sha': e.sha,
+              'subdir': e.subdir,
+              'tier': e.tier,
+              'category': e.category,
+              'maintainer': e.maintainer,
+              'version': e.version,
+              'requires_hermes': e.requiresHermes,
+              'docs_url': e.docsUrl,
+              'platforms': e.platforms,
+              'tags': e.tags,
+              if (e.imageUrl != null) 'image': e.imageUrl,
+              if (e.screenshots.isNotEmpty) 'screenshots': e.screenshots,
+              if (e.videoUrls.isNotEmpty) 'videos': e.videoUrls,
+              'known_issues': e.knownIssues,
+              'capabilities': {
+                'provides_tools': e.providesTools,
+                'provides_hooks': e.providesHooks,
+                'provides_middleware': e.providesMiddleware,
+                'requires_env': e.requiresEnv,
+              },
+            },
+        ],
+      });
+      final snap = await _ensureGatewayCatalogCache(
+        ownerSnapshot,
+      ).recordSanitizedCatalog(
+        sanitized,
+        knownNames: {for (final e in feed.entries) e.name},
+        generatedAt: feed.generatedAt,
+      );
+      if (isEpochCurrent(capturedEpoch, ownerSnapshot)) {
+        _newSinceLastVisitNames = snap.newSinceLastVisitNames;
+      }
+    } catch (_) {
+      // Best-effort cache persistence.
+    }
+  }
+
+  Future<bool> _tryRestoreGatewayCatalogCache(
+    DiscoverOwnerSnapshot ownerSnapshot, {
+    required int capturedEpoch,
+  }) async {
+    try {
+      final snap = await _ensureGatewayCatalogCache(
+        ownerSnapshot,
+      ).readCachedSnapshot(stale: true);
+      if (snap == null || !isEpochCurrent(capturedEpoch, ownerSnapshot)) {
+        return false;
+      }
+      _pluginCatalogEntries = [
+        for (final item in snap.items) _pluginEntryFromDiscoverItem(item),
+      ];
+      _removedPlugins = [
+        for (final r in snap.removed)
+          RemovedPluginEntry(
+            name: r.name,
+            repo: r.repo,
+            reason: r.reason,
+            date: r.date,
+          ),
+      ];
+      _newSinceLastVisitNames = snap.newSinceLastVisitNames;
+      _catalogGeneratedAt = snap.generatedAt;
+      _pluginCatalogIsStale = true;
+      _pluginCatalogSource = DiscoverPluginCatalogSource.gateway;
+      _pluginsCatalogueStatus = _pluginCatalogEntries.isEmpty
+          ? DiscoverLoadStatus.empty
+          : DiscoverLoadStatus.ready;
+      _reconcilePluginUncertainStates();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static PluginCatalogEntry _pluginEntryFromDiscoverItem(
+    ng_discover.DiscoverItem item,
+  ) => PluginCatalogEntry(
+    name: item.name,
+    title: item.title,
+    description: item.description,
+    repo: item.repo,
+    sha: item.sha,
+    subdir: item.subdir,
+    tier: item.tier.name,
+    category: item.rawCategories.isNotEmpty ? item.rawCategories.first : 'general',
+    maintainer: item.maintainer ?? '',
+    version: item.version ?? '',
+    requiresHermes: item.requiresHermes,
+    docsUrl: item.docsUrl ?? '',
+    platforms: item.platforms,
+    providesTools: item.capabilities.providesTools,
+    providesHooks: item.capabilities.providesHooks,
+    providesMiddleware: item.capabilities.providesMiddleware,
+    requiresEnv: item.capabilities.requiresEnv,
+    knownIssues: item.capabilities.knownIssues,
+    installedSha: item.installedSha,
+    updateAvailable: item.updateAvailable,
+    runtimeStatus: item.runtimeStatus,
+    imageUrl: item.imageUrl,
+    screenshots: item.screenshots,
+    videoUrls: item.videoUrls,
+    tags: item.tags,
+  );
 
   /// Checks whether [candidate] matches any kill-list entry returned by the
   /// gateway catalogue.
@@ -1843,9 +2639,16 @@ class DiscoverController extends ChangeNotifier {
           !(_hasSearchedSkills && _searchSupported)) {
         if (item.source != _selectedSkillSource) return false;
       }
+      if (_selectedTopicCategories.isNotEmpty &&
+          !_selectedTopicCategories.any(
+            item.effectiveTopicCategories.contains,
+          )) {
+        return false;
+      }
       if (q.isNotEmpty && !(_hasSearchedSkills && _searchSupported)) {
         final haystack = [
           item.name,
+          item.displayName,
           item.description,
           item.source,
           item.identifier,
@@ -1858,7 +2661,226 @@ class DiscoverController extends ChangeNotifier {
     }).toList();
   }
 
-  List<DiscoverPluginItem> buildPluginItems() {
+  DiscoverSkillItem _skillFromDiscoverItem(ng_discover.DiscoverItem item) {
+    final identifier = item.installRequest is ng_discover.DiscoverSkillInstallRequest
+        ? (item.installRequest as ng_discover.DiscoverSkillInstallRequest)
+              .identifier
+        : item.name;
+    final rec = _installedSkills
+        .where(
+          (s) =>
+              s.name.toLowerCase() == item.name.toLowerCase() ||
+              s.name.toLowerCase() == identifier.toLowerCase(),
+        )
+        .firstOrNull;
+    final installedHubIds = <String>{...?_sourcesCatalog?.installedIdentifiers};
+    final byId = installedHubIds.contains(identifier);
+    final source = switch (item.directory) {
+      ng_discover.DiscoverDirectory.clawhub => 'clawhub',
+      ng_discover.DiscoverDirectory.browseSh => 'browse-sh',
+      ng_discover.DiscoverDirectory.hermesHub => 'hermes-index',
+      ng_discover.DiscoverDirectory.hermesCatalogue => 'hermes-catalogue',
+    };
+    final trust = switch (item.tier) {
+      ng_discover.DiscoverTier.official => 'official',
+      ng_discover.DiscoverTier.verified => 'verified',
+      ng_discover.DiscoverTier.community => 'community',
+      ng_discover.DiscoverTier.unknown => 'unknown',
+    };
+    return DiscoverSkillItem(
+      name: item.name,
+      title: item.title,
+      summary: item.summary,
+      description: item.description,
+      source: source,
+      identifier: identifier,
+      trustLevel: trust,
+      category: item.rawCategories.isNotEmpty ? item.rawCategories.first : null,
+      repo: item.repo,
+      tags: item.tags,
+      installedRecord: rec,
+      installedByHubId: byId,
+      installState: _matchingSkillRecord('skill:$identifier', item.name, identifier),
+      docsUrl: item.docsUrl,
+      maintainer: item.maintainer,
+      version: item.version,
+      stats: item.stats,
+      createdAt: item.createdAt,
+      imageUrl: item.imageUrl,
+      screenshots: item.screenshots,
+      videoUrls: item.videoUrls,
+      topicCategories: item.categories,
+      directory: item.directory,
+      tier: item.tier,
+    );
+  }
+
+  bool _matchesSkillViewFilters(DiscoverSkillItem item) {
+    if (_filter == DiscoverFilterMode.available && item.installed) {
+      return false;
+    }
+    if (_filter == DiscoverFilterMode.installed && !item.installed) {
+      return false;
+    }
+    if (_selectedSkillSource != 'all' && item.source != _selectedSkillSource) {
+      return false;
+    }
+    if (_selectedTopicCategories.isNotEmpty &&
+        !_selectedTopicCategories.any(item.effectiveTopicCategories.contains)) {
+      return false;
+    }
+    return true;
+  }
+
+  bool _matchesPluginViewFilters(
+    DiscoverPluginItem item, {
+    bool toolsOnly = false,
+  }) {
+    if (toolsOnly && !item.isTool) return false;
+    if (_filter == DiscoverFilterMode.available && item.installed) {
+      return false;
+    }
+    if (_filter == DiscoverFilterMode.installed && !item.installed) {
+      return false;
+    }
+    if (_selectedPluginTier != 'all' && item.tier != _selectedPluginTier) {
+      return false;
+    }
+    if (_selectedPluginCategory != 'all' &&
+        item.category != _selectedPluginCategory) {
+      return false;
+    }
+    if (_selectedTopicCategories.isNotEmpty &&
+        !_selectedTopicCategories.any(item.effectiveTopicCategories.contains)) {
+      return false;
+    }
+    final q = _query.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      final words = q.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+      final haystack = [
+        item.name,
+        item.title,
+        item.description,
+        item.tier,
+        item.category,
+        item.maintainer,
+        item.repo,
+        ...item.tags,
+        ...item.providesTools,
+      ].join(' ').toLowerCase();
+      if (!words.every(haystack.contains)) return false;
+    }
+    return true;
+  }
+
+  List<DiscoverPluginItem> get officialAndVerifiedPluginItems =>
+      buildPluginItems()
+          .where(
+            (i) =>
+                i.discoverTier == ng_discover.DiscoverTier.official ||
+                i.discoverTier == ng_discover.DiscoverTier.verified,
+          )
+          .toList(growable: false);
+
+  List<DiscoverPluginItem> get newCataloguePluginItems =>
+      _newSinceLastVisitNames.isEmpty
+          ? const []
+          : buildPluginItems()
+                .where((i) => _newSinceLastVisitNames.contains(i.name))
+                .toList(growable: false);
+
+  List<DiscoverSkillItem> get popularSkillsItems {
+    if (!_noticeAccepted) return const [];
+    final merged = ng_rank.mergeSkillSearchResults(
+      clawhubResults: clawHubPopularState.items,
+      browseShResults: browseShState.items.take(25).toList(growable: false),
+    );
+    return [
+      for (final item in merged) _skillFromDiscoverItem(item),
+    ].where(_matchesSkillViewFilters).toList(growable: false);
+  }
+
+  List<DiscoverSkillItem> get newSkillsItems {
+    if (!_noticeAccepted) return const [];
+    return [
+      for (final item in clawHubNewState.items) _skillFromDiscoverItem(item),
+    ].where(_matchesSkillViewFilters).toList(growable: false);
+  }
+
+  List<DiscoverSkillItem> get browseShSkillItems {
+    if (!_noticeAccepted) return const [];
+    return [
+      for (final item in browseShState.items) _skillFromDiscoverItem(item),
+    ].where(_matchesSkillViewFilters).toList(growable: false);
+  }
+
+  ({List<DiscoverPluginItem> pluginsAndTools, List<DiscoverSkillItem> skills})
+  get forYouRecommendations {
+    if (!hasKnownInstalls) {
+      return (pluginsAndTools: const [], skills: const []);
+    }
+    final allPlugins = buildPluginItems(applyFilters: false);
+    final catItems = [for (final p in allPlugins) p.toDiscoverItem()];
+    final scored = ng_rank.scoreForYouCatalogue(
+      catalogue: catItems,
+      installedPlugins: [
+        for (final p in _installedPlugins)
+          ng_discover.InstalledPluginInfo(
+            name: p.name,
+            key: p.key,
+            status: p.status,
+            description: p.description,
+            source: p.source,
+            catalogName: p.catalogName,
+          ),
+      ],
+      installedSkills: [
+        for (final s in _installedSkills)
+          ng_discover.InstalledSkillInfo(name: s.name),
+      ],
+      limit: 16,
+    );
+    final byName = {for (final p in allPlugins) p.name: p};
+    final pluginsAndTools = [
+      for (final d in scored)
+        if (byName[d.name] != null &&
+            _matchesPluginViewFilters(
+              byName[d.name]!,
+              toolsOnly: _kindFilter == DiscoverKindFilter.tools,
+            ))
+          byName[d.name]!,
+    ];
+    final installedNames = {
+      for (final s in _installedSkills) s.name.toLowerCase(),
+    };
+    final skills = _noticeAccepted
+        ? [
+            for (final item in forYouSkillsState.items)
+              if (!installedNames.contains(item.name.toLowerCase()))
+                _skillFromDiscoverItem(item),
+          ].where(_matchesSkillViewFilters).toList(growable: false)
+        : const <DiscoverSkillItem>[];
+    return (pluginsAndTools: pluginsAndTools, skills: skills);
+  }
+
+  List<DiscoverSkillItem> get combinedExternalSkillSearchResults {
+    final trimmed = _query.trim();
+    if (trimmed.isEmpty || !_noticeAccepted) return const [];
+    final browseHits = ng_rank.filterDiscoverItemsLocally(
+      browseShState.items,
+      trimmed,
+    );
+    final clawHits = [for (final s in _remoteExternalSkillResults) s.toDiscoverItem()];
+    final merged = ng_rank.mergeSkillSearchResults(
+      clawhubResults: clawHits,
+      browseShResults: browseHits,
+    );
+    return [
+      for (final item in merged) _skillFromDiscoverItem(item),
+    ].where(_matchesSkillViewFilters).toList(growable: false);
+  }
+
+  List<DiscoverPluginItem> buildPluginItems({bool applyFilters = true}) {
     final byCatalogName = <String, PluginRecord>{};
     final byName = <String, PluginRecord>{};
     for (final rec in _installedPlugins) {
@@ -1936,6 +2958,19 @@ class DiscoverController extends ChangeNotifier {
             entry.name,
             entry.installIdentifier,
           ),
+          imageUrl: entry.imageUrl,
+          screenshots: entry.screenshots,
+          videoUrls: entry.videoUrls,
+          tags: entry.tags,
+          topicCategories: ng_cat.classifyDiscoverCategories(
+            rawCategories: [if (entry.category.isNotEmpty) entry.category],
+            tags: entry.tags,
+            title: entry.displayName,
+            description: entry.description,
+            tools: entry.providesTools,
+            directory: ng_discover.DiscoverDirectory.hermesCatalogue,
+          ),
+          isNewSinceLastVisit: _newSinceLastVisitNames.contains(entry.name),
         ),
       );
     }
@@ -1974,36 +3009,11 @@ class DiscoverController extends ChangeNotifier {
       );
     }
 
-    final q = _query.trim().toLowerCase();
-    return merged.where((item) {
-      if (_filter == DiscoverFilterMode.available && item.installed) {
-        return false;
-      }
-      if (_filter == DiscoverFilterMode.installed && !item.installed) {
-        return false;
-      }
-      if (_selectedPluginTier != 'all' && item.tier != _selectedPluginTier) {
-        return false;
-      }
-      if (_selectedPluginCategory != 'all' &&
-          item.category != _selectedPluginCategory) {
-        return false;
-      }
-      if (q.isNotEmpty) {
-        final haystack = [
-          item.name,
-          item.title,
-          item.description,
-          item.tier,
-          item.category,
-          item.maintainer,
-          item.repo,
-          ...item.providesTools,
-        ].join(' ').toLowerCase();
-        if (!haystack.contains(q)) return false;
-      }
-      return true;
-    }).toList();
+    if (!applyFilters) return merged;
+    final toolsOnly = _kindFilter == DiscoverKindFilter.tools;
+    return merged
+        .where((item) => _matchesPluginViewFilters(item, toolsOnly: toolsOnly))
+        .toList();
   }
 
   void _reconcileSkillUncertainStates() {

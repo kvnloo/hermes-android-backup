@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../nextgen/theme/nextgen_theme.dart';
+import '../../nextgen/ui/widgets.dart';
 import '../l10n/l10n.dart';
 import '../widgets/markdown_file_preview.dart';
 import '../widgets/markdown_link_handler.dart';
 import 'capability_admin.dart';
+import 'discover_artwork.dart';
 import 'discover_controller.dart';
 import 'discover_models.dart';
 
@@ -21,6 +24,8 @@ Future<void> showDiscoverSkillDetailSheet(
   required Future<void> Function(DiscoverSkillItem item) onInstall,
   required Future<void> Function(DiscoverSkillItem item, bool enabled) onToggle,
   required Future<void> Function(DiscoverSkillItem item) onRemove,
+  Future<bool> Function(Uri uri)? onLaunchUrl,
+  bool? debugInlineVideoSupported,
 }) async {
   final nav = Navigator.of(context);
   var closed = false;
@@ -44,6 +49,8 @@ Future<void> showDiscoverSkillDetailSheet(
       onInstall: onInstall,
       onToggle: onToggle,
       onRemove: onRemove,
+      onLaunchUrl: onLaunchUrl,
+      debugInlineVideoSupported: debugInlineVideoSupported,
     ),
   );
   closed = true;
@@ -60,6 +67,8 @@ Future<void> showDiscoverPluginDetailSheet(
   onToggle,
   required Future<void> Function(DiscoverPluginItem item) onUpdate,
   required Future<void> Function(DiscoverPluginItem item) onRemove,
+  Future<bool> Function(Uri uri)? onLaunchUrl,
+  bool? debugInlineVideoSupported,
 }) async {
   final nav = Navigator.of(context);
   var closed = false;
@@ -84,13 +93,15 @@ Future<void> showDiscoverPluginDetailSheet(
       onToggle: onToggle,
       onUpdate: onUpdate,
       onRemove: onRemove,
+      onLaunchUrl: onLaunchUrl,
+      debugInlineVideoSupported: debugInlineVideoSupported,
     ),
   );
   closed = true;
 }
 
 /// Explicit install confirmation naming selected gateway/profile, item,
-/// source, optional 40-char commit SHA, and plugin code-execution warning.
+/// source, optional 40-char commit SHA, and plugin/community warnings.
 Future<bool> showDiscoverInstallConfirmDialog(
   BuildContext context, {
   required DiscoverOwnerSnapshot owner,
@@ -102,6 +113,7 @@ Future<bool> showDiscoverInstallConfirmDialog(
   List<String> components = const [],
   List<String> warnings = const [],
   List<String> setupEnv = const [],
+  bool isCommunity = false,
 }) async {
   final nav = Navigator.of(context);
   var closed = false;
@@ -152,6 +164,22 @@ Future<bool> showDiscoverInstallConfirmDialog(
               Text(
                 '${l10n.ng_discover_detail_setup_env}: ${setupEnv.join(', ')}',
                 style: NgType.caption.copyWith(color: c.warning),
+              ),
+            ],
+            if (isCommunity) ...[
+              const SizedBox(height: 10),
+              Container(
+                key: const Key('discover-confirm-community-warning'),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: c.warningSoft,
+                  borderRadius: BorderRadius.circular(NgRadii.sm),
+                  border: Border.all(color: c.warning),
+                ),
+                child: Text(
+                  l10n.ng_discover_community_warning,
+                  style: NgType.bodySmall.copyWith(color: c.warning),
+                ),
               ),
             ],
             if (isPlugin) ...[
@@ -293,6 +321,8 @@ class _DiscoverSkillDetailSheet extends StatefulWidget {
     required this.onInstall,
     required this.onToggle,
     required this.onRemove,
+    this.onLaunchUrl,
+    this.debugInlineVideoSupported,
   });
 
   final DiscoverController controller;
@@ -301,6 +331,8 @@ class _DiscoverSkillDetailSheet extends StatefulWidget {
   final Future<void> Function(DiscoverSkillItem item) onInstall;
   final Future<void> Function(DiscoverSkillItem item, bool enabled) onToggle;
   final Future<void> Function(DiscoverSkillItem item) onRemove;
+  final Future<bool> Function(Uri uri)? onLaunchUrl;
+  final bool? debugInlineVideoSupported;
 
   @override
   State<_DiscoverSkillDetailSheet> createState() =>
@@ -322,6 +354,13 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
   Future<void> _load() async {
     final epoch = widget.controller.epoch;
     final owner = widget.controller.owner;
+    if (!widget.controller.isGatewayConnected) {
+      setState(() {
+        _loading = false;
+        _error = null;
+      });
+      return;
+    }
     setState(() {
       _loading = true;
       _error = null;
@@ -348,6 +387,21 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
       }
       setState(() {
         _localContent = content;
+        _loading = false;
+      });
+    } on CapabilityException catch (error) {
+      if (!mounted || !widget.controller.isEpochCurrent(epoch, owner)) {
+        return;
+      }
+      if (error.notSupported && widget.item.description.isNotEmpty) {
+        setState(() {
+          _loading = false;
+          _error = null;
+        });
+        return;
+      }
+      setState(() {
+        _error = '$error';
         _loading = false;
       });
     } catch (error) {
@@ -406,27 +460,95 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
         final markdownText = preview?.skillMd ?? _localContent ?? '';
         final viewportHeight = MediaQuery.sizeOf(context).height;
         final markdownHeight = (viewportHeight * 0.36).clamp(160.0, 360.0);
+        final allowMedia = widget.controller.noticeAccepted;
+        final statLabel = discoverPrimaryStatLabel(context, current.stats);
+        final docsUrl = current.docsUrl;
+        final canOpenDocs = docsUrl != null && isValidHttpsUrl(docsUrl);
+        final youtubeDocs = isYouTubeUrl(docsUrl);
 
         return _SheetFrame(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _SheetHeader(
-                title: preview?.name ?? current.name,
-                onClose: widget.onClose,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DiscoverArtwork(
+                    name: current.displayName,
+                    imageUrl: current.heroImageUrl,
+                    width: 56,
+                    height: 56,
+                    cacheWidth: 224,
+                    radius: NgRadii.lg,
+                    allowNetworkImages: allowMedia,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _SheetHeader(
+                          title: preview?.name ?? current.displayName,
+                          onClose: widget.onClose,
+                        ),
+                        if (current.maintainer != null ||
+                            current.version != null ||
+                            statLabel != null)
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              if (current.maintainer != null)
+                                Text(
+                                  l10n.ng_discover_by_maintainer(
+                                    current.maintainer!,
+                                  ),
+                                  style: NgType.caption.copyWith(
+                                    color: c.text2,
+                                  ),
+                                ),
+                              if (current.version != null)
+                                Text(
+                                  l10n.ng_discover_version(current.version!),
+                                  style: NgType.caption.copyWith(
+                                    color: c.text3,
+                                  ),
+                                ),
+                              if (statLabel != null)
+                                Text(
+                                  statLabel,
+                                  style: NgType.caption.copyWith(
+                                    color: c.text3,
+                                  ),
+                                ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
                 children: [
+                  NgPill(
+                    discoverTierLabel(context, current.discoverTier),
+                    tone: discoverTierTone(current.discoverTier),
+                  ),
+                  _TagChip(
+                    label: discoverDirectoryLabel(context, current.directory),
+                  ),
                   if (current.source.isNotEmpty)
                     _TagChip(label: current.source),
                   if (current.trustLevel.isNotEmpty)
                     _TagChip(label: current.trustLevel),
                   if (current.category != null && current.category!.isNotEmpty)
                     _TagChip(label: current.category!),
+                  for (final cat in current.effectiveTopicCategories)
+                    _TagChip(label: discoverCategoryLabel(context, cat)),
                   if (current.installed)
                     _TagChip(
                       label: current.enabled
@@ -435,6 +557,11 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
                       color: current.enabled ? c.success : c.warning,
                     ),
                 ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                discoverTierDescription(context, current.discoverTier),
+                style: NgType.caption.copyWith(color: c.text3),
               ),
               if ((preview?.description ?? current.description).isNotEmpty) ...[
                 const SizedBox(height: 10),
@@ -555,6 +682,71 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
                   ),
                   child: _safeMarkdown(context, markdownText),
                 ),
+              if (canOpenDocs) ...[
+                const SizedBox(height: 10),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('discover-open-docs'),
+                    onPressed: () {
+                      final uri = Uri.parse(docsUrl);
+                      if (widget.onLaunchUrl != null) {
+                        unawaited(widget.onLaunchUrl!(uri));
+                      } else {
+                        unawaited(
+                          launchUrl(uri, mode: LaunchMode.externalApplication),
+                        );
+                      }
+                    },
+                    icon: Icon(
+                      youtubeDocs
+                          ? Icons.ondemand_video_outlined
+                          : Icons.open_in_new,
+                      size: 16,
+                    ),
+                    label: Text(
+                      youtubeDocs
+                          ? l10n.ng_discover_open_external_video
+                          : l10n.ng_discover_open_docs,
+                    ),
+                  ),
+                ),
+              ],
+              if (allowMedia && current.hasDemoVideo) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.ng_discover_demo,
+                  style: NgType.label.copyWith(color: c.text),
+                ),
+                const SizedBox(height: 6),
+                DiscoverDemoVideoSection(
+                  videoUrls: current.videoUrls,
+                  allowNetworkMedia: allowMedia,
+                  onLaunchUrl: widget.onLaunchUrl,
+                  debugInlineVideoSupported: widget.debugInlineVideoSupported,
+                ),
+              ],
+              if (allowMedia && current.screenshots.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.ng_discover_screenshots,
+                  style: NgType.label.copyWith(color: c.text),
+                ),
+                const SizedBox(height: 6),
+                DiscoverScreenshotsStrip(
+                  title: current.displayName,
+                  screenshots: current.screenshots,
+                  allowNetworkImages: allowMedia,
+                ),
+              ],
+              if (!widget.controller.isGatewayConnected) ...[
+                const SizedBox(height: 10),
+                Text(
+                  l10n.ng_discover_disconnected_reason,
+                  key: const ValueKey('discover-detail-disconnected'),
+                  style: NgType.caption.copyWith(color: c.warning),
+                ),
+              ],
               const SizedBox(height: 14),
               Wrap(
                 spacing: 8,
@@ -569,7 +761,7 @@ class _DiscoverSkillDetailSheetState extends State<_DiscoverSkillDetailSheet> {
                   if (!current.installed)
                     FilledButton(
                       key: const Key('discover-detail-install'),
-                      onPressed: blocked
+                      onPressed: blocked || !widget.controller.isGatewayConnected
                           ? null
                           : () => widget.onInstall(current),
                       child: Text(
@@ -619,6 +811,8 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
     required this.onToggle,
     required this.onUpdate,
     required this.onRemove,
+    this.onLaunchUrl,
+    this.debugInlineVideoSupported,
   });
 
   final DiscoverController controller;
@@ -628,6 +822,8 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
   final Future<void> Function(DiscoverPluginItem item, bool enabled) onToggle;
   final Future<void> Function(DiscoverPluginItem item) onUpdate;
   final Future<void> Function(DiscoverPluginItem item) onRemove;
+  final Future<bool> Function(Uri uri)? onLaunchUrl;
+  final bool? debugInlineVideoSupported;
 
   @override
   Widget build(BuildContext context) {
@@ -669,26 +865,57 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
           ...?note?.knownIssues,
           ...?note?.warnings,
         ];
+        final allowMedia = controller.noticeAccepted;
         final docsUri = Uri.tryParse(current.docsUrl);
         final canOpenDocs =
             docsUri != null &&
             docsUri.scheme == 'https' &&
             docsUri.host.isNotEmpty;
+        final youtubeDocs = isYouTubeUrl(current.docsUrl);
 
         return _SheetFrame(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _SheetHeader(title: current.displayName, onClose: onClose),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DiscoverArtwork(
+                    name: current.displayName,
+                    imageUrl: current.heroImageUrl,
+                    width: 56,
+                    height: 56,
+                    cacheWidth: 224,
+                    radius: NgRadii.lg,
+                    allowNetworkImages: allowMedia,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _SheetHeader(
+                      title: current.displayName,
+                      onClose: onClose,
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
                 children: [
-                  _TagChip(label: current.tier),
+                  NgPill(
+                    discoverTierLabel(context, current.discoverTier),
+                    tone: discoverTierTone(current.discoverTier),
+                  ),
+                  _TagChip(
+                    label: discoverKindSingularLabel(context, current.kind),
+                  ),
+                  if (current.tier.isNotEmpty) _TagChip(label: current.tier),
                   if (current.category.isNotEmpty)
                     _TagChip(label: current.category),
+                  for (final cat in current.effectiveTopicCategories)
+                    _TagChip(label: discoverCategoryLabel(context, cat)),
                   if (current.version.isNotEmpty)
                     _TagChip(label: 'v${current.version}'),
                   if (current.installed)
@@ -709,6 +936,11 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
                       color: c.warning,
                     ),
                 ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                discoverTierDescription(context, current.discoverTier),
+                style: NgType.caption.copyWith(color: c.text3),
               ),
               if (current.description.isNotEmpty) ...[
                 const SizedBox(height: 10),
@@ -831,12 +1063,62 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
                 const SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: () =>
-                        openMarkdownWebLink(context, current.docsUrl),
-                    icon: const Icon(Icons.open_in_new, size: 16),
-                    label: Text(l10n.ng_discover_detail_docs),
+                  child: OutlinedButton.icon(
+                    key: const ValueKey('discover-open-docs'),
+                    onPressed: () {
+                      if (onLaunchUrl != null) {
+                        unawaited(onLaunchUrl!(docsUri));
+                      } else {
+                        unawaited(openMarkdownWebLink(context, current.docsUrl));
+                      }
+                    },
+                    icon: Icon(
+                      youtubeDocs
+                          ? Icons.ondemand_video_outlined
+                          : Icons.open_in_new,
+                      size: 16,
+                    ),
+                    label: Text(
+                      youtubeDocs
+                          ? l10n.ng_discover_open_external_video
+                          : l10n.ng_discover_detail_docs,
+                    ),
                   ),
+                ),
+              ],
+              if (allowMedia && current.hasDemoVideo) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.ng_discover_demo,
+                  style: NgType.label.copyWith(color: c.text),
+                ),
+                const SizedBox(height: 6),
+                DiscoverDemoVideoSection(
+                  videoUrls: current.videoUrls,
+                  allowNetworkMedia: allowMedia,
+                  onLaunchUrl: onLaunchUrl,
+                  debugInlineVideoSupported: debugInlineVideoSupported,
+                ),
+              ],
+              if (allowMedia && current.screenshots.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.ng_discover_screenshots,
+                  style: NgType.label.copyWith(color: c.text),
+                ),
+                const SizedBox(height: 6),
+                DiscoverScreenshotsStrip(
+                  title: current.displayName,
+                  screenshots: current.screenshots,
+                  allowNetworkImages: allowMedia,
+                ),
+              ],
+              if (!controller.isGatewayConnected) ...[
+                const SizedBox(height: 10),
+                Text(
+                  l10n.ng_discover_disconnected_reason,
+                  key: const ValueKey('discover-detail-disconnected'),
+                  style: NgType.caption.copyWith(color: c.warning),
                 ),
               ],
               const SizedBox(height: 14),
@@ -853,7 +1135,9 @@ class _DiscoverPluginDetailSheet extends StatelessWidget {
                   if (!current.installed)
                     FilledButton(
                       key: const Key('discover-detail-install'),
-                      onPressed: blocked ? null : () => onInstall(current),
+                      onPressed: blocked || !controller.isGatewayConnected
+                          ? null
+                          : () => onInstall(current),
                       child: Text(
                         uncertain != null
                             ? l10n.ng_discover_outcome_unknown_button

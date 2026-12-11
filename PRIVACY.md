@@ -75,6 +75,17 @@ Ares contains no advertising SDK and no developer-operated analytics service. It
 
 The **Report AI output** action opens a new public GitHub issue in your browser. Ares does not automatically attach the reply, chat history, credentials or attachment paths. You choose what to submit. Remove sensitive material before posting. Where possible, report safety concerns without publishing personal data.
 
+## Discover directories
+
+When you open **Discover** and accept its one-time notice (`nextgen_discover_notice_accepted`, which you can also toggle or reset in **Settings → Security & Privacy**), Ares fetches public plugin, tool and skill listings over HTTPS from:
+
+- `hermes-agent.nousresearch.com` and `nousresearch.github.io` for the official Hermes plugin catalogue (`plugin-catalog.json` and the `plugins.json` fallback when a connected gateway does not expose `/api/dashboard/plugins/catalog`);
+- `clawhub.ai` for community skills;
+- `browse.sh` for site-specific browser skills; and
+- GitHub (`raw.githubusercontent.com` and `github.com`) or HTTPS media hosts listed by those directories to display artwork, screenshots and user-initiated demo videos.
+
+Only ordinary connection metadata (`User-Agent: Ares`, your IP address and, when searching, your search query) is sent to those public directories. Ares never sends Hermes credentials, bearer tokens, custom gateway headers, client certificates, cookies, session identifiers, chat contents or device identifiers to them. Until you accept the notice—or after you decline or turn it off in Settings—Ares makes no requests to any public directory, public fallback feed, artwork URL or video host. Requests to your already-connected Hermes gateway (`/api/skills`, `/api/skills/hub/*`, `/api/dashboard/plugins/catalog`, `plugins.manage`) go only to your chosen Hermes server or Local Hermes instance. Installing an item sends the install request only to your connected Hermes server or Local Hermes instance.
+
 ## External links and user-selected services
 
 Ares can open links in your browser and can share files only when you choose the relevant action. Those destinations are governed by their own privacy policies. A link or file is not sent to a third party by the app unless you request that action.
