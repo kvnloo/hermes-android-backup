@@ -19656,6 +19656,200 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get ng_discover_setting_subtitle =>
       '允许“发现”连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒体主机。关闭后将立即停止外部目录请求。';
+
+  @override
+  String get ng_free_models_title => '免費模型';
+
+  @override
+  String get ng_free_models_subtitle => '監控已設定供應商的免費模型與分配狀態';
+
+  @override
+  String get ng_free_models_notify_new_title => '新免費模型';
+
+  @override
+  String get ng_free_models_notify_new_hint => '當已設定的供應商上架新的免費模型時通知';
+
+  @override
+  String get ng_free_models_notify_unavailable_title => '已分配的免費模型不可用';
+
+  @override
+  String get ng_free_models_notify_unavailable_hint => '當已分配的免費模型被移除或轉為付費時通知';
+
+  @override
+  String get ng_free_models_consent_title => '直接檢查供應商目錄';
+
+  @override
+  String get ng_free_models_consent_body =>
+      'Ares 僅向供應商的公開模型目錄發送未驗證的 GET 請求。不會傳送任何對話、查詢、API 金鑰、閘道權杖或 Cookie。';
+
+  @override
+  String get ng_free_models_consent_accept => '繼續並載入目錄';
+
+  @override
+  String get ng_free_models_consent_enable => '允許並啟用';
+
+  @override
+  String get ng_free_models_automotive_blocked => '在駐停車載模式下無法瀏覽免費模型目錄或進行背景輪詢。';
+
+  @override
+  String get ng_free_models_refresh => '重新整理目錄';
+
+  @override
+  String ng_free_models_last_checked(String time) {
+    return '上次檢查：$time';
+  }
+
+  @override
+  String get ng_free_models_never_checked => '尚未檢查';
+
+  @override
+  String get ng_free_models_checking => '正在檢查目錄…';
+
+  @override
+  String get ng_free_models_stale => '已過期';
+
+  @override
+  String get ng_free_models_search_hint => '搜尋模型、ID 或供應商';
+
+  @override
+  String get ng_free_models_filter_all_providers => '所有供應商';
+
+  @override
+  String get ng_free_models_filter_all => '全部可用';
+
+  @override
+  String get ng_free_models_filter_new => '新增';
+
+  @override
+  String get ng_free_models_filter_assigned => '已分配';
+
+  @override
+  String get ng_free_models_filter_removed => '已移除';
+
+  @override
+  String get ng_free_models_filter_paid => '不再免費';
+
+  @override
+  String get ng_free_models_providers_heading => '已設定的供應商';
+
+  @override
+  String get ng_free_models_no_providers => '此閘道設定檔中找不到已設定的供應商。';
+
+  @override
+  String get ng_free_models_unsupported_pricing => '不支援價格目錄';
+
+  @override
+  String get ng_free_models_provider_error => '檢查失敗 — 顯示上次有效快照';
+
+  @override
+  String get ng_free_models_assigned_heading => '已分配的免費模型';
+
+  @override
+  String get ng_free_models_available_heading => '可用的免費模型';
+
+  @override
+  String get ng_free_models_empty_models => '找不到符合的免費模型。';
+
+  @override
+  String get ng_free_models_status_free => '免費';
+
+  @override
+  String get ng_free_models_status_new => '新免費';
+
+  @override
+  String get ng_free_models_status_removed => '已移除';
+
+  @override
+  String get ng_free_models_status_paid => '不再免費';
+
+  @override
+  String get ng_free_models_status_rate_limited => '有速率限制';
+
+  @override
+  String get ng_free_models_status_unknown => '價格未知';
+
+  @override
+  String ng_free_models_context_tokens(String count) {
+    return '$count 上下文';
+  }
+
+  @override
+  String get ng_free_models_tools => '工具';
+
+  @override
+  String get ng_free_models_reasoning => '推理';
+
+  @override
+  String get ng_free_models_allocations_heading => 'Ares 分配';
+
+  @override
+  String ng_free_models_coverage_partial(String reasons) {
+    return '部分清查：$reasons';
+  }
+
+  @override
+  String get ng_free_models_open_pricing => '開啟供應商定價頁';
+
+  @override
+  String get ng_free_models_open_models => '開啟模型管理';
+
+  @override
+  String get ng_free_models_open_agents => '開啟代理人';
+
+  @override
+  String get ng_free_models_open_providers => '開啟供應商';
+
+  @override
+  String get ng_free_models_master_off_hint => '裝置通知已在「設定 → 通知」中關閉。';
+
+  @override
+  String get ng_free_models_open_settings => '通知設定';
+
+  @override
+  String get ng_free_models_permission_denied_hint => '系統已拒絕通知權限。';
+
+  @override
+  String get ng_free_models_grant_permission => '允許通知';
+
+  @override
+  String get ng_free_models_schedule_note =>
+      '檢查約每 60 分鐘執行一次（依系統盡力排程；強制停止或電池限制會暫停），並在資料過期恢復前台時檢查。公開限制不保證帳號額度。';
+
+  @override
+  String ng_free_models_batch_new_title(String count, String provider) {
+    return '$provider 新增 $count 個免費模型';
+  }
+
+  @override
+  String ng_free_models_single_new_title(String provider) {
+    return '$provider 有新免費模型';
+  }
+
+  @override
+  String get ng_free_models_removed_alert_title => '已分配的免費模型已移除';
+
+  @override
+  String get ng_free_models_paid_alert_title => '已分配的免費模型已轉為付費';
+
+  @override
+  String ng_free_models_alert_affected(
+    String model,
+    String provider,
+    String targets,
+  ) {
+    return '$model ($provider) — 使用於：$targets';
+  }
+
+  @override
+  String get ng_free_models_tap_wrong_account => '請切換回原來的閘道與設定檔以查看此通知。';
+
+  @override
+  String ng_free_models_alias_mapping(String alias, String canonical) {
+    return '別名 $alias → $canonical';
+  }
+
+  @override
+  String get ng_free_models_open_monitor => '瀏覽免費模型';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -39310,6 +39504,200 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get ng_discover_setting_subtitle =>
       '允许“发现”连接 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒体主机。关闭后将立即停止外部目录请求。';
+
+  @override
+  String get ng_free_models_title => '免费模型';
+
+  @override
+  String get ng_free_models_subtitle => '监控已配置提供商的免费模型与分配状态';
+
+  @override
+  String get ng_free_models_notify_new_title => '新免费模型';
+
+  @override
+  String get ng_free_models_notify_new_hint => '当已配置的提供商上架新的免费模型时通知';
+
+  @override
+  String get ng_free_models_notify_unavailable_title => '已分配的免费模型不可用';
+
+  @override
+  String get ng_free_models_notify_unavailable_hint => '当已分配的免费模型被移除或转为付费时通知';
+
+  @override
+  String get ng_free_models_consent_title => '直接检查提供商目录';
+
+  @override
+  String get ng_free_models_consent_body =>
+      'Ares 仅向提供商的公开模型目录发送未经身份验证的 GET 请求。不会发送任何聊天内容、查询、API 密钥、网关令牌或 Cookie。';
+
+  @override
+  String get ng_free_models_consent_accept => '继续并加载目录';
+
+  @override
+  String get ng_free_models_consent_enable => '允许并启用';
+
+  @override
+  String get ng_free_models_automotive_blocked => '在驻车车载模式下无法浏览免费模型目录或进行后台轮询。';
+
+  @override
+  String get ng_free_models_refresh => '刷新目录';
+
+  @override
+  String ng_free_models_last_checked(String time) {
+    return '上次检查：$time';
+  }
+
+  @override
+  String get ng_free_models_never_checked => '尚未检查';
+
+  @override
+  String get ng_free_models_checking => '正在检查目录…';
+
+  @override
+  String get ng_free_models_stale => '已过期';
+
+  @override
+  String get ng_free_models_search_hint => '搜索模型、ID 或提供商';
+
+  @override
+  String get ng_free_models_filter_all_providers => '所有提供商';
+
+  @override
+  String get ng_free_models_filter_all => '全部可用';
+
+  @override
+  String get ng_free_models_filter_new => '新增';
+
+  @override
+  String get ng_free_models_filter_assigned => '已分配';
+
+  @override
+  String get ng_free_models_filter_removed => '已移除';
+
+  @override
+  String get ng_free_models_filter_paid => '不再免费';
+
+  @override
+  String get ng_free_models_providers_heading => '已配置的提供商';
+
+  @override
+  String get ng_free_models_no_providers => '在此网关配置文件中未找到已配置的提供商。';
+
+  @override
+  String get ng_free_models_unsupported_pricing => '不支持价格目录';
+
+  @override
+  String get ng_free_models_provider_error => '检查失败 — 显示上次有效快照';
+
+  @override
+  String get ng_free_models_assigned_heading => '已分配的免费模型';
+
+  @override
+  String get ng_free_models_available_heading => '可用的免费模型';
+
+  @override
+  String get ng_free_models_empty_models => '未找到匹配的免费模型。';
+
+  @override
+  String get ng_free_models_status_free => '免费';
+
+  @override
+  String get ng_free_models_status_new => '新免费';
+
+  @override
+  String get ng_free_models_status_removed => '已移除';
+
+  @override
+  String get ng_free_models_status_paid => '不再免费';
+
+  @override
+  String get ng_free_models_status_rate_limited => '有速率限制';
+
+  @override
+  String get ng_free_models_status_unknown => '价格未知';
+
+  @override
+  String ng_free_models_context_tokens(String count) {
+    return '$count 上下文';
+  }
+
+  @override
+  String get ng_free_models_tools => '工具';
+
+  @override
+  String get ng_free_models_reasoning => '推理';
+
+  @override
+  String get ng_free_models_allocations_heading => 'Ares 分配';
+
+  @override
+  String ng_free_models_coverage_partial(String reasons) {
+    return '部分盘点：$reasons';
+  }
+
+  @override
+  String get ng_free_models_open_pricing => '打开提供商定价页';
+
+  @override
+  String get ng_free_models_open_models => '打开模型管理';
+
+  @override
+  String get ng_free_models_open_agents => '打开智能体';
+
+  @override
+  String get ng_free_models_open_providers => '打开提供商';
+
+  @override
+  String get ng_free_models_master_off_hint => '设备通知已在“设置 → 通知”中关闭。';
+
+  @override
+  String get ng_free_models_open_settings => '通知设置';
+
+  @override
+  String get ng_free_models_permission_denied_hint => '系统已拒绝通知权限。';
+
+  @override
+  String get ng_free_models_grant_permission => '允许通知';
+
+  @override
+  String get ng_free_models_schedule_note =>
+      '检查约每 60 分钟运行一次（由系统尽力调度；强行停止或电池限制会暂停），并在数据过期回到前台时检查。公开限制不保证账户额度。';
+
+  @override
+  String ng_free_models_batch_new_title(String count, String provider) {
+    return '$provider 上线 $count 个新免费模型';
+  }
+
+  @override
+  String ng_free_models_single_new_title(String provider) {
+    return '$provider 有新免费模型';
+  }
+
+  @override
+  String get ng_free_models_removed_alert_title => '已分配的免费模型已移除';
+
+  @override
+  String get ng_free_models_paid_alert_title => '已分配的免费模型已转为付费';
+
+  @override
+  String ng_free_models_alert_affected(
+    String model,
+    String provider,
+    String targets,
+  ) {
+    return '$model ($provider) — 使用方：$targets';
+  }
+
+  @override
+  String get ng_free_models_tap_wrong_account => '请切换回原网关和配置文件以查看此提醒。';
+
+  @override
+  String ng_free_models_alias_mapping(String alias, String canonical) {
+    return '别名 $alias → $canonical';
+  }
+
+  @override
+  String get ng_free_models_open_monitor => '浏览免费模型';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -58977,4 +59365,198 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get ng_discover_setting_subtitle =>
       '允許「探索」連線至 hermes-agent.nousresearch.com、nousresearch.github.io、clawhub.ai、browse.sh 及 GitHub/媒體主機。關閉後將立即停止外部目錄請求。';
+
+  @override
+  String get ng_free_models_title => '免費模型';
+
+  @override
+  String get ng_free_models_subtitle => '監控已設定供應商的免費模型與分配狀態';
+
+  @override
+  String get ng_free_models_notify_new_title => '新免費模型';
+
+  @override
+  String get ng_free_models_notify_new_hint => '當已設定的供應商上架新的免費模型時通知';
+
+  @override
+  String get ng_free_models_notify_unavailable_title => '已分配的免費模型不可用';
+
+  @override
+  String get ng_free_models_notify_unavailable_hint => '當已分配的免費模型被移除或轉為付費時通知';
+
+  @override
+  String get ng_free_models_consent_title => '直接檢查供應商目錄';
+
+  @override
+  String get ng_free_models_consent_body =>
+      'Ares 僅向供應商的公開模型目錄發送未驗證的 GET 請求。不會傳送任何對話、查詢、API 金鑰、閘道權杖或 Cookie。';
+
+  @override
+  String get ng_free_models_consent_accept => '繼續並載入目錄';
+
+  @override
+  String get ng_free_models_consent_enable => '允許並啟用';
+
+  @override
+  String get ng_free_models_automotive_blocked => '在駐停車載模式下無法瀏覽免費模型目錄或進行背景輪詢。';
+
+  @override
+  String get ng_free_models_refresh => '重新整理目錄';
+
+  @override
+  String ng_free_models_last_checked(String time) {
+    return '上次檢查：$time';
+  }
+
+  @override
+  String get ng_free_models_never_checked => '尚未檢查';
+
+  @override
+  String get ng_free_models_checking => '正在檢查目錄…';
+
+  @override
+  String get ng_free_models_stale => '已過期';
+
+  @override
+  String get ng_free_models_search_hint => '搜尋模型、ID 或供應商';
+
+  @override
+  String get ng_free_models_filter_all_providers => '所有供應商';
+
+  @override
+  String get ng_free_models_filter_all => '全部可用';
+
+  @override
+  String get ng_free_models_filter_new => '新增';
+
+  @override
+  String get ng_free_models_filter_assigned => '已分配';
+
+  @override
+  String get ng_free_models_filter_removed => '已移除';
+
+  @override
+  String get ng_free_models_filter_paid => '不再免費';
+
+  @override
+  String get ng_free_models_providers_heading => '已設定的供應商';
+
+  @override
+  String get ng_free_models_no_providers => '此閘道設定檔中找不到已設定的供應商。';
+
+  @override
+  String get ng_free_models_unsupported_pricing => '不支援價格目錄';
+
+  @override
+  String get ng_free_models_provider_error => '檢查失敗 — 顯示上次有效快照';
+
+  @override
+  String get ng_free_models_assigned_heading => '已分配的免費模型';
+
+  @override
+  String get ng_free_models_available_heading => '可用的免費模型';
+
+  @override
+  String get ng_free_models_empty_models => '找不到符合的免費模型。';
+
+  @override
+  String get ng_free_models_status_free => '免費';
+
+  @override
+  String get ng_free_models_status_new => '新免費';
+
+  @override
+  String get ng_free_models_status_removed => '已移除';
+
+  @override
+  String get ng_free_models_status_paid => '不再免費';
+
+  @override
+  String get ng_free_models_status_rate_limited => '有速率限制';
+
+  @override
+  String get ng_free_models_status_unknown => '價格未知';
+
+  @override
+  String ng_free_models_context_tokens(String count) {
+    return '$count 上下文';
+  }
+
+  @override
+  String get ng_free_models_tools => '工具';
+
+  @override
+  String get ng_free_models_reasoning => '推理';
+
+  @override
+  String get ng_free_models_allocations_heading => 'Ares 分配';
+
+  @override
+  String ng_free_models_coverage_partial(String reasons) {
+    return '部分清查：$reasons';
+  }
+
+  @override
+  String get ng_free_models_open_pricing => '開啟供應商定價頁';
+
+  @override
+  String get ng_free_models_open_models => '開啟模型管理';
+
+  @override
+  String get ng_free_models_open_agents => '開啟代理人';
+
+  @override
+  String get ng_free_models_open_providers => '開啟供應商';
+
+  @override
+  String get ng_free_models_master_off_hint => '裝置通知已在「設定 → 通知」中關閉。';
+
+  @override
+  String get ng_free_models_open_settings => '通知設定';
+
+  @override
+  String get ng_free_models_permission_denied_hint => '系統已拒絕通知權限。';
+
+  @override
+  String get ng_free_models_grant_permission => '允許通知';
+
+  @override
+  String get ng_free_models_schedule_note =>
+      '檢查約每 60 分鐘執行一次（依系統盡力排程；強制停止或電池限制會暫停），並在資料過期恢復前景時檢查。公開限制不保證帳號額度。';
+
+  @override
+  String ng_free_models_batch_new_title(String count, String provider) {
+    return '$provider 新增 $count 個免費模型';
+  }
+
+  @override
+  String ng_free_models_single_new_title(String provider) {
+    return '$provider 有新免費模型';
+  }
+
+  @override
+  String get ng_free_models_removed_alert_title => '已分配的免費模型已移除';
+
+  @override
+  String get ng_free_models_paid_alert_title => '已分配的免費模型已轉為付費';
+
+  @override
+  String ng_free_models_alert_affected(
+    String model,
+    String provider,
+    String targets,
+  ) {
+    return '$model ($provider) — 使用於：$targets';
+  }
+
+  @override
+  String get ng_free_models_tap_wrong_account => '請切換回原來的閘道與設定檔以查看此通知。';
+
+  @override
+  String ng_free_models_alias_mapping(String alias, String canonical) {
+    return '別名 $alias → $canonical';
+  }
+
+  @override
+  String get ng_free_models_open_monitor => '瀏覽免費模型';
 }

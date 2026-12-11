@@ -30,6 +30,49 @@ typedef NgOpenRequest = ({
 /// the chat and clears it.
 final ValueNotifier<NgOpenRequest?> nextGenOpenRequest = ValueNotifier(null);
 
+/// A Free Models monitor alert a notification tap asked NextGen to open,
+/// carrying its immutable origin connection, profile, and account provenance.
+typedef NgFreeModelsOpenRequest = ({
+  String connectionId,
+  String? profile,
+  bool hasProfile,
+  String? accountBinding,
+  String? originMutation,
+  String? provider,
+  String? modelId,
+  String? filter,
+});
+
+/// Set by the app root when a Free Models notification is tapped.
+final ValueNotifier<NgFreeModelsOpenRequest?> nextGenFreeModelsOpenRequest =
+    ValueNotifier(null);
+
+/// Routes a Free Models notification tap to NextGen without ever mutating
+/// gateway/profile configuration.
+bool routeFreeModelsNotificationToNextGen({
+  required String? connectionId,
+  String? profile,
+  bool hasProfile = false,
+  String? accountBinding,
+  String? originMutation,
+  String? provider,
+  String? modelId,
+  String? filter,
+}) {
+  if (connectionId == null || connectionId.isEmpty) return false;
+  nextGenFreeModelsOpenRequest.value = (
+    connectionId: connectionId,
+    profile: normalizeServerProfile(profile),
+    hasProfile: hasProfile,
+    accountBinding: accountBinding,
+    originMutation: originMutation,
+    provider: provider,
+    modelId: modelId,
+    filter: filter,
+  );
+  return true;
+}
+
 /// Set by the app root when something owned by a connection (a quick-entry
 /// hand-back waiting in the deep-link service or a connection-level
 /// notification) must be shown there: NextGen switches to that connection and

@@ -16260,5 +16260,124 @@
   "ng_discover_consent_accept": "Accept and install",
   "ng_discover_close": "Close",
   "ng_discover_setting_title": "Discover public directories",
-  "ng_discover_setting_subtitle": "Allow Discover to contact hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, and GitHub/media hosts. Turning this off immediately halts external directory requests."
+  "ng_discover_setting_subtitle": "Allow Discover to contact hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, and GitHub/media hosts. Turning this off immediately halts external directory requests.",
+  "ng_free_models_title": "Free models",
+  "ng_free_models_subtitle": "Monitor free models on your providers and allocations",
+  "ng_free_models_notify_new_title": "New free models",
+  "ng_free_models_notify_new_hint": "Alert when a new free model appears on your configured providers",
+  "ng_free_models_notify_unavailable_title": "Assigned free model unavailable",
+  "ng_free_models_notify_unavailable_hint": "Alert when an allocated free model is removed or becomes paid",
+  "ng_free_models_consent_title": "Direct provider catalog checks",
+  "ng_free_models_consent_body": "Ares sends unauthenticated GET requests only to public provider model catalogs. No chat messages, queries, API keys, gateway tokens, or cookies are sent.",
+  "ng_free_models_consent_accept": "Continue & load catalogs",
+  "ng_free_models_consent_enable": "Allow & enable",
+  "ng_free_models_automotive_blocked": "Free model catalog browsing and background polling are unavailable in Parked Automotive mode.",
+  "ng_free_models_refresh": "Refresh catalogs",
+  "ng_free_models_last_checked": "Last check: {time}",
+  "@ng_free_models_last_checked": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_free_models_never_checked": "Not checked yet",
+  "ng_free_models_checking": "Checking catalogs…",
+  "ng_free_models_stale": "Stale",
+  "ng_free_models_search_hint": "Search models, IDs, or providers",
+  "ng_free_models_filter_all_providers": "All providers",
+  "ng_free_models_filter_all": "All available",
+  "ng_free_models_filter_new": "New",
+  "ng_free_models_filter_assigned": "Assigned",
+  "ng_free_models_filter_removed": "Removed",
+  "ng_free_models_filter_paid": "No longer free",
+  "ng_free_models_providers_heading": "Configured providers",
+  "ng_free_models_no_providers": "No configured providers found on this gateway profile.",
+  "ng_free_models_unsupported_pricing": "Unsupported pricing catalog",
+  "ng_free_models_provider_error": "Check failed — showing last valid snapshot",
+  "ng_free_models_assigned_heading": "Allocated free models",
+  "ng_free_models_available_heading": "Available free models",
+  "ng_free_models_empty_models": "No matching free models found.",
+  "ng_free_models_status_free": "Free",
+  "ng_free_models_status_new": "New free",
+  "ng_free_models_status_removed": "Removed",
+  "ng_free_models_status_paid": "No longer free",
+  "ng_free_models_status_rate_limited": "Rate-limited",
+  "ng_free_models_status_unknown": "Unknown price",
+  "ng_free_models_context_tokens": "{count} context",
+  "@ng_free_models_context_tokens": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_free_models_tools": "Tools",
+  "ng_free_models_reasoning": "Reasoning",
+  "ng_free_models_allocations_heading": "Ares allocations",
+  "ng_free_models_coverage_partial": "Partial inventory: {reasons}",
+  "@ng_free_models_coverage_partial": {
+    "placeholders": {
+      "reasons": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_free_models_open_pricing": "Open provider pricing",
+  "ng_free_models_open_models": "Open Model Management",
+  "ng_free_models_open_agents": "Open Agents",
+  "ng_free_models_open_providers": "Open Providers",
+  "ng_free_models_master_off_hint": "Device notifications are turned off in Settings → Notifications.",
+  "ng_free_models_open_settings": "Notification settings",
+  "ng_free_models_permission_denied_hint": "Notification permission is denied by the OS.",
+  "ng_free_models_grant_permission": "Allow notifications",
+  "ng_free_models_schedule_note": "Checks run about every 60 minutes (OS best-effort; paused by force-stop or system battery limits) and on app resume if stale. Public catalog limits do not guarantee account quota.",
+  "ng_free_models_batch_new_title": "{count} new free models on {provider}",
+  "@ng_free_models_batch_new_title": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_free_models_single_new_title": "New free model on {provider}",
+  "@ng_free_models_single_new_title": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_free_models_removed_alert_title": "Assigned free model removed",
+  "ng_free_models_paid_alert_title": "Assigned free model is now paid",
+  "ng_free_models_alert_affected": "{model} ({provider}) — used by: {targets}",
+  "@ng_free_models_alert_affected": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "provider": {
+        "type": "String"
+      },
+      "targets": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_free_models_tap_wrong_account": "Switch back to that gateway and profile to view this alert.",
+  "ng_free_models_alias_mapping": "Alias {alias} → {canonical}",
+  "@ng_free_models_alias_mapping": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      },
+      "canonical": {
+        "type": "String"
+      }
+    }
+  },
+  "ng_free_models_open_monitor": "Browse free models"
 }

@@ -20904,4 +20904,213 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ng_discover_setting_subtitle =>
       'Разрешить «Обзору» обращаться к hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh и GitHub/медиахостингам. Выключение немедленно прекращает внешние запросы.';
+
+  @override
+  String get ng_free_models_title => 'Бесплатные модели';
+
+  @override
+  String get ng_free_models_subtitle =>
+      'Мониторинг бесплатных моделей ваших провайдеров и назначений';
+
+  @override
+  String get ng_free_models_notify_new_title => 'Новые бесплатные модели';
+
+  @override
+  String get ng_free_models_notify_new_hint =>
+      'Уведомлять о появлении новой бесплатной модели у настроенных провайдеров';
+
+  @override
+  String get ng_free_models_notify_unavailable_title =>
+      'Назначенная бесплатная модель недоступна';
+
+  @override
+  String get ng_free_models_notify_unavailable_hint =>
+      'Уведомлять, если назначенная бесплатная модель удалена или стала платной';
+
+  @override
+  String get ng_free_models_consent_title =>
+      'Прямая проверка каталогов провайдеров';
+
+  @override
+  String get ng_free_models_consent_body =>
+      'Ares отправляет только неаутентифицированные GET-запросы к публичным каталогам моделей провайдеров. Чаты, запросы, API-ключи, токены шлюза и cookie не передаются.';
+
+  @override
+  String get ng_free_models_consent_accept => 'Продолжить и загрузить каталоги';
+
+  @override
+  String get ng_free_models_consent_enable => 'Разрешить и включить';
+
+  @override
+  String get ng_free_models_automotive_blocked =>
+      'Просмотр каталога бесплатных моделей и фоновые проверки недоступны в припаркованном автомобильном режиме.';
+
+  @override
+  String get ng_free_models_refresh => 'Обновить каталоги';
+
+  @override
+  String ng_free_models_last_checked(String time) {
+    return 'Последняя проверка: $time';
+  }
+
+  @override
+  String get ng_free_models_never_checked => 'Ещё не проверялось';
+
+  @override
+  String get ng_free_models_checking => 'Проверка каталогов…';
+
+  @override
+  String get ng_free_models_stale => 'Устарело';
+
+  @override
+  String get ng_free_models_search_hint => 'Поиск моделей, ID или провайдеров';
+
+  @override
+  String get ng_free_models_filter_all_providers => 'Все провайдеры';
+
+  @override
+  String get ng_free_models_filter_all => 'Все доступные';
+
+  @override
+  String get ng_free_models_filter_new => 'Новые';
+
+  @override
+  String get ng_free_models_filter_assigned => 'Назначенные';
+
+  @override
+  String get ng_free_models_filter_removed => 'Удалённые';
+
+  @override
+  String get ng_free_models_filter_paid => 'Больше не бесплатная';
+
+  @override
+  String get ng_free_models_providers_heading => 'Настроенные провайдеры';
+
+  @override
+  String get ng_free_models_no_providers =>
+      'В этом профиле шлюза не найдено настроенных провайдеров.';
+
+  @override
+  String get ng_free_models_unsupported_pricing =>
+      'Каталог цен не поддерживается';
+
+  @override
+  String get ng_free_models_provider_error =>
+      'Ошибка проверки — показан последний корректный снимок';
+
+  @override
+  String get ng_free_models_assigned_heading => 'Назначенные бесплатные модели';
+
+  @override
+  String get ng_free_models_available_heading => 'Доступные бесплатные модели';
+
+  @override
+  String get ng_free_models_empty_models =>
+      'Подходящие бесплатные модели не найдены.';
+
+  @override
+  String get ng_free_models_status_free => 'Бесплатно';
+
+  @override
+  String get ng_free_models_status_new => 'Новая бесплатная';
+
+  @override
+  String get ng_free_models_status_removed => 'Удалена';
+
+  @override
+  String get ng_free_models_status_paid => 'Стала платной';
+
+  @override
+  String get ng_free_models_status_rate_limited => 'Ограничение частоты';
+
+  @override
+  String get ng_free_models_status_unknown => 'Цена неизвестна';
+
+  @override
+  String ng_free_models_context_tokens(String count) {
+    return 'Контекст $count';
+  }
+
+  @override
+  String get ng_free_models_tools => 'Инструменты';
+
+  @override
+  String get ng_free_models_reasoning => 'Рассуждение';
+
+  @override
+  String get ng_free_models_allocations_heading => 'Назначения в Ares';
+
+  @override
+  String ng_free_models_coverage_partial(String reasons) {
+    return 'Частичный список: $reasons';
+  }
+
+  @override
+  String get ng_free_models_open_pricing => 'Открыть цены провайдера';
+
+  @override
+  String get ng_free_models_open_models => 'Открыть управление моделями';
+
+  @override
+  String get ng_free_models_open_agents => 'Открыть агентов';
+
+  @override
+  String get ng_free_models_open_providers => 'Открыть провайдеров';
+
+  @override
+  String get ng_free_models_master_off_hint =>
+      'Уведомления на устройстве отключены в Настройки → Уведомления.';
+
+  @override
+  String get ng_free_models_open_settings => 'Настройки уведомлений';
+
+  @override
+  String get ng_free_models_permission_denied_hint =>
+      'ОС отклонила разрешение на уведомления.';
+
+  @override
+  String get ng_free_models_grant_permission => 'Разрешить уведомления';
+
+  @override
+  String get ng_free_models_schedule_note =>
+      'Проверки выполняются примерно каждые 60 минут (по возможностям ОС; приостанавливаются при принудительной остановке или ограничениях батареи) и при возврате в приложение, если данные устарели. Публичные лимиты не гарантируют квоту аккаунта.';
+
+  @override
+  String ng_free_models_batch_new_title(String count, String provider) {
+    return '$count новых бесплатных моделей на $provider';
+  }
+
+  @override
+  String ng_free_models_single_new_title(String provider) {
+    return 'Новая бесплатная модель на $provider';
+  }
+
+  @override
+  String get ng_free_models_removed_alert_title =>
+      'Назначенная бесплатная модель удалена';
+
+  @override
+  String get ng_free_models_paid_alert_title =>
+      'Назначенная бесплатная модель стала платной';
+
+  @override
+  String ng_free_models_alert_affected(
+    String model,
+    String provider,
+    String targets,
+  ) {
+    return '$model ($provider) — используется в: $targets';
+  }
+
+  @override
+  String get ng_free_models_tap_wrong_account =>
+      'Переключитесь обратно на этот шлюз и профиль, чтобы открыть это уведомление.';
+
+  @override
+  String ng_free_models_alias_mapping(String alias, String canonical) {
+    return 'Псевдоним $alias → $canonical';
+  }
+
+  @override
+  String get ng_free_models_open_monitor => 'Обзор бесплатных моделей';
 }

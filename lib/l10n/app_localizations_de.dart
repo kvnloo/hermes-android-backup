@@ -20933,4 +20933,214 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ng_discover_setting_subtitle =>
       'Erlaubt Entdecken Verbindungen zu hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh sowie GitHub/Medien-Hosts. Das Deaktivieren stoppt externe Verzeichnisanfragen sofort.';
+
+  @override
+  String get ng_free_models_title => 'Kostenlose Modelle';
+
+  @override
+  String get ng_free_models_subtitle =>
+      'Kostenlose Modelle Ihrer Anbieter und Zuweisungen überwachen';
+
+  @override
+  String get ng_free_models_notify_new_title => 'Neue kostenlose Modelle';
+
+  @override
+  String get ng_free_models_notify_new_hint =>
+      'Benachrichtigen, wenn ein neues kostenloses Modell bei konfigurierten Anbietern erscheint';
+
+  @override
+  String get ng_free_models_notify_unavailable_title =>
+      'Zugewiesenes kostenloses Modell nicht verfügbar';
+
+  @override
+  String get ng_free_models_notify_unavailable_hint =>
+      'Benachrichtigen, wenn ein zugewiesenes kostenloses Modell entfernt wird oder kostenpflichtig wird';
+
+  @override
+  String get ng_free_models_consent_title => 'Direkte Anbieter-Katalogabfragen';
+
+  @override
+  String get ng_free_models_consent_body =>
+      'Ares sendet ausschließlich nicht authentifizierte GET-Anfragen an öffentliche Modellkataloge der Anbieter. Es werden keine Chats, Abfragen, API-Schlüssel, Gateway-Tokens oder Cookies gesendet.';
+
+  @override
+  String get ng_free_models_consent_accept => 'Weiter & Kataloge laden';
+
+  @override
+  String get ng_free_models_consent_enable => 'Erlauben & aktivieren';
+
+  @override
+  String get ng_free_models_automotive_blocked =>
+      'Das Durchsuchen kostenloser Modellkataloge und Hintergrundabfragen sind im geparkten Automotive-Modus nicht verfügbar.';
+
+  @override
+  String get ng_free_models_refresh => 'Kataloge aktualisieren';
+
+  @override
+  String ng_free_models_last_checked(String time) {
+    return 'Letzte Prüfung: $time';
+  }
+
+  @override
+  String get ng_free_models_never_checked => 'Noch nicht geprüft';
+
+  @override
+  String get ng_free_models_checking => 'Kataloge werden geprüft…';
+
+  @override
+  String get ng_free_models_stale => 'Veraltet';
+
+  @override
+  String get ng_free_models_search_hint => 'Modelle, IDs oder Anbieter suchen';
+
+  @override
+  String get ng_free_models_filter_all_providers => 'Alle Anbieter';
+
+  @override
+  String get ng_free_models_filter_all => 'Alle verfügbaren';
+
+  @override
+  String get ng_free_models_filter_new => 'Neu';
+
+  @override
+  String get ng_free_models_filter_assigned => 'Zugewiesen';
+
+  @override
+  String get ng_free_models_filter_removed => 'Entfernt';
+
+  @override
+  String get ng_free_models_filter_paid => 'Nicht mehr kostenlos';
+
+  @override
+  String get ng_free_models_providers_heading => 'Konfigurierte Anbieter';
+
+  @override
+  String get ng_free_models_no_providers =>
+      'Keine konfigurierten Anbieter für dieses Gateway-Profil gefunden.';
+
+  @override
+  String get ng_free_models_unsupported_pricing =>
+      'Preiskatalog nicht unterstützt';
+
+  @override
+  String get ng_free_models_provider_error =>
+      'Prüfung fehlgeschlagen — letzter gültiger Stand wird angezeigt';
+
+  @override
+  String get ng_free_models_assigned_heading =>
+      'Zugewiesene kostenlose Modelle';
+
+  @override
+  String get ng_free_models_available_heading =>
+      'Verfügbare kostenlose Modelle';
+
+  @override
+  String get ng_free_models_empty_models =>
+      'Keine passenden kostenlosen Modelle gefunden.';
+
+  @override
+  String get ng_free_models_status_free => 'Kostenlos';
+
+  @override
+  String get ng_free_models_status_new => 'Neu kostenlos';
+
+  @override
+  String get ng_free_models_status_removed => 'Entfernt';
+
+  @override
+  String get ng_free_models_status_paid => 'Nicht mehr kostenlos';
+
+  @override
+  String get ng_free_models_status_rate_limited => 'Ratenbegrenzt';
+
+  @override
+  String get ng_free_models_status_unknown => 'Unbekannter Preis';
+
+  @override
+  String ng_free_models_context_tokens(String count) {
+    return '$count Kontext';
+  }
+
+  @override
+  String get ng_free_models_tools => 'Werkzeuge';
+
+  @override
+  String get ng_free_models_reasoning => 'Reasoning';
+
+  @override
+  String get ng_free_models_allocations_heading => 'Ares-Zuweisungen';
+
+  @override
+  String ng_free_models_coverage_partial(String reasons) {
+    return 'Teilinventar: $reasons';
+  }
+
+  @override
+  String get ng_free_models_open_pricing => 'Anbieterpreise öffnen';
+
+  @override
+  String get ng_free_models_open_models => 'Modellverwaltung öffnen';
+
+  @override
+  String get ng_free_models_open_agents => 'Agenten öffnen';
+
+  @override
+  String get ng_free_models_open_providers => 'Anbieter öffnen';
+
+  @override
+  String get ng_free_models_master_off_hint =>
+      'Gerätebenachrichtigungen sind unter Einstellungen → Benachrichtigungen deaktiviert.';
+
+  @override
+  String get ng_free_models_open_settings => 'Benachrichtigungseinstellungen';
+
+  @override
+  String get ng_free_models_permission_denied_hint =>
+      'Die Benachrichtigungsberechtigung wurde vom System verweigert.';
+
+  @override
+  String get ng_free_models_grant_permission => 'Benachrichtigungen erlauben';
+
+  @override
+  String get ng_free_models_schedule_note =>
+      'Prüfungen laufen etwa alle 60 Minuten (System-Best-Effort; pausiert bei Beenden erzwingen oder Akkusparregeln) und bei Fortsetzen, falls veraltet. Öffentliche Kataloglimits garantieren kein Kontokontingent.';
+
+  @override
+  String ng_free_models_batch_new_title(String count, String provider) {
+    return '$count neue kostenlose Modelle auf $provider';
+  }
+
+  @override
+  String ng_free_models_single_new_title(String provider) {
+    return 'Neues kostenloses Modell auf $provider';
+  }
+
+  @override
+  String get ng_free_models_removed_alert_title =>
+      'Zugewiesenes kostenloses Modell entfernt';
+
+  @override
+  String get ng_free_models_paid_alert_title =>
+      'Zugewiesenes kostenloses Modell ist jetzt kostenpflichtig';
+
+  @override
+  String ng_free_models_alert_affected(
+    String model,
+    String provider,
+    String targets,
+  ) {
+    return '$model ($provider) — verwendet von: $targets';
+  }
+
+  @override
+  String get ng_free_models_tap_wrong_account =>
+      'Wechseln Sie zurück zu diesem Gateway und Profil, um diese Meldung anzusehen.';
+
+  @override
+  String ng_free_models_alias_mapping(String alias, String canonical) {
+    return 'Alias $alias → $canonical';
+  }
+
+  @override
+  String get ng_free_models_open_monitor => 'Kostenlose Modelle ansehen';
 }

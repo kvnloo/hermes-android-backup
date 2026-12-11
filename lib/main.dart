@@ -12,6 +12,7 @@ import 'core/desktop/desktop_integration.dart';
 import 'core/desktop/desktop_os.dart';
 import 'core/desktop/quick_entry.dart' show quickEntryMarker;
 import 'core/desktop/quick_entry_window.dart';
+import 'core/free_models/free_models_monitor_service.dart' as free_models_bg;
 import 'core/services/android_user_ca_store.dart';
 import 'core/services/tailnet_runtime.dart';
 import 'core/l10n/l10n.dart';
@@ -63,6 +64,12 @@ import 'nextgen/nextgen_home.dart';
 import 'nextgen/nextgen_l10n.dart';
 import 'nextgen/nextgen_preferences.dart';
 import 'nextgen/theme/nextgen_theme.dart';
+
+/// Headless mobile background entrypoint for Android JobScheduler and iOS
+/// BGAppRefreshTask.
+@pragma('vm:entry-point')
+Future<void> freeModelsBackgroundMain() =>
+    free_models_bg.freeModelsBackgroundMain();
 
 void main([List<String> args = const []]) {
   WidgetsFlutterBinding.ensureInitialized();
@@ -907,7 +914,8 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
 
   void _handleNotificationResponse(NotificationResponse response) {
     if (!mounted || _closingTurnOwner) return;
-    if (response is WindowsToastResponse) {
+    if (response is WindowsToastResponse &&
+        !response.target.isFreeModelsRoute) {
       final target = response.target;
       final connection = target.resolve(_connectionById(target.connectionId));
       if (connection == null) return;
@@ -996,6 +1004,19 @@ class HermesAppState extends State<HermesApp> with WidgetsBindingObserver {
           _closingTurnOwner ||
           ConnectionMutationBarrier.isPending(connection.id) ||
           !_connectionIsCurrent(connection)) {
+        return;
+      }
+      if (route.isFreeModelsRoute) {
+        routeFreeModelsNotificationToNextGen(
+          connectionId: connection.id,
+          profile: connection.gatewayProfile,
+          hasProfile: route.hasOriginProfile || route.hasProvenance,
+          accountBinding: route.approvalAccount,
+          originMutation: route.approvalMutation,
+          provider: route.freeModelsProvider,
+          modelId: route.freeModelsModelId,
+          filter: route.freeModelsFilter,
+        );
         return;
       }
       if (!routeNotificationToNextGen(

@@ -20654,4 +20654,211 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ng_discover_setting_subtitle =>
       'Allow Discover to contact hermes-agent.nousresearch.com, nousresearch.github.io, clawhub.ai, browse.sh, and GitHub/media hosts. Turning this off immediately halts external directory requests.';
+
+  @override
+  String get ng_free_models_title => 'Free models';
+
+  @override
+  String get ng_free_models_subtitle =>
+      'Monitor free models on your providers and allocations';
+
+  @override
+  String get ng_free_models_notify_new_title => 'New free models';
+
+  @override
+  String get ng_free_models_notify_new_hint =>
+      'Alert when a new free model appears on your configured providers';
+
+  @override
+  String get ng_free_models_notify_unavailable_title =>
+      'Assigned free model unavailable';
+
+  @override
+  String get ng_free_models_notify_unavailable_hint =>
+      'Alert when an allocated free model is removed or becomes paid';
+
+  @override
+  String get ng_free_models_consent_title => 'Direct provider catalog checks';
+
+  @override
+  String get ng_free_models_consent_body =>
+      'Ares sends unauthenticated GET requests only to public provider model catalogs. No chat messages, queries, API keys, gateway tokens, or cookies are sent.';
+
+  @override
+  String get ng_free_models_consent_accept => 'Continue & load catalogs';
+
+  @override
+  String get ng_free_models_consent_enable => 'Allow & enable';
+
+  @override
+  String get ng_free_models_automotive_blocked =>
+      'Free model catalog browsing and background polling are unavailable in Parked Automotive mode.';
+
+  @override
+  String get ng_free_models_refresh => 'Refresh catalogs';
+
+  @override
+  String ng_free_models_last_checked(String time) {
+    return 'Last check: $time';
+  }
+
+  @override
+  String get ng_free_models_never_checked => 'Not checked yet';
+
+  @override
+  String get ng_free_models_checking => 'Checking catalogs…';
+
+  @override
+  String get ng_free_models_stale => 'Stale';
+
+  @override
+  String get ng_free_models_search_hint => 'Search models, IDs, or providers';
+
+  @override
+  String get ng_free_models_filter_all_providers => 'All providers';
+
+  @override
+  String get ng_free_models_filter_all => 'All available';
+
+  @override
+  String get ng_free_models_filter_new => 'New';
+
+  @override
+  String get ng_free_models_filter_assigned => 'Assigned';
+
+  @override
+  String get ng_free_models_filter_removed => 'Removed';
+
+  @override
+  String get ng_free_models_filter_paid => 'No longer free';
+
+  @override
+  String get ng_free_models_providers_heading => 'Configured providers';
+
+  @override
+  String get ng_free_models_no_providers =>
+      'No configured providers found on this gateway profile.';
+
+  @override
+  String get ng_free_models_unsupported_pricing =>
+      'Unsupported pricing catalog';
+
+  @override
+  String get ng_free_models_provider_error =>
+      'Check failed — showing last valid snapshot';
+
+  @override
+  String get ng_free_models_assigned_heading => 'Allocated free models';
+
+  @override
+  String get ng_free_models_available_heading => 'Available free models';
+
+  @override
+  String get ng_free_models_empty_models => 'No matching free models found.';
+
+  @override
+  String get ng_free_models_status_free => 'Free';
+
+  @override
+  String get ng_free_models_status_new => 'New free';
+
+  @override
+  String get ng_free_models_status_removed => 'Removed';
+
+  @override
+  String get ng_free_models_status_paid => 'No longer free';
+
+  @override
+  String get ng_free_models_status_rate_limited => 'Rate-limited';
+
+  @override
+  String get ng_free_models_status_unknown => 'Unknown price';
+
+  @override
+  String ng_free_models_context_tokens(String count) {
+    return '$count context';
+  }
+
+  @override
+  String get ng_free_models_tools => 'Tools';
+
+  @override
+  String get ng_free_models_reasoning => 'Reasoning';
+
+  @override
+  String get ng_free_models_allocations_heading => 'Ares allocations';
+
+  @override
+  String ng_free_models_coverage_partial(String reasons) {
+    return 'Partial inventory: $reasons';
+  }
+
+  @override
+  String get ng_free_models_open_pricing => 'Open provider pricing';
+
+  @override
+  String get ng_free_models_open_models => 'Open Model Management';
+
+  @override
+  String get ng_free_models_open_agents => 'Open Agents';
+
+  @override
+  String get ng_free_models_open_providers => 'Open Providers';
+
+  @override
+  String get ng_free_models_master_off_hint =>
+      'Device notifications are turned off in Settings → Notifications.';
+
+  @override
+  String get ng_free_models_open_settings => 'Notification settings';
+
+  @override
+  String get ng_free_models_permission_denied_hint =>
+      'Notification permission is denied by the OS.';
+
+  @override
+  String get ng_free_models_grant_permission => 'Allow notifications';
+
+  @override
+  String get ng_free_models_schedule_note =>
+      'Checks run about every 60 minutes (OS best-effort; paused by force-stop or system battery limits) and on app resume if stale. Public catalog limits do not guarantee account quota.';
+
+  @override
+  String ng_free_models_batch_new_title(String count, String provider) {
+    return '$count new free models on $provider';
+  }
+
+  @override
+  String ng_free_models_single_new_title(String provider) {
+    return 'New free model on $provider';
+  }
+
+  @override
+  String get ng_free_models_removed_alert_title =>
+      'Assigned free model removed';
+
+  @override
+  String get ng_free_models_paid_alert_title =>
+      'Assigned free model is now paid';
+
+  @override
+  String ng_free_models_alert_affected(
+    String model,
+    String provider,
+    String targets,
+  ) {
+    return '$model ($provider) — used by: $targets';
+  }
+
+  @override
+  String get ng_free_models_tap_wrong_account =>
+      'Switch back to that gateway and profile to view this alert.';
+
+  @override
+  String ng_free_models_alias_mapping(String alias, String canonical) {
+    return 'Alias $alias → $canonical';
+  }
+
+  @override
+  String get ng_free_models_open_monitor => 'Browse free models';
 }

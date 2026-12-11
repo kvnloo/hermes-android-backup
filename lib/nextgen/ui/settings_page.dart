@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/free_models/free_models_entry.dart';
 import '../../core/parked_automotive.dart';
 import '../../core/models/connection.dart';
 import '../../core/screens/model_picker_settings_screen.dart';
@@ -440,14 +441,15 @@ class _NgSettingsPageState extends State<NgSettingsPage> {
                     'bubble bubbles floating chat head minimised overlay',
                 builder: (_) => const AgentBubblesSettingsCard(),
               ),
-            SettingsItem(
-              id: 'ng.notifications',
-              category: SettingsCategory.notifications,
-              title: (l) => l.ng_notifications,
-              // The NextGen notification panel lost its mount when settings
-              // moved into scoped categories (only Classic registered one).
-              builder: (_) => const NgNotificationSettings(),
-            ),
+            if (!isParkedAutomotive)
+              SettingsItem(
+                id: 'ng.notifications',
+                category: SettingsCategory.notifications,
+                title: (l) => l.ng_notifications,
+                // The NextGen notification panel lost its mount when settings
+                // moved into scoped categories (only Classic registered one).
+                builder: (_) => const NgNotificationSettings(),
+              ),
             if (!isParkedAutomotive)
               SettingsItem(
                 id: 'voice.gateway',
@@ -1123,6 +1125,55 @@ class NgNotificationSettings extends StatelessWidget {
                     ngL.background_task_completed_description,
                     _jobKinds,
                   ),
+                  SwitchListTile(
+                    key: const ValueKey('ng-notify-free-models-new'),
+                    contentPadding: _row,
+                    title: Text(ngL.ng_free_models_notify_new_title),
+                    subtitle: Text(ngL.ng_free_models_notify_new_hint),
+                    value:
+                        on &&
+                        prefs.kindEnabled(HermesNotificationKind.newFreeModels),
+                    onChanged: on
+                        ? (v) => unawaited(
+                            FreeModelsMonitorRegistry.resolve(
+                              context,
+                            ).setNotificationKindEnabled(
+                              HermesNotificationKind.newFreeModels,
+                              v,
+                            ),
+                          )
+                        : null,
+                  ),
+                  SwitchListTile(
+                    key: const ValueKey('ng-notify-free-models-unavailable'),
+                    contentPadding: _row,
+                    title: Text(ngL.ng_free_models_notify_unavailable_title),
+                    subtitle: Text(ngL.ng_free_models_notify_unavailable_hint),
+                    value:
+                        on &&
+                        prefs.kindEnabled(
+                          HermesNotificationKind.assignedFreeModelUnavailable,
+                        ),
+                    onChanged: on
+                        ? (v) => unawaited(
+                            FreeModelsMonitorRegistry.resolve(
+                              context,
+                            ).setNotificationKindEnabled(
+                              HermesNotificationKind
+                                  .assignedFreeModelUnavailable,
+                              v,
+                            ),
+                          )
+                        : null,
+                  ),
+                  if (!isParkedAutomotive)
+                    ListTile(
+                      key: const ValueKey('ng-open-free-models'),
+                      contentPadding: _row,
+                      title: Text(ngL.ng_free_models_open_monitor),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => unawaited(openFreeModelsPage(context)),
+                    ),
                   CompletionSoundSettings(
                     prefs: prefs,
                     contentPadding: _row,

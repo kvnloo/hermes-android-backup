@@ -20635,4 +20635,210 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ng_discover_setting_subtitle =>
       'السماح لقسم الاستكشاف بالاتصال بـ hermes-agent.nousresearch.com وnousresearch.github.io وclawhub.ai وbrowse.sh وGitHub ومضيفي الوسائط. يؤدي إيقاف هذا الخيار إلى إيقاف الطلبات الخارجية فورًا.';
+
+  @override
+  String get ng_free_models_title => 'النماذج المجانية';
+
+  @override
+  String get ng_free_models_subtitle =>
+      'مراقبة النماذج المجانية لدى مزوديك وتخصيصاتك';
+
+  @override
+  String get ng_free_models_notify_new_title => 'نماذج مجانية جديدة';
+
+  @override
+  String get ng_free_models_notify_new_hint =>
+      'تنبيه عند ظهور نموذج مجاني جديد لدى مزوديك المهيئين';
+
+  @override
+  String get ng_free_models_notify_unavailable_title =>
+      'النموذج المجاني المخصص غير متاح';
+
+  @override
+  String get ng_free_models_notify_unavailable_hint =>
+      'تنبيه عند إزالة نموذج مجاني مخصص أو تحوله إلى مدفوع';
+
+  @override
+  String get ng_free_models_consent_title => 'فحص فهارس المزودين مباشرة';
+
+  @override
+  String get ng_free_models_consent_body =>
+      'يرسل Ares طلبات GET غير مصادقة فقط إلى فهارس النماذج العامة للمزودين. لا يتم إرسال أي محادثات أو استعلامات أو مفاتيح API أو رموز بوابة أو ملفات تعريف ارتباط.';
+
+  @override
+  String get ng_free_models_consent_accept => 'متابعة وتحميل الفهارس';
+
+  @override
+  String get ng_free_models_consent_enable => 'السماح والتفعيل';
+
+  @override
+  String get ng_free_models_automotive_blocked =>
+      'تصفح فهرس النماذج المجانية والفحص الدوري غير متاحين في وضع السيارة المتوقفة.';
+
+  @override
+  String get ng_free_models_refresh => 'تحديث الفهارس';
+
+  @override
+  String ng_free_models_last_checked(String time) {
+    return 'آخر فحص: $time';
+  }
+
+  @override
+  String get ng_free_models_never_checked => 'لم يُفحص بعد';
+
+  @override
+  String get ng_free_models_checking => 'جارٍ فحص الفهارس…';
+
+  @override
+  String get ng_free_models_stale => 'قديم';
+
+  @override
+  String get ng_free_models_search_hint =>
+      'ابحث عن النماذج أو المعرفات أو المزودين';
+
+  @override
+  String get ng_free_models_filter_all_providers => 'كل المزودين';
+
+  @override
+  String get ng_free_models_filter_all => 'كل المتاح';
+
+  @override
+  String get ng_free_models_filter_new => 'جديد';
+
+  @override
+  String get ng_free_models_filter_assigned => 'مخصص';
+
+  @override
+  String get ng_free_models_filter_removed => 'مُزال';
+
+  @override
+  String get ng_free_models_filter_paid => 'لم يعد مجانياً';
+
+  @override
+  String get ng_free_models_providers_heading => 'المزودون المهيؤون';
+
+  @override
+  String get ng_free_models_no_providers =>
+      'لم يتم العثور على مزودين مهيئين في ملف البوابة هذا.';
+
+  @override
+  String get ng_free_models_unsupported_pricing => 'فهرس التسعير غير مدعوم';
+
+  @override
+  String get ng_free_models_provider_error => 'فشل الفحص — عرض آخر لقطة صالحة';
+
+  @override
+  String get ng_free_models_assigned_heading => 'النماذج المجانية المخصصة';
+
+  @override
+  String get ng_free_models_available_heading => 'النماذج المجانية المتاحة';
+
+  @override
+  String get ng_free_models_empty_models =>
+      'لم يتم العثور على نماذج مجانية مطابقة.';
+
+  @override
+  String get ng_free_models_status_free => 'مجاني';
+
+  @override
+  String get ng_free_models_status_new => 'مجاني جديد';
+
+  @override
+  String get ng_free_models_status_removed => 'مُزال';
+
+  @override
+  String get ng_free_models_status_paid => 'لم يعد مجانياً';
+
+  @override
+  String get ng_free_models_status_rate_limited => 'مقيد بالمعدل';
+
+  @override
+  String get ng_free_models_status_unknown => 'سعر غير معروف';
+
+  @override
+  String ng_free_models_context_tokens(String count) {
+    return 'سياق $count';
+  }
+
+  @override
+  String get ng_free_models_tools => 'الأدوات';
+
+  @override
+  String get ng_free_models_reasoning => 'الاستدلال';
+
+  @override
+  String get ng_free_models_allocations_heading => 'تخصيصات Ares';
+
+  @override
+  String ng_free_models_coverage_partial(String reasons) {
+    return 'جرد جزئي: $reasons';
+  }
+
+  @override
+  String get ng_free_models_open_pricing => 'فتح تسعير المزود';
+
+  @override
+  String get ng_free_models_open_models => 'فتح إدارة النماذج';
+
+  @override
+  String get ng_free_models_open_agents => 'فتح الوكلاء';
+
+  @override
+  String get ng_free_models_open_providers => 'فتح المزودين';
+
+  @override
+  String get ng_free_models_master_off_hint =>
+      'إشعارات الجهاز متوقفة في الإعدادات ← الإشعارات.';
+
+  @override
+  String get ng_free_models_open_settings => 'إعدادات الإشعارات';
+
+  @override
+  String get ng_free_models_permission_denied_hint =>
+      'تم رفض إذن الإشعارات من نظام التشغيل.';
+
+  @override
+  String get ng_free_models_grant_permission => 'السماح بالإشعارات';
+
+  @override
+  String get ng_free_models_schedule_note =>
+      'تعمل الفحوصات كل 60 دقيقة تقريباً (بأفضل جهد للنظام؛ تتوقف عند الإيقاف الإجباري أو قيود البطارية) وعند استئناف التطبيق إذا كانت قديمة. حدود الفهرس العام لا تضمن حصة الحساب.';
+
+  @override
+  String ng_free_models_batch_new_title(String count, String provider) {
+    return '$count نماذج مجانية جديدة على $provider';
+  }
+
+  @override
+  String ng_free_models_single_new_title(String provider) {
+    return 'نموذج مجاني جديد على $provider';
+  }
+
+  @override
+  String get ng_free_models_removed_alert_title => 'تمت إزالة نموذج مجاني مخصص';
+
+  @override
+  String get ng_free_models_paid_alert_title =>
+      'النموذج المجاني المخصص أصبح مدفوعاً';
+
+  @override
+  String ng_free_models_alert_affected(
+    String model,
+    String provider,
+    String targets,
+  ) {
+    return '$model ($provider) — مستخدم بواسطة: $targets';
+  }
+
+  @override
+  String get ng_free_models_tap_wrong_account =>
+      'عُد إلى تلك البوابة وملفها الشخصي لعرض هذا التنبيه.';
+
+  @override
+  String ng_free_models_alias_mapping(String alias, String canonical) {
+    return 'الاسم المستعار $alias ← $canonical';
+  }
+
+  @override
+  String get ng_free_models_open_monitor => 'تصفح النماذج المجانية';
 }

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../nextgen/theme/nextgen_theme.dart';
+import '../../nextgen/ui/nextgen_scope.dart';
+import '../free_models/free_models_entry.dart';
 import '../l10n/l10n.dart';
 import '../parked_automotive.dart';
 import '../widgets/markdown_file_preview.dart';
@@ -80,6 +82,16 @@ class _CapabilityAdminScreenState extends State<CapabilityAdminScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(context.sharedL10n.rel_ops_cap_capabilities),
+          actions: [
+            if (NgScope.maybeOf(context) != null &&
+                !(widget.automotiveOverride ?? isParkedAutomotive))
+              IconButton(
+                key: const ValueKey('cap-open-free-models'),
+                tooltip: context.sharedL10n.ng_free_models_title,
+                icon: const Icon(Icons.auto_awesome_outlined),
+                onPressed: () => unawaited(openFreeModelsPage(context)),
+              ),
+          ],
           bottom: TabBar(
             isScrollable: true,
             tabs: [
