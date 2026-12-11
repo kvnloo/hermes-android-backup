@@ -7,6 +7,7 @@ import '../../nextgen/theme/nextgen_theme.dart';
 import '../../nextgen/ui/widgets.dart' show NgCard;
 import '../l10n/l10n.dart';
 import '../parked_automotive.dart';
+import '../theme/hermes_theme.dart';
 import '../services/notification_prefs.dart';
 import '../services/turn_notification_service.dart';
 import 'free_models_models.dart';
@@ -622,7 +623,10 @@ class _HeaderStatusCard extends StatelessWidget {
                 if (state?.baselines.values.any((b) => b.isStale) == true)
                   _StatusBadge(
                     label: l.ng_free_models_stale,
-                    color: ng?.warning ?? Colors.amber,
+                    color:
+                        ng?.warning ??
+                        theme.extension<HermesTokens>()?.warning ??
+                        theme.colorScheme.error,
                   ),
               ],
             ),
@@ -857,12 +861,18 @@ class _ProviderMappingRow extends StatelessWidget {
                 CatalogFetchStatus.incompleteOrError)
               _StatusBadge(
                 label: l.ng_free_models_stale,
-                color: ng?.warning ?? Colors.amber,
+                color:
+                    ng?.warning ??
+                    theme.extension<HermesTokens>()?.warning ??
+                    theme.colorScheme.error,
               )
             else if (baseline != null)
               _StatusBadge(
                 label: '$activeCount ${l.ng_free_models_status_free}',
-                color: ng?.success ?? Colors.green,
+                color:
+                    ng?.success ??
+                    theme.extension<HermesTokens>()?.success ??
+                    theme.colorScheme.tertiary,
               ),
           ],
         ),
@@ -1025,12 +1035,18 @@ class _ModelCard extends StatelessWidget {
     final entry = record.entry;
 
     final (statusLabel, statusColor) = switch (record.status) {
-      FreeModelStatus.available || FreeModelStatus.newFree
-          when !entry.price.isFree =>
-        (l.ng_free_models_status_unknown, ng?.warning ?? Colors.orange),
+      FreeModelStatus.available ||
+      FreeModelStatus.newFree when !entry.price.isFree => (
+        l.ng_free_models_status_unknown,
+        ng?.warning ??
+            theme.extension<HermesTokens>()?.warning ??
+            theme.colorScheme.error,
+      ),
       FreeModelStatus.available => (
         l.ng_free_models_status_free,
-        ng?.success ?? Colors.green,
+        ng?.success ??
+            theme.extension<HermesTokens>()?.success ??
+            theme.colorScheme.tertiary,
       ),
       FreeModelStatus.newFree => (
         l.ng_free_models_status_new,
@@ -1042,7 +1058,9 @@ class _ModelCard extends StatelessWidget {
       ),
       FreeModelStatus.noLongerFree => (
         entry.price.summaryLabel ?? l.ng_free_models_status_paid,
-        ng?.warning ?? Colors.orange,
+        ng?.warning ??
+            theme.extension<HermesTokens>()?.warning ??
+            theme.colorScheme.error,
       ),
     };
 
@@ -1069,7 +1087,10 @@ class _ModelCard extends StatelessWidget {
                 if (entry.isRateLimited)
                   _StatusBadge(
                     label: l.ng_free_models_status_rate_limited,
-                    color: ng?.warning ?? Colors.amber,
+                    color:
+                        ng?.warning ??
+                        theme.extension<HermesTokens>()?.warning ??
+                        theme.colorScheme.error,
                   ),
                 if (assignments.isNotEmpty)
                   _StatusBadge(

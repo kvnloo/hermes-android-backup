@@ -343,7 +343,22 @@ void main() {
         (r) =>
             r.url.path.startsWith('/api/model/') || r.url.path == '/api/config',
       )) {
-        expect(request.url.queryParameters['profile'], 'research');
+        final botAllocation =
+            request.url.path == '/api/config' ||
+            request.url.path == '/api/model/auxiliary';
+        expect(
+          request.url.queryParameters['profile'],
+          botAllocation ? isIn(['research', 'helper']) : 'research',
+        );
+      }
+      for (final path in ['/api/config', '/api/model/auxiliary']) {
+        expect(
+          requests
+              .where((r) => r.url.path == path)
+              .map((r) => r.url.queryParameters['profile'])
+              .toSet(),
+          {'research', 'helper'},
+        );
       }
     },
   );

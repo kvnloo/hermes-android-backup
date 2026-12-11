@@ -158,6 +158,7 @@ class FreeModelsMonitorService extends ChangeNotifier {
   BotRosterReader? _botReader;
   FreeModelsMonitorState? _state;
   Future<void>? _activeCheck;
+  Future<void>? _scheduleTail;
   Timer? _desktopTimer;
 
   bool get checking => _checking;
@@ -418,7 +419,11 @@ class FreeModelsMonitorService extends ChangeNotifier {
 
     try {
       final inventory = await _collectInventory(connection);
-      if (_disposed || bindingEpoch != _bindingEpoch) return;
+      if (_disposed ||
+          bindingEpoch != _bindingEpoch ||
+          optOutEpoch != _optOutEpoch) {
+        return;
+      }
       if (!scope.isStillActiveFor(
         (_currentConnectionLookup == null
             ? connection
@@ -843,7 +848,21 @@ class FreeModelsMonitorService extends ChangeNotifier {
     }
   }
 
-  Future<void> _cancelAlertsForOptOut() async {
+  Future<void> _scheduleOperation(Future<void> Function() action) {
+    final previous = _scheduleTail;
+    final run = previous == null
+        ? action()
+        : previous.then(
+            (_) => action(),
+            onError: (Object _, StackTrace _) => action(),
+          );
+    _scheduleTail = run;
+    return run.whenComplete(() {
+      if (identical(_scheduleTail, run)) _scheduleTail = null;
+    });
+  }
+
+  Future<void> _cancelAlertsForOptOut() => _scheduleOperation(() async {
     _desktopTimer?.cancel();
     _desktopTimer = null;
     await _onCancelNative();
@@ -856,34 +875,47 @@ class FreeModelsMonitorService extends ChangeNotifier {
         }
       }
       await _prefs.remove(_postedIdsKey);
-    } catch (_) {}
-  }
+    } catch (_) {
+      // Retain the existing fail-closed dispatch fences; scheduling still has
+      // to converge even when a notification cancellation is unavailable.
+    } finally {
+      await _reconcileBackgroundSchedule();
+    }
+  });
 
-  Future<void> _syncBackgroundSchedule() async {
-    if (_disposed) return;
-    if (isParkedAutomotive || !anyAlertKindEnabled || !_consentAccepted) {
-      _desktopTimer?.cancel();
-      _desktopTimer = null;
-      await _onCancelNative();
-      return;
-    }
-    final enrolment = _optOutEpoch;
-    if (!FreeModelsBackgroundBridge.supportsNativeScheduler ||
-        !await FreeModelsBackgroundBridge.isScheduled()) {
-      if (_disposed || enrolment != _optOutEpoch || !anyAlertKindEnabled) {
-        return;
-      }
-      await _onScheduleNative(_periodicInterval.inMinutes);
-      if (_disposed || enrolment != _optOutEpoch || !anyAlertKindEnabled) {
+  Future<void> _syncBackgroundSchedule() =>
+      _scheduleOperation(_reconcileBackgroundSchedule);
+
+  /// Cancellation and scheduling share ownership, including their late
+  /// callbacks. Read aggregate policy again after every platform await: one
+  /// disabled kind must not strand the other, nor can an old completion revive
+  /// a job/timer after both kinds (or the master) were switched off.
+  Future<void> _reconcileBackgroundSchedule() async {
+    while (true) {
+      final revision = notificationPrefs.value.freeModelsRevision;
+      final wanted =
+          !isParkedAutomotive && anyAlertKindEnabled && _consentAccepted;
+      if (!wanted) {
+        _desktopTimer?.cancel();
+        _desktopTimer = null;
         await _onCancelNative();
-        return;
+      } else {
+        final native = FreeModelsBackgroundBridge.supportsNativeScheduler;
+        final scheduled =
+            native && await FreeModelsBackgroundBridge.isScheduled();
+        if (revision != notificationPrefs.value.freeModelsRevision) continue;
+        if (!scheduled) await _onScheduleNative(_periodicInterval.inMinutes);
       }
-    }
-    if (_enableLifecycleTimers &&
-        !FreeModelsBackgroundBridge.supportsNativeScheduler) {
-      _desktopTimer ??= Timer.periodic(_periodicInterval, (_) {
-        unawaited(runCheck(manual: false));
-      });
+      if (revision != notificationPrefs.value.freeModelsRevision) continue;
+      if (wanted &&
+          !_disposed &&
+          _enableLifecycleTimers &&
+          !FreeModelsBackgroundBridge.supportsNativeScheduler) {
+        _desktopTimer ??= Timer.periodic(_periodicInterval, (_) {
+          unawaited(runCheck(manual: false));
+        });
+      }
+      return;
     }
   }
 
@@ -929,12 +961,25 @@ class FreeModelsMonitorService extends ChangeNotifier {
   ) {
     final custom = _customInventoryCollector;
     if (custom != null) return custom(connection, _prefs);
+    final scope = _scope;
+    final binding = _bindingEpoch;
+    final enrolment = _optOutEpoch;
     return FreeModelsAssignmentInventory.collect(
       connection: connection,
       prefs: _prefs,
       dashboardClient: _dashboardClient,
       apiClient: _apiClient,
       readBots: _botReader,
+      isCurrent: () =>
+          !_disposed &&
+          binding == _bindingEpoch &&
+          enrolment == _optOutEpoch &&
+          scope != null &&
+          scope.isStillActiveFor(
+            _currentConnectionLookup == null
+                ? connection
+                : _currentConnectionLookup!(),
+          ),
     );
   }
 

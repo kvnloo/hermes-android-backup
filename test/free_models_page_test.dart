@@ -196,6 +196,7 @@ void main() {
     Size size = const Size(412, 960),
     double scale = 1,
     bool rtl = false,
+    ThemeData? themeOverride,
   }) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -204,7 +205,9 @@ void main() {
         key: const ValueKey('capture'),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: nextGenTheme(Brightness.dark, NextGenLook.instance),
+          theme:
+              themeOverride ??
+              nextGenTheme(Brightness.dark, NextGenLook.instance),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -233,6 +236,39 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  for (final nextGen in [false, true]) {
+    testWidgets(
+      'free status ink follows the active ${nextGen ? 'NextGen' : 'Classic ColorScheme'} tokens',
+      (tester) async {
+        final theme = nextGen
+            ? nextGenTheme(Brightness.dark, NextGenLook.instance)
+            : ThemeData(
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: const Color(0xff744588),
+                ).copyWith(tertiary: const Color(0xff175438)),
+              );
+        await mount(
+          tester,
+          FreeModelsPage(monitor: monitor),
+          themeOverride: theme,
+        );
+        final free = find.text('Free');
+        await tester.scrollUntilVisible(
+          free,
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Text>(free).style!.color,
+          nextGen
+              ? theme.extension<NgColors>()!.success
+              : theme.colorScheme.tertiary,
+        );
+      },
+    );
   }
 
   testWidgets(

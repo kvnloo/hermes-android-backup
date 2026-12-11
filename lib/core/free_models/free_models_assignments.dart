@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -51,19 +53,38 @@ Future<List<BotRosterProfile>> readBotsFromWorkspace(
 /// - bots / agents profiles ([readBots])
 /// - saved current chat & per-session overrides ([ChatModelOverrideStore] + active session)
 abstract final class FreeModelsAssignmentInventory {
+  static const maxBotProfiles = 8;
+  static const botReadConcurrency = 2;
+  static const defaultBotReadBudget = Duration(seconds: 10);
+
   static Future<FreeModelsInventorySnapshot> collect({
     required SavedConnection connection,
     required SharedPreferences prefs,
     DashboardClient? dashboardClient,
     ApiClient? apiClient,
     BotRosterReader? readBots,
+    bool Function()? isCurrent,
+    Duration botReadBudget = defaultBotReadBudget,
   }) async {
+    final owner = MonitorScopeIdentity.fromConnection(connection);
+    bool current() => owner.isBarrierCurrent && (isCurrent?.call() ?? true);
+    void checkCurrent() {
+      if (!current()) throw const FormatException('Stale assignment inventory');
+    }
+
+    Future<T> checked<T>(Future<T> Function() read) async {
+      checkCurrent();
+      final result = await read();
+      checkCurrent();
+      return result;
+    }
+
     final now = DateTime.now().toUtc();
     final assignments = <FreeModelAssignment>[];
     final unavailableReasons = <String>[
-      'Other saved gateways and unselected profiles have not been checked',
-      'Agent fallback and auxiliary settings outside the selected profile are unknown',
+      'Other saved gateways and unselected profiles outside the known bot roster have not been checked',
     ];
+    final botProviderMappings = <String, ConfiguredProviderMapping>{};
 
     final ownsDashboard =
         dashboardClient == null && connection.hasDashboardAuth;
@@ -111,9 +132,8 @@ abstract final class FreeModelsAssignmentInventory {
         final source = dashboard != null
             ? ModelPickerSource.dashboard(dashboard)
             : ModelPickerSource.api(api!);
-        pickerInventory = await loadModelPickerInventory(
-          source,
-          visibility: visibility,
+        pickerInventory = await checked<ModelPickerInventory>(
+          () => loadModelPickerInventory(source, visibility: visibility),
         );
         rawOptions = pickerInventory.options;
       } catch (_) {
@@ -124,7 +144,9 @@ abstract final class FreeModelsAssignmentInventory {
       final customEndpointUrls = <String, String>{};
       if (dashboard != null) {
         try {
-          final endpoints = await RemoteModelAdmin(dashboard).endpoints();
+          final endpoints = await checked(
+            () => RemoteModelAdmin(dashboard!).endpoints(),
+          );
           for (final ep in endpoints) {
             if (ep.id.isNotEmpty && ep.baseUrl.isNotEmpty) {
               customEndpointUrls['custom:${ep.id}'.toLowerCase()] = ep.baseUrl;
@@ -168,9 +190,11 @@ abstract final class FreeModelsAssignmentInventory {
       var mainChecked = false;
       String? defaultProvider;
       try {
-        final info = dashboard != null
-            ? await dashboard.getModelInfo()
-            : await api!.getModelInfo();
+        final info = await checked(
+          () => dashboard != null
+              ? dashboard.getModelInfo()
+              : api!.getModelInfo(),
+        );
         mainChecked = true;
         final provider = info['provider']?.toString().trim() ?? '';
         final model = info['model']?.toString().trim() ?? '';
@@ -196,7 +220,9 @@ abstract final class FreeModelsAssignmentInventory {
       var fallbackChecked = false;
       if (dashboard != null) {
         try {
-          final fb = await dashboard.getFallbackConfig();
+          final fb = await checked(
+            () => dashboard!.getFallbackConfig(isCurrent: current),
+          );
           fallbackChecked = true;
           var idx = 1;
           for (final entry in [...fb.entries, ...fb.legacyEntries]) {
@@ -227,7 +253,9 @@ abstract final class FreeModelsAssignmentInventory {
       var auxiliaryChecked = false;
       if (dashboard != null) {
         try {
-          final auxData = await dashboard.getAuxiliaryModels();
+          final auxData = await checked(
+            () => dashboard!.getAuxiliaryModels(isCurrent: current),
+          );
           auxiliaryChecked = true;
           final tasks = NgAuxTask.parseAll(auxData);
           for (final task in tasks) {
@@ -256,34 +284,164 @@ abstract final class FreeModelsAssignmentInventory {
         unavailableReasons.add('Auxiliary slots require dashboard access');
       }
 
-      // 5. Bots / Agents profiles.
+      // 5. Known bot profiles on this gateway only. Bound the roster and all
+      // per-profile reads together; do not create unrelated saved connections.
       var botsChecked = false;
       if (readBots != null) {
+        final deadline = DateTime.now().toUtc().add(botReadBudget);
+        bool botCurrent() =>
+            current() && DateTime.now().toUtc().isBefore(deadline);
+        Future<T> boundedBotRead<T>(Future<T> Function() read) async {
+          if (!botCurrent()) {
+            throw const FormatException('Bot inventory expired');
+          }
+          final remaining = deadline.difference(DateTime.now().toUtc());
+          final result = await checked(read).timeout(remaining);
+          if (!botCurrent()) {
+            throw const FormatException('Bot inventory expired');
+          }
+          return result;
+        }
+
         try {
-          final bots = await readBots();
+          final bots = await boundedBotRead(readBots);
           botsChecked = true;
+          final known = <String, BotRosterProfile>{};
           for (final bot in bots) {
-            final model = bot.model.trim();
-            if (model.isEmpty) continue;
-            final resolved = _splitProviderAndModel(
-              model,
-              explicitProvider: bot.provider.trim(),
-              fallbackProvider: defaultProvider ?? '',
+            if (!isValidServerProfileName(bot.name)) {
+              botsChecked = false;
+              unavailableReasons.add('Agent profile identifier unavailable');
+              continue;
+            }
+            known.putIfAbsent(bot.name, () => bot);
+          }
+          if (known.length > maxBotProfiles) {
+            botsChecked = false;
+            unavailableReasons.add('Agent allocation profile limit reached');
+          }
+          final bounded = known.values.take(maxBotProfiles).toList();
+          var next = 0;
+          ConfiguredProviderMapping botProvider(String slug, String profile) {
+            // Named endpoints can differ by profile. Without an endpoint read
+            // for this bot, never borrow a same-named selected-profile URL.
+            final mapping = resolveConfiguredProviderMapping(
+              configuredSlug: slug,
             );
-            if (resolved.provider.isEmpty || resolved.model.isEmpty) continue;
-            final mapping = mapProvider(resolved.provider);
-            assignments.add(
-              FreeModelAssignment(
-                kind: FreeModelAllocationKind.botProfile,
-                configuredProvider: resolved.provider,
-                canonicalProvider: mapping.canonicalProvider,
-                modelId: resolved.model,
-                targetLabel: 'Agent: ${bot.title}',
-                slotId: 'bot:${bot.name}',
-              ),
+            botProviderMappings['bot:$profile:$slug'] = mapping;
+            return mapping;
+          }
+
+          Future<void> readWorker() async {
+            while (next < bounded.length && botCurrent()) {
+              final bot = bounded[next++];
+              final profile = bot.name;
+              final model = bot.model.trim();
+              if (model.isNotEmpty) {
+                final resolved = _splitProviderAndModel(
+                  model,
+                  explicitProvider: bot.provider.trim(),
+                  fallbackProvider: defaultProvider ?? '',
+                );
+                if (resolved.provider.isNotEmpty && resolved.model.isNotEmpty) {
+                  final mapping = botProvider(resolved.provider, profile);
+                  assignments.add(
+                    FreeModelAssignment(
+                      kind: FreeModelAllocationKind.botProfile,
+                      configuredProvider: resolved.provider,
+                      canonicalProvider: mapping.canonicalProvider,
+                      modelId: resolved.model,
+                      targetLabel: 'Agent: ${bot.title}',
+                      slotId: 'bot:$profile',
+                    ),
+                  );
+                }
+              }
+              if (dashboard == null) {
+                botsChecked = false;
+                unavailableReasons.add(
+                  'Agent $profile allocations require dashboard access',
+                );
+                continue;
+              }
+              try {
+                final fallback = await boundedBotRead(
+                  () => dashboard!.getFallbackConfig(
+                    profile: profile,
+                    isCurrent: botCurrent,
+                  ),
+                );
+                var index = 0;
+                for (final entry in [
+                  ...fallback.entries,
+                  ...fallback.legacyEntries,
+                ]) {
+                  if (!entry.complete) continue;
+                  index++;
+                  final mapping = botProvider(entry.provider, profile);
+                  assignments.add(
+                    FreeModelAssignment(
+                      kind: FreeModelAllocationKind.fallback,
+                      configuredProvider: entry.provider,
+                      canonicalProvider: mapping.canonicalProvider,
+                      modelId: entry.model,
+                      targetLabel: 'Agent: ${bot.title} · Fallback #$index',
+                      slotId: 'bot:$profile:fallback:$index',
+                    ),
+                  );
+                }
+              } catch (_) {
+                botsChecked = false;
+                unavailableReasons.add(
+                  'Agent $profile fallback allocation unavailable',
+                );
+              }
+              try {
+                final data = await boundedBotRead(
+                  () => dashboard!.getAuxiliaryModels(
+                    profile: profile,
+                    isCurrent: botCurrent,
+                  ),
+                );
+                for (final task in NgAuxTask.parseAll(data)) {
+                  final provider = (task.effectiveProvider ?? task.provider)
+                      .trim();
+                  final model = (task.effectiveModel ?? task.model).trim();
+                  if (provider.isEmpty || provider == 'auto' || model.isEmpty) {
+                    continue;
+                  }
+                  final mapping = botProvider(provider, profile);
+                  assignments.add(
+                    FreeModelAssignment(
+                      kind: FreeModelAllocationKind.auxiliary,
+                      configuredProvider: provider,
+                      canonicalProvider: mapping.canonicalProvider,
+                      modelId: model,
+                      targetLabel:
+                          'Agent: ${bot.title} · Auxiliary: ${task.label ?? task.task}',
+                      slotId: 'bot:$profile:aux:${task.task}',
+                    ),
+                  );
+                }
+              } catch (_) {
+                botsChecked = false;
+                unavailableReasons.add(
+                  'Agent $profile auxiliary allocation unavailable',
+                );
+              }
+            }
+          }
+
+          await Future.wait(
+            List.generate(botReadConcurrency, (_) => readWorker()),
+          );
+          if (next < bounded.length || !botCurrent()) {
+            botsChecked = false;
+            unavailableReasons.add(
+              'Agent allocation read budget expired or owner changed',
             );
           }
         } catch (_) {
+          botsChecked = false;
           unavailableReasons.add('Agent profiles unavailable');
         }
       } else {
@@ -331,7 +489,9 @@ abstract final class FreeModelsAssignmentInventory {
           try {
             final sessionClient =
                 api ?? (localSessionApi = ApiClient.forConnection(connection));
-            final session = await sessionClient.getSession(currentSessionId);
+            final session = await checked(
+              () => sessionClient.getSession(currentSessionId),
+            );
             final rawModel = (session['model'] ?? '').toString().trim();
             final explicitProvider = (session['provider'] ?? '')
                 .toString()
@@ -386,7 +546,23 @@ abstract final class FreeModelsAssignmentInventory {
           configuredBySlug[p.slug] = mapProvider(p.slug, name: p.name);
         }
       }
+      for (final entry in botProviderMappings.entries) {
+        if (!configuredBySlug.values.any(
+          (p) =>
+              p.configuredSlug == entry.value.configuredSlug &&
+              p.canonicalProvider == entry.value.canonicalProvider,
+        )) {
+          configuredBySlug[entry.key] = entry.value;
+        }
+      }
       for (final a in assignments) {
+        if (configuredBySlug.values.any(
+          (p) =>
+              p.configuredSlug == a.configuredProvider &&
+              p.canonicalProvider == a.canonicalProvider,
+        )) {
+          continue;
+        }
         configuredBySlug.putIfAbsent(
           a.configuredProvider,
           () => mapProvider(a.configuredProvider),

@@ -425,6 +425,7 @@ class TrackedFreeModelRecord {
     this.missingStrikes = 0,
     this.lastMissingCheckAtUtc,
     this.removedOrPaidAtUtc,
+    this.unavailableAlertPending = false,
   });
 
   final FreeModelEntry entry;
@@ -439,6 +440,10 @@ class TrackedFreeModelRecord {
   final DateTime? lastMissingCheckAtUtc;
   final DateTime? removedOrPaidAtUtc;
 
+  /// Catalogue transition is known, but assignment coverage was not sufficient
+  /// to decide whether an assigned-unavailable alert is due. No stale refs.
+  final bool unavailableAlertPending;
+
   TrackedFreeModelRecord copyWith({
     FreeModelEntry? entry,
     FreeModelStatus? status,
@@ -450,10 +455,13 @@ class TrackedFreeModelRecord {
     bool clearLastMissingCheckAt = false,
     DateTime? removedOrPaidAtUtc,
     bool clearRemovedOrPaidAt = false,
+    bool? unavailableAlertPending,
   }) => TrackedFreeModelRecord(
     entry: entry ?? this.entry,
     status: status ?? this.status,
     generation: generation ?? this.generation,
+    unavailableAlertPending:
+        unavailableAlertPending ?? this.unavailableAlertPending,
     firstSeenFreeAtUtc: firstSeenFreeAtUtc ?? this.firstSeenFreeAtUtc,
     lastSeenFreeAtUtc: lastSeenFreeAtUtc ?? this.lastSeenFreeAtUtc,
     missingStrikes: missingStrikes ?? this.missingStrikes,
@@ -474,6 +482,7 @@ class TrackedFreeModelRecord {
     'missingStrikes': missingStrikes,
     if (lastMissingCheckAtUtc != null)
       'lastMissingCheckAtUtc': lastMissingCheckAtUtc!.toUtc().toIso8601String(),
+    if (unavailableAlertPending) 'unavailableAlertPending': true,
     if (removedOrPaidAtUtc != null)
       'removedOrPaidAtUtc': removedOrPaidAtUtc!.toUtc().toIso8601String(),
   };
@@ -504,6 +513,7 @@ class TrackedFreeModelRecord {
             (json['lastSeenFreeAtUtc'] ?? '').toString(),
           )?.toUtc() ??
           DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      unavailableAlertPending: json['unavailableAlertPending'] == true,
       missingStrikes: (json['missingStrikes'] as num?)?.toInt() ?? 0,
       lastMissingCheckAtUtc: json['lastMissingCheckAtUtc'] is String
           ? DateTime.tryParse(json['lastMissingCheckAtUtc'] as String)?.toUtc()

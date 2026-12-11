@@ -40,6 +40,13 @@ abstract final class FreeModelsDiffEngine {
         (capturedAt == null ||
             (!capturedAt.isAfter(now) &&
                 now.difference(capturedAt) <= const Duration(minutes: 5)));
+    final allocationDecisionComplete =
+        assignmentsFresh &&
+        coverage.mainChecked &&
+        coverage.fallbackChecked &&
+        coverage.auxiliaryChecked &&
+        coverage.botsChecked &&
+        coverage.sessionOverridesChecked;
     final prevRecords =
         previousBaseline?.records ?? const <String, TrackedFreeModelRecord>{};
     final seeded = previousBaseline?.hasSeededBaseline == true;
@@ -231,7 +238,38 @@ abstract final class FreeModelsDiffEngine {
       // reuse its event ID when the provider republishes the model much later.
       if (prev.status == FreeModelStatus.removed ||
           prev.status == FreeModelStatus.noLongerFree) {
-        nextRecords[id] = prev;
+        final currentEntry = currentById[id];
+        final proofStillCurrent = prev.status == FreeModelStatus.removed
+            ? currentEntry == null || currentEntry.isExplicitRetired
+            : currentEntry != null &&
+                  currentEntry.price.isPaid &&
+                  !currentEntry.isExplicitRetired;
+        final canDeliver =
+            prev.unavailableAlertPending &&
+            proofStillCurrent &&
+            assignmentsFresh &&
+            assigned.isNotEmpty;
+        if (canDeliver) {
+          events.add(
+            FreeModelAlertEvent(
+              type: prev.status == FreeModelStatus.removed
+                  ? FreeModelAlertType.assignedRemoved
+                  : FreeModelAlertType.assignedBecamePaid,
+              scopeKey: scopeKey,
+              canonicalProvider: canonicalProvider,
+              modelId: id,
+              generation: prev.generation,
+              entry: currentEntry ?? prev.entry,
+              assignments: List.unmodifiable(assigned),
+            ),
+          );
+        }
+        nextRecords[id] = prev.copyWith(
+          unavailableAlertPending:
+              prev.unavailableAlertPending &&
+              !canDeliver &&
+              !(allocationDecisionComplete && assigned.isEmpty),
+        );
         continue;
       }
 
@@ -242,6 +280,9 @@ abstract final class FreeModelsDiffEngine {
           nextRecords[id] = prev.copyWith(
             entry: currentEntry,
             status: FreeModelStatus.noLongerFree,
+            unavailableAlertPending:
+                !(assignmentsFresh && assigned.isNotEmpty) &&
+                !allocationDecisionComplete,
             missingStrikes: 0,
             clearLastMissingCheckAt: true,
             removedOrPaidAtUtc: now,
@@ -292,6 +333,9 @@ abstract final class FreeModelsDiffEngine {
       if (strikes >= 2) {
         nextRecords[id] = prev.copyWith(
           status: FreeModelStatus.removed,
+          unavailableAlertPending:
+              !(assignmentsFresh && assigned.isNotEmpty) &&
+              !allocationDecisionComplete,
           missingStrikes: strikes,
           lastMissingCheckAtUtc: strikeAnchor,
           removedOrPaidAtUtc: now,

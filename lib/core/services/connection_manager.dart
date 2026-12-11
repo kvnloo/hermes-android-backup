@@ -4452,17 +4452,28 @@ class DashboardClient {
   ///
   /// [profile] names another profile on this gateway (an agent's own list);
   /// null reads the connection's selected profile.
-  Future<FallbackConfig> getFallbackConfig({String? profile}) async {
+  Future<FallbackConfig> getFallbackConfig({
+    String? profile,
+    bool Function()? isCurrent,
+  }) async {
+    void checkCurrent() {
+      if (isCurrent?.call() == false) {
+        throw const FormatException('Stale fallback read');
+      }
+    }
+
+    checkCurrent();
     await _requireRawFallbackConfig(profile: profile);
-    return FallbackConfig.fromConfig(
-      await apiGet(
-        'config',
-        queryParameters: {
-          ...?(profile == null ? _modelQuery() : {'profile': profile}),
-          'include_defaults': 'false',
-        },
-      ),
+    checkCurrent();
+    final config = await apiGet(
+      'config',
+      queryParameters: {
+        ...?(profile == null ? _modelQuery() : {'profile': profile}),
+        'include_defaults': 'false',
+      },
     );
+    checkCurrent();
+    return FallbackConfig.fromConfig(config);
   }
 
   /// Only this chain is writable here. In particular, do not round-trip main,
@@ -4489,8 +4500,22 @@ class DashboardClient {
     return response['ok'] == true;
   }
 
-  Future<Map<String, dynamic>> getAuxiliaryModels() =>
-      apiGet('model/auxiliary', queryParameters: _modelQuery());
+  Future<Map<String, dynamic>> getAuxiliaryModels({
+    String? profile,
+    bool Function()? isCurrent,
+  }) async {
+    if (isCurrent?.call() == false) {
+      throw const FormatException('Stale auxiliary read');
+    }
+    final result = await apiGet(
+      'model/auxiliary',
+      queryParameters: profile == null ? _modelQuery() : {'profile': profile},
+    );
+    if (isCurrent?.call() == false) {
+      throw const FormatException('Stale auxiliary read');
+    }
+    return result;
+  }
 
   // Model routes default to the dashboard launch profile when omitted.
   // Scope discovery and read-back too, without changing generic HTTP/auth.

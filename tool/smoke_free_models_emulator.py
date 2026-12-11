@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT = ROOT / 'artifacts/free-models'
+OUT = ROOT / os.environ.get('ARES_FREE_MODELS_SMOKE_DIR', 'artifacts/free-models')
 SERIAL = 'emulator-5582'
 PKG = 'com.hermesagent.hermes_android.dev'
 PORT = 8871
@@ -95,6 +95,8 @@ def run_job(label):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     assert 'AresShowcase35' in adb('emu', 'avd', 'name'), 'Refuse an unowned emulator'
+    source_commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    subprocess.run(['git', 'diff', '--exit-code', '--', 'lib', 'android', 'ios', 'tool/smoke_free_models_emulator.py'], cwd=ROOT, check=True, capture_output=True)
     apk = ROOT / 'build/app/outputs/flutter-apk/app-debug.apk'
     apk_hash = hashlib.sha256(apk.read_bytes()).hexdigest()
     installed_path = adb('shell', 'pm', 'path', PKG).strip().split('package:', 1)[1]
@@ -177,7 +179,7 @@ def main():
         final = adb('shell', 'dumpsys', 'jobscheduler')
         active = '\n'.join(line for line in final.splitlines() if 'JOB #' in line and PKG in line and '47291' in line)
         assert not active, active
-        (OUT / 'android-smoke-result.json').write_text(json.dumps({'serial': SERIAL, 'apk_sha256': apk_hash, 'avd': 'AresShowcase35', 'production_entrypoint': True, 'silent_seed': True, 'physical_local_alert_from_controlled_baseline_delta': True, 'model_id': removed, 'optout_preflight_cancelled_job': True, 'limits': 'Loopback metadata fixture; real public catalogue. Forced OS job invocation, not natural timing or physical-device force-stop delivery.'}, indent=2) + '\n')
+        (OUT / 'android-smoke-result.json').write_text(json.dumps({'serial': SERIAL, 'source_commit': source_commit, 'apk_sha256': apk_hash, 'avd': 'AresShowcase35', 'production_entrypoint': True, 'silent_seed': True, 'physical_local_alert_from_controlled_baseline_delta': True, 'model_id': removed, 'optout_preflight_cancelled_job': True, 'limits': 'Loopback metadata fixture; real public catalogue. Forced OS job invocation, not natural timing or physical-device force-stop delivery.'}, indent=2) + '\n')
         print('PASS: OS job -> headless Dart -> silent real catalogue seed -> controlled baseline delta local notification -> opted-out native preflight cancellation')
     finally:
         server.shutdown()
