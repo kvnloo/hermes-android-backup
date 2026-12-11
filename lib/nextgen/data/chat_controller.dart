@@ -23,6 +23,7 @@ import '../../core/render/catalog_install.dart';
 import '../../core/render/setup_beat.dart';
 import '../../core/services/attachment_draft_service.dart';
 import '../../core/services/chat_kanban_dock.dart';
+import '../../core/services/clarify_attachment_owner.dart';
 import '../../core/services/completion_cue_player.dart';
 import '../../core/services/gateway_handshake.dart';
 import '../../core/services/live_change_refresher.dart';
@@ -1674,6 +1675,7 @@ class NgChatController extends ChangeNotifier
   final List<StreamSubscription<dynamic>> _subs = [];
   int _seq = 0;
   bool _disposed = false;
+  bool get isDisposed => _disposed;
   bool _attaching = false;
   Completer<void>? _attachCompleter;
   int? _revision;
@@ -5398,6 +5400,67 @@ class NgChatController extends ChangeNotifier
   }
 
   bool cancelClarify() => _answer(const {});
+
+  String? clarifyAttachmentSessionId(NgInputRequest target) {
+    final explicit = target.request.sessionId?.trim();
+    if (explicit != null && explicit.isNotEmpty) return explicit;
+    final runtime = runtimeId?.trim();
+    if (runtime != null && runtime.isNotEmpty) return runtime;
+    return null;
+  }
+
+  bool canAttachToClarify(NgInputRequest target) {
+    if (_disposed || !draftOwnerCurrent) return false;
+    if (target.kind != NgRequestKind.clarify) return false;
+    if (!identical(request, target)) return false;
+    if (!identical(
+      gateway.openRequests[target.request.id]?.raw,
+      target.request.raw,
+    )) {
+      return false;
+    }
+    if (!gateway.canAttachFileNow) return false;
+    return clarifyAttachmentSessionId(target) != null;
+  }
+
+  Future<AttachmentUploadReceipt> attachToClarify({
+    required NgInputRequest target,
+    required AttachmentDraft draft,
+    required String dataUrl,
+  }) async {
+    if (!canAttachToClarify(target)) {
+      throw StateError(ngL.ng_gap_clarify_request_expired);
+    }
+    final sessionId = clarifyAttachmentSessionId(target)!;
+    final result = await gateway.callGuarded(
+      'file.attach',
+      {
+        'session_id': sessionId,
+        'name': draft.name,
+        'path': '',
+        'data_url': dataUrl,
+      },
+      timeout: const Duration(minutes: 2),
+      maySend: () => canAttachToClarify(target),
+    );
+    if (!canAttachToClarify(target)) {
+      throw StateError(ngL.ng_gap_clarify_request_expired);
+    }
+    final refText = result['ref_text']?.toString() ?? '';
+    final path = result['path']?.toString() ?? '';
+    if (result['attached'] != true ||
+        refText.trim().isEmpty ||
+        path.trim().isEmpty) {
+      throw StateError(ngL.ng_release_attachment_not_attached(draft.name));
+    }
+    final attachment = RemoteFileAttachment(
+      name: result['name']?.toString() ?? draft.name,
+      path: path,
+      refText: refText,
+      uploaded: result['uploaded'] == true,
+    );
+    return AttachmentUploadReceipt(refText: clarifyImageReference(attachment));
+  }
 
   bool answerValue(String value) => _answer({'value': value});
 
