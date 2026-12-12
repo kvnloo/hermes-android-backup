@@ -82,6 +82,20 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(result['reason'], 'existing_version_read_receipt')
         self.assertEqual((version / 'original').read_text(), 'keep')
 
+    def test_another_managed_version_is_unknown_busy_not_a_fresh_install(self):
+        root = installer.owned_root(self.home)
+        previous = root / 'versions/previous-release'
+        previous.mkdir(parents=True)
+        (previous / 'data').write_bytes(b'previous-version-history')
+        with patch.object(installer.urllib.request, 'urlopen') as download:
+            result = installer.execute(self.home, self.action, 'stage', self.pins)
+            download.assert_not_called()
+        self.assertEqual(result['state'], 'refused')
+        self.assertEqual((previous / 'data').read_bytes(), b'previous-version-history')
+        self.assertFalse((root / 'versions' / installer.RELEASE).exists())
+        with self.assertRaisesRegex(installer.Refused, 'unknown_or_busy'):
+            installer.start(root, self.pins)
+
     def test_durable_receipt_reads_exact_target_without_install(self):
         with patch.object(installer, 'stage', return_value={'state': 'staged'}) as stage:
             result = installer.execute(self.home, self.action, 'stage', self.pins)

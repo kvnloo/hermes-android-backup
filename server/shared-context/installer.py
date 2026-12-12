@@ -79,7 +79,11 @@ def environment(version):
 
 
 def stage(root, pins):
-    version = safe_path(root / 'versions' / RELEASE)
+    versions = safe_path(root / 'versions')
+    if versions.exists() and any(versions.iterdir()):
+        # Any earlier version could be live. V1 has no native quiescence proof.
+        raise Refused('existing_version_read_receipt')
+    version = safe_path(versions / RELEASE)
     if version.exists():
         # Unknown/partial/successful previous installs cannot be overwritten or retried.
         raise Refused('existing_version_read_receipt')
@@ -161,7 +165,10 @@ def probe(version, start):
 
 
 def start(root, pins):
-    version = safe_path(root / 'versions' / RELEASE)
+    versions = safe_path(root / 'versions')
+    version = safe_path(versions / RELEASE)
+    if any(item != version for item in versions.iterdir()):
+        raise Refused('unknown_or_busy')
     if json.loads(safe_path(version / 'pins.json').read_text()) != pins:
         raise Refused('source_mismatch')
     validation = json.loads(safe_path(version / 'validation.json').read_text())

@@ -42,7 +42,8 @@ def main():
     config.write_text(f'Port {port}\nListenAddress 127.0.0.1\nHostKey {root}/host\n'
         + f'PidFile {root}/sshd.pid\nAuthorizedKeysFile {root}/client.pub\n'
         + 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nUsePAM no\n'
-        + 'PermitRootLogin no\nAllowTcpForwarding no\nX11Forwarding no\nPermitTunnel no\n'
+        + 'PermitRootLogin no\nPermitUserRC no\nPermitUserEnvironment no\nAllowTcpForwarding no\nX11Forwarding no\nPermitTunnel no\n'
+        + f'SetEnv HOME={home} USERPROFILE={home}\n'
         + f'AllowUsers {getpass.getuser()}\n'
         + 'ForceCommand /opt/homebrew/bin/python3 ' + shlex.quote(str(wrapper)) + '\n')
     parts = (root / 'host.pub').read_text().split()

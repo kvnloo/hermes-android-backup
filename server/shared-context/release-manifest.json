@@ -5,7 +5,7 @@
   "installer_sha256": "834210f073bf44b46d7831cb909287a5582de9dcad322c76e8fd7a70339faa39",
   "pm_lock_sha256": "992c874b1d3993e8a4343a2b9fb2b109022cd89a3c9b33fc084514e3288a6163",
   "release": "ares-shared-context-v1.0.0",
-  "runner_sha256": "f65045f0195fba2dccb96a845d1d1cfeb33046d85652c4e950f76377742d2ae9",
+  "runner_sha256": "18a5080d83647c80e631150af26e3b15a862703ab9ba6549773702b167395b6d",
   "runner_url": "https://github.com/rusty4444/ares/releases/download/ares-shared-context-v1.0.0/installer.py",
   "schema": 1,
   "source_commit": "7b41c451107bdde3243aae488e904632eed0fa28",

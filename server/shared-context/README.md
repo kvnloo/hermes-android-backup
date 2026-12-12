@@ -31,7 +31,7 @@ OUT=/Users/sam.russell/.hermes/cache/scratch/ares-server-v1-reproduction
 
 `OUT` must not exist. `--commit` is required, validates a literal 40-hex SHA before lookup and requires that exact HEAD in the supplied source worktree; it does not hardcode fc forever. `source/` is a new private Git repository with no remotes and one source-snapshot commit. `installer.py`, `server-source.bundle`, and `manifest.json` are the three publication files. `pin_client.py` checks the actual bytes before generating Dart pins and updating the checked-in publication manifest. If installer/probe/pins change, rerun packaging and proofs; do not hand-edit a hash or overwrite an already published version.
 
-**Verified candidate directory:** `/Users/sam.russell/.hermes/cache/scratch/ares-server-v1-candidate`. Its bundle is 123090596 bytes. The checked-in manifest and client pins identify those exact bytes. A second single-thread bundle generation reproduced the same SHA256. Earlier scratch packages are superseded and must not be published.
+**Verified guarded candidate directory:** `/Users/sam.russell/.hermes/cache/scratch/ares-server-v1-guarded`. Its bundle is 123090596 bytes. The checked-in manifest and client pins identify those exact bytes. A second single-thread bundle generation reproduced the same SHA256. Earlier scratch packages are superseded and must not be published.
 
 ## Support boundary
 

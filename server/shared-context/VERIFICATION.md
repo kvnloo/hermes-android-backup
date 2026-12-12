@@ -6,11 +6,11 @@ Installer/app source implemented and exercised, **not published or signed**. The
 
 ## Baseline artifacts actually verified
 
-- Package directory: `/Users/sam.russell/.hermes/cache/scratch/ares-server-v1-candidate`.
+- Package directory: `/Users/sam.russell/.hermes/cache/scratch/ares-server-v1-guarded`.
 - Frozen baseline input: fc0d6d3ec186afe6fa76885fc3017574fad8ee54.
 - One-commit snapshot: 7b41c451107bdde3243aae488e904632eed0fa28.
 - Snapshot tree and frozen input tree both: 2810dffd882427c7acb0b4bcbad88b817239af6c.
-- Runner SHA256: f65045f0195fba2dccb96a845d1d1cfeb33046d85652c4e950f76377742d2ae9.
+- Runner SHA256: 18a5080d83647c80e631150af26e3b15a862703ab9ba6549773702b167395b6d.
 - Full source bundle SHA256: 541a496c5a069ad767459cf14e5eb8fbb7db5f10fa677118ff2ce7c54ec0a4e0; exact size 123090596 bytes.
 - Official installer SHA256: 834210f073bf44b46d7831cb909287a5582de9dcad322c76e8fd7a70339faa39.
 - Locked PM and uv digests are in `release-manifest.json`.
@@ -21,9 +21,9 @@ Installer/app source implemented and exercised, **not published or signed**. The
 
 ### macOS arm64, SSH and native activation
 
-`ssh_prove.py --package .../ares-server-v1-candidate --root .../ares-server-v1-candidate-ssh` passed. It used a task-owned loopback high-port sshd, generated test keys and force-command confinement; no `~/.ssh` or live host was accessed. Wrong host key was rejected. The real official installer stages, locked PM/runtime/dependencies and both authenticated native APIs passed. Stage receipt action: `7163ec38-e204-453c-970f-0cc4c01c3c4f`.
+`ssh_prove.py --package .../ares-server-v1-guarded --root .../ares-server-v1-guarded-ssh` passed. It used a task-owned loopback high-port sshd, generated test keys and force-command confinement. Wrong host key was rejected. The real official installer stages, locked PM/runtime/dependencies and both authenticated native APIs passed. Stage receipt action: `14c886e9-ff38-4d7f-afa1-ae0ef1f5021c`.
 
-`activate_prove.py` then passed on that task-owned managed home: real `runtime.describe` identity/profile/epoch matching, native `chat.bridge.describe` protocol 1, sharing disabled, loopback origin. Action `8ba15ffc-82eb-4dda-8de9-11ed8bc7b376`. A second start was refused; the proof stopped exactly its owned process and confirmed native PID-marker cleanup.
+`activate_prove.py` then passed on that task-owned managed home: real `runtime.describe` identity/profile/epoch matching, native `chat.bridge.describe` protocol 1, sharing disabled, loopback origin. Action `b3c3b520-cdbf-4185-bf0a-0dd91377e15a`. A second start was refused; the proof stopped exactly its owned process and confirmed native PID-marker cleanup. The final guard refuses **any** earlier version entry (not just the current release) and refuses activation beside another version, so V1 never assumes an unknown earlier runtime is idle.
 
 ### Actual unsupported predecessor preserved
 
@@ -41,11 +41,11 @@ Qualification: initial minimal Linux image lacked libatomic1, and a macOS case-i
 
 ### Download/publication qualification
 
-All real installer proofs substitute **only** the not-yet-published fixed source URL with its exact local candidate bundle. No bootstrap subprocess, source/core API or native authentication result is mocked. Parent must still publish the final **combined** bytes and fetch/read back the fixed GitHub assets, digests, source commit and release `make_latest=false` metadata. No remote write was attempted.
+All real installer proofs substitute **only** the not-yet-published fixed source URL with its exact local candidate bundle. No bootstrap subprocess, source/core API or native authentication result is mocked. The real sshd proof authenticates the CLI with generated task-owned keys; the production Dart password-SSH path is covered by typed-channel/lifecycle unit tests and reused host-key primitives, not an Android-to-sshd password smoke. Parent native APK/device smoke remains a gate. Parent must still publish the final **combined** bytes and fetch/read back the fixed GitHub assets, digests, source commit and release `make_latest=false` metadata. No remote write was attempted.
 
 ## Focused tests
 
-- `ARES_TEST_TMPDIR=.../scratch /opt/homebrew/bin/python3 -m unittest discover -s server/shared-context -p 'test_*.py' -v`: **18 passed**. Includes real clone/wrong source ref, digest, download, foreign/symlink/permissions, unknown busy/partial/activation, exact receipts, literal source-pin validation and OAuth redistribution gates.
+- `ARES_TEST_TMPDIR=.../scratch /opt/homebrew/bin/python3 -m unittest discover -s server/shared-context -p 'test_*.py' -v`: **19 passed**. Includes real clone/wrong source ref, digest, download, foreign/symlink/permissions, unknown busy/partial/activation, exact receipts, literal source-pin validation and OAuth redistribution gates.
 - `flutter test --no-pub` across managed installer, release identity, What's New, shared bridge UI/l10n/service/edges: **54 passed**.
 - Host operations screen/localization plus l10n placeholders: **10 passed**. Existing strong assertions were retained; the long managed-install explanation moved below normal host diagnostics to preserve their visibility.
 - `python3 -m unittest scripts.test_release_candidate_materials scripts.test_check_readme_release_window`: **11 passed** after synchronizing current 6044 store-note surfaces; old 6043/6042 notes remain intact.
