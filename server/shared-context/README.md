@@ -1,8 +1,8 @@
 # Ares-managed shared-context server v1
 
-**Local publication staging only. Nothing here publishes, tags, signs, installs on a live host or changes an existing Hermes installation.** The server release is separate from Android releases. Read [CONTRACT.md](CONTRACT.md) before changing the implementation.
+**Versioned server distribution, separate from Android releases.** These packaging/proof scripts never publish, install on a live user host or change an existing Hermes installation. Read [CONTRACT.md](CONTRACT.md) before changing the implementation.
 
-**Combined-core hold:** parent is adding bot completion/results and coordinator continuation in a separate core lane. All hashes below and the checked-in manifest are installer-baseline proof, **not the final combined publication pin**. After parent hands off the reviewed merged core HEAD, rebuild with its explicit `--commit`, repin both manifests/client and rerun combined proofs. Do not publish the baseline candidate while this hold is open.
+**Combined cut verified:** shared-context support and group completion/coordinator return are included in the reviewed source below. See [COMBINED-VERIFICATION.md](COMBINED-VERIFICATION.md) for the independent 748-test/native SSH/activation evidence. Historical baseline-only evidence remains in VERIFICATION.md.
 
 ## Artifact identity
 
@@ -11,8 +11,8 @@ Release tag: `ares-shared-context-v1.0.0` (not a `v*` tag).
 - Fixed runner URL: `https://github.com/rusty4444/ares/releases/download/ares-shared-context-v1.0.0/installer.py`
 - Fixed full-source URL: `https://github.com/rusty4444/ares/releases/download/ares-shared-context-v1.0.0/server-source.bundle`
 - Exact pins: [release-manifest.json](release-manifest.json).
-- Source snapshot: `7b41c451107bdde3243aae488e904632eed0fa28`, one history-free commit with **exactly the frozen core tree**, `2810dffd882427c7acb0b4bcbad88b817239af6c`.
-- Frozen input: `fc0d6d3ec186afe6fa76885fc3017574fad8ee54`. Its historical/private commits are **not** included in the source bundle.
+- Source snapshot: `9cb44d3556b9223c887d8a091f5eb8b2d8d7502d`, one history-free commit with **exactly the reviewed input tree**.
+- Frozen input: `2527abef2e6afafd396fe144e8ee436dd21dbd39`. Its historical/private commits are **not** included in the source bundle.
 
 The bundle is a **full Git source distribution**, not the old incremental relink bundle. It includes all tracked source (including tracked-but-ignored files). Packaging asserts tree equality, retains LICENSE/notices, fixes commit identity/date, disables user Git configuration and uses single-thread packing for reproducible bytes. No fake `.git`, archive provenance or plugin shim is used. `server-source.bundle` is cloned through the official installer repository stage using the pinned real source commit. Dependencies are installed only through the official venv/python-deps stages and their locked PM inputs. Stages which register services, modify shell profiles or configure providers are never invoked.
 
@@ -21,17 +21,17 @@ The bundle is a **full Git source distribution**, not the old incremental relink
 Use Python 3.11+ with tar extraction filtering support. From this publication worktree:
 
 ```sh
-CORE=/Volumes/Storage/Hermes/workspace/hermes-ares-chat-bridge
-PIN=fc0d6d3ec186afe6fa76885fc3017574fad8ee54 # baseline reproduction only; parent replaces with merged HEAD
-APP=/Volumes/Storage/Hermes/workspace/ares-managed-server-installer
-OUT=/Users/sam.russell/.hermes/cache/scratch/ares-server-v1-reproduction
-/opt/homebrew/bin/python3 server/shared-context/package.py --core "$CORE" --commit "$PIN" --output "$OUT"
-/opt/homebrew/bin/python3 server/shared-context/pin_client.py --package "$OUT" --app "$APP"
+CORE=/path/to/reviewed-hermes-core
+PIN=2527abef2e6afafd396fe144e8ee436dd21dbd39
+APP=/path/to/ares-app
+OUT="${TMPDIR:-$HOME/.cache}/ares-server-v1-reproduction"
+python3 server/shared-context/package.py --core "$CORE" --commit "$PIN" --output "$OUT"
+python3 server/shared-context/pin_client.py --package "$OUT" --app "$APP"
 ```
 
 `OUT` must not exist. `--commit` is required, validates a literal 40-hex SHA before lookup and requires that exact HEAD in the supplied source worktree; it does not hardcode fc forever. `source/` is a new private Git repository with no remotes and one source-snapshot commit. `installer.py`, `server-source.bundle`, and `manifest.json` are the three publication files. `pin_client.py` checks the actual bytes before generating Dart pins and updating the checked-in publication manifest. If installer/probe/pins change, rerun packaging and proofs; do not hand-edit a hash or overwrite an already published version.
 
-**Verified guarded candidate directory:** `/Users/sam.russell/.hermes/cache/scratch/ares-server-v1-guarded`. Its bundle is 123090596 bytes. The checked-in manifest and client pins identify those exact bytes. A second single-thread bundle generation reproduced the same SHA256. Earlier scratch packages are superseded and must not be published.
+**Verified combined bundle:** 123,095,014 bytes. The checked-in manifest and client pins identify these exact reviewed combined bytes. Earlier installer-baseline packages are superseded and must not be published.
 
 ## Support boundary
 
