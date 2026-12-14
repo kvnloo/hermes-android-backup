@@ -75,6 +75,10 @@ class NgReadAloud extends ChangeNotifier {
   int _generation = 0;
   int _speakingGeneration = -1;
   String? _readingKey;
+  String? _segmentText;
+  int _segmentIndex = 0;
+  int _segmentCount = 0;
+  bool _paused = false;
   Future<void>? _claiming;
 
   /// The side channels cannot name utterances: a stop's cancel can arrive
@@ -88,6 +92,14 @@ class NgReadAloud extends ChangeNotifier {
 
   /// The key of the reply currently being read, if any.
   String? get readingKey => _readingKey;
+  String? get segmentText => _segmentText;
+  int get segmentIndex => _segmentIndex;
+  int get segmentCount => _segmentCount;
+  bool get paused => _paused;
+  bool get canPause {
+    final speaker = _speaker;
+    return speaker is ClientDirectVoiceReplySpeaker && speaker.supportsPause;
+  }
 
   /// The barge-in monitor whose microphone is open for the current read.
   BargeInMonitor? _liveMonitor;
@@ -158,6 +170,7 @@ class NgReadAloud extends ChangeNotifier {
     // A null outcome means the side-channel handlers own the terminal state.
     if (outcome == null || _disposed || intent != _generation) return;
     _readingKey = null;
+    _clearProgress();
     notifyListeners();
     if (outcome != HandsFreeSpeechOutcome.completed &&
         outcome != HandsFreeSpeechOutcome.canceled) {
@@ -171,6 +184,7 @@ class NgReadAloud extends ChangeNotifier {
     _generation++;
     final had = _readingKey;
     _readingKey = null;
+    _clearProgress();
     if (had != null && !_disposed) notifyListeners();
     try {
       final speaker = _speaker;
@@ -183,6 +197,35 @@ class NgReadAloud extends ChangeNotifier {
     } catch (_) {
       // A failed stop must not block the next read.
     }
+  }
+
+  /// Pauses the current playback without losing the position.
+  Future<void> pause() async {
+    if (_readingKey == null || _paused) return;
+    _paused = true;
+    if (!_disposed) notifyListeners();
+    try {
+      final speaker = _speaker;
+      if (speaker is ClientDirectVoiceReplySpeaker) await speaker.pause();
+    } catch (_) {}
+  }
+
+  /// Resumes the paused playback.
+  Future<void> resume() async {
+    if (!_paused) return;
+    _paused = false;
+    if (!_disposed) notifyListeners();
+    try {
+      final speaker = _speaker;
+      if (speaker is ClientDirectVoiceReplySpeaker) await speaker.resume();
+    } catch (_) {}
+  }
+
+  void _clearProgress() {
+    _paused = false;
+    _segmentText = null;
+    _segmentIndex = 0;
+    _segmentCount = 0;
   }
 
   /// Serializes the stop/claim section: two quick taps on different replies
@@ -213,6 +256,19 @@ class NgReadAloud extends ChangeNotifier {
         _prepared = await speaker.prepare();
         if (!_prepared) return HandsFreeSpeechOutcome.unavailable;
       }
+      if (speaker is ClientDirectVoiceReplySpeaker) {
+        return speaker.speak(
+          text,
+          isCurrent: () => !_disposed && intent == _generation,
+          onSegment: (segment, index, total) {
+            if (_disposed || intent != _generation) return;
+            _segmentText = segment;
+            _segmentIndex = index;
+            _segmentCount = total;
+            notifyListeners();
+          },
+        );
+      }
       return speaker.speak(
         text,
         isCurrent: () => !_disposed && intent == _generation,
@@ -238,6 +294,7 @@ class NgReadAloud extends ChangeNotifier {
     _swallowNextCancel = false;
     _generation++;
     _readingKey = null;
+    _clearProgress();
     notifyListeners();
     if (outcome == HandsFreeSpeechOutcome.failed) onUnavailable?.call();
   }
@@ -269,6 +326,7 @@ class NgReadAloud extends ChangeNotifier {
     _disposed = true;
     _generation++;
     _readingKey = null;
+    _clearProgress();
     _liveMonitor = null;
     final speaker = _speaker;
     final owned = _ownedDirect;
