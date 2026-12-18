@@ -29,6 +29,10 @@ const ngTimelineScrubberMinPrompts = 3;
 /// keeping painted markers slim along the trailing side).
 const ngTimelineScrubberHitWidth = 44.0;
 
+/// Maximum marker width and its padding from the outer edge of the hit target.
+const ngTimelineScrubberMarkerWidth = 18.0;
+const ngTimelineScrubberMarkerEdgePadding = 4.0;
+
 /// Trailing inset on touch platforms to stay clear of Android/iOS system
 /// edge-back gestures (~16–20 px).
 const ngTimelineScrubberTouchTrailingInset = 18.0;
@@ -59,7 +63,8 @@ double ngTimelineBarWidth(int index, int activeIndex, double? focusIndex) {
 
   final activeCurve = curve((index - activeIndex).toDouble());
   final hoverCurve = focusIndex == null ? 0.0 : curve(index - focusIndex);
-  return 8.0 + 10.0 * math.max(activeCurve, hoverCurve);
+  return 8.0 +
+      (ngTimelineScrubberMarkerWidth - 8.0) * math.max(activeCurve, hoverCurve);
 }
 
 /// Resolves which entry in [entries] corresponds to the current viewport turn.
@@ -514,7 +519,6 @@ class _TimelineScrubberPainter extends CustomPainter {
     if (entries.isEmpty || geometry.drawnCount <= 0) return;
     final paint = Paint()..style = PaintingStyle.fill;
     const barHeight = 2.5;
-    const edgePad = 4.0;
 
     for (var d = 0; d < geometry.drawnCount; d++) {
       final entryIndex = _entryIndexForDrawn(d);
@@ -534,7 +538,9 @@ class _TimelineScrubberPainter extends CustomPainter {
           ? focusColor
           : restingColor;
 
-      final left = rtl ? edgePad : size.width - edgePad - width;
+      final left = rtl
+          ? ngTimelineScrubberMarkerEdgePadding
+          : size.width - ngTimelineScrubberMarkerEdgePadding - width;
       final rrect = RRect.fromRectAndRadius(
         Rect.fromLTWH(left, y - barHeight / 2, width, barHeight),
         const Radius.circular(999),
