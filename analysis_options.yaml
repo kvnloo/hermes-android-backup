@@ -14,6 +14,9 @@ analyzer:
     # Swift Package Manager checkouts and other build artifacts under build/
     # are not part of this project's source.
     - build/**
+    # Vendored package with its own pubspec and test suite; analyzed on its
+    # own terms, not as part of this app.
+    - third_party/**
 
 linter:
   # The lint rules applied to this project can be customized in the
