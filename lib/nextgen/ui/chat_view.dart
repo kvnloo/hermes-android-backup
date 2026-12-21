@@ -1363,8 +1363,8 @@ class _NgChatViewState extends State<NgChatView>
         if (!mounted) return;
         final teardowns = _liveTeardowns;
         final started = await engine.start(
-          initialText: _input.text,
-          audioContext: 'voice-conversation',
+          history: _seedLiveHistory(),
+          status: fresh,
         );
         if (started && mounted) {
           _wakeAutoSendPending = false;
