@@ -122,8 +122,10 @@ class FlutterVoiceReplySpeaker implements VoiceReplySpeaker {
         return result = HandsFreeSpeechOutcome.unavailable;
       }
       final chunkLimit =
-          !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-          ? maximum.clamp(2, _androidChunkLimit)
+          !kIsWeb &&
+              defaultTargetPlatform == TargetPlatform.android &&
+              maximum > _androidChunkLimit
+          ? _androidChunkLimit
           : maximum;
       for (final chunk in splitSpeechInput(text.trim(), chunkLimit)) {
         if (!current()) return result = HandsFreeSpeechOutcome.canceled;
